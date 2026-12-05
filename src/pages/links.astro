@@ -1,38 +1,80 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import Captcha from '../components/Captcha.astro';
-import { getLinks, getLinkCategories } from '../lib/anheyu';
-import { getSiteSettings } from '../lib/anheyu';
+import { getLinkGroups, getSiteSettings } from '../lib/anheyu';
 
+// 与 anheyu 后端 FriendLinkPageClient / LinkListSection 一致：
+// 按分类分组渲染，每类独立拉全量（pageSize=200），card 用卡片网格、list 用列表，
+// 分类标题显示名称与总数，并展示分类描述与友链标签。
 const site = await getSiteSettings();
-const links = await getLinks();
-const categories = await getLinkCategories();
+const groups = await getLinkGroups();
+const total = groups.reduce((sum, g) => sum + g.total, 0);
 ---
 
 <BaseLayout title={`友链 · ${site.title}`} description="友情链接">
-  <h1 class="text-3xl md:text-4xl font-bold mb-8 text-gray-900 dark:text-white">友情链接</h1>
+  <h1 class="text-3xl md:text-4xl font-bold mb-2 text-gray-900 dark:text-white">友情链接</h1>
+  <p class="mb-8 text-sm text-gray-500 dark:text-gray-400">共 {total} 位伙伴</p>
 
-  {categories.length > 0 && (
-    <div class="flex flex-wrap gap-2 mb-6">
-      {categories.map((c) => <span class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-sm text-gray-600 dark:text-gray-300">{c.name}</span>)}
-    </div>
-  )}
+  {groups.length === 0 ? (
+    <p class="text-gray-500">暂无友链分类</p>
+  ) : (
+    <div class="space-y-10">
+      {groups.map((group) => (
+        <section class="link-group" data-category-id={group.category.id}>
+          <div class="mb-4 border-b border-gray-200 pb-2 dark:border-gray-700">
+            <h2 id={group.category.name} class="text-xl font-semibold text-gray-900 dark:text-white">
+              <a href={`#${encodeURIComponent(group.category.name)}`} class="headerlink">{group.category.name} ({group.total})</a>
+            </h2>
+            {group.category.description && (
+              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{group.category.description}</p>
+            )}
+          </div>
 
-  {links.length ? (
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {links.map((l) => (
-        <a href={l.url} target="_blank" rel="noopener noreferrer"
-          class="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
-          {l.logo ? <img src={l.logo} alt="" class="w-12 h-12 rounded-full object-cover" loading="lazy" />
-            : <span class="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center text-primary-600 font-bold">{(l.name || '?').slice(0, 1)}</span>}
-          <span class="min-w-0">
-            <span class="block font-medium text-gray-900 dark:text-white truncate">{l.name}</span>
-            {l.description && <span class="block text-xs text-gray-500 truncate">{l.description}</span>}
-          </span>
-        </a>
+          {group.links.length === 0 ? (
+            <p class="text-sm text-gray-400">该分类暂无友链</p>
+          ) : group.category.style === 'list' ? (
+            <div class="flink-list divide-y divide-gray-100 dark:divide-gray-800">
+              {group.links.map((l) => (
+                <div class="flink-list-item flex items-center gap-3 py-3">
+                  {l.tag && (
+                    <span class="rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
+                  )}
+                  <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="flex min-w-0 flex-1 items-center gap-3">
+                    {l.logo ? (
+                      <img src={l.logo} alt={l.name} loading="lazy" class="h-10 w-10 shrink-0 rounded-full object-cover" />
+                    ) : (
+                      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 font-bold text-gray-500 dark:bg-gray-800">{(l.name || '?').slice(0, 1)}</span>
+                    )}
+                    <span class="min-w-0">
+                      <span class="block truncate font-medium text-gray-900 dark:text-white">{l.name}</span>
+                      {l.description && <span class="block truncate text-xs text-gray-500" title={l.description}>{l.description}</span>}
+                    </span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {group.links.map((l) => (
+                <a href={l.url} target="_blank" rel="noopener noreferrer"
+                  class="relative flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                  {l.tag && (
+                    <span class="absolute right-2 top-2 rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
+                  )}
+                  {l.logo ? <img src={l.logo} alt="" class="w-12 h-12 rounded-full object-cover" loading="lazy" />
+                    : <span class="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center text-primary-600 font-bold">{(l.name || '?').slice(0, 1)}</span>}
+                  <span class="min-w-0">
+                    <span class="block font-medium text-gray-900 dark:text-white truncate">{l.name}</span>
+                    {l.description && <span class="block text-xs text-gray-500 truncate" title={l.description}>{l.description}</span>}
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
       ))}
     </div>
-  ) : <p class="text-gray-500">暂无友链</p>}
+  )}
 
   <!-- 申请友链 -->
   <section class="mt-12 p-6 rounded-2xl bg-gray-50 dark:bg-gray-800">
@@ -41,6 +83,7 @@ const categories = await getLinkCategories();
       <input name="name" placeholder="站点名称" required class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
       <input name="url" type="url" placeholder="站点地址（https://）" required class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
       <input name="description" placeholder="站点简介" class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
+      <input name="email" type="email" placeholder="联系邮箱" required class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
       <Captcha id="link-captcha" />
       <button type="submit" class="self-start px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium">提交申请</button>
       <p data-apply-msg class="text-sm text-gray-500" role="status"></p>
@@ -60,7 +103,10 @@ const categories = await getLinkCategories();
     if (cp === null) return;
     const body = {
       name: fd.get('name'), url: fd.get('url'),
-      description: fd.get('description') || undefined, ...cp,
+      description: fd.get('description') || undefined,
+      email: fd.get('email'),
+      type: 'NEW',
+      ...cp,
     };
     msg.textContent = '提交中…';
     try {

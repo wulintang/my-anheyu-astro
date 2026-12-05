@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { getLatestComments, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
+
+// 对齐后端 recentcomments 页：GET /public/comments/latest
+const site = await getSiteSettings();
+const cfg = await getSiteConfigRaw();
+const comments = await getLatestComments(1, 30);
+const banner = cfg?.recent_comments?.banner;
+---
+
+<BaseLayout title={`最近评论 · ${site.title}`} description="最近评论" toc={false}>
+  {banner?.title && <h1 class="mb-2 text-3xl font-bold md:text-4xl">{banner.title}</h1>}
+  {!banner?.title && <h1 class="mb-6 text-3xl font-bold md:text-4xl">最近评论</h1>}
+  {banner?.description && <p class="mb-8 text-fg-muted">{banner.description}</p>}
+
+  {comments.length === 0 ? (
+    <p class="text-fg-muted">暂无评论</p>
+  ) : (
+    <div class="space-y-4">
+      {comments.map((c) => (
+        <article class="rounded-xl border border-border bg-canvas p-5">
+          <div class="mb-2 flex items-center gap-3">
+            {c.avatar ? <img src={c.avatar} alt="" loading="lazy" class="h-9 w-9 rounded-full object-cover" /> : <span class="flex h-9 w-9 items-center justify-center rounded-full bg-muted">🙂</span>}
+            <span class="font-medium">{c.nickname}</span>
+            {c.is_admin && <span class="rounded bg-primary px-1.5 py-0.5 text-xs text-white">博主</span>}
+            <time class="ml-auto text-xs text-fg-muted">{c.created_at}</time>
+          </div>
+          <div class="prose prose-sm max-w-none" set:html={c.content} />
+        </article>
+      ))}
+    </div>
+  )}
+</BaseLayout>

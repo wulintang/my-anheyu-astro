@@ -1,12 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
-import {
-  getLocalePath,
-  localeMeta,
-  locales,
-  switchLocalePath,
-  type Locale
-} from '../../config/i18n';
+import { getLocalePath, type Locale } from '../../config/i18n';
 import { getNavigation } from '../../config/navigation';
 import { siteConfig } from '../../config/site';
 import { defaultScheme, schemes, seedColor, seedLimits, seedPresets } from '../../config/theme';
@@ -56,7 +50,6 @@ const labels = {
   glass: t('dock.glass'),
   grain: t('dock.grain'),
   home: t('dock.home'),
-  language: t('nav.language'),
   menu: t('nav.menu'),
   scheme: t('dock.scheme'),
   seedChroma: t('dock.seedChroma'),
@@ -142,24 +135,6 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
       </nav>
     </div>
 
-    {
-      locales.length > 1 && (
-        <div class="dock-panel-section">
-          <span class="dock-panel-title">{labels.language}</span>
-          <div class="dock-link-grid">
-            {locales.map((item) => (
-              <a
-                href={switchLocalePath(item, currentPath)}
-                class="dock-link"
-                aria-current={item === locale ? 'page' : undefined}
-              >
-                <span class="truncate">{localeMeta[item].label}</span>
-              </a>
-            ))}
-          </div>
-        </div>
-      )
-    }
   </div>
 
   <button
@@ -306,8 +281,8 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                   type="button"
                   data-seed-preset={preset.id}
                   aria-pressed="false"
-                  aria-label={preset.name[locale]}
-                  title={preset.name[locale]}
+                  aria-label={preset.name}
+                  title={preset.name}
                   class="h-6 w-6 cursor-pointer rounded-full border border-border transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:ring-2 aria-pressed:ring-accent aria-pressed:ring-offset-2 aria-pressed:ring-offset-canvas"
                   style={`background: ${seedColor(preset)}`}
                 />
@@ -378,7 +353,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                   aria-pressed={scheme.id === defaultScheme ? 'true' : 'false'}
                   class="flex cursor-pointer items-center justify-center rounded-xs px-2 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast aria-pressed:hover:bg-accent aria-pressed:hover:text-accent-contrast"
                 >
-                  {scheme.name[locale]}
+                  {scheme.name}
                 </button>
               ))
             }

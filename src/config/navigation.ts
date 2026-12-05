@@ -4,7 +4,7 @@ import { siteConfig } from './site';
 export type NavigationConfigItem =
   | string
   | {
-      label: string | Record<Locale, string>;
+      label: string;
       href: string;
       icon?: string;
     };
@@ -19,24 +19,24 @@ export type NavigationItem = {
 // System routes addressable by id from siteConfig.nav.
 const routeRegistry = {
   posts: {
-    label: { en: 'Posts', 'zh-cn': '文章' },
+    label: '文章',
     href: '/posts/',
     icon: 'lucide:file-text'
   },
   projects: {
-    label: { en: 'Projects', 'zh-cn': '项目' },
+    label: '项目',
     href: '/projects/',
     icon: 'lucide:layers'
   },
   archives: {
-    label: { en: 'Archives', 'zh-cn': '归档' },
+    label: '归档',
     href: '/archives/',
     icon: 'lucide:archive'
   }
 } satisfies Record<
   string,
   {
-    label: Record<Locale, string>;
+    label: string;
     href: string;
     icon: string;
   }
@@ -58,8 +58,8 @@ function resolveHref(locale: Locale, href: string) {
   return getLocalePath(locale, href);
 }
 
-function resolveLabel(locale: Locale, label: string | Record<Locale, string>) {
-  return typeof label === 'string' ? label : label[locale];
+function resolveLabel(_locale: Locale, label: string) {
+  return label;
 }
 
 export function getNavigation(

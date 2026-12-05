@@ -1,13 +1,17 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import PageHeader from '../components/content/PageHeader.astro';
-import Comments from '../components/AnheyuComments.astro';
+import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
 
-const path = Astro.params.path || 'about';
+const raw = Astro.params.path || 'about';
+// 去掉尾斜杠，规范化为后端单页路径
+const path = raw.replace(/\/+$/, '') || 'about';
 
-// 后端菜单里的路径与前端路由对齐，避免点进去落到占位页
+// 后端内置页在菜单里的历史路径 -> 本站真实路由（这些不是后台单页，不能走 /public/pages）
+// 只保留「菜单路径与本站文件名不同」的别名；about/music 等已有同名 .astro，Astro 会直接匹配，
+// 在这里重写到自己会造成循环。
 const routeAliases: Record<string, string> = {
   categories: '/archives/',
   tags: '/archives/',
@@ -18,11 +22,18 @@ if (routeAliases[path]) {
   return Astro.rewrite(routeAliases[path]);
 }
 
+// 其余路径按后端 CustomPageRoute 处理：GET /public/pages/{path}
 const page = await getPage(path);
 const site = await getSiteSettings();
 const locale = defaultLocale;
 const breadcrumbs = [{ label: page?.title || path, href: `/${path}/`, icon: 'lucide:file' }];
 const backend = apiOrigin();
+
+// 与后端 CustomPageContent 一致：custom_js 用 new Function 执行；
+// 用 application/json 承载并转义 < ，避免脚本里出现 </script> 时破坏页面。
+const customJsJson = page?.custom_js
+  ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
+  : '';
 ---
 
 <BaseLayout
@@ -46,12 +57,12 @@ const backend = apiOrigin();
           )
         }
         {page.custom_css && <style is:inline set:html={page.custom_css} />}
-        {page.custom_js && <script is:inline set:html={page.custom_js} />}
+        {customJsJson && <script type="application/json" id="custom-page-js" is:inline set:html={customJsJson} />}
       </>
     ) : (
       <section class="py-16 text-center">
         <h1 class="text-step-3 font-bold">/{path}/</h1>
-        <p class="mt-4 text-fg-muted">这个页面由 anheyu 后端或插件提供，当前前端没有对应内容。</p>
+        <p class="mt-4 text-fg-muted">这个页面由 anheyu 后端或插件提供，当前后端未返回页面内容。</p>
         {
           backend && (
             <p class="mt-6 text-sm text-fg-muted">
@@ -63,10 +74,29 @@ const backend = apiOrigin();
             </p>
           )
         }
-        <a class="mt-8 inline-block rounded-base bg-primary px-5 py-2.5 text-sm text-white" href="/">
-          返回首页
-        </a>
+        <a class="mt-8 inline-block rounded-base bg-primary px-5 py-2.5 text-sm text-white" href="/">返回首页</a>
       </section>
     )
   }
 </BaseLayout>
+
+{customJsJson && (
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('custom-page-js');
+      if (!el) return;
+      var run = function () {
+        try {
+          new Function(JSON.parse(el.textContent || '""'))();
+        } catch (e) {
+          console.error('[CustomPage] custom_js execution error:', e);
+        }
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', run);
+      } else {
+        run();
+      }
+    })();
+  </script>
+)}

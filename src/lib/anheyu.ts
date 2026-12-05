@@ -161,11 +161,25 @@ function asBool(v: unknown, fallback = false): boolean {
   return fallback;
 }
 
+let cachedRawConfig: any | null = null;
+
+/** 后端原始站点配置（供内置页读取 about.page / equipment.list 等结构化配置） */
+export async function getSiteConfigRaw(): Promise<any> {
+  if (cachedRawConfig) return cachedRawConfig;
+  try {
+    cachedRawConfig = await api<any>("/public/site-config");
+  } catch {
+    cachedRawConfig = {};
+  }
+  return cachedRawConfig;
+}
+
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (cachedSite) return cachedSite;
   let cfg: any = {};
   try {
     cfg = await api<any>("/public/site-config");
+    cachedRawConfig = cfg;
   } catch {
     // 后端不可用时用兜底
   }
@@ -255,6 +269,11 @@ export async function getPage(path: string): Promise<AnheyuPage | null> {
 }
 
 // ---------- 友链 ----------
+// 后端 FriendLinkPageClient / LinkListSection 的渲染规则：
+// 1) 先取「有已通过友链」的分类列表（/public/link-categories）
+// 2) 每个分类单独取友链，pageSize=200（官方前端固定值），按 category_id 过滤
+// 3) style=card 用卡片网格，style=list 用列表；总数取接口返回的 total
+// 只请求一次 /public/links 且不带 pageSize 会走后端默认分页，导致展示不全。
 export interface Link {
   id?: string;
   name: string;
@@ -262,29 +281,96 @@ export interface Link {
   logo?: string;
   description?: string;
   category?: string;
-}
-export async function getLinks(): Promise<Link[]> {
-  try {
-    const d = await api<any>("/public/links");
-    // 后端返回 { list, total, page, pageSize }，不是裸数组
-    const list: any[] = Array.isArray(d) ? d : d?.list || [];
-    return list.map((l) => ({
-      id: l.id,
-      name: l.name || l.title || "",
-      url: l.url || l.link || "",
-      logo: absUrl(l.logo || l.avatar || l.image),
-      description: l.description || l.desc || "",
-      category: l.category?.name || l.category_name,
-    }));
-  } catch {
-    return [];
-  }
+  tag?: { name: string; color: string };
 }
 
-export async function getLinkCategories(): Promise<{ id: string; name: string }[]> {
+export interface LinkCategory {
+  id: string;
+  name: string;
+  style: "card" | "list";
+  description?: string;
+}
+
+export interface LinkGroup {
+  category: LinkCategory;
+  links: Link[];
+  total: number;
+}
+
+function mapLink(l: any): Link {
+  return {
+    id: l.id != null ? String(l.id) : undefined,
+    name: l.name || l.title || "",
+    url: l.url || l.link || "",
+    logo: absUrl(l.logo || l.avatar || l.image),
+    description: l.description || l.desc || "",
+    category: l.category?.name || l.category_name,
+    tag: l.tag ? { name: l.tag.name || "", color: l.tag.color || "" } : undefined,
+  };
+}
+
+/** 按分类完整拉取友链（与后端官方 pageSize=200 的行为一致） */
+export async function getLinkGroups(): Promise<LinkGroup[]> {
+  let categories: LinkCategory[] = [];
   try {
     const list = await api<any[]>("/public/link-categories");
-    return (list || []).map((c) => ({ id: String(c.id), name: c.name || c.title || "" }));
+    categories = (list || []).map((c) => ({
+      id: String(c.id),
+      name: c.name || c.title || "",
+      style: c.style === "list" ? "list" : "card",
+      description: c.description || "",
+    }));
+  } catch {
+    categories = [];
+  }
+
+  // 无分类时，退化为一次性拉全量（仍然带 pageSize=200，避免默认分页截断）
+  if (categories.length === 0) {
+    try {
+      const d = await api<any>("/public/links?page=1&pageSize=200");
+      const list: any[] = Array.isArray(d) ? d : d?.list || [];
+      return [{
+        category: { id: "", name: "", style: "card" },
+        links: list.map(mapLink),
+        total: d?.total || list.length,
+      }];
+    } catch {
+      return [];
+    }
+  }
+
+  const groups = await Promise.all(
+    categories.map(async (category) => {
+      try {
+        const d = await api<any>(
+          `/public/links?page=1&pageSize=200&category_id=${encodeURIComponent(category.id)}`
+        );
+        const list: any[] = Array.isArray(d) ? d : d?.list || [];
+        return { category, links: list.map(mapLink), total: Number(d?.total || list.length) };
+      } catch {
+        return { category, links: [] as Link[], total: 0 };
+      }
+    })
+  );
+  // 与后端一致：即使某分类暂无友链也保留分组标题
+  return groups;
+}
+
+/** 兼容旧调用：返回全部友链（按分类聚合，带 pageSize=200） */
+export async function getLinks(): Promise<Link[]> {
+  const groups = await getLinkGroups();
+  return groups.flatMap((g) => g.links);
+}
+
+export async function getLinkCategories(): Promise<LinkCategory[]> {
+  try {
+    const list = await api<any[]>("/public/link-categories");
+    return (list || []).map((c) => ({
+      id: String(c.id),
+      name: c.name || c.title || "",
+      style: c.style === "list" ? "list" : "card",
+      description: c.description || "",
+    }));
   } catch {
     return [];
   }
@@ -364,6 +450,77 @@ export async function getComments(targetPath: string): Promise<Comment[]> {
     }));
   } catch {
     return [];
+  }
+}
+
+// ---------- 后端内置页面数据 ----------
+
+/** 音乐馆播放列表：GET /public/music/playlist -> { songs, total } */
+export interface Song {
+  id?: string;
+  neteaseId?: string;
+  name: string;
+  artist: string;
+  url: string;
+  pic: string;
+  lrc: string;
+}
+export async function getPlaylist(): Promise<{ songs: Song[]; total: number }> {
+  try {
+    const d = await api<any>("/public/music/playlist");
+    return { songs: d?.songs || [], total: Number(d?.total || 0) };
+  } catch {
+    return { songs: [], total: 0 };
+  }
+}
+
+/** 文章统计：GET /public/articles/statistics */
+export interface ArticleStatistics {
+  total_posts: number;
+  total_words: number;
+  avg_words: number;
+  total_views: number;
+  category_stats: { name: string; count: number }[];
+  tag_stats: { name: string; count: number }[];
+  top_viewed_posts: { id: string; title: string; views: number; cover_url: string }[];
+  publish_trend: { month: string; count: number }[];
+}
+export async function getArticleStatistics(): Promise<ArticleStatistics | null> {
+  try {
+    return await api<ArticleStatistics>("/public/articles/statistics");
+  } catch {
+    return null;
+  }
+}
+
+/** 全站最新评论：GET /public/comments/latest */
+export async function getLatestComments(page = 1, pageSize = 20): Promise<Comment[]> {
+  try {
+    const d = await api<any>(`/public/comments/latest?page=${page}&pageSize=${pageSize}`);
+    const list = Array.isArray(d) ? d : d?.list || d?.comments || [];
+    return list.map((c: any) => ({
+      id: String(c.id),
+      nickname: c.nickname || c.author || "匿名",
+      content: c.content || "",
+      created_at: c.created_at || "",
+      avatar: absUrl(c.avatar),
+      is_admin: Boolean(c.is_admin || c.is_author),
+      reply_to: c.reply_to,
+      children: c.children || [],
+      like_count: c.like_count || 0,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/** 随机文章：GET /public/articles/random -> { id, is_doc } */
+export async function getRandomArticle(): Promise<{ id: string; is_doc: boolean } | null> {
+  try {
+    const d = await api<any>("/public/articles/random");
+    return { id: String(d?.id ?? d?.article?.id ?? ""), is_doc: Boolean(d?.is_doc) };
+  } catch {
+    return null;
   }
 }
 

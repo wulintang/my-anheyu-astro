@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { getPlaylist, getSiteSettings } from '../lib/anheyu';
+
+// 对齐后端 (music)/music 音乐馆：播放列表来自 GET /public/music/playlist
+const site = await getSiteSettings();
+const { songs, total } = await getPlaylist();
+---
+
+<BaseLayout title={`音乐馆 · ${site.title}`} description="音乐馆" toc={false}>
+  <h1 class="mb-2 text-3xl font-bold md:text-4xl">音乐馆</h1>
+  <p class="mb-8 text-sm text-fg-muted">共 {total} 首</p>
+
+  {songs.length === 0 ? (
+    <p class="text-fg-muted">后端暂无播放列表，请先在管理后台配置音乐。</p>
+  ) : (
+    <div class="overflow-hidden rounded-xl border border-border bg-canvas">
+      {songs.map((song, i) => (
+        <div class="flex items-center gap-4 border-b border-border px-4 py-3 last:border-0" data-song
+          data-src={song.url || ''} data-pic={song.pic || ''} data-name={song.name} data-artist={song.artist}>
+          <span class="w-6 shrink-0 text-center text-sm text-fg-muted">{i + 1}</span>
+          {song.pic ? (
+            <img src={song.pic} alt="" loading="lazy" class="h-11 w-11 shrink-0 rounded-md object-cover" />
+          ) : (
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted">♪</span>
+          )}
+          <span class="min-w-0 flex-1">
+            <span class="block truncate font-medium">{song.name}</span>
+            <span class="block truncate text-xs text-fg-muted">{song.artist}</span>
+          </span>
+          <button type="button" data-play class="rounded-full border border-border px-3 py-1 text-sm transition-colors hover:bg-hover">播放</button>
+        </div>
+      ))}
+    </div>
+  )}
+
+  <audio id="music-player" class="mt-6 w-full" controls></audio>
+</BaseLayout>
+
+<script>
+  const player = document.getElementById('music-player') as HTMLAudioElement | null;
+  document.querySelectorAll<HTMLElement>('[data-song] [data-play]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest<HTMLElement>('[data-song]');
+      if (!row || !player) return;
+      player.src = row.dataset.src || '';
+      player.play().catch(() => {});
+    });
+  });
+</script>

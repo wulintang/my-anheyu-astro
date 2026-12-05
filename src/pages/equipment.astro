@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
+
+// 对齐后端 equipment 页：分类来自 site-config.equipment.list（可能是 JSON 字符串）
+const site = await getSiteSettings();
+const cfg = await getSiteConfigRaw();
+const rawList = cfg?.equipment?.list;
+let categories: { title: string; description: string; items: any[] }[] = [];
+try {
+  const data = typeof rawList === 'string' ? JSON.parse(rawList) : rawList;
+  if (Array.isArray(data)) {
+    categories = data
+      .map((c: any) => ({
+        title: String(c.title ?? c.name ?? ''),
+        description: String(c.description ?? ''),
+        items: Array.isArray(c.equipment_list) ? c.equipment_list : Array.isArray(c.items) ? c.items : [],
+      }))
+      .filter((c: any) => c.title || c.items.length > 0);
+  }
+} catch {
+  categories = [];
+}
+---
+
+<BaseLayout title={`我的装备 · ${site.title}`} description="我的装备" toc={false}>
+  <h1 class="mb-8 text-3xl font-bold md:text-4xl">我的装备</h1>
+
+  {cfg?.equipment?.banner?.title && (
+    <div class="mb-8 rounded-xl border border-border p-6">
+      <h2 class="text-2xl font-semibold">{cfg.equipment.banner.title}</h2>
+      {cfg.equipment.banner.description && <p class="mt-2 text-fg-muted">{cfg.equipment.banner.description}</p>}
+    </div>
+  )}
+
+  {categories.length === 0 ? (
+    <p class="text-fg-muted">后端暂未配置装备清单。</p>
+  ) : (
+    <div class="space-y-10">
+      {categories.map((cat) => (
+        <section>
+          {cat.title && <h2 class="mb-1 text-xl font-semibold">{cat.title}</h2>}
+          {cat.description && <p class="mb-4 text-sm text-fg-muted">{cat.description}</p>}
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {cat.items.map((item: any) => (
+              <div class="flex gap-3 rounded-xl border border-border bg-canvas p-4">
+                {item.image ? <img src={item.image} alt={item.name || ''} loading="lazy" class="h-16 w-16 shrink-0 rounded-lg object-cover" /> : null}
+                <div class="min-w-0">
+                  {item.link ? <a href={item.link} target="_blank" rel="noopener noreferrer" class="font-medium hover:underline">{item.name}</a> : <p class="font-medium">{item.name}</p>}
+                  {item.specification && <p class="text-xs text-fg-muted">{item.specification}</p>}
+                  {item.description && <p class="mt-1 text-xs text-fg-muted">{item.description}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )}
+</BaseLayout>

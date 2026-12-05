@@ -1,0 +1,10 @@
+---
+import { getRandomArticle } from '../lib/anheyu';
+
+// 对齐后端 random-post：GET /public/articles/random 后跳转到文章/文档
+const target = await getRandomArticle();
+const dest = target?.id
+  ? `${target.is_doc ? '/doc' : '/posts'}/${encodeURIComponent(target.id)}/`
+  : '/posts/';
+return Astro.redirect(dest);
+---

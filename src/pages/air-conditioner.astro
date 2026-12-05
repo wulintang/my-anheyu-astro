@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { getSiteSettings } from '../lib/anheyu';
+
+// 对齐后端 air-conditioner 页：加载官方第三方空调脚本
+const site = await getSiteSettings();
+const SCRIPT_URL = 'https://npm.elemecdn.com/anzhiyu-air-conditioner@1.0.1/index.3f125bc6.js';
+const SCRIPT_ID = 'air-conditioner-script-tag';
+---
+
+<BaseLayout title={`小空调 · ${site.title}`} description="夏日消暑神器" toc={false}>
+  <h1 class="mb-6 text-3xl font-bold md:text-4xl">小空调</h1>
+  <div id="air-conditioner-root" class="min-h-[60vh] rounded-xl border border-border bg-canvas p-6">
+    <p class="text-fg-muted">空调组件加载中…</p>
+  </div>
+</BaseLayout>
+
+<script is:inline define:vars={{ SCRIPT_URL, SCRIPT_ID }}>
+  (function () {
+    if (document.getElementById(SCRIPT_ID)) return;
+    const tag = document.createElement('script');
+    tag.id = SCRIPT_ID;
+    tag.src = SCRIPT_URL;
+    tag.defer = true;
+    document.body.appendChild(tag);
+  })();
+</script>

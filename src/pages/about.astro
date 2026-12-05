@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { articleImage, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
+
+// 对齐后端 about 页：数据来自 site-config.about.page
+const site = await getSiteSettings();
+const cfg = await getSiteConfigRaw();
+const about = cfg?.about?.page || {};
+const enable = about?.enable || {};
+const isOn = (v: unknown) => v !== false;
+
+// self_info 可能是对象或 JSON 字符串
+let selfInfo: any = about.self_info;
+if (typeof selfInfo === 'string') { try { selfInfo = JSON.parse(selfInfo); } catch { selfInfo = {}; } }
+selfInfo = selfInfo || {};
+let maxim: any = about.maxim;
+if (typeof maxim === 'string') { try { maxim = JSON.parse(maxim); } catch { maxim = {}; } }
+maxim = maxim || {};
+---
+
+<BaseLayout title={`关于 · ${site.title}`} description={about.description || '关于本站'} toc={false}>
+  <h1 class="mb-8 text-3xl font-bold md:text-4xl">关于</h1>
+
+  <div class="space-y-8">
+    {isOn(enable.author_box) && about.avatar_img && (
+      <section class="flex flex-col items-center gap-4 rounded-xl border border-border bg-canvas p-8 text-center">
+        <img src={articleImage(about.avatar_img)} alt={about.name || ''} class="h-24 w-24 rounded-full object-cover" />
+        {about.name && <h2 class="text-2xl font-semibold">{about.name}</h2>}
+        {about.description && <p class="max-w-xl text-fg-muted">{about.description}</p>}
+      </section>
+    )}
+
+    {isOn(enable.page_content) && about.name && !about.avatar_img && (
+      <section class="rounded-xl border border-border bg-canvas p-8">
+        <h2 class="text-2xl font-semibold">{about.name}</h2>
+        {about.description && <p class="mt-3 text-fg-muted">{about.description}</p>}
+      </section>
+    )}
+
+    {isOn(enable.maxim) && (maxim.text || maxim.content || maxim.author) && (
+      <blockquote class="rounded-xl border-l-4 border-primary bg-canvas p-6 text-lg italic">
+        {maxim.text || maxim.content}
+        {maxim.author && <span class="mt-2 block text-sm not-italic text-fg-muted">— {maxim.author}</span>}
+      </blockquote>
+    )}
+
+    {isOn(enable.map_and_info) && (selfInfo.description || selfInfo.address) && (
+      <section class="rounded-xl border border-border bg-canvas p-6">
+        <h2 class="mb-3 text-xl font-semibold">个人信息</h2>
+        {selfInfo.description && <p class="text-fg-muted">{selfInfo.description}</p>}
+        {selfInfo.address && <p class="mt-2 text-fg-muted">所在地：{selfInfo.address}</p>}
+      </section>
+    )}
+  </div>
+</BaseLayout>
