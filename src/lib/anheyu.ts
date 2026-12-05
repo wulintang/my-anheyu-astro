@@ -212,9 +212,16 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     const items = Array.isArray(raw) ? raw : typeof raw === "string" ? JSON.parse(raw) : [];
     if (Array.isArray(items)) {
       for (const item of items) {
+        // 只保留已安装图标集的前缀；其它（fa6-solid:/ri:/mdi: 等）一律丢弃，
+        // 否则 astro-icon 找不到图标集会抛错，导致整个 BaseLayout 渲染失败、全站空白。
+        const safeIcon = (icon?: string): string | undefined => {
+          if (!icon || !icon.includes(":")) return undefined;
+          const prefix = icon.slice(0, icon.indexOf(":"));
+          return prefix === "lucide" || prefix === "simple-icons" ? icon : undefined;
+        };
         const pushMenu = (title: string | undefined, path: string | undefined, external: boolean, icon?: string) => {
           if (!title || !path || menu.some((m) => m.href === path)) return;
-          menu.push({ title, href: external ? path : path.replace(/\/+$/, "") || "/", icon, external });
+          menu.push({ title, href: external ? path : path.replace(/\/+$/, "") || "/", icon: safeIcon(icon), external });
         };
         pushMenu(item.title, item.path, Boolean(item.isExternal), item.icon);
         for (const sub of item.items || []) {

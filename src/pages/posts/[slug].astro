@@ -78,7 +78,7 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
     site.commentEnabled && (
       <section id="comments" class="mt-12 scroll-mt-24">
         <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
-        <AnheyuComments
+        <Comments
           targetPath={`/posts/${entry.id}/`}
           loginRequired={site.commentLoginRequired}
         />

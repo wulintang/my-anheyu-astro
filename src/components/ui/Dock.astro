@@ -127,7 +127,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
               rel={item.external ? 'noopener noreferrer' : undefined}
               aria-current={isActive(item.href) ? 'page' : undefined}
             >
-              {item.icon?.includes(':') && <Icon name={item.icon} class="h-4 w-4 shrink-0" />}
+              {item.icon && /^(lucide|simple-icons):/.test(item.icon) && <Icon name={item.icon} class="h-4 w-4 shrink-0" />}
               <span class="truncate">{item.label}</span>
             </a>
           ))

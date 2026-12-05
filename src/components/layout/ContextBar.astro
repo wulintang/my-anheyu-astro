@@ -62,7 +62,7 @@ const badge =
                     title={item.label}
                     aria-label={index === 0 ? item.label : undefined}
                   >
-                    {item.icon ? (
+                    {item.icon && /^(lucide|simple-icons):/.test(item.icon) ? (
                       <Icon name={item.icon} class="h-3.5 w-3.5 shrink-0" />
                     ) : null}
                     <span class="crumb-label">{item.label}</span>
