@@ -27,7 +27,7 @@ export default defineConfig({
   ...(site ? { site } : {}),
   ...(base ? { base } : {}),
   i18n: {
-    locales: ['en', 'zh-cn'],
+    locales: ['zh-cn'],
     defaultLocale: 'zh-cn',
     routing: {
       prefixDefaultLocale: false,

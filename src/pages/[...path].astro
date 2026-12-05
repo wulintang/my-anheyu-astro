@@ -3,34 +3,70 @@ import BaseLayout from '../components/layout/BaseLayout.astro';
 import PageHeader from '../components/content/PageHeader.astro';
 import Comments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
-import { getPage, getSiteSettings } from '../lib/anheyu';
+import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
 
 const path = Astro.params.path || 'about';
-const page = await getPage(path);
-if (!page) return Astro.redirect('/404');
 
+// 后端菜单里的路径与前端路由对齐，避免点进去落到占位页
+const routeAliases: Record<string, string> = {
+  categories: '/archives/',
+  tags: '/archives/',
+  link: '/links/',
+  album: '/albums/'
+};
+if (routeAliases[path]) {
+  return Astro.rewrite(routeAliases[path]);
+}
+
+const page = await getPage(path);
 const site = await getSiteSettings();
 const locale = defaultLocale;
-const breadcrumbs = [{ label: page.title, href: `/${path}/`, icon: 'lucide:file' }];
+const breadcrumbs = [{ label: page?.title || path, href: `/${path}/`, icon: 'lucide:file' }];
+const backend = apiOrigin();
 ---
 
 <BaseLayout
-  title={page.title}
-  description={page.description || site.description}
+  title={page?.title || path}
+  description={page?.description || site.description}
   locale={locale}
   toc={false}
   breadcrumbs={breadcrumbs}
 >
-  <PageHeader title={page.title} description={page.description} locale={locale} />
-  <article class="prose mb-12" set:html={page.content || page.markdown_content || ''} />
   {
-    page.show_comment && site.commentEnabled && (
-      <section id="comments" class="mt-12 scroll-mt-24">
-        <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
-        <AnheyuComments targetPath={`/${path}/`} loginRequired={site.commentLoginRequired} />
+    page ? (
+      <>
+        <PageHeader title={page.title} description={page.description} locale={locale} />
+        <article class="prose mb-12" set:html={page.content || page.markdown_content || ''} />
+        {
+          page.show_comment && site.commentEnabled && (
+            <section id="comments" class="mt-12 scroll-mt-24">
+              <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
+              <AnheyuComments targetPath={`/${path}/`} loginRequired={site.commentLoginRequired} />
+            </section>
+          )
+        }
+        {page.custom_css && <style is:inline set:html={page.custom_css} />}
+        {page.custom_js && <script is:inline set:html={page.custom_js} />}
+      </>
+    ) : (
+      <section class="py-16 text-center">
+        <h1 class="text-step-3 font-bold">/{path}/</h1>
+        <p class="mt-4 text-fg-muted">这个页面由 anheyu 后端或插件提供，当前前端没有对应内容。</p>
+        {
+          backend && (
+            <p class="mt-6 text-sm text-fg-muted">
+              可在
+              <a class="mx-1 underline" href={`${backend}/${path}`} target="_blank" rel="noopener noreferrer">
+                后端站点打开
+              </a>
+              查看。
+            </p>
+          )
+        }
+        <a class="mt-8 inline-block rounded-base bg-primary px-5 py-2.5 text-sm text-white" href="/">
+          返回首页
+        </a>
       </section>
     )
   }
-  {page.custom_css && <style is:inline set:html={page.custom_css} />}
-  {page.custom_js && <script is:inline set:html={page.custom_js} />}
 </BaseLayout>

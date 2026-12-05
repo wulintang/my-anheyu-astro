@@ -19,9 +19,13 @@ import { getSiteSettings } from '../../lib/anheyu';
 const locale = defaultLocale;
 const slug = Astro.params.slug || '';
 const entry = await getEntryBySlug(slug);
-if (!entry) return Astro.redirect('/404');
-
 const site = await getSiteSettings();
+
+// 文章不存在时渲染站内提示，不做 302 跳转（避免看起来像整站 404）
+if (!entry) {
+  return Astro.rewrite('/404');
+}
+
 const posts = await getLocalizedEntries('posts', locale);
 const listPosts = excludeSubposts(posts);
 const t = useTranslations(locale);
