@@ -25,11 +25,11 @@
 EdgeOne 控制台：
 
 - Node 版本：22.x 或更高
-- 环境变量（按需）：
-  - `PUBLIC_ANHEYU_API_BASE`：后端 API 地址，默认 `https://blog.dao.js.cn/api`
-  - `PUBLIC_ANHEYU_ORIGIN`：后端源站地址（评论/登录提交反代用）
+- 环境变量（**必须配置**，代码中不含任何硬编码域名）：
+  - `PUBLIC_ANHEYU_ORIGIN`：anheyu 后端源站地址，例如 `https://api.example.com` 或 `http://服务器IP:端口`。SSR 数据读取与浏览器 `/api/*` 反代都依赖它。
+  - `ASTRO_SITE`：本站对外域名，例如 `https://blog.example.com`，用于 canonical/sitemap。
 
-不填环境变量时，SSR 数据读取与浏览器反代都会指向默认地址。反代必须在控制台配置正确的后端源站，否则评论/登录无法提交。
+`PUBLIC_ANHEYU_ORIGIN` 不能填本站域名——本站 `/api/*` 是反代端点，填自己会造成请求循环（502）。未配置时页面数据为空并明确报错，不会回退到任何猜测的地址。
 
 ## 说明
 

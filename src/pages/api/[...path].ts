@@ -16,7 +16,16 @@ export const ALL: APIRoute = async ({ request, params }) => {
   const origin = backendOrigin();
   if (!origin) {
     return new Response(
-      JSON.stringify({ code: 500, message: '未配置后端地址：请在部署环境设置 PUBLIC_ANHEYU_API_BASE' }),
+      JSON.stringify({ code: 500, message: '未配置后端地址：请在部署环境设置 PUBLIC_ANHEYU_ORIGIN 为 anheyu 后端源站地址' }),
+      { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } }
+    );
+  }
+
+  // 自检测：后端地址不能指向本站自己，否则 /api 反代会无限自我调用（fetch failed / 502）
+  const selfOrigin = new URL(request.url).origin;
+  if (origin === selfOrigin || origin.replace(/^https?:\/\//, '') === selfOrigin.replace(/^https?:\/\//, '')) {
+    return new Response(
+      JSON.stringify({ code: 500, message: '后端地址配置错误：PUBLIC_ANHEYU_ORIGIN 指向了本站自己。请填写 anheyu 后端的真实源站地址（不是当前博客域名）' }),
       { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } }
     );
   }

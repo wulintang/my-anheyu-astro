@@ -1,10 +1,18 @@
 // anheyu 公开 API 数据层。服务端 SSR fetch，浏览器不直接接触后端域名，无 CORS。
 
-const API_BASE = import.meta.env.PUBLIC_ANHEYU_API_BASE || "https://blog.dao.js.cn/api";
+// 后端源站地址必须由部署环境变量提供。绝不能默认指向本站域名：
+// 本站 /api/* 是反代端点，SSR 再 fetch 自己会形成循环（502 fetch failed）。
+const BACKEND_ORIGIN = String(
+  import.meta.env.PUBLIC_ANHEYU_ORIGIN || import.meta.env.PUBLIC_ANHEYU_API_BASE || ""
+).replace(/\/api\/?$/, "").replace(/\/$/, "");
+const API_BASE = BACKEND_ORIGIN ? `${BACKEND_ORIGIN}/api` : "";
 
 type Envelope<T> = { code: number; message: string; data: T };
 
 async function api<T>(path: string): Promise<T> {
+  if (!API_BASE) {
+    throw new Error("未配置后端地址：请在部署环境设置 PUBLIC_ANHEYU_ORIGIN");
+  }
   const res = await fetch(API_BASE + path, {
     headers: { Accept: "application/json" },
   });
@@ -17,7 +25,9 @@ async function api<T>(path: string): Promise<T> {
 function absUrl(url: string | undefined): string | undefined {
   if (!url) return undefined;
   if (/^https?:\/\//.test(url)) return url;
-  if (url.startsWith("/")) return new URL(url, API_BASE.replace(/\/api\/?$/, "")).toString();
+  if (url.startsWith("/")) {
+    return BACKEND_ORIGIN ? new URL(url, BACKEND_ORIGIN).toString() : url;
+  }
   return url;
 }
 
@@ -119,7 +129,9 @@ export async function getPost(slug: string): Promise<PostEntry | null> {
     post.next = a.next_article ? toEntry(a.next_article) : null;
     return post;
   } catch {
-    return null;
+    // 详情接口失败时从已缓存列表按 abbrlink / id 兜底，避免整篇 404
+    const posts = await getAllPosts();
+    return posts.find((p) => p.id === slug) || null;
   }
 }
 
@@ -165,7 +177,11 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     seen.add(link);
     socials.push({
       name,
-      href: link.startsWith("/") ? new URL(link, cfg.SITE_URL || "https://blog.dao.js.cn").toString() : link,
+      href: link.startsWith("/")
+        ? cfg.SITE_URL || BACKEND_ORIGIN
+          ? new URL(link, cfg.SITE_URL || BACKEND_ORIGIN).toString()
+          : link
+        : link,
     });
   };
   const authorSocial = cfg.sidebar?.author?.social ?? {};
@@ -249,8 +265,10 @@ export interface Link {
 }
 export async function getLinks(): Promise<Link[]> {
   try {
-    const list = await api<any[]>("/public/links");
-    return (list || []).map((l) => ({
+    const d = await api<any>("/public/links");
+    // 后端返回 { list, total, page, pageSize }，不是裸数组
+    const list: any[] = Array.isArray(d) ? d : d?.list || [];
+    return list.map((l) => ({
       id: l.id,
       name: l.name || l.title || "",
       url: l.url || l.link || "",
