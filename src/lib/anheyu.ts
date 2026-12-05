@@ -204,11 +204,12 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     push((item as any).title, (item as any).link);
   }
 
-  // 后台顶部菜单（header.menu，JSON 字符串）：直链 + 下拉子项全部摊平展示
+  // 后台顶部菜单：后端 unflatten 会把 key "header.menu" 拆成 cfg.header.menu，
+  // 且 JSON 值已被服务端解析为数组；这里优先读嵌套结构，兼容旧的字符串形式。
   const menu: SiteSettings["menu"] = [];
   try {
-    const raw = cfg["header.menu"];
-    const items = typeof raw === "string" ? JSON.parse(raw) : raw;
+    const raw = cfg.header?.menu ?? cfg["header.menu"];
+    const items = Array.isArray(raw) ? raw : typeof raw === "string" ? JSON.parse(raw) : [];
     if (Array.isArray(items)) {
       for (const item of items) {
         const pushMenu = (title: string | undefined, path: string | undefined, external: boolean, icon?: string) => {
@@ -279,6 +280,8 @@ export interface Link {
   name: string;
   url: string;
   logo?: string;
+  /** 网站截图，card 样式用它做卡片主图（后端 SiteCardGroup） */
+  siteshot?: string;
   description?: string;
   category?: string;
   tag?: { name: string; color: string };
@@ -303,6 +306,7 @@ function mapLink(l: any): Link {
     name: l.name || l.title || "",
     url: l.url || l.link || "",
     logo: absUrl(l.logo || l.avatar || l.image),
+    siteshot: absUrl(l.siteshot || l.site_shot || l.screenshot),
     description: l.description || l.desc || "",
     category: l.category?.name || l.category_name,
     tag: l.tag ? { name: l.tag.name || "", color: l.tag.color || "" } : undefined,
@@ -317,7 +321,8 @@ export async function getLinkGroups(): Promise<LinkGroup[]> {
     categories = (list || []).map((c) => ({
       id: String(c.id),
       name: c.name || c.title || "",
-      style: c.style === "list" ? "list" : "card",
+      // 与后端 LinkListSection 一致：只有明确 card 才卡片，其余（list/空/其他）一律列表
+      style: c.style === "card" ? "card" : "list",
       description: c.description || "",
     }));
   } catch {
@@ -368,7 +373,8 @@ export async function getLinkCategories(): Promise<LinkCategory[]> {
     return (list || []).map((c) => ({
       id: String(c.id),
       name: c.name || c.title || "",
-      style: c.style === "list" ? "list" : "card",
+      // 与后端 LinkListSection 一致：只有明确 card 才卡片，其余（list/空/其他）一律列表
+      style: c.style === "card" ? "card" : "list",
       description: c.description || "",
     }));
   } catch {

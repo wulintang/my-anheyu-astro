@@ -47,12 +47,13 @@ const customJsJson = page?.custom_js
     page ? (
       <>
         <PageHeader title={page.title} description={page.description} locale={locale} />
-        <article class="prose mb-12" set:html={page.content || page.markdown_content || ''} />
+        {/* 后端 CustomPageContent 用 [data-post-content] 作为 custom_js 监听的内容区 */}
+        <article class="prose mb-12" data-post-content set:html={page.content || page.markdown_content || ''} />
         {
           page.show_comment && site.commentEnabled && (
             <section id="comments" class="mt-12 scroll-mt-24">
               <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
-              <AnheyuComments targetPath={`/${path}/`} loginRequired={site.commentLoginRequired} />
+              <AnheyuComments targetPath={page.path || `/${path}`} loginRequired={site.commentLoginRequired} />
             </section>
           )
         }
@@ -85,17 +86,40 @@ const customJsJson = page?.custom_js
     (function () {
       var el = document.getElementById('custom-page-js');
       if (!el) return;
-      var run = function () {
+      var exec = function () {
         try {
           new Function(JSON.parse(el.textContent || '""'))();
         } catch (e) {
           console.error('[CustomPage] custom_js execution error:', e);
         }
       };
+
+      var start = function () {
+        exec();
+        // 与后端 CustomPageContent 一致：内容区 DOM 变化后防抖重复执行
+        var target = document.querySelector('[data-post-content]');
+        if (!target || typeof MutationObserver === 'undefined') return;
+        var debounceTimer = null;
+        var reconnectTimer = null;
+        var observer = new MutationObserver(function () {
+          if (debounceTimer) clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(function () {
+            observer.disconnect();
+            exec();
+            reconnectTimer = setTimeout(function () {
+              observer.observe(target, { childList: true, subtree: true });
+            }, 300);
+          }, 50);
+        });
+        setTimeout(function () {
+          observer.observe(target, { childList: true, subtree: true });
+        }, 500);
+      };
+
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', run);
+        document.addEventListener('DOMContentLoaded', start);
       } else {
-        run();
+        start();
       }
     })();
   </script>

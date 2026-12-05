@@ -33,41 +33,57 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
           {group.links.length === 0 ? (
             <p class="text-sm text-gray-400">该分类暂无友链</p>
           ) : group.category.style === 'list' ? (
+            /* 后端 FlinkList：横向列表项（头像 + 名称 + 描述 + tag） */
             <div class="flink-list divide-y divide-gray-100 dark:divide-gray-800">
               {group.links.map((l) => (
                 <div class="flink-list-item flex items-center gap-3 py-3">
                   {l.tag && (
-                    <span class="rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
+                    <span class="link-tag rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
                   )}
-                  <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="flex min-w-0 flex-1 items-center gap-3">
+                  <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="cf-friends-link flex min-w-0 flex-1 items-center gap-3">
                     {l.logo ? (
-                      <img src={l.logo} alt={l.name} loading="lazy" class="h-10 w-10 shrink-0 rounded-full object-cover" />
+                      <img src={l.logo} alt={l.name} loading="lazy" class="flink-avatar h-10 w-10 shrink-0 rounded-full object-cover" />
                     ) : (
                       <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 font-bold text-gray-500 dark:bg-gray-800">{(l.name || '?').slice(0, 1)}</span>
                     )}
-                    <span class="min-w-0">
-                      <span class="block truncate font-medium text-gray-900 dark:text-white">{l.name}</span>
-                      {l.description && <span class="block truncate text-xs text-gray-500" title={l.description}>{l.description}</span>}
+                    <span class="flink-item-info min-w-0">
+                      <span class="flink-item-name block truncate font-medium text-gray-900 dark:text-white">{l.name}</span>
+                      {l.description && <span class="flink-item-desc block truncate text-xs text-gray-500" title={l.description}>{l.description}</span>}
                     </span>
                   </a>
                 </div>
               ))}
             </div>
           ) : (
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            /* 后端 SiteCardGroup：网站截图大卡片（siteshot 主图 + 头像 + 名称 + 描述 + tag） */
+            <div class="site-card-group grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {group.links.map((l) => (
-                <a href={l.url} target="_blank" rel="noopener noreferrer"
-                  class="relative flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                <div class="site-card relative overflow-hidden rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
                   {l.tag && (
-                    <span class="absolute right-2 top-2 rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
+                    <span class="link-tag absolute right-2 top-2 z-10 rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
                   )}
-                  {l.logo ? <img src={l.logo} alt="" class="w-12 h-12 rounded-full object-cover" loading="lazy" />
-                    : <span class="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center text-primary-600 font-bold">{(l.name || '?').slice(0, 1)}</span>}
-                  <span class="min-w-0">
-                    <span class="block font-medium text-gray-900 dark:text-white truncate">{l.name}</span>
-                    {l.description && <span class="block text-xs text-gray-500 truncate" title={l.description}>{l.description}</span>}
-                  </span>
-                </a>
+                  <a class="img block aspect-[16/9] overflow-hidden" target="_blank" title={l.name} href={l.url} rel="external nofollow">
+                    <img
+                      class="flink-avatar h-full w-full object-cover"
+                      src={l.siteshot || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}
+                      alt={l.name}
+                      loading="lazy"
+                    />
+                  </a>
+                  <a class="info flex items-center gap-3 p-3" target="_blank" title={l.name} href={l.url} rel="external nofollow">
+                    <span class="site-card-avatar shrink-0">
+                      {l.logo ? (
+                        <img class="flink-avatar h-10 w-10 rounded-full object-cover" src={l.logo} alt={l.name} loading="lazy" />
+                      ) : (
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 font-bold text-gray-500 dark:bg-gray-700">{(l.name || '?').slice(0, 1)}</span>
+                      )}
+                    </span>
+                    <span class="site-card-text min-w-0">
+                      <span class="title block truncate font-medium text-gray-900 dark:text-white">{l.name}</span>
+                      {l.description && <span class="desc block truncate text-xs text-gray-500" title={l.description}>{l.description}</span>}
+                    </span>
+                  </a>
+                </div>
               ))}
             </div>
           )}
