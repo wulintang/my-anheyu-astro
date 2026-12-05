@@ -1,0 +1,203 @@
+---
+// 人机验证组件：按后端 /public/captcha/config 动态渲染 none / image / turnstile / geetest
+interface Props { id?: string }
+const { id = 'captcha' } = Astro.props;
+---
+
+<div class="captcha-widget" data-captcha id={id}>
+  <div class="captcha-none text-xs text-gray-500" data-captcha-none hidden>无需验证</div>
+
+  <div class="captcha-image flex gap-2 items-center" data-captcha-image hidden>
+    <img data-captcha-img src="" alt="验证码" class="h-11 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer" title="点击刷新" />
+    <input type="text" data-captcha-answer maxlength="8" placeholder="输入验证码"
+      class="flex-1 px-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm" />
+    <button type="button" data-captcha-refresh class="px-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-sm">刷新</button>
+  </div>
+
+  <div class="captcha-turnstile" data-captcha-turnstile hidden>
+    <div data-turnstile-box></div>
+  </div>
+
+  <div class="captcha-geetest" data-captcha-geetest hidden>
+    <div data-geetest-box></div>
+    <p class="text-xs text-amber-600 mt-1">当前站点启用极验，请在此完成验证</p>
+  </div>
+</div>
+
+<script>
+  const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  const GEETEST_URL = 'https://static.geetest.com/v4/gt4.js';
+
+  type CaptchaParams = Record<string, string>;
+
+  function loadScript(src: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[data-captcha-lib="${src}"]`)) {
+        // 已加载过，等一小会儿让全局对象就绪
+        setTimeout(() => resolve(), 100);
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.dataset.captchaLib = src;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('验证脚本加载失败'));
+      document.head.appendChild(s);
+    });
+  }
+
+  function bootWidget(root: HTMLElement) {
+    if ((root as any)._captchaBooted) return;
+    (root as any)._captchaBooted = true;
+
+    const noneEl = root.querySelector<HTMLElement>('[data-captcha-none]')!;
+    const imageEl = root.querySelector<HTMLElement>('[data-captcha-image]')!;
+    const turnstileEl = root.querySelector<HTMLElement>('[data-captcha-turnstile]')!;
+    const geetestEl = root.querySelector<HTMLElement>('[data-captcha-geetest]')!;
+    const img = root.querySelector<HTMLImageElement>('[data-captcha-img]')!;
+    const answer = root.querySelector<HTMLInputElement>('[data-captcha-answer]')!;
+    const refreshBtn = root.querySelector<HTMLButtonElement>('[data-captcha-refresh]')!;
+    const tsBox = root.querySelector<HTMLElement>('[data-turnstile-box]')!;
+    const gtBox = root.querySelector<HTMLElement>('[data-geetest-box]')!;
+
+    let config: any = { provider: 'none' };
+    let imageId = '';
+    let turnstileToken = '';
+    let gtInstance: any = null;
+
+    function hideAll() {
+      [noneEl, imageEl, turnstileEl, geetestEl].forEach((e) => (e.hidden = true));
+    }
+
+    async function fetchImage() {
+      try {
+        const r = await fetch('/api/public/captcha/image');
+        const j = await r.json();
+        if (j.code === 200 && j.data) {
+          imageId = j.data.captcha_id || '';
+          img.src = j.data.image_base64 || '';
+        }
+      } catch {}
+    }
+
+    refreshBtn.addEventListener('click', fetchImage);
+    img.addEventListener('click', fetchImage);
+
+    async function renderGeetest() {
+      try {
+        await loadScript(GEETEST_URL);
+        const w = window as any;
+        if (!w.initGeetest4 || !config.geetest_captcha_id) return;
+        w.initGeetest4(
+          { captchaId: config.geetest_captcha_id, product: 'float', language: 'zh-cn' },
+          (instance: any) => {
+            gtInstance = instance;
+            instance.appendTo(gtBox);
+          }
+        );
+      } catch {}
+    }
+
+    async function renderTurnstile() {
+      try {
+        await loadScript(TURNSTILE_URL);
+        const w = window as any;
+        if (!w.turnstile || !config.turnstile_site_key) return;
+        w.turnstile.render(tsBox, {
+          sitekey: config.turnstile_site_key,
+          callback: (token: string) => { turnstileToken = token; },
+          'expired-callback': () => { turnstileToken = ''; },
+        });
+      } catch {}
+    }
+
+    (async () => {
+      try {
+        const r = await fetch('/api/public/captcha/config');
+        const j = await r.json();
+        if (j.code === 200 && j.data) config = j.data;
+      } catch {}
+
+      hideAll();
+      switch (config.provider) {
+        case 'none':
+          noneEl.hidden = false;
+          break;
+        case 'image':
+          imageEl.hidden = false;
+          await fetchImage();
+          break;
+        case 'turnstile':
+          turnstileEl.hidden = false;
+          await renderTurnstile();
+          break;
+        case 'geetest':
+          geetestEl.hidden = false;
+          await renderGeetest();
+          break;
+      }
+      // 通知页面验证组件已就绪
+      root.dispatchEvent(new CustomEvent('captcha:ready', { bubbles: true }));
+    })();
+
+    /** 页面提交时调用，返回验证参数；失败返回 null */
+    async function getParams(): Promise<CaptchaParams | null> {
+      switch (config.provider) {
+        case 'none':
+          return {};
+        case 'image': {
+          const v = answer.value.trim();
+          if (!v || !imageId) {
+            alert('请输入验证码');
+            return null;
+          }
+          return { image_captcha_id: imageId, image_captcha_answer: v };
+        }
+        case 'turnstile': {
+          if (!turnstileToken) {
+            alert('请完成人机验证');
+            return null;
+          }
+          return { turnstile_token: turnstileToken };
+        }
+        case 'geetest': {
+          if (!gtInstance) {
+            alert('验证组件尚未就绪，请稍后重试');
+            return null;
+          }
+          const v = gtInstance.getValidate();
+          if (!v) {
+            gtInstance.showCaptcha();
+            return null;
+          }
+          return {
+            geetest_lot_number: v.lot_number,
+            geetest_captcha_output: v.captcha_output,
+            geetest_pass_token: v.pass_token,
+            geetest_gen_time: v.gen_time,
+          };
+        }
+        default:
+          return {};
+      }
+    }
+
+    (root as any).getCaptchaParams = getParams;
+    (root as any).refreshCaptcha = () => {
+      if (config.provider === 'image') fetchImage();
+      if (config.provider === 'turnstile') {
+        const w = window as any;
+        if (w.turnstile) w.turnstile.reset();
+        turnstileToken = '';
+      }
+      if (gtInstance) gtInstance.reset();
+    };
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('[data-captcha]').forEach(bootWidget);
+  }
+  document.addEventListener('astro:page-load', boot);
+  boot();
+</script>

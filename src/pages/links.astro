@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Captcha from '../components/Captcha.astro';
+import { getLinks, getLinkCategories } from '../lib/anheyu';
+import { getSiteSettings } from '../lib/anheyu';
+
+const site = await getSiteSettings();
+const links = await getLinks();
+const categories = await getLinkCategories();
+---
+
+<BaseLayout title={`友链 · ${site.title}`} description="友情链接">
+  <h1 class="text-3xl md:text-4xl font-bold mb-8 text-gray-900 dark:text-white">友情链接</h1>
+
+  {categories.length > 0 && (
+    <div class="flex flex-wrap gap-2 mb-6">
+      {categories.map((c) => <span class="px-3 py-1 rounded-full bg-gray-100 dark:bg-gray-800 text-sm text-gray-600 dark:text-gray-300">{c.name}</span>)}
+    </div>
+  )}
+
+  {links.length ? (
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {links.map((l) => (
+        <a href={l.url} target="_blank" rel="noopener noreferrer"
+          class="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+          {l.logo ? <img src={l.logo} alt="" class="w-12 h-12 rounded-full object-cover" loading="lazy" />
+            : <span class="w-12 h-12 rounded-full bg-primary-100 dark:bg-primary-900 flex items-center justify-center text-primary-600 font-bold">{(l.name || '?').slice(0, 1)}</span>}
+          <span class="min-w-0">
+            <span class="block font-medium text-gray-900 dark:text-white truncate">{l.name}</span>
+            {l.description && <span class="block text-xs text-gray-500 truncate">{l.description}</span>}
+          </span>
+        </a>
+      ))}
+    </div>
+  ) : <p class="text-gray-500">暂无友链</p>}
+
+  <!-- 申请友链 -->
+  <section class="mt-12 p-6 rounded-2xl bg-gray-50 dark:bg-gray-800">
+    <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">申请友链</h2>
+    <form data-link-apply class="flex flex-col gap-3 max-w-lg">
+      <input name="name" placeholder="站点名称" required class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
+      <input name="url" type="url" placeholder="站点地址（https://）" required class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
+      <input name="description" placeholder="站点简介" class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
+      <Captcha id="link-captcha" />
+      <button type="submit" class="self-start px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium">提交申请</button>
+      <p data-apply-msg class="text-sm text-gray-500" role="status"></p>
+    </form>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-link-apply]')!;
+  const msg = document.querySelector<HTMLElement>('[data-apply-msg]')!;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const captchaEl = document.getElementById('link-captcha') as any;
+    const cp = captchaEl && typeof captchaEl.getCaptchaParams === 'function'
+      ? await captchaEl.getCaptchaParams() : {};
+    if (cp === null) return;
+    const body = {
+      name: fd.get('name'), url: fd.get('url'),
+      description: fd.get('description') || undefined, ...cp,
+    };
+    msg.textContent = '提交中…';
+    try {
+      const r = await fetch('/api/public/links', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const j = await r.json();
+      msg.textContent = j.code === 200 ? (j.message || '申请已提交，等待审核') : (j.message || '提交失败');
+      if (j.code === 200) form.reset();
+    } catch (err: any) {
+      msg.textContent = '提交失败：' + err.message;
+    }
+  });
+</script>

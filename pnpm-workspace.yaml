@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: true
+  sharp: true
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+dangerouslyAllowAllBuilds: true
+minimumReleaseAgeExclude:
+  - smart-gallery@2.0.1

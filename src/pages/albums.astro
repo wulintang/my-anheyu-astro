@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { getAlbums, getSiteSettings } from '../lib/anheyu';
+
+const site = await getSiteSettings();
+const { list, total } = await getAlbums(1, 60);
+---
+
+<BaseLayout title={`相册 · ${site.title}`} description="相册">
+  <h1 class="text-3xl md:text-4xl font-bold mb-2 text-gray-900 dark:text-white">相册</h1>
+  <p class="text-sm text-gray-500 mb-8">共 {total} 张照片</p>
+
+  {list.length ? (
+    <div class="columns-2 md:columns-3 gap-4 space-y-4">
+      {list.map((a) => (
+        <figure class="break-inside-avoid">
+          <img src={a.thumb || a.url} alt={a.title || ''} loading="lazy"
+            class="w-full rounded-xl shadow-sm hover:shadow-lg transition-shadow cursor-zoom-in"
+            data-album-img={a.url} />
+          {a.title && <figcaption class="text-xs text-gray-500 mt-1 text-center">{a.title}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  ) : <p class="text-gray-500">暂无照片</p>}
+
+  <!-- 灯箱 -->
+  <div data-lightbox class="hidden fixed inset-0 z-50 bg-black/90 items-center justify-center p-4" role="dialog">
+    <img data-lightbox-img src="" alt="" class="max-w-full max-h-full object-contain" />
+    <button type="button" data-lightbox-close class="absolute top-4 right-4 text-white text-3xl leading-none">&times;</button>
+  </div>
+</BaseLayout>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-lightbox]')!;
+  const boxImg = document.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
+  document.querySelectorAll<HTMLImageElement>('[data-album-img]').forEach((img) => {
+    img.addEventListener('click', () => {
+      boxImg.src = img.dataset.albumImg || img.src;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+    });
+  });
+  box.querySelector('[data-lightbox-close]')!.addEventListener('click', () => {
+    box.classList.add('hidden');
+    box.classList.remove('flex');
+  });
+  box.addEventListener('click', (e) => {
+    if (e.target === box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+  });
+</script>

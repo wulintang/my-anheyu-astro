@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import HomePage from '../components/home/HomePage.astro';
+import { defaultLocale } from '../config/i18n';
+import { siteConfig } from '../config/site';
+import { excludeSubposts, getLocalizedEntries } from '../lib/content/entries';
+import { getSiteSettings } from '../lib/anheyu';
+
+const locale = defaultLocale;
+const site = await getSiteSettings();
+const { recentPosts } = siteConfig.home;
+const posts = recentPosts.enabled
+  ? excludeSubposts(await getLocalizedEntries('posts', locale)).slice(0, recentPosts.limit)
+  : [];
+---
+
+<BaseLayout title={site.title} description={site.description} locale={locale}>
+  <HomePage locale={locale} recentPosts={posts} />
+</BaseLayout>

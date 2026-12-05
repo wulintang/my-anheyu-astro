@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import PageHeader from '../components/content/PageHeader.astro';
+import Comments from '../components/AnheyuComments.astro';
+import { defaultLocale } from '../config/i18n';
+import { getPage, getSiteSettings } from '../lib/anheyu';
+
+const path = Astro.params.path || 'about';
+const page = await getPage(path);
+if (!page) return Astro.redirect('/404');
+
+const site = await getSiteSettings();
+const locale = defaultLocale;
+const breadcrumbs = [{ label: page.title, href: `/${path}/`, icon: 'lucide:file' }];
+---
+
+<BaseLayout
+  title={page.title}
+  description={page.description || site.description}
+  locale={locale}
+  toc={false}
+  breadcrumbs={breadcrumbs}
+>
+  <PageHeader title={page.title} description={page.description} locale={locale} />
+  <article class="prose mb-12" set:html={page.content || page.markdown_content || ''} />
+  {
+    page.show_comment && site.commentEnabled && (
+      <section id="comments" class="mt-12 scroll-mt-24">
+        <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
+        <AnheyuComments targetPath={`/${path}/`} loginRequired={site.commentLoginRequired} />
+      </section>
+    )
+  }
+  {page.custom_css && <style is:inline set:html={page.custom_css} />}
+  {page.custom_js && <script is:inline set:html={page.custom_js} />}
+</BaseLayout>

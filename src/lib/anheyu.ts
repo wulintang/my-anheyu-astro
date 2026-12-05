@@ -1,0 +1,366 @@
+// anheyu 公开 API 数据层。服务端 SSR fetch，浏览器不直接接触后端域名，无 CORS。
+
+const API_BASE = import.meta.env.PUBLIC_ANHEYU_API_BASE || "https://blog.dao.js.cn/api";
+
+type Envelope<T> = { code: number; message: string; data: T };
+
+async function api<T>(path: string): Promise<T> {
+  const res = await fetch(API_BASE + path, {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`API ${path} HTTP ${res.status}`);
+  const json = (await res.json()) as Envelope<T>;
+  if (json.code !== 200) throw new Error(json.message || `API ${path} 失败`);
+  return json.data;
+}
+
+function absUrl(url: string | undefined): string | undefined {
+  if (!url) return undefined;
+  if (/^https?:\/\//.test(url)) return url;
+  if (url.startsWith("/")) return new URL(url, API_BASE.replace(/\/api\/?$/, "")).toString();
+  return url;
+}
+
+/** 主题组件消费的文章形状（对齐 PostEntry 的 data 字段） */
+export interface PostEntry {
+  id: string;
+  body: string;
+  data: {
+    title: string;
+    description: string;
+    date: Date;
+    updatedDate?: Date;
+    tags: string[];
+    cover?: string;
+    toc: boolean;
+    comments: boolean;
+    draft: boolean;
+    lang: "zh-cn";
+  };
+  contentHtml: string;
+  viewCount: number;
+  readingTime: number;
+  prev?: PostEntry | null;
+  next?: PostEntry | null;
+}
+
+interface AnheyuArticle {
+  id: string;
+  created_at: string;
+  updated_at?: string;
+  title: string;
+  content_html?: string;
+  cover_url?: string;
+  top_img_url?: string;
+  abbrlink?: string;
+  summaries?: string[];
+  word_count?: number;
+  reading_time?: number;
+  view_count?: number;
+  comment_count?: number;
+  owner_nickname?: string;
+  post_tags?: { id: string; name: string }[];
+  prev_article?: AnheyuArticle | null;
+  next_article?: AnheyuArticle | null;
+}
+
+function toEntry(a: AnheyuArticle): PostEntry {
+  return {
+    id: a.abbrlink || a.id,
+    body: a.content_html || "",
+    data: {
+      title: a.title,
+      description: (a.summaries || []).join(" ").slice(0, 200),
+      date: new Date(a.created_at),
+      updatedDate: a.updated_at ? new Date(a.updated_at) : undefined,
+      tags: (a.post_tags || []).map((t) => t.name),
+      cover: absUrl(a.top_img_url || a.cover_url),
+      toc: true,
+      comments: true,
+      draft: false,
+      lang: "zh-cn",
+    },
+    contentHtml: a.content_html || "",
+    viewCount: a.view_count || 0,
+    readingTime: a.reading_time || 0,
+  };
+}
+
+async function getArticles(page = 1, pageSize = 100) {
+  return api<{ list: AnheyuArticle[]; total: number; page: number; pageSize: number }>(
+    `/public/articles?page=${page}&pageSize=${pageSize}`
+  );
+}
+
+let cachedPosts: PostEntry[] | null = null;
+
+export async function getAllPosts(): Promise<PostEntry[]> {
+  if (cachedPosts) return cachedPosts;
+  try {
+    const first = await getArticles(1, 100);
+    const all = [...first.list];
+    const totalPages = Math.ceil(first.total / first.pageSize);
+    for (let p = 2; p <= totalPages; p++) {
+      const r = await getArticles(p, 100);
+      all.push(...r.list);
+    }
+    cachedPosts = all.map(toEntry);
+  } catch {
+    cachedPosts = [];
+  }
+  return cachedPosts;
+}
+
+export async function getPost(slug: string): Promise<PostEntry | null> {
+  try {
+    const a = await api<AnheyuArticle>(`/public/articles/${encodeURIComponent(slug)}`);
+    const post = toEntry(a);
+    post.prev = a.prev_article ? toEntry(a.prev_article) : null;
+    post.next = a.next_article ? toEntry(a.next_article) : null;
+    return post;
+  } catch {
+    return null;
+  }
+}
+
+// ---------- 站点配置 ----------
+export interface SiteSettings {
+  title: string;
+  subtitle: string;
+  description: string;
+  author: string;
+  authorTitle: string;
+  authorDescription: string;
+  email: string;
+  avatar: string;
+  socials: { name: string; href: string }[];
+  registrationEnabled: boolean;
+  commentLoginRequired: boolean;
+  commentEnabled: boolean;
+  menu: { title: string; href: string; icon?: string; external: boolean }[];
+}
+
+let cachedSite: SiteSettings | null = null;
+
+function asBool(v: unknown, fallback = false): boolean {
+  if (typeof v === "boolean") return v;
+  if (typeof v === "string") return ["1", "true", "yes", "on"].includes(v.toLowerCase());
+  if (typeof v === "number") return v === 1;
+  return fallback;
+}
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  if (cachedSite) return cachedSite;
+  let cfg: any = {};
+  try {
+    cfg = await api<any>("/public/site-config");
+  } catch {
+    // 后端不可用时用兜底
+  }
+
+  const socials: { name: string; href: string }[] = [];
+  const seen = new Set<string>();
+  const push = (name: string | undefined, link: string | undefined) => {
+    if (!name || !link || seen.has(link)) return;
+    seen.add(link);
+    socials.push({
+      name,
+      href: link.startsWith("/") ? new URL(link, cfg.SITE_URL || "https://blog.dao.js.cn").toString() : link,
+    });
+  };
+  const authorSocial = cfg.sidebar?.author?.social ?? {};
+  for (const [name, v] of Object.entries(authorSocial)) push(name, (v as any)?.link);
+  for (const item of [...(cfg.footer?.socialBar?.left ?? []), ...(cfg.footer?.socialBar?.right ?? [])]) {
+    push((item as any).title, (item as any).link);
+  }
+
+  // 后台顶部菜单（header.menu，JSON 字符串）：直链 + 下拉子项全部摊平展示
+  const menu: SiteSettings["menu"] = [];
+  try {
+    const raw = cfg["header.menu"];
+    const items = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (Array.isArray(items)) {
+      for (const item of items) {
+        const pushMenu = (title: string | undefined, path: string | undefined, external: boolean, icon?: string) => {
+          if (!title || !path || menu.some((m) => m.href === path)) return;
+          menu.push({ title, href: external ? path : path.replace(/\/+$/, "") || "/", icon, external });
+        };
+        pushMenu(item.title, item.path, Boolean(item.isExternal), item.icon);
+        for (const sub of item.items || []) {
+          pushMenu(sub.title, sub.path, Boolean(sub.isExternal), sub.icon);
+        }
+      }
+    }
+  } catch {
+    // 菜单配置损坏时忽略
+  }
+
+  cachedSite = {
+    title: cfg.APP_NAME || "我的博客",
+    subtitle: cfg.SUB_TITLE || "",
+    description: cfg.SITE_DESCRIPTION || cfg.SUB_TITLE || "",
+    author: cfg.frontDesk?.siteOwner?.name || cfg.footer?.owner?.name || "博主",
+    authorTitle: cfg.SUB_TITLE || "",
+    authorDescription: cfg.SITE_DESCRIPTION || cfg.SUB_TITLE || "",
+    email: cfg.frontDesk?.siteOwner?.email || "",
+    avatar: absUrl(cfg.USER_AVATAR) || "/favicon.svg",
+    socials,
+    registrationEnabled: asBool(cfg.ENABLE_REGISTRATION, true),
+    commentLoginRequired: asBool(cfg["comment.login_required"], false),
+    commentEnabled: asBool(cfg["comment.enable"], true),
+    menu,
+  };
+  return cachedSite;
+}
+
+// ---------- 单页（后台自定义页面） ----------
+export interface AnheyuPage {
+  id: number;
+  title: string;
+  path: string;
+  content: string;
+  markdown_content?: string;
+  description?: string;
+  show_comment: boolean;
+  is_published: boolean;
+  custom_css?: string;
+  custom_js?: string;
+}
+
+export async function getPage(path: string): Promise<AnheyuPage | null> {
+  try {
+    const p = path.startsWith("/") ? path : `/${path}`;
+    return await api<AnheyuPage>(
+      `/public/pages/${p.split("/").filter(Boolean).map(encodeURIComponent).join("/")}`
+    );
+  } catch {
+    return null;
+  }
+}
+
+// ---------- 友链 ----------
+export interface Link {
+  id?: string;
+  name: string;
+  url: string;
+  logo?: string;
+  description?: string;
+  category?: string;
+}
+export async function getLinks(): Promise<Link[]> {
+  try {
+    const list = await api<any[]>("/public/links");
+    return (list || []).map((l) => ({
+      id: l.id,
+      name: l.name || l.title || "",
+      url: l.url || l.link || "",
+      logo: absUrl(l.logo || l.avatar || l.image),
+      description: l.description || l.desc || "",
+      category: l.category?.name || l.category_name,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export async function getLinkCategories(): Promise<{ id: string; name: string }[]> {
+  try {
+    const list = await api<any[]>("/public/link-categories");
+    return (list || []).map((c) => ({ id: String(c.id), name: c.name || c.title || "" }));
+  } catch {
+    return [];
+  }
+}
+
+// ---------- 相册 ----------
+export interface AlbumItem {
+  id: string;
+  title?: string;
+  url: string;
+  thumb?: string;
+  description?: string;
+}
+export async function getAlbums(page = 1, pageSize = 30) {
+  try {
+    const d = await api<{ list: any[]; total: number }>(
+      `/public/albums?page=${page}&pageSize=${pageSize}`
+    );
+    return {
+      list: (d.list || []).map((a) => ({
+        id: String(a.id),
+        title: a.title || a.name || "",
+        url: absUrl(a.url || a.src || a.file_url || "") || "",
+        thumb: absUrl(a.thumb_url || a.thumbnail || a.url),
+        description: a.description || "",
+      })) as AlbumItem[],
+      total: d.total || 0,
+    };
+  } catch {
+    return { list: [] as AlbumItem[], total: 0 };
+  }
+}
+
+// ---------- 验证码配置 ----------
+export interface CaptchaConfig {
+  provider: "none" | "turnstile" | "geetest" | "image";
+  turnstile_site_key?: string;
+  geetest_captcha_id?: string;
+  image_captcha_length?: number;
+}
+export async function getCaptchaConfig(): Promise<CaptchaConfig> {
+  try {
+    return await api<CaptchaConfig>("/public/captcha/config");
+  } catch {
+    return { provider: "none" };
+  }
+}
+
+// ---------- 评论 ----------
+export interface Comment {
+  id: string;
+  nickname: string;
+  content: string;
+  created_at: string;
+  avatar?: string;
+  is_admin?: boolean;
+  reply_to?: string;
+  children?: Comment[];
+  like_count?: number;
+}
+export async function getComments(targetPath: string): Promise<Comment[]> {
+  try {
+    const d = await api<any>(
+      `/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=100`
+    );
+    const list = Array.isArray(d) ? d : d?.list || d?.comments || [];
+    return list.map((c: any) => ({
+      id: String(c.id),
+      nickname: c.nickname || c.author || "匿名",
+      content: c.content || "",
+      created_at: c.created_at || "",
+      avatar: absUrl(c.avatar),
+      is_admin: Boolean(c.is_admin || c.is_author),
+      reply_to: c.reply_to,
+      children: c.children || [],
+      like_count: c.like_count || 0,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+const API_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
+
+/** 后端图片绝对地址（供组件调用） */
+export function articleImage(url: string | undefined): string {
+  return absUrl(url) || "";
+}
+
+/** 后端 API 源（供前端脚本拼接） */
+export function apiOrigin(): string {
+  return API_ORIGIN;
+}
+
+export function postUrl(slug: string): string {
+  return `/posts/${encodeURIComponent(slug)}/`;
+}

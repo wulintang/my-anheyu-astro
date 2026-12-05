@@ -1,0 +1,221 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Captcha from '../components/Captcha.astro';
+import { getSiteSettings } from '../lib/anheyu';
+
+const site = await getSiteSettings();
+---
+
+<BaseLayout title={`登录 · ${site.title}`} description="登录账号，参与评论与互动">
+  <div data-auth-root class="mx-auto max-w-xl">
+    <div class="rounded-base border border-border bg-canvas p-7 sm:p-9">
+      <h1 class="text-step-2 font-bold text-center" data-login-title>登录账号</h1>
+      <p class="mt-1.5 text-step--1 text-center text-fg-muted" data-login-sub>请输入邮箱继续</p>
+
+      <!-- 单个验证码容器，三个步骤共用，避免多实例重复初始化 -->
+      <div class="mt-5">
+        <Captcha id="auth-captcha" />
+      </div>
+
+      <!-- 步骤 1：邮箱 -->
+      <div data-step="email" class="mt-5 space-y-4">
+        <input type="email" data-email placeholder="电子邮箱" autocomplete="email"
+          class="w-full rounded-base border border-border bg-canvas px-4 py-3 text-fg outline-none focus:border-accent" />
+        <button type="button" data-next
+          class="w-full cursor-pointer rounded-base bg-accent px-4 py-3 font-medium text-accent-contrast transition-opacity hover:opacity-90">下一步</button>
+        {site.registrationEnabled && (
+          <p class="text-center text-step--1 text-fg-muted">还没有账号？
+            <button type="button" data-goto="register" class="cursor-pointer text-accent-text hover:underline">立即注册</button>
+          </p>
+        )}
+      </div>
+
+      <!-- 步骤 2：密码 -->
+      <div data-step="password" class="mt-5 space-y-4 hidden">
+        <p class="text-step--1 text-fg-muted">登录邮箱：<span data-email-display class="font-medium"></span></p>
+        <input type="password" data-password placeholder="密码" autocomplete="current-password"
+          class="w-full rounded-base border border-border bg-canvas px-4 py-3 text-fg outline-none focus:border-accent" />
+        <button type="button" data-do-login
+          class="w-full cursor-pointer rounded-base bg-accent px-4 py-3 font-medium text-accent-contrast transition-opacity hover:opacity-90">登录</button>
+        <div class="flex justify-between text-step--1">
+          <button type="button" data-goto="email" class="cursor-pointer text-fg-muted hover:text-fg">← 上一步</button>
+          <button type="button" data-goto="forgot" class="cursor-pointer text-accent-text hover:underline">忘记密码？</button>
+        </div>
+      </div>
+
+      <!-- 步骤 3：注册 -->
+      <div data-step="register" class="mt-5 space-y-4 hidden">
+        <input type="email" data-reg-email placeholder="电子邮箱" autocomplete="email"
+          class="w-full rounded-base border border-border bg-canvas px-4 py-3 text-fg outline-none focus:border-accent" />
+        <input type="text" data-reg-nickname placeholder="昵称"
+          class="w-full rounded-base border border-border bg-canvas px-4 py-3 text-fg outline-none focus:border-accent" />
+        <input type="password" data-reg-password placeholder="密码（至少 6 位）" autocomplete="new-password"
+          class="w-full rounded-base border border-border bg-canvas px-4 py-3 text-fg outline-none focus:border-accent" />
+        <input type="password" data-reg-repeat placeholder="重复密码" autocomplete="new-password"
+          class="w-full rounded-base border border-border bg-canvas px-4 py-3 text-fg outline-none focus:border-accent" />
+        <button type="button" data-do-register
+          class="w-full cursor-pointer rounded-base bg-accent px-4 py-3 font-medium text-accent-contrast transition-opacity hover:opacity-90">注册</button>
+        <p class="text-center text-step--1 text-fg-muted">已有账号？
+          <button type="button" data-goto="email" class="cursor-pointer text-accent-text hover:underline">立即登录</button>
+        </p>
+      </div>
+
+      <!-- 步骤 4：忘记密码 -->
+      <div data-step="forgot" class="mt-5 space-y-4 hidden">
+        <p class="text-step--1 text-fg-muted">输入注册邮箱，我们会发送重置链接。</p>
+        <input type="email" data-forgot-email placeholder="电子邮箱"
+          class="w-full rounded-base border border-border bg-canvas px-4 py-3 text-fg outline-none focus:border-accent" />
+        <button type="button" data-do-forgot
+          class="w-full cursor-pointer rounded-base bg-accent px-4 py-3 font-medium text-accent-contrast transition-opacity hover:opacity-90">发送重置邮件</button>
+        <button type="button" data-goto="email" class="cursor-pointer text-step--1 text-fg-muted hover:text-fg">← 返回登录</button>
+      </div>
+
+      <p class="mt-5 min-h-5 text-center text-step--1 text-fg-muted" data-auth-msg role="status"></p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { setAuth } from '../lib/auth';
+
+  function init(root: HTMLElement) {
+    if ((root as any)._loginBooted) return;
+    (root as any)._loginBooted = true;
+
+    const msg = root.querySelector<HTMLElement>('[data-auth-msg]')!;
+    const title = root.querySelector<HTMLElement>('[data-login-title]')!;
+    const sub = root.querySelector<HTMLElement>('[data-login-sub]')!;
+    const steps = {
+      email: root.querySelector<HTMLElement>('[data-step="email"]')!,
+      password: root.querySelector<HTMLElement>('[data-step="password"]')!,
+      register: root.querySelector<HTMLElement>('[data-step="register"]')!,
+      forgot: root.querySelector<HTMLElement>('[data-step="forgot"]')!,
+    };
+
+    function show(name: keyof typeof steps) {
+      Object.entries(steps).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+      msg.textContent = '';
+      const meta: Record<string, [string, string]> = {
+        email: ['登录账号', '请输入邮箱继续'],
+        password: ['请输入密码', '输入账号密码完成登录'],
+        register: ['创建新账号', '填写信息完成注册'],
+        forgot: ['找回密码', '重置链接将发送到邮箱'],
+      };
+      title.textContent = meta[name][0];
+      sub.textContent = meta[name][1];
+      const captcha = document.getElementById('auth-captcha') as any;
+      if (captcha && typeof captcha.refreshCaptcha === 'function') captcha.refreshCaptcha();
+    }
+
+    const captchaEl = document.getElementById('auth-captcha') as any;
+    function captchaParams(): Promise<Record<string, string>> {
+      if (captchaEl && typeof captchaEl.getCaptchaParams === 'function') {
+        return captchaEl.getCaptchaParams().then((v: any) => v || {});
+      }
+      return Promise.resolve({});
+    }
+    function refreshCaptcha() {
+      if (captchaEl && typeof captchaEl.refreshCaptcha === 'function') captchaEl.refreshCaptcha();
+    }
+
+    async function post(path: string, body: any) {
+      const r = await fetch('/api' + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      const j = await r.json();
+      if (j.code !== 200) throw new Error(j.message || '请求失败');
+      return j.data;
+    }
+
+    const emailInput = root.querySelector<HTMLInputElement>('[data-email]')!;
+    const passInput = root.querySelector<HTMLInputElement>('[data-password]')!;
+    const emailDisplay = root.querySelector<HTMLElement>('[data-email-display]')!;
+
+    root.querySelector('[data-next]')!.addEventListener('click', () => {
+      const v = emailInput.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { msg.textContent = '请输入有效的邮箱地址'; return; }
+      emailDisplay.textContent = v;
+      show('password');
+    });
+
+    root.querySelectorAll<HTMLElement>('[data-goto]').forEach((btn) => {
+      btn.addEventListener('click', () => show(btn.dataset.goto as keyof typeof steps));
+    });
+
+    root.querySelector('[data-do-login]')!.addEventListener('click', async () => {
+      const password = passInput.value;
+      if (!password) { msg.textContent = '请输入密码'; return; }
+      const cp = await captchaParams();
+      if (cp === null) return;
+      msg.textContent = '登录中…';
+      try {
+        const data = await post('/auth/login', { email: emailInput.value.trim(), password, ...cp });
+        setAuth({
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+          expires: data.expires,
+          userInfo: data.userInfo,
+        });
+        msg.textContent = '登录成功，正在跳转…';
+        const redirect = new URLSearchParams(location.search).get('redirect') || '/';
+        location.href = redirect.startsWith('/') ? redirect : '/';
+      } catch (e: any) {
+        msg.textContent = e.message;
+        refreshCaptcha();
+      }
+    });
+
+    root.querySelector('[data-do-register]')!.addEventListener('click', async () => {
+      const email = root.querySelector<HTMLInputElement>('[data-reg-email]')!.value.trim();
+      const nickname = root.querySelector<HTMLInputElement>('[data-reg-nickname]')!.value.trim();
+      const password = root.querySelector<HTMLInputElement>('[data-reg-password]')!.value;
+      const repeat = root.querySelector<HTMLInputElement>('[data-reg-repeat]')!.value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = '请输入有效的邮箱'; return; }
+      if (!nickname) { msg.textContent = '请输入昵称'; return; }
+      if (password.length < 6) { msg.textContent = '密码至少 6 位'; return; }
+      if (password !== repeat) { msg.textContent = '两次密码不一致'; return; }
+      const cp = await captchaParams();
+      if (cp === null) return;
+      msg.textContent = '注册中…';
+      try {
+        const data = await post('/auth/register', {
+          email, nickname, password, repeat_password: repeat, ...cp,
+        });
+        if (data?.activation_required) {
+          msg.textContent = '注册成功，请查收激活邮件完成注册。';
+        } else {
+          msg.textContent = '注册成功，请登录。';
+          emailInput.value = email;
+          show('email');
+        }
+      } catch (e: any) {
+        msg.textContent = e.message;
+        refreshCaptcha();
+      }
+    });
+
+    root.querySelector('[data-do-forgot]')!.addEventListener('click', async () => {
+      const email = root.querySelector<HTMLInputElement>('[data-forgot-email]')!.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = '请输入有效的邮箱'; return; }
+      const cp = await captchaParams();
+      if (cp === null) return;
+      msg.textContent = '发送中…';
+      try {
+        await post('/auth/forgot-password', { email, ...cp });
+        msg.textContent = '如果该邮箱已注册，您将收到重置邮件。';
+      } catch (e: any) {
+        msg.textContent = e.message;
+        refreshCaptcha();
+      }
+    });
+  }
+
+  function boot() {
+    const root = document.querySelector<HTMLElement>('[data-auth-root]');
+    if (root) init(root);
+  }
+  document.addEventListener('astro:page-load', boot);
+  boot();
+</script>

@@ -1,0 +1,267 @@
+---
+interface Props { targetPath: string }
+const { targetPath } = Astro.props;
+---
+
+<section class="anheyu-comments mt-14 pt-8 border-t border-gray-200 dark:border-gray-700" data-target-path={targetPath} aria-label="评论">
+  <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">评论 <span data-comment-count class="text-base font-normal text-gray-400"></span></h2>
+
+  <!-- 未登录提示（后端要求登录评论时显示） -->
+  <div data-comment-login-required class="hidden mb-6 p-5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+    <p class="text-gray-700 dark:text-gray-200">本站评论需要登录后发表。</p>
+    <a href={`/login?redirect=${encodeURIComponent('/')}`} data-login-link
+      class="inline-block mt-3 px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium">登录 / 注册</a>
+  </div>
+
+  <form class="comment-form flex flex-col gap-3 mb-8" data-comment-form>
+    <div data-comment-user class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300"></div>
+    <textarea name="content" placeholder="说点什么…（支持 Markdown）" maxlength="1000" required
+      class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white min-h-24 resize-y"></textarea>
+    <div class="flex flex-wrap gap-3">
+      <input type="text" name="nickname" placeholder="昵称（未登录时填写）" maxlength="50"
+        class="flex-1 min-w-40 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm" />
+      <input type="email" name="email" placeholder="邮箱（接收回复通知，选填）"
+        class="flex-1 min-w-40 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm" />
+      <input type="url" name="website" placeholder="网站（选填）"
+        class="flex-1 min-w-40 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm" />
+    </div>
+    <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+      <input type="checkbox" name="is_anonymous" /> 匿名发表
+    </label>
+    <button type="submit"
+      class="self-start px-6 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium transition-colors">发表评论</button>
+    <p class="comment-msg text-sm text-gray-500" data-comment-msg role="status"></p>
+  </form>
+
+  <div class="comment-list" data-comment-list><p class="text-gray-500 text-sm">评论加载中…</p></div>
+</section>
+
+<script>
+  import { getAuth, authHeaders } from '../lib/auth';
+
+  const BOOT = '/api';
+
+  function esc(s: string) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  }
+
+  // Chromium 用 Client Hints 区分 Win10/11，追加 |PV: 标记（与 anheyu 后端约定一致）
+  async function correctedUA() {
+    const ua = navigator.userAgent;
+    const d = (navigator as any).userAgentData;
+    if (!d || !d.getHighEntropyValues || d.platform !== 'Windows') return ua;
+    try {
+      const h = await d.getHighEntropyValues(['platformVersion']);
+      const v = h.platformVersion;
+      if (v && /^\d+(\.\d+)*$/.test(v) && Number(v.split('.')[0]) >= 13) return `${ua} |PV:${v}`;
+    } catch {}
+    return ua;
+  }
+
+  function parseOS(ua: string) {
+    if (!ua) return '';
+    const pv = ua.match(/\|PV:([\d.]+)/);
+    const v = pv ? parseFloat(pv[1]) : 0;
+    if (/Windows NT 11\.0/.test(ua) || (v >= 13 && /Windows/.test(ua))) return 'Windows 11';
+    if (/Windows NT 10\.0/.test(ua)) return 'Windows 10';
+    if (/Android/.test(ua)) return 'Android';
+    if (/iPhone|iPad|iPod/.test(ua)) return 'iOS';
+    if (/Mac OS X/.test(ua)) return 'macOS';
+    if (/Linux/.test(ua)) return 'Linux';
+    return '';
+  }
+
+  function avatarURL(c: any): string {
+    if (c.avatar_url) return c.avatar_url;
+    const hash = c.email_md5 || '';
+    return hash ? `https://cdn.v2ex.com/gravatar/${hash}?s=40&d=identicon` : '';
+  }
+
+  function renderItem(c: any, isChild = false): string {
+    const nick = c.is_anonymous ? '匿名' : (c.nickname || '匿名');
+    const os = parseOS(c.user_agent || '');
+    const body = c.content_html || esc(c.content || '');
+    const avatar = avatarURL(c);
+    const adminTag = c.is_admin_comment ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">博主</span>' : '';
+    const loc = c.ip_location ? `<span class="text-gray-400 text-xs">${esc(c.ip_location)}</span>` : '';
+    const replyTo = c.reply_to_nick ? `<span class="text-gray-400">回复 <strong>${esc(c.reply_to_nick)}</strong></span>` : '';
+    const children = (c.children || []).map((ch: any) => renderItem(ch, true)).join('');
+    return `<div class="${isChild ? 'pl-5 border-l-2 border-gray-100 dark:border-gray-800' : 'py-4 border-b border-gray-100 dark:border-gray-800'}">
+      <div class="flex items-center gap-2 text-sm flex-wrap">
+        ${avatar ? `<img src="${avatar.replace(/"/g, '')}" alt="" class="w-7 h-7 rounded-full object-cover" />` : ''}
+        <strong class="text-gray-900 dark:text-white">${esc(nick)}</strong>${adminTag}
+        ${os ? `<span class="text-primary-600 text-xs">${esc(os)}</span>` : ''}${loc}${replyTo}
+        <time class="text-gray-400 ml-auto text-xs">${c.created_at ? new Date(c.created_at).toLocaleString('zh-CN') : ''}</time>
+      </div>
+      <div class="mt-2 text-gray-700 dark:text-gray-300 prose prose-sm dark:prose-invert max-w-none">${body}</div>
+      <div class="mt-2 flex gap-4 text-xs text-gray-500">
+        <button type="button" data-like="${esc(c.id)}" class="hover:text-primary-600">赞 <span data-like-count="${esc(c.id)}">${c.like_count || 0}</span></button>
+        <button type="button" data-reply="${esc(c.id)}" data-reply-nick="${esc(c.nickname || '')}" class="hover:text-primary-600">回复</button>
+      </div>
+      ${children ? `<div class="mt-1">${children}</div>` : ''}
+      ${!isChild && c.total_children > (c.children || []).length ? `<button type="button" data-more="${esc(c.id)}" class="mt-2 text-xs text-primary-600">查看全部 ${c.total_children} 条回复</button>` : ''}
+    </div>`;
+  }
+
+  function init(root: Element) {
+    if ((root as any)._booted) return;
+    (root as any)._booted = true;
+
+    const targetPath = root.getAttribute('data-target-path') || '';
+    const list = root.querySelector<HTMLElement>('[data-comment-list]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-comment-form]')!;
+    const msg = root.querySelector<HTMLElement>('[data-comment-msg]')!;
+    const countEl = root.querySelector<HTMLElement>('[data-comment-count]')!;
+    const loginRequired = root.querySelector<HTMLElement>('[data-comment-login-required]')!;
+    const userBox = root.querySelector<HTMLElement>('[data-comment-user]')!;
+    const nicknameInput = form.querySelector<HTMLInputElement>('[name="nickname"]')!;
+    const loginLink = root.querySelector<HTMLAnchorElement>('[data-login-link]')!;
+
+    let loginRequiredFlag = false;
+    let replyToID: string | null = null;
+    let parentID: string | null = null;
+
+    function renderAuth() {
+      const a = getAuth();
+      if (a) {
+        userBox.innerHTML = `<img src="${(a.userInfo?.avatar || '').replace(/"/g, '')}" alt="" class="w-7 h-7 rounded-full object-cover" /><span>以 <strong>${(a.userInfo?.nickname || '').replace(/</g, '&lt;')}</strong> 身份评论</span>`;
+        nicknameInput.closest('div')!.classList.add('hidden');
+        loginRequired.classList.add('hidden');
+        form.classList.remove('hidden');
+      } else if (loginRequiredFlag) {
+        userBox.innerHTML = '';
+        form.classList.add('hidden');
+        loginRequired.classList.remove('hidden');
+        loginLink.href = `/login?redirect=${encodeURIComponent(location.pathname)}`;
+      } else {
+        userBox.innerHTML = '<span class="text-gray-500">游客评论</span>';
+        nicknameInput.closest('div')!.classList.remove('hidden');
+        loginRequired.classList.add('hidden');
+        form.classList.remove('hidden');
+      }
+    }
+
+    async function loadConfig() {
+      try {
+        const r = await fetch('/api/public/site-config');
+        const j = await r.json();
+        const cfg = j.data || {};
+        const v = cfg['comment.login_required'];
+        loginRequiredFlag = v === true || v === 'true' || v === '1' || v === 1;
+      } catch {}
+      renderAuth();
+      window.addEventListener('anheyu:auth', renderAuth);
+    }
+
+    async function load() {
+      try {
+        const r = await fetch(`${BOOT}/public/comments?target_path=${encodeURIComponent(targetPath)}&pageSize=50`, {
+          headers: { ...authHeaders() },
+        });
+        const j = await r.json();
+        if (j.code !== 200) throw new Error(j.message || '加载失败');
+        const data = j.data || {};
+        const items = data.list || [];
+        countEl.textContent = data.total_with_children ? `(${data.total_with_children})` : '';
+        if (!items.length) {
+          list.innerHTML = '<p class="text-gray-500 text-sm">还没有评论，来抢沙发～</p>';
+          return;
+        }
+        list.innerHTML = items.map((c: any) => renderItem(c)).join('');
+      } catch (e: any) {
+        list.innerHTML = `<p class="text-gray-500 text-sm">评论加载失败：${esc(e.message)}</p>`;
+      }
+    }
+
+    // 评论交互：点赞 / 回复 / 加载子评论（事件委托）
+    list.addEventListener('click', async (e: any) => {
+      const likeBtn = e.target.closest('[data-like]');
+      const replyBtn = e.target.closest('[data-reply]');
+      const moreBtn = e.target.closest('[data-more]');
+      if (likeBtn) {
+        try {
+          const r = await fetch(`${BOOT}/public/comments/${likeBtn.dataset.like}/like`, {
+            method: 'POST', headers: { ...authHeaders() },
+          });
+          const j = await r.json();
+          if (j.code === 200) {
+            const span = root.querySelector(`[data-like-count="${likeBtn.dataset.like}"]`);
+            if (span) span.textContent = String(j.data);
+          } else msg.textContent = j.message || '点赞失败';
+        } catch (err: any) { msg.textContent = '点赞失败：' + err.message; }
+      }
+      if (replyBtn) {
+        replyToID = replyBtn.dataset.reply;
+        parentID = replyBtn.dataset.reply;
+        const ta = form.querySelector('textarea')!;
+        ta.placeholder = `回复 @${replyBtn.dataset.replyNick || ''}…`;
+        ta.focus();
+        ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (moreBtn) {
+        try {
+          const r = await fetch(`${BOOT}/public/comments/${moreBtn.dataset.more}/children?page=1&pageSize=50`, {
+            headers: { ...authHeaders() },
+          });
+          const j = await r.json();
+          if (j.code === 200) {
+            const wrap = document.createElement('div');
+            wrap.innerHTML = (j.data?.list || []).map((c: any) => renderItem(c, true)).join('');
+            moreBtn.replaceWith(wrap);
+          }
+        } catch {}
+      }
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const content = String(fd.get('content') || '').trim();
+      if (!content) { msg.textContent = '内容不能为空'; return; }
+      const a = getAuth();
+      if (loginRequiredFlag && !a) { msg.textContent = '请先登录后再评论'; return; }
+      const nickname = String(fd.get('nickname') || '').trim();
+      if (!a && nickname.length < 2) { msg.textContent = '昵称至少 2 字'; return; }
+      msg.textContent = '提交中…';
+      try {
+        const ua = await correctedUA();
+        const body: any = {
+          target_path: targetPath,
+          target_title: document.title,
+          content,
+          is_anonymous: fd.get('is_anonymous') === 'on',
+          user_agent: ua,
+        };
+        const email = String(fd.get('email') || '').trim();
+        const website = String(fd.get('website') || '').trim();
+        if (email) body.email = email;
+        if (website) body.website = website;
+        if (replyToID) { body.parent_id = parentID; body.reply_to_id = replyToID; }
+        if (!a) body.nickname = nickname;
+        const r = await fetch(`${BOOT}/public/comments`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeaders() },
+          body: JSON.stringify(body),
+        });
+        const j = await r.json();
+        if (j.code !== 200) throw new Error(j.message || '提交失败');
+        form.reset();
+        replyToID = parentID = null;
+        form.querySelector('textarea')!.placeholder = '说点什么…（支持 Markdown）';
+        msg.textContent = '评论已提交，等待审核。';
+        load();
+      } catch (err: any) {
+        msg.textContent = `提交失败：${err.message}`;
+      }
+    });
+
+    loadConfig();
+    load();
+  }
+
+  function boot() {
+    document.querySelectorAll<HTMLElement>('.anheyu-comments').forEach(root => init(root));
+  }
+  document.addEventListener('astro:page-load', boot);
+  boot();
+</script>

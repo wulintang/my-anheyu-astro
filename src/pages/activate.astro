@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import { getSiteSettings } from '../lib/anheyu';
+const site = await getSiteSettings();
+---
+
+<BaseLayout title={`账号激活 · ${site.title}`}>
+  <div class="max-w-md mx-auto text-center">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-8">
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">账号激活</h1>
+      <p data-activate-msg class="text-gray-600 dark:text-gray-300">正在激活，请稍候…</p>
+      <a href="/login" class="inline-block mt-6 text-primary-600 hover:underline">前往登录</a>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { setAuth } from '../lib/auth';
+  const msg = document.querySelector<HTMLElement>('[data-activate-msg]')!;
+  const p = new URLSearchParams(location.search);
+  const id = p.get('id');
+  const sign = p.get('sign');
+  if (!id || !sign) {
+    msg.textContent = '激活链接无效：缺少必要参数。';
+  } else {
+    fetch('/api/auth/activate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, sign }),
+    })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j.code === 200 && j.data) {
+          setAuth({
+            accessToken: j.data.accessToken,
+            refreshToken: j.data.refreshToken,
+            expires: j.data.expires,
+            userInfo: j.data.userInfo,
+          });
+          msg.textContent = '账号激活成功，即将跳转首页…';
+          setTimeout(() => (location.href = '/'), 1500);
+        } else {
+          msg.textContent = j.message || '激活失败，请重试或联系管理员。';
+        }
+      })
+      .catch(() => { msg.textContent = '激活链接无效或已过期。'; });
+  }
+</script>

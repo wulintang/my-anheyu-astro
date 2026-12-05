@@ -1,0 +1,17 @@
+---
+import type { PostEntry } from '../../lib/anheyu';
+
+import type { Locale } from '../../config/i18n';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: Array<PostEntry>;
+  locale: Locale;
+}
+
+const { posts, locale } = Astro.props;
+---
+
+<div class="space-y-4">
+  {posts.map((entry) => <PostCard entry={entry} locale={locale} />)}
+</div>
