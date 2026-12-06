@@ -150,6 +150,18 @@ export interface SiteSettings {
   commentLoginRequired: boolean;
   commentEnabled: boolean;
   menu: { title: string; href: string; icon?: string; external: boolean }[];
+  // 站点图标/Logo，全部来自后台配置，前端零硬编码
+  iconUrl: string;
+  logoUrl: string;
+  logo192: string;
+  logo512: string;
+  // 后台自定义代码注入（对应后端 app/layout.tsx 的 6 项）
+  customCss: string;
+  customJs: string;
+  customHeaderHtml: string;
+  customFooterHtml: string;
+  customPostTopHtml: string;
+  customPostBottomHtml: string;
 }
 
 let cachedSite: SiteSettings | null = null;
@@ -212,16 +224,10 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     const items = Array.isArray(raw) ? raw : typeof raw === "string" ? JSON.parse(raw) : [];
     if (Array.isArray(items)) {
       for (const item of items) {
-        // 只保留已安装图标集的前缀；其它（fa6-solid:/ri:/mdi: 等）一律丢弃，
-        // 否则 astro-icon 找不到图标集会抛错，导致整个 BaseLayout 渲染失败、全站空白。
-        const safeIcon = (icon?: string): string | undefined => {
-          if (!icon || !icon.includes(":")) return undefined;
-          const prefix = icon.slice(0, icon.indexOf(":"));
-          return prefix === "lucide" || prefix === "simple-icons" ? icon : undefined;
-        };
+        // 图标原样保留（Iconify 名或图片 URL 都交给 <iconify-icon> 渲染，支持任意图标集）
         const pushMenu = (title: string | undefined, path: string | undefined, external: boolean, icon?: string) => {
           if (!title || !path || menu.some((m) => m.href === path)) return;
-          menu.push({ title, href: external ? path : path.replace(/\/+$/, "") || "/", icon: safeIcon(icon), external });
+          menu.push({ title, href: external ? path : path.replace(/\/+$/, "") || "/", icon: icon || undefined, external });
         };
         pushMenu(item.title, item.path, Boolean(item.isExternal), item.icon);
         for (const sub of item.items || []) {
@@ -241,12 +247,24 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     authorTitle: cfg.SUB_TITLE || "",
     authorDescription: cfg.SITE_DESCRIPTION || cfg.SUB_TITLE || "",
     email: cfg.frontDesk?.siteOwner?.email || "",
-    avatar: absUrl(cfg.USER_AVATAR) || "/favicon.svg",
+    avatar: absUrl(cfg.USER_AVATAR) || "",
     socials,
     registrationEnabled: asBool(cfg.ENABLE_REGISTRATION, true),
     commentLoginRequired: asBool(cfg["comment.login_required"], false),
     commentEnabled: asBool(cfg["comment.enable"], true),
     menu,
+    // 站点图标/Logo：全部来自后台，前端不写死任何路径
+    iconUrl: absUrl(cfg.ICON_URL) || "",
+    logoUrl: absUrl(cfg.LOGO_URL) || "",
+    logo192: absUrl(cfg.LOGO_URL_192x192) || "",
+    logo512: absUrl(cfg.LOGO_URL_512x512) || "",
+    // 后台自定义代码注入
+    customCss: typeof cfg.CUSTOM_CSS === "string" ? cfg.CUSTOM_CSS : "",
+    customJs: typeof cfg.CUSTOM_JS === "string" ? cfg.CUSTOM_JS : "",
+    customHeaderHtml: typeof cfg.CUSTOM_HEADER_HTML === "string" ? cfg.CUSTOM_HEADER_HTML : "",
+    customFooterHtml: typeof cfg.CUSTOM_FOOTER_HTML === "string" ? cfg.CUSTOM_FOOTER_HTML : "",
+    customPostTopHtml: typeof cfg.CUSTOM_POST_TOP_HTML === "string" ? cfg.CUSTOM_POST_TOP_HTML : "",
+    customPostBottomHtml: typeof cfg.CUSTOM_POST_BOTTOM_HTML === "string" ? cfg.CUSTOM_POST_BOTTOM_HTML : "",
   };
   return cachedSite;
 }

@@ -447,3 +447,197 @@
   background: var(--accent);
   box-shadow: 0 0 0 0.35rem var(--canvas);
 }
+
+/* ==========================================================================
+ * 后端 anheyu content_html 结构布局兜底
+ * 后端编辑器（TipTap / Marked）会输出大量专用 class，原主题 prose 不认识它们，
+ * 导致浏览器裸奔渲染、宽度溢出、字号失控。这里只补【布局容纳】，视觉配色一律
+ * 沿用本模板已有的语义 token，不引入后端 --anzhiyu-* 变量，不改模板原有样式。
+ * ========================================================================== */
+
+/* 代码块容器：后端把裸 pre 包成 details.md-editor-code */
+.prose details.md-editor-code {
+  margin-block: var(--space-m);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+
+.prose details.md-editor-code > summary.md-editor-code-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--space-2xs) var(--space-s);
+  cursor: pointer;
+  list-style: none;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  user-select: none;
+}
+
+.prose details.md-editor-code > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prose details.md-editor-code .code-lang {
+  font-weight: 600;
+}
+
+.prose details.md-editor-code pre {
+  margin: 0;
+  padding: var(--space-s);
+  overflow-x: auto;
+  font-size: var(--step--1);
+}
+
+.prose details.md-editor-code pre code {
+  white-space: pre;
+}
+
+/* Mermaid：渲染后插入的 .mermaid-rendered 承载 SVG */
+.prose .mermaid-rendered {
+  margin-block: var(--space-s);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.prose .mermaid-rendered svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 折叠标签 / 隐藏块 */
+.prose .folding-tag,
+.prose .hide-block {
+  margin-block: var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.prose .folding-tag > summary,
+.prose .hide-button {
+  padding: var(--space-2xs) var(--space-s);
+  cursor: pointer;
+  color: var(--accent-text);
+  font-weight: 600;
+  list-style: none;
+}
+
+.prose .hide-content,
+.prose .folding-tag > :not(summary) {
+  padding: var(--space-s);
+}
+
+/* 提示气泡 */
+.prose .anzhiyu-tip-wrapper {
+  display: inline;
+}
+
+.prose .anzhiyu-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.prose .anzhiyu-tip-text {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+
+/* 表格容器：后端给 table 包一层横向滚动 */
+.prose .table-container {
+  width: 100%;
+  max-width: 100%;
+  margin-block: var(--space-m);
+  overflow-x: auto;
+}
+
+.prose .table-container table {
+  width: 100%;
+}
+
+/* 数学公式 */
+.prose .math-inline {
+  white-space: nowrap;
+}
+
+.prose .math-block {
+  display: block;
+  max-width: 100%;
+  margin-block: var(--space-m);
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* 自定义 callout / admonition */
+.prose :is(.admonition, .custom-block) {
+  margin-block: var(--space-m);
+  padding: var(--space-s);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+
+.prose :is(.admonition, .custom-block) :is(.admonition-title, .custom-block-title) {
+  margin-bottom: var(--space-2xs);
+  font-weight: 600;
+}
+
+.prose :is(.admonition, .custom-block) > :last-child {
+  margin-bottom: 0;
+}
+
+/* 按钮组 */
+.prose .btns-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-block: var(--space-s);
+}
+
+.prose .btn-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: var(--space-3xs) var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--fg);
+  text-decoration: none;
+}
+
+/* 画廊 / 多图 */
+.prose .gallery-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-2xs);
+  margin-block: var(--space-m);
+}
+
+.prose .gallery-item {
+  min-width: 0;
+}
+
+.prose .gallery-item img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-xs);
+}
+
+/* 音乐播放器：只做宽度容纳，具体外观由后台 content_html 自带样式控制 */
+.prose .markdown-music-player {
+  max-width: 100%;
+  margin-block: var(--space-m);
+}
+
+/* 标签链接、密码行等行内结构防止溢出 */
+.prose :is(.anzhiyu-tag-link, .inline-password, .login-required-content) {
+  max-width: 100%;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}

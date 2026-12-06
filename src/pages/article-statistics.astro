@@ -30,7 +30,7 @@ const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.ma
             {stat.category_stats.map((c) => (
               <div class="flex items-center gap-3">
                 <span class="w-28 shrink-0 truncate text-sm">{c.name}</span>
-                <span class="h-3 flex-1 rounded bg-muted"><span class="block h-3 rounded bg-primary" style={`width:${(c.count / maxCat) * 100}%`}></span></span>
+                <span class="h-3 flex-1 rounded bg-muted"><span class="block h-3 rounded bg-accent" style={`width:${(c.count / maxCat) * 100}%`}></span></span>
                 <span class="w-10 shrink-0 text-right text-sm text-fg-muted">{c.count}</span>
               </div>
             ))}
@@ -44,7 +44,7 @@ const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.ma
           <div class="flex flex-wrap items-end gap-3">
             {stat.publish_trend.map((t) => (
               <div class="flex w-12 flex-col items-center gap-1">
-                <span class="w-full rounded-t bg-primary" style={`height:${(t.count / maxTrend) * 80 + 4}px`}></span>
+                <span class="w-full rounded-t bg-accent" style={`height:${(t.count / maxTrend) * 80 + 4}px`}></span>
                 <span class="text-xs text-fg-muted">{t.count}</span>
                 <span class="text-xs text-fg-muted">{t.month}</span>
               </div>

@@ -70,7 +70,9 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
     locale={locale}
     tags={entry.data.tags}
   />
+  {site.customPostTopHtml && <Fragment set:html={site.customPostTopHtml} />}
   <article class="prose mb-12" set:html={entry.contentHtml} />
+  {site.customPostBottomHtml && <Fragment set:html={site.customPostBottomHtml} />}
   <PostNavigation previous={adjacent.previous} next={adjacent.next} locale={locale} kind="post" />
   <RelatedPosts posts={related} locale={locale} />
 

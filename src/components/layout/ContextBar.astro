@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import MenuIcon from '../ui/MenuIcon.astro';
 import type { Locale } from '../../config/i18n';
 import type { TocSubposts } from '../features/TocPanel.astro';
 import { useTranslations } from '../../i18n/utils';
@@ -62,9 +63,7 @@ const badge =
                     title={item.label}
                     aria-label={index === 0 ? item.label : undefined}
                   >
-                    {item.icon && /^(lucide|simple-icons):/.test(item.icon) ? (
-                      <Icon name={item.icon} class="h-3.5 w-3.5 shrink-0" />
-                    ) : null}
+                    {item.icon ? <MenuIcon icon={item.icon} size={14} class="h-3.5 w-3.5" /> : null}
                     <span class="crumb-label">{item.label}</span>
                   </a>
                 )}

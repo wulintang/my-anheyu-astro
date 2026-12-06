@@ -42,6 +42,16 @@ const toc = props.toc ?? true;
 const subposts = props.subposts;
 const comments = props.comments ?? false;
 const breadcrumbs = props.breadcrumbs;
+// 站点图标全部来自后台配置，前端零硬编码；缺省时才回退到主题自带的 favicon。
+const iconUrl = site.iconUrl || `${import.meta.env.BASE_URL || '/'}favicon.svg`;
+const iconType = /\.(png|jpe?g|gif|webp|svg|ico)(\?|$)/i.exec(iconUrl)?.[1]?.toLowerCase();
+const faviconMime =
+  iconType === 'png' ? 'image/png'
+  : iconType === 'jpg' || iconType === 'jpeg' ? 'image/jpeg'
+  : iconType === 'gif' ? 'image/gif'
+  : iconType === 'webp' ? 'image/webp'
+  : iconType === 'svg' ? 'image/svg+xml'
+  : 'image/x-icon';
 
 const t = useTranslations(locale);
 const contextCrumbs: Crumb[] | undefined = breadcrumbs
@@ -52,9 +62,6 @@ const contextCrumbs: Crumb[] | undefined = breadcrumbs
   : undefined;
 const pageTitle = title === siteName ? title : `${title} | ${siteName}`;
 const htmlLang = localeMeta[locale].htmlLang;
-const assetBase = import.meta.env.BASE_URL || '/';
-const faviconSvg = `${assetBase.replace(/\/?$/, '/')}favicon.svg`;
-const faviconIco = `${assetBase.replace(/\/?$/, '/')}favicon.ico`;
 /*
  * Whether the TOC panel starts pinned open. `ASTRO_TOC_PIN` (build time, so it
  * can be flipped per deployment) overrides the config default; anything other
@@ -115,10 +122,13 @@ const themeInit = `
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href={faviconSvg} />
-    <link rel="icon" href={faviconIco} />
+    <link rel="icon" href={iconUrl} type={faviconMime} sizes="any" />
     <title>{pageTitle}</title>
     <script is:inline set:html={themeInit} />
+    {/* 后台自定义代码注入：对齐后端 app/layout.tsx（CUSTOM_CSS/CUSTOM_JS/CUSTOM_HEADER_HTML） */}
+    {site.customCss && <style is:inline set:html={site.customCss} />}
+    {site.customJs && <script is:inline set:html={site.customJs} />}
+    {site.customHeaderHtml && <Fragment set:html={site.customHeaderHtml} />}
   </head>
   <body class="min-h-screen bg-canvas text-fg antialiased">
     <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
@@ -150,6 +160,7 @@ const themeInit = `
     <SearchModal locale={locale} />
     <GalleryLightbox locale={locale} />
     <script>
+      import 'iconify-icon';
       import '../../scripts/theme-controls.ts';
       import '../../scripts/reading-progress.ts';
       import '../../scripts/search.ts';
@@ -158,5 +169,7 @@ const themeInit = `
       import '../../scripts/toc.ts';
       import '../../scripts/tabs.ts';
     </script>
+    {/* 后台自定义底部 HTML：对齐后端 app/layout.tsx body 末尾注入 */}
+    {site.customFooterHtml && <Fragment set:html={site.customFooterHtml} />}
   </body>
 </html>

@@ -1,0 +1,28 @@
+---
+/**
+ * 统一图标组件：对齐后端 anheyu 的 MenuIcon 渲染规则。
+ *  - http(s):// 图片 URL → <img>（后台可传自定义图标图片）
+ *  - 含 ":" 的 Iconify 名（fa6-solid:book / ri:xxx / line-md:xxx / boxicons:xxx ...）
+ *    → <iconify-icon>，由 Web Component 从 Iconify API 动态加载，支持任意图标集
+ *  - 其它 → 不渲染
+ * 用 Web Component 而不是本地 @iconify-json 包，是因为后台图标集不可控，
+ * 本地包只装了 lucide/simple-icons，遇到其它前缀会抛错导致整站空白。
+ */
+interface Props {
+  icon?: string;
+  size?: number | string;
+  class?: string;
+}
+
+const { icon, size = 16, class: className = '' } = Astro.props;
+const isImageUrl = !!icon && /^https?:\/\//.test(icon);
+const isIconify = !!icon && !isImageUrl && icon.includes(':');
+const px = typeof size === 'number' ? `${size}px` : size;
+---
+
+{isImageUrl && (
+  <img src={icon} alt="" width={size} height={size} class:list={['inline-block shrink-0', className]} loading="lazy" />
+)}
+{isIconify && (
+  <iconify-icon icon={icon} width={px} height={px} class:list={['inline-block shrink-0 align-middle', className]}></iconify-icon>
+)}

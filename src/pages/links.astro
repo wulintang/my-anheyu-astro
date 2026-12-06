@@ -12,29 +12,29 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
 ---
 
 <BaseLayout title={`友链 · ${site.title}`} description="友情链接">
-  <h1 class="text-3xl md:text-4xl font-bold mb-2 text-gray-900 dark:text-white">友情链接</h1>
-  <p class="mb-8 text-sm text-gray-500 dark:text-gray-400">共 {total} 位伙伴</p>
+  <h1 class="text-3xl md:text-4xl font-bold mb-2 text-fg">友情链接</h1>
+  <p class="mb-8 text-sm text-fg-muted">共 {total} 位伙伴</p>
 
   {groups.length === 0 ? (
-    <p class="text-gray-500">暂无友链分类</p>
+    <p class="text-fg-muted">暂无友链分类</p>
   ) : (
     <div class="space-y-10">
       {groups.map((group) => (
         <section class="link-group" data-category-id={group.category.id}>
-          <div class="mb-4 border-b border-gray-200 pb-2 dark:border-gray-700">
-            <h2 id={group.category.name} class="text-xl font-semibold text-gray-900 dark:text-white">
+          <div class="mb-4 border-b border-border pb-2">
+            <h2 id={group.category.name} class="text-xl font-semibold text-fg">
               <a href={`#${encodeURIComponent(group.category.name)}`} class="headerlink">{group.category.name} ({group.total})</a>
             </h2>
             {group.category.description && (
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{group.category.description}</p>
+              <p class="mt-1 text-sm text-fg-muted">{group.category.description}</p>
             )}
           </div>
 
           {group.links.length === 0 ? (
-            <p class="text-sm text-gray-400">该分类暂无友链</p>
+            <p class="text-sm text-fg-muted">该分类暂无友链</p>
           ) : group.category.style === 'list' ? (
             /* 后端 FlinkList：横向列表项（头像 + 名称 + 描述 + tag） */
-            <div class="flink-list divide-y divide-gray-100 dark:divide-gray-800">
+            <div class="flink-list divide-y divide-border">
               {group.links.map((l) => (
                 <div class="flink-list-item flex items-center gap-3 py-3">
                   {l.tag && (
@@ -44,11 +44,11 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
                     {l.logo ? (
                       <img src={l.logo} alt={l.name} loading="lazy" class="flink-avatar h-10 w-10 shrink-0 rounded-full object-cover" />
                     ) : (
-                      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 font-bold text-gray-500 dark:bg-gray-800">{(l.name || '?').slice(0, 1)}</span>
+                      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
                     )}
                     <span class="flink-item-info min-w-0">
-                      <span class="flink-item-name block truncate font-medium text-gray-900 dark:text-white">{l.name}</span>
-                      {l.description && <span class="flink-item-desc block truncate text-xs text-gray-500" title={l.description}>{l.description}</span>}
+                      <span class="flink-item-name block truncate font-medium text-fg">{l.name}</span>
+                      {l.description && <span class="flink-item-desc block truncate text-xs text-fg-muted" title={l.description}>{l.description}</span>}
                     </span>
                   </a>
                 </div>
@@ -58,7 +58,7 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
             /* 后端 SiteCardGroup：网站截图大卡片（siteshot 主图 + 头像 + 名称 + 描述 + tag） */
             <div class="site-card-group grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {group.links.map((l) => (
-                <div class="site-card relative overflow-hidden rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+                <div class="site-card relative overflow-hidden rounded-base bg-canvas border border-border">
                   {l.tag && (
                     <span class="link-tag absolute right-2 top-2 z-10 rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
                   )}
@@ -75,12 +75,12 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
                       {l.logo ? (
                         <img class="flink-avatar h-10 w-10 rounded-full object-cover" src={l.logo} alt={l.name} loading="lazy" />
                       ) : (
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 font-bold text-gray-500 dark:bg-gray-700">{(l.name || '?').slice(0, 1)}</span>
+                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
                       )}
                     </span>
                     <span class="site-card-text min-w-0">
-                      <span class="title block truncate font-medium text-gray-900 dark:text-white">{l.name}</span>
-                      {l.description && <span class="desc block truncate text-xs text-gray-500" title={l.description}>{l.description}</span>}
+                      <span class="title block truncate font-medium text-fg">{l.name}</span>
+                      {l.description && <span class="desc block truncate text-xs text-fg-muted" title={l.description}>{l.description}</span>}
                     </span>
                   </a>
                 </div>
@@ -93,16 +93,16 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
   )}
 
   <!-- 申请友链 -->
-  <section class="mt-12 p-6 rounded-2xl bg-gray-50 dark:bg-gray-800">
-    <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">申请友链</h2>
+  <section class="mt-12 p-6 rounded-2xl bg-muted">
+    <h2 class="text-xl font-bold mb-4 text-fg">申请友链</h2>
     <form data-link-apply class="flex flex-col gap-3 max-w-lg">
-      <input name="name" placeholder="站点名称" required class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
-      <input name="url" type="url" placeholder="站点地址（https://）" required class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
-      <input name="description" placeholder="站点简介" class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
-      <input name="email" type="email" placeholder="联系邮箱" required class="px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-white text-sm" />
+      <input name="name" placeholder="站点名称" required class="px-4 py-2.5 rounded-base border border-border bg-canvas text-fg text-sm" />
+      <input name="url" type="url" placeholder="站点地址（https://）" required class="px-4 py-2.5 rounded-base border border-border bg-canvas text-fg text-sm" />
+      <input name="description" placeholder="站点简介" class="px-4 py-2.5 rounded-base border border-border bg-canvas text-fg text-sm" />
+      <input name="email" type="email" placeholder="联系邮箱" required class="px-4 py-2.5 rounded-base border border-border bg-canvas text-fg text-sm" />
       <Captcha id="link-captcha" />
-      <button type="submit" class="self-start px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium">提交申请</button>
-      <p data-apply-msg class="text-sm text-gray-500" role="status"></p>
+      <button type="submit" class="self-start px-5 py-2.5 rounded-base bg-accent hover:bg-accent-bg-hover text-accent-contrast text-sm font-medium">提交申请</button>
+      <p data-apply-msg class="text-sm text-fg-muted" role="status"></p>
     </form>
   </section>
 </BaseLayout>

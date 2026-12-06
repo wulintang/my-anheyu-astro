@@ -1,10 +1,54 @@
 type ColorMode = 'light' | 'dark';
 
-const diagrams = [...document.querySelectorAll<HTMLElement>('[data-mermaid="true"]')];
+// 后端 anheyu content_html 里的 mermaid 结构（实测 /posts/vZeI）：
+//   <details class="md-editor-code"><summary>...<pre><code class="language-mermaid">
+//     <span class="md-editor-code-block">源码</span></code></pre></details>
+// 兼容另外两种：div[data-mermaid-code]（属性里存源码）、pre > code.language-mermaid（裸结构）。
+type Diagram = { code: string; mount: HTMLElement };
+
+const diagrams: Diagram[] = [];
+
+// 1) code.language-mermaid（后端主用）
+document.querySelectorAll<HTMLElement>('code.language-mermaid').forEach((code) => {
+  // 若已经在某个 mermaid 容器里渲染过，跳过
+  if (code.closest('.mermaid-rendered')) return;
+  const block = code.querySelector<HTMLElement>('.md-editor-code-block') ?? code;
+  const source = (block.textContent ?? '').trim();
+  if (!source) return;
+  // 挂载点：优先 details，其次 pre 的父节点，最后 code 本身
+  const mount = code.closest('details') ?? code.parentElement ?? code;
+  diagrams.push({ code: source, mount });
+});
+
+// 2) div[data-mermaid-code]（源码在属性里）
+document.querySelectorAll<HTMLElement>('div[data-mermaid-code]').forEach((div) => {
+  if (div.closest('.mermaid-rendered')) return;
+  const source = (div.getAttribute('data-mermaid-code') ?? '').trim();
+  if (!source) return;
+  diagrams.push({ code: source, mount: div });
+});
+
+// 3) 兜底：主题原生 [data-mermaid="true"]
+document.querySelectorAll<HTMLElement>('[data-mermaid="true"]').forEach((div) => {
+  if (div.closest('.mermaid-rendered')) return;
+  const source = (div.textContent ?? '').trim();
+  if (!source) return;
+  diagrams.push({ code: source, mount: div });
+});
 
 if (diagrams.length > 0) {
   import('mermaid').then(({ default: mermaid }) => {
-    const sources = diagrams.map((diagram) => diagram.textContent ?? '');
+    const createSvgHost = (d: Diagram): HTMLElement => {
+      const existing = d.mount.querySelector<HTMLElement>(':scope > .mermaid-rendered');
+      if (existing) return existing;
+      // 在 details 里插到 </pre> 之后；插入一个承载 SVG 的 div，保留原 code
+      const host = document.createElement('div');
+      host.className = 'mermaid-rendered';
+      d.mount.appendChild(host);
+      // 后端 details 默认 open，渲染后把 summary 的 code-lang 保留即可
+      return host;
+    };
+
     let pendingMode: ColorMode | null = null;
     let rendering = false;
     let generation = 0;
@@ -22,21 +66,27 @@ if (diagrams.length > 0) {
 
           mermaid.initialize({
             startOnLoad: false,
-            theme: activeMode === 'dark' ? 'dark' : 'default'
+            theme: activeMode === 'dark' ? 'dark' : 'default',
+            securityLevel: 'strict'
           });
 
-          const results = [];
-          for (const [index, source] of sources.entries()) {
-            results.push(await mermaid.render(`mermaid-${renderGeneration}-${index}`, source));
+          const results: { svg: string; bindFunctions?: (el: Element) => void }[] = [];
+          for (const d of diagrams) {
+            try {
+              results.push(await mermaid.render(`mermaid-${renderGeneration}-${results.length}`, d.code));
+            } catch (err) {
+              console.error('[Mermaid] render failed:', err);
+              results.push({ svg: '' });
+            }
           }
 
-          // 新的模式请求已经到达时丢弃本轮结果，避免旧主题覆盖最新选择。
           if (pendingMode) continue;
 
-          results.forEach(({ svg, bindFunctions }, index) => {
-            const diagram = diagrams[index];
-            diagram.innerHTML = svg;
-            bindFunctions?.(diagram);
+          results.forEach((result, index) => {
+            if (!result.svg) return;
+            const host = createSvgHost(diagrams[index]);
+            host.innerHTML = result.svg;
+            result.bindFunctions?.(host);
           });
         }
       } catch (error) {

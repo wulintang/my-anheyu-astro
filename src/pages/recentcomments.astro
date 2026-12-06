@@ -23,7 +23,7 @@ const banner = cfg?.recent_comments?.banner;
           <div class="mb-2 flex items-center gap-3">
             {c.avatar ? <img src={c.avatar} alt="" loading="lazy" class="h-9 w-9 rounded-full object-cover" /> : <span class="flex h-9 w-9 items-center justify-center rounded-full bg-muted">🙂</span>}
             <span class="font-medium">{c.nickname}</span>
-            {c.is_admin && <span class="rounded bg-primary px-1.5 py-0.5 text-xs text-white">博主</span>}
+            {c.is_admin && <span class="rounded bg-accent px-1.5 py-0.5 text-xs text-accent-contrast">博主</span>}
             <time class="ml-auto text-xs text-fg-muted">{c.created_at}</time>
           </div>
           <div class="prose prose-sm max-w-none" set:html={c.content} />

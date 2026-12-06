@@ -7,8 +7,8 @@ const { list, total } = await getAlbums(1, 60);
 ---
 
 <BaseLayout title={`相册 · ${site.title}`} description="相册">
-  <h1 class="text-3xl md:text-4xl font-bold mb-2 text-gray-900 dark:text-white">相册</h1>
-  <p class="text-sm text-gray-500 mb-8">共 {total} 张照片</p>
+  <h1 class="text-3xl md:text-4xl font-bold mb-2 text-fg">相册</h1>
+  <p class="text-sm text-fg-muted mb-8">共 {total} 张照片</p>
 
   {list.length ? (
     <div class="columns-2 md:columns-3 gap-4 space-y-4">
@@ -17,11 +17,11 @@ const { list, total } = await getAlbums(1, 60);
           <img src={a.thumb || a.url} alt={a.title || ''} loading="lazy"
             class="w-full rounded-xl shadow-sm hover:shadow-lg transition-shadow cursor-zoom-in"
             data-album-img={a.url} />
-          {a.title && <figcaption class="text-xs text-gray-500 mt-1 text-center">{a.title}</figcaption>}
+          {a.title && <figcaption class="text-xs text-fg-muted mt-1 text-center">{a.title}</figcaption>}
         </figure>
       ))}
     </div>
-  ) : <p class="text-gray-500">暂无照片</p>}
+  ) : <p class="text-fg-muted">暂无照片</p>}
 
   <!-- 灯箱 -->
   <div data-lightbox class="hidden fixed inset-0 z-50 bg-black/90 items-center justify-center p-4" role="dialog">

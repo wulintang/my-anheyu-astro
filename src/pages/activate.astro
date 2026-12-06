@@ -6,10 +6,10 @@ const site = await getSiteSettings();
 
 <BaseLayout title={`账号激活 · ${site.title}`}>
   <div class="max-w-md mx-auto text-center">
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-8">
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">账号激活</h1>
-      <p data-activate-msg class="text-gray-600 dark:text-gray-300">正在激活，请稍候…</p>
-      <a href="/login" class="inline-block mt-6 text-primary-600 hover:underline">前往登录</a>
+    <div class="bg-canvas dark:bg-muted rounded-2xl shadow-sm border border-border p-8">
+      <h1 class="text-2xl font-bold text-fg mb-4">账号激活</h1>
+      <p data-activate-msg class="text-fg-muted">正在激活，请稍候…</p>
+      <a href="/login" class="inline-block mt-6 text-accent hover:underline">前往登录</a>
     </div>
   </div>
 </BaseLayout>

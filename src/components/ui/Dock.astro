@@ -1,10 +1,10 @@
 ---
 import { Icon } from 'astro-icon/components';
 import { getLocalePath, type Locale } from '../../config/i18n';
-import { getNavigation } from '../../config/navigation';
 import { siteConfig } from '../../config/site';
 import { defaultScheme, schemes, seedColor, seedLimits, seedPresets } from '../../config/theme';
 import { useTranslations } from '../../i18n/utils';
+import MenuIcon from './MenuIcon.astro';
 import TocPanel from '../features/TocPanel.astro';
 import type { TocHeading, TocSubposts } from '../features/TocPanel.astro';
 
@@ -17,23 +17,13 @@ interface Props {
 
 const { locale, headings = [], subposts, extraNav = [] } = Astro.props;
 const t = useTranslations(locale);
-const builtinNav = getNavigation(locale);
-// 后端菜单优先展示，内置页面补齐（去重）
-const seenHrefs = new Set<string>();
-const navigation = [
-  ...extraNav.map((m) => ({
-    href: m.href,
-    label: m.title,
-    icon: m.icon,
-    external: m.external
-  })),
-  ...builtinNav
-].filter((item) => {
-  const key = item.href.replace(/\/+$/, '') || '/';
-  if (seenHrefs.has(key)) return false;
-  seenHrefs.add(key);
-  return true;
-});
+// 完全以后端菜单为准，不再追加任何内置导航（用户明确要求：站点只有 /link，没有 /links）
+const navigation = extraNav.map((m) => ({
+  href: m.href,
+  label: m.title,
+  icon: m.icon,
+  external: m.external
+}));
 const currentPath = Astro.url.pathname;
 const commentsEnabled = siteConfig.comments.enabled;
 const tocHeadings = headings
@@ -127,7 +117,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
               rel={item.external ? 'noopener noreferrer' : undefined}
               aria-current={isActive(item.href) ? 'page' : undefined}
             >
-              {item.icon && /^(lucide|simple-icons):/.test(item.icon) && <Icon name={item.icon} class="h-4 w-4 shrink-0" />}
+              {item.icon && <MenuIcon icon={item.icon} size={16} class="h-4 w-4" />}
               <span class="truncate">{item.label}</span>
             </a>
           ))

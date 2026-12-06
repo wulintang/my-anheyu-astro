@@ -6,7 +6,7 @@ export const siteConfig = {
     name: '博主',
     title: '',
     description: '',
-    avatar: '/favicon.svg',
+    avatar: '',
     social: [] as { name: string; url: string; icon: string }[]
   },
   contentWidth: '56rem',
