@@ -5,6 +5,7 @@ import { siteConfig } from '../../config/site';
 import { defaultScheme, schemes, seedColor, seedLimits, seedPresets } from '../../config/theme';
 import { useTranslations } from '../../i18n/utils';
 import MenuIcon from './MenuIcon.astro';
+import UserMenu from './UserMenu.astro';
 import TocPanel from '../features/TocPanel.astro';
 import type { TocHeading, TocSubposts } from '../features/TocPanel.astro';
 
@@ -13,9 +14,34 @@ interface Props {
   headings?: TocHeading[];
   subposts?: TocSubposts;
   extraNav?: { title: string; href: string; icon?: string; external: boolean }[];
+  registrationEnabled?: boolean;
+  userPanel?: {
+    showUserCenter: boolean;
+    showNotifications: boolean;
+    showPublishArticle: boolean;
+    showPublishEssay: boolean;
+    showAdminDashboard: boolean;
+  };
+  gravatarUrl?: string;
+  defaultGravatarType?: string;
 }
 
-const { locale, headings = [], subposts, extraNav = [] } = Astro.props;
+const {
+  locale,
+  headings = [],
+  subposts,
+  extraNav = [],
+  registrationEnabled = true,
+  userPanel = {
+    showUserCenter: true,
+    showNotifications: true,
+    showPublishArticle: true,
+    showPublishEssay: true,
+    showAdminDashboard: true,
+  },
+  gravatarUrl = '',
+  defaultGravatarType = '',
+} = Astro.props;
 const t = useTranslations(locale);
 // 完全以后端菜单为准，不再追加任何内置导航（用户明确要求：站点只有 /link，没有 /links）
 const navigation = extraNav.map((m) => ({
@@ -76,6 +102,14 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
 ---
 
 <div class="dock-shell" data-dock data-placement="bottom" aria-orientation="horizontal">
+  <!-- 常驻登录入口：第一项（后端 HeaderRight 用户面板） -->
+  <UserMenu
+    registrationEnabled={registrationEnabled}
+    panel={userPanel}
+    gravatarUrl={gravatarUrl}
+    defaultGravatarType={defaultGravatarType}
+  />
+
   <button
     type="button"
     data-history-back
@@ -111,8 +145,9 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
         {
           navigation.map((item) => (
             <a
-              href={item.href}
+              href={item.href === '/travelling' ? '#' : item.href}
               class="dock-link"
+              data-travelling={item.href === '/travelling' ? '1' : undefined}
               target={item.external ? '_blank' : undefined}
               rel={item.external ? 'noopener noreferrer' : undefined}
               aria-current={isActive(item.href) ? 'page' : undefined}

@@ -1,0 +1,321 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+---
+
+<BaseLayout title="用户中心" description="管理个人资料、密码、通知设置等">
+  <main class="mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-4 py-10">
+    <section data-user-center>
+      <div data-uc-guest class="rounded-base border border-border bg-canvas p-10 text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-muted text-fg-muted">
+          <iconify-icon icon="lucide:user" width="28" height="28"></iconify-icon>
+        </span>
+        <h1 class="mt-4 text-step-2 font-semibold">请先登录</h1>
+        <p class="mt-2 text-step--1 text-fg-muted">登录后即可访问用户中心</p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <a href="/login?redirect=%2Fuser-center" class="rounded-base bg-accent px-4 py-2 text-sm font-medium text-accent-contrast">去登录</a>
+          <a href="/" class="rounded-base border border-border px-4 py-2 text-sm font-medium">返回首页</a>
+        </div>
+      </div>
+
+      <div data-uc-panel class="hidden space-y-6">
+        <div class="rounded-base border border-border bg-canvas p-6">
+          <div class="flex flex-wrap items-center gap-5">
+            <label class="relative block h-24 w-24 cursor-pointer" title="点击更换头像">
+              <span data-uc-avatar-slot class="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-muted text-fg-muted">
+                <iconify-icon icon="lucide:user" width="36" height="36"></iconify-icon>
+              </span>
+              <span class="absolute inset-x-0 bottom-0 grid h-7 place-items-center rounded-b-full bg-muted text-fg-muted">
+                <iconify-icon icon="lucide:camera" width="16" height="16"></iconify-icon>
+              </span>
+              <input data-uc-avatar-input type="file" accept="image/jpeg,image/jpg,image/png,image/gif,image/webp" class="hidden" />
+            </label>
+            <div class="min-w-0 flex-1">
+              <h1 data-uc-nickname class="text-step-2 font-semibold"></h1>
+              <div class="mt-2 flex flex-wrap gap-2 text-step--1 text-fg-muted">
+                <span data-uc-uid class="rounded-full bg-muted px-2.5 py-1"></span>
+                <span data-uc-joined class="rounded-full bg-muted px-2.5 py-1"></span>
+              </div>
+              <p data-uc-email class="mt-2 text-step--1 text-fg-muted"></p>
+              <span data-uc-role class="mt-3 inline-block rounded-full bg-accent-bg px-2.5 py-1 text-xs text-accent-text"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <button type="button" data-uc-action="profile" class="flex items-center gap-3 rounded-base border border-border bg-canvas p-4 text-left transition-colors hover:bg-hover">
+            <iconify-icon icon="lucide:pencil" width="20" height="20"></iconify-icon>
+            <span class="flex-1"><strong class="block font-medium">编辑资料</strong><span class="text-step--1 text-fg-muted">修改个人信息</span></span>
+            <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
+          </button>
+          <button type="button" data-uc-action="password" class="flex items-center gap-3 rounded-base border border-border bg-canvas p-4 text-left transition-colors hover:bg-hover">
+            <iconify-icon icon="lucide:lock" width="20" height="20"></iconify-icon>
+            <span class="flex-1"><strong class="block font-medium">修改密码</strong><span class="text-step--1 text-fg-muted">更改登录密码</span></span>
+            <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
+          </button>
+          <button type="button" data-uc-action="notify" class="flex items-center gap-3 rounded-base border border-border bg-canvas p-4 text-left transition-colors hover:bg-hover">
+            <iconify-icon icon="lucide:bell" width="20" height="20"></iconify-icon>
+            <span class="flex-1"><strong class="block font-medium">通知设置</strong><span class="text-step--1 text-fg-muted">管理通知偏好</span></span>
+            <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
+          </button>
+          <button type="button" data-uc-action="logout" class="flex items-center gap-3 rounded-base border border-border bg-canvas p-4 text-left transition-colors hover:bg-hover">
+            <iconify-icon icon="lucide:log-out" width="20" height="20"></iconify-icon>
+            <span class="flex-1"><strong class="block font-medium">退出登录</strong><span class="text-step--1 text-fg-muted">安全退出当前账号</span></span>
+            <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-uc-dialog="profile" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-base border border-border bg-canvas p-6 shadow-xl" data-uc-dialog-stop>
+      <div class="flex items-center justify-between">
+        <h2 class="text-step-1 font-semibold">编辑资料</h2>
+        <button type="button" data-uc-close class="text-fg-muted hover:text-fg" aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
+      </div>
+      <div class="mt-5 space-y-4">
+        <label class="block"><span class="mb-1 block text-step--1">昵称</span><input data-uc-nickname-input maxlength="50" class="w-full rounded-base border border-border bg-bg px-3 py-2 text-sm" placeholder="请设置一个个性化的昵称" /></label>
+        <label class="block"><span class="mb-1 block text-step--1">邮箱</span><input data-uc-email-input disabled class="w-full rounded-base border border-border bg-muted px-3 py-2 text-sm" /><span class="mt-1 block text-xs text-fg-muted">邮箱暂不支持修改</span></label>
+        <label class="block"><span class="mb-1 block text-step--1">个人网站</span><input data-uc-website-input class="w-full rounded-base border border-border bg-bg px-3 py-2 text-sm" placeholder="请输入个人网站地址（选填）" /></label>
+        <p data-uc-profile-msg class="min-h-5 text-step--1 text-accent-text"></p>
+      </div>
+      <div class="mt-5 flex justify-end gap-3">
+        <button type="button" data-uc-close class="rounded-base border border-border px-4 py-2 text-sm">取消</button>
+        <button type="button" data-uc-profile-save class="rounded-base bg-accent px-4 py-2 text-sm font-medium text-accent-contrast">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-uc-dialog="password" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-base border border-border bg-canvas p-6 shadow-xl" data-uc-dialog-stop>
+      <div class="flex items-center justify-between">
+        <h2 class="text-step-1 font-semibold">修改密码</h2>
+        <button type="button" data-uc-close class="text-fg-muted hover:text-fg" aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
+      </div>
+      <div class="mt-5 space-y-4">
+        <label class="block"><span class="mb-1 block text-step--1">当前密码</span><input data-uc-old-password type="password" class="w-full rounded-base border border-border bg-bg px-3 py-2 text-sm" /></label>
+        <label class="block"><span class="mb-1 block text-step--1">新密码</span><input data-uc-new-password type="password" class="w-full rounded-base border border-border bg-bg px-3 py-2 text-sm" /></label>
+        <label class="block"><span class="mb-1 block text-step--1">确认新密码</span><input data-uc-confirm-password type="password" class="w-full rounded-base border border-border bg-bg px-3 py-2 text-sm" /></label>
+        <p class="text-xs text-fg-muted">密码长度至少 6 位，建议包含大小写字母、数字和特殊字符。</p>
+        <p data-uc-password-msg class="min-h-5 text-step--1 text-accent-text"></p>
+      </div>
+      <div class="mt-5 flex justify-end gap-3">
+        <button type="button" data-uc-close class="rounded-base border border-border px-4 py-2 text-sm">取消</button>
+        <button type="button" data-uc-password-save class="rounded-base bg-accent px-4 py-2 text-sm font-medium text-accent-contrast">确认修改</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-uc-dialog="notify" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-base border border-border bg-canvas p-6 shadow-xl" data-uc-dialog-stop>
+      <div class="flex items-center justify-between">
+        <h2 class="text-step-1 font-semibold">通知设置</h2>
+        <button type="button" data-uc-close class="text-fg-muted hover:text-fg" aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
+      </div>
+      <p class="mt-4 text-step--1 text-fg-muted">这些设置控制您接收各类通知的方式。您可以随时修改这些偏好。</p>
+      <label class="mt-5 flex items-center justify-between gap-4 rounded-base border border-border p-4">
+        <span><strong class="block font-medium">接收评论回复通知</strong><span class="text-step--1 text-fg-muted">开启后，当您的评论被回复时会收到邮件通知</span></span>
+        <input data-uc-notify-toggle type="checkbox" class="h-5 w-5" checked />
+      </label>
+      <div class="mt-5 flex justify-end gap-3">
+        <button type="button" data-uc-close class="rounded-base border border-border px-4 py-2 text-sm">取消</button>
+        <button type="button" data-uc-notify-save class="rounded-base bg-accent px-4 py-2 text-sm font-medium text-accent-contrast">保存设置</button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { getAuth, setAuth, clearAuth, authHeaders } from '../lib/auth';
+
+  type AnyRecord = Record<string, any>;
+
+  const root = document.querySelector<HTMLElement>('[data-user-center]')!;
+  const guest = root.querySelector<HTMLElement>('[data-uc-guest]')!;
+  const panel = root.querySelector<HTMLElement>('[data-uc-panel]')!;
+  const avatarSlot = root.querySelector<HTMLElement>('[data-uc-avatar-slot]')!;
+  const avatarInput = root.querySelector<HTMLInputElement>('[data-uc-avatar-input]')!;
+  const nickname = root.querySelector<HTMLElement>('[data-uc-nickname]')!;
+  const uid = root.querySelector<HTMLElement>('[data-uc-uid]')!;
+  const joined = root.querySelector<HTMLElement>('[data-uc-joined]')!;
+  const email = root.querySelector<HTMLElement>('[data-uc-email]')!;
+  const role = root.querySelector<HTMLElement>('[data-uc-role]')!;
+
+  function q<T extends Element>(selector: string): T {
+    return document.querySelector<T>(selector)!;
+  }
+
+  async function request(path: string, options: { method?: string; body?: BodyInit; json?: boolean } = {}) {
+    const headers: Record<string, string> = { ...authHeaders() };
+    if (options.json) headers['Content-Type'] = 'application/json';
+    const response = await fetch(`/api${path}`, {
+      method: options.method || 'GET',
+      headers,
+      body: options.body,
+    });
+    const data = await response.json().catch(() => ({} as AnyRecord));
+    if (!response.ok || (data.code !== undefined && data.code !== 200)) {
+      throw new Error(data.message || '请求失败');
+    }
+    return data;
+  }
+
+  function currentUser(): AnyRecord | null {
+    const auth = getAuth() as AnyRecord | null;
+    return auth?.userInfo || null;
+  }
+
+  function updateUser(patch: AnyRecord) {
+    const auth = getAuth() as AnyRecord | null;
+    if (!auth) return;
+    auth.userInfo = { ...(auth.userInfo || {}), ...patch };
+    setAuth(auth as any);
+  }
+
+  function renderAvatar(user: AnyRecord) {
+    const src = user.avatar;
+    avatarSlot.innerHTML = src
+      ? `<img src="${String(src).replace(/"/g, '')}" alt="" class="h-24 w-24 rounded-full object-cover" />`
+      : '<iconify-icon icon="lucide:user" width="36" height="36"></iconify-icon>';
+  }
+
+  function render() {
+    const user = currentUser();
+    if (!user) {
+      guest.classList.remove('hidden');
+      panel.classList.add('hidden');
+      return;
+    }
+    guest.classList.add('hidden');
+    panel.classList.remove('hidden');
+    renderAvatar(user);
+    nickname.textContent = user.nickname || user.username || '';
+    uid.textContent = `UID: ${user.id || user.username || ''}`;
+    joined.textContent = user.created_at ? `加入于 ${new Date(user.created_at).toLocaleDateString('zh-CN')}` : '';
+    email.textContent = user.email || '';
+    const auth = getAuth() as AnyRecord | null;
+    const roles: string[] = auth?.roles || [];
+    role.textContent = roles.includes('1') ? '管理员' : '普通用户';
+  }
+
+  function openDialog(name: string) {
+    q<HTMLElement>(`[data-uc-dialog="${name}"]`).classList.remove('hidden');
+  }
+  function closeDialogs() {
+    document.querySelectorAll<HTMLElement>('[data-uc-dialog]').forEach((el) => el.classList.add('hidden'));
+  }
+  document.querySelectorAll<HTMLElement>('[data-uc-dialog]').forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeDialogs();
+    });
+  });
+  document.querySelectorAll<HTMLElement>('[data-uc-close]').forEach((button) => {
+    button.addEventListener('click', closeDialogs);
+  });
+
+  root.querySelectorAll<HTMLButtonElement>('[data-uc-action]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.ucAction;
+      if (action === 'logout') {
+        if (window.confirm('确定要退出登录吗？')) {
+          clearAuth();
+          window.location.href = '/';
+        }
+        return;
+      }
+      if (action === 'profile') {
+        const user = currentUser() || {};
+        q<HTMLInputElement>('[data-uc-nickname-input]').value = user.nickname || '';
+        q<HTMLInputElement>('[data-uc-email-input]').value = user.email || '';
+        q<HTMLInputElement>('[data-uc-website-input]').value = user.website || '';
+        q<HTMLElement>('[data-uc-profile-msg]').textContent = '';
+      }
+      if (action === 'password') q<HTMLElement>('[data-uc-password-msg]').textContent = '';
+      if (action === 'notify') {
+        q<HTMLInputElement>('[data-uc-notify-toggle]').checked = true;
+        request('/user/notification-settings')
+          .then((data) => {
+            const value = data?.data?.allowCommentReplyNotification;
+            if (typeof value === 'boolean') q<HTMLInputElement>('[data-uc-notify-toggle]').checked = value;
+          })
+          .catch(() => {});
+      }
+      openDialog(action!);
+    });
+  });
+
+  q<HTMLButtonElement>('[data-uc-profile-save]').addEventListener('click', async () => {
+    const msg = q<HTMLElement>('[data-uc-profile-msg]');
+    const nicknameValue = q<HTMLInputElement>('[data-uc-nickname-input]').value.trim();
+    const website = q<HTMLInputElement>('[data-uc-website-input]').value.trim();
+    if (nicknameValue.length < 2 || nicknameValue.length > 50) {
+      msg.textContent = '昵称长度需在 2 到 50 个字符之间';
+      return;
+    }
+    msg.textContent = '保存中…';
+    try {
+      await request('/user/profile', { method: 'PUT', json: true, body: JSON.stringify({ nickname: nicknameValue, website: website || undefined }) });
+      updateUser({ nickname: nicknameValue, website });
+      closeDialogs();
+      render();
+    } catch (error: any) {
+      msg.textContent = error?.message || '保存失败';
+    }
+  });
+
+  q<HTMLButtonElement>('[data-uc-password-save]').addEventListener('click', async () => {
+    const msg = q<HTMLElement>('[data-uc-password-msg]');
+    const oldPassword = q<HTMLInputElement>('[data-uc-old-password]').value;
+    const newPassword = q<HTMLInputElement>('[data-uc-new-password]').value;
+    const confirmPassword = q<HTMLInputElement>('[data-uc-confirm-password]').value;
+    if (!oldPassword) return void (msg.textContent = '请输入当前密码');
+    if (newPassword.length < 6) return void (msg.textContent = '新密码长度不能少于 6 位');
+    if (newPassword === oldPassword) return void (msg.textContent = '新密码不能与旧密码相同');
+    if (newPassword !== confirmPassword) return void (msg.textContent = '两次输入的密码不一致');
+    msg.textContent = '修改中…';
+    try {
+      await request('/user/update-password', { method: 'POST', json: true, body: JSON.stringify({ oldPassword, newPassword }) });
+      window.alert('密码修改成功，请重新登录');
+      clearAuth();
+      window.location.href = '/login';
+    } catch (error: any) {
+      msg.textContent = error?.message || '修改密码失败';
+    }
+  });
+
+  q<HTMLButtonElement>('[data-uc-notify-save]').addEventListener('click', async () => {
+    const allowCommentReplyNotification = q<HTMLInputElement>('[data-uc-notify-toggle]').checked;
+    try {
+      await request('/user/notification-settings', { method: 'PUT', json: true, body: JSON.stringify({ allowCommentReplyNotification }) });
+      closeDialogs();
+    } catch (error: any) {
+      window.alert(error?.message || '保存通知设置失败，请稍后再试');
+    }
+  });
+
+  avatarInput.addEventListener('change', async () => {
+    const file = avatarInput.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) return void window.alert('头像文件大小不能超过 5MB');
+    if (!['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'].includes(file.type)) {
+      return void window.alert('只支持 JPG、PNG、GIF、WebP 格式的图片');
+    }
+    const form = new FormData();
+    form.append('file', file);
+    try {
+      const data = await request('/user/avatar', { method: 'POST', body: form });
+      const url = data?.data?.url;
+      if (url) {
+        updateUser({ avatar: url });
+        render();
+      }
+    } catch (error: any) {
+      window.alert(error?.message || '头像上传失败');
+    } finally {
+      avatarInput.value = '';
+    }
+  });
+
+  render();
+  window.addEventListener('anheyu:auth', render);
+</script>

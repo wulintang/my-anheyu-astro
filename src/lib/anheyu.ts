@@ -250,8 +250,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     avatar: absUrl(cfg.USER_AVATAR) || "",
     socials,
     registrationEnabled: asBool(cfg.ENABLE_REGISTRATION, true),
-    commentLoginRequired: asBool(cfg["comment.login_required"], false),
-    commentEnabled: asBool(cfg["comment.enable"], true),
+    // 后端 site-config 的 comment 是嵌套对象（不是扁平 key），优先读嵌套、兼容扁平旧值。
+    commentLoginRequired: asBool(cfg.comment?.login_required ?? cfg["comment.login_required"], false),
+    commentEnabled: asBool(cfg.comment?.enable ?? cfg["comment.enable"], true),
     menu,
     // 站点图标/Logo：全部来自后台，前端不写死任何路径
     iconUrl: absUrl(cfg.ICON_URL) || "",
@@ -298,7 +299,7 @@ export async function getPage(path: string): Promise<AnheyuPage | null> {
 // 后端 FriendLinkPageClient / LinkListSection 的渲染规则：
 // 1) 先取「有已通过友链」的分类列表（/public/link-categories）
 // 2) 每个分类单独取友链，pageSize=200（官方前端固定值），按 category_id 过滤
-// 3) style=card 用卡片网格，style=list 用列表；总数取接口返回的 total
+// 3) style=card 是有截图的卡片，style=list 是卡片列表（后端 flink-list-item）；总数取接口返回的 total
 // 只请求一次 /public/links 且不带 pageSize 会走后端默认分页，导致展示不全。
 export interface Link {
   id?: string;
@@ -309,6 +310,8 @@ export interface Link {
   siteshot?: string;
   description?: string;
   category?: string;
+  /** 友链 RSS 地址：朋友圈 /fcircle 用它聚合好友最新文章 */
+  rssUrl?: string;
   tag?: { name: string; color: string };
 }
 
@@ -334,6 +337,7 @@ function mapLink(l: any): Link {
     siteshot: absUrl(l.siteshot || l.site_shot || l.screenshot),
     description: l.description || l.desc || "",
     category: l.category?.name || l.category_name,
+    rssUrl: l.rss_url || l.rss || undefined,
     tag: l.tag ? { name: l.tag.name || "", color: l.tag.color || "" } : undefined,
   };
 }
@@ -346,7 +350,7 @@ export async function getLinkGroups(): Promise<LinkGroup[]> {
     categories = (list || []).map((c) => ({
       id: String(c.id),
       name: c.name || c.title || "",
-      // 与后端 LinkListSection 一致：只有明确 card 才卡片，其余（list/空/其他）一律列表
+      // 与后端 LinkListSection / flink.scss 一致：card 与 list 都是卡片，只是布局不同
       style: c.style === "card" ? "card" : "list",
       description: c.description || "",
     }));
@@ -398,7 +402,7 @@ export async function getLinkCategories(): Promise<LinkCategory[]> {
     return (list || []).map((c) => ({
       id: String(c.id),
       name: c.name || c.title || "",
-      // 与后端 LinkListSection 一致：只有明确 card 才卡片，其余（list/空/其他）一律列表
+      // 与后端 LinkListSection / flink.scss 一致：card 与 list 都是卡片，只是布局不同
       style: c.style === "card" ? "card" : "list",
       description: c.description || "",
     }));

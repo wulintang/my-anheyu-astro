@@ -1,16 +1,145 @@
 ---
+/**
+ * 页脚：完全由后台 site-config 驱动（对齐 anheyu 后端 Footer 组件）。
+ * 栏目 = footer.project.list；徽章 = footer.badge；社交 = footer.socialBar；
+ * 底部栏 = footer.bar；运行时间/备案 = footer.runtime + ICP/POLICE 字段。
+ * 前端不写死任何链接、图标或备案号。
+ */
 import type { Locale } from '../../config/i18n';
-import { getSiteSettings } from '../../lib/anheyu';
+import { getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
+import MenuIcon from '../ui/MenuIcon.astro';
 
 interface Props {
   locale: Locale;
 }
 
 const site = await getSiteSettings();
+const cfg = await getSiteConfigRaw();
 const year = new Date().getFullYear();
+
+const footer = cfg?.footer ?? {};
+const groups: any[] = Array.isArray(footer?.project?.list) ? footer.project.list : [];
+const badges: any[] = footer?.badge?.enable !== false && Array.isArray(footer?.badge?.list) ? footer.badge.list : [];
+const socialLeft: any[] = Array.isArray(footer?.socialBar?.left) ? footer.socialBar.left : [];
+const socialRight: any[] = Array.isArray(footer?.socialBar?.right) ? footer.socialBar.right : [];
+const barLinks: any[] = Array.isArray(footer?.bar?.linkList) ? footer.bar.linkList : [];
+const owner = footer?.owner ?? {};
+const runtime = footer?.runtime ?? {};
+const icp = typeof cfg?.ICP_NUMBER === 'string' ? cfg.ICP_NUMBER : '';
+const police = typeof cfg?.POLICE_RECORD_NUMBER === 'string' ? cfg.POLICE_RECORD_NUMBER : '';
+const policeIcon = typeof cfg?.POLICE_RECORD_ICON === 'string' ? cfg.POLICE_RECORD_ICON : '';
+const customText = typeof footer?.custom_text === 'string' ? footer.custom_text : '';
 ---
 
 <footer class="mt-16 py-8 text-step--1 text-fg-muted">
   <div class="mb-6 border-t border-border"></div>
-  <p>© {year} {site.author}</p>
+
+  <!-- 栏目导航（footer.project.list） -->
+  {groups.length > 0 && (
+    <nav class="footer-project mb-8" aria-label="站点导航">
+      {groups.map((g) => (
+        <div class="footer-project-col">
+          <div class="footer-project-title">{g.title}</div>
+          <ul>
+            {(g.links || []).map((l: any) => (
+              <li>
+                <a href={l.link || '#'} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined}>
+                  {l.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  )}
+
+  <!-- 徽章（footer.badge.list） -->
+  {badges.length > 0 && (
+    <div class="footer-badges mb-6">
+      {badges.map((b) => (
+        <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" title={b.message}>
+          <img src={b.shields} alt={b.message} loading="lazy" />
+        </a>
+      ))}
+    </div>
+  )}
+
+  <!-- 自定义文案（footer.custom_text） -->
+  {customText && <div class="footer-custom mb-4" set:html={customText} />}
+
+  <!-- 版权 / 备案 / 运行时间 -->
+  <div class="footer-meta">
+    <p>© {owner.since || year} - {year} {owner.name || site.author}</p>
+    {icp && <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icp}</a></p>}
+    {police && (
+      <p>
+        <a href="http://www.beian.gov.cn/portal/registerSystemInfo" target="_blank" rel="noopener noreferrer">
+          {policeIcon && <img src={policeIcon} alt="公安备案" class="inline-block h-3.5 w-3.5 align-text-bottom" />}
+          {police}
+        </a>
+      </p>
+    )}
+    {runtime?.enable && runtime?.launch_time && (
+      <p data-runtime data-launch={runtime.launch_time}
+        data-work={runtime.work_description || ''} data-off={runtime.offduty_description || ''}></p>
+    )}
+  </div>
+
+  <!-- 底部栏链接 + 社交图标（footer.bar / socialBar） -->
+  <div class="footer-bar mt-5">
+    <div class="footer-bar-links">
+      {(barLinks || []).map((l: any) => (
+        <a href={l.link || '#'} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined}>{l.text}</a>
+      ))}
+    </div>
+    <div class="footer-social">
+      {socialLeft.map((s: any) => (
+        <a href={s.link || '#'} title={s.title} target="_blank" rel="noopener noreferrer">
+          {s.icon ? <MenuIcon icon={s.icon} size={15} class="h-4 w-4" /> : <span>{s.title}</span>}
+        </a>
+      ))}
+      {socialRight.map((s: any) => (
+        <a href={s.link || '#'} title={s.title} target="_blank" rel="noopener noreferrer">
+          {s.icon ? <MenuIcon icon={s.icon} size={15} class="h-4 w-4" /> : <span>{s.title}</span>}
+        </a>
+      ))}
+    </div>
+  </div>
 </footer>
+
+<style>
+  .footer-project { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1.5rem; }
+  .footer-project-title { margin-bottom: .5rem; font-weight: 600; color: var(--fg); }
+  .footer-project-col ul { list-style: none; margin: 0; padding: 0; }
+  .footer-project-col li { margin: .25rem 0; }
+  .footer-project-col a { color: var(--fg-muted); text-decoration: none; }
+  .footer-project-col a:hover { color: var(--accent-text); }
+  .footer-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+  .footer-badges img { height: 20px; }
+  .footer-meta { text-align: center; line-height: 1.9; }
+  .footer-meta a { color: var(--fg-muted); text-decoration: none; }
+  .footer-meta a:hover { color: var(--accent-text); }
+  .footer-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+  .footer-bar-links, .footer-social { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .footer-bar a { color: var(--fg-muted); text-decoration: none; }
+  .footer-bar a:hover { color: var(--accent-text); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-runtime]').forEach((el) => {
+    const launch = el.dataset.launch;
+    if (!launch) return;
+    const start = new Date(launch.replace(/-/g, '/')).getTime();
+    if (!Number.isFinite(start)) return;
+    const work = el.dataset.work || '';
+    const off = el.dataset.off || '';
+    const tick = () => {
+      const days = Math.floor((Date.now() - start) / 86400000);
+      el.textContent = `${work} ${days} 天`;
+      el.title = off;
+    };
+    tick();
+    window.setInterval(tick, 3600000);
+  });
+</script>

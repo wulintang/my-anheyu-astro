@@ -254,6 +254,12 @@
 
 /* Code blocks and math --------------------------------------------------- */
 
+/* 后端正文里的裸 pre 必须留在正文宽度内，长代码内部横向滚动，不撑大视口。 */
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .prose .expressive-code {
   margin-block: var(--space-m);
 }
@@ -495,7 +501,19 @@
   white-space: pre;
 }
 
-/* Mermaid：渲染后插入的 .mermaid-rendered 承载 SVG */
+/* Mermaid：渲染前后端输出 .mermaid-block > pre > code.language-mermaid，
+   渲染后插入的 .mermaid-rendered 承载 SVG。两种状态都限制在正文宽度内，
+   避免长代码把移动端 layout viewport 撑大、导致整页被自动缩小。 */
+.prose .mermaid-block,
+.prose .mermaid-block pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.prose .mermaid-block pre code {
+  white-space: pre;
+}
+
 .prose .mermaid-rendered {
   margin-block: var(--space-s);
   overflow-x: auto;

@@ -12,7 +12,7 @@ import type { TocSubposts } from '../features/TocPanel.astro';
 import Comments from '../features/Comments.astro';
 import GalleryLightbox from '../features/GalleryLightbox.astro';
 import { useTranslations } from '../../i18n/utils';
-import { getSiteSettings } from '../../lib/anheyu';
+import { getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
 
 interface Heading {
   depth: number;
@@ -32,6 +32,8 @@ interface Props {
 }
 
 const site = await getSiteSettings();
+const rawCfg = await getSiteConfigRaw();
+const userPanelCfg = rawCfg?.userpanel ?? {};
 const siteName = site.title;
 const props = Astro.props;
 const locale: Locale = props.locale ?? defaultLocale;
@@ -119,7 +121,7 @@ const themeInit = `
 >
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href={iconUrl} type={faviconMime} sizes="any" />
@@ -154,6 +156,16 @@ const themeInit = `
           headings={toc ? headings : []}
           subposts={toc ? subposts : undefined}
           extraNav={site.menu}
+          registrationEnabled={site.registrationEnabled}
+          userPanel={{
+            showUserCenter: userPanelCfg.show_user_center !== false,
+            showNotifications: userPanelCfg.show_notifications !== false,
+            showPublishArticle: userPanelCfg.show_publish_article !== false,
+            showPublishEssay: userPanelCfg.show_publish_essay !== false,
+            showAdminDashboard: userPanelCfg.show_admin_dashboard !== false,
+          }}
+          gravatarUrl={rawCfg?.GRAVATAR_URL || ''}
+          defaultGravatarType={rawCfg?.DEFAULT_GRAVATAR_TYPE || ''}
         />
       )
     }

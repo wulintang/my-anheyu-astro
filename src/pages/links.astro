@@ -33,14 +33,14 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
           {group.links.length === 0 ? (
             <p class="text-sm text-fg-muted">该分类暂无友链</p>
           ) : group.category.style === 'list' ? (
-            /* 后端 FlinkList：横向列表项（头像 + 名称 + 描述 + tag） */
-            <div class="flink-list divide-y divide-border">
+            /* 后端 FlinkList：flink-list-item 本身是卡片（头像 + 名称 + 描述 + tag），网格排布 */
+            <div class="flink-list grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {group.links.map((l) => (
-                <div class="flink-list-item flex items-center gap-3 py-3">
+                <div class="flink-list-item relative flex h-[5.6rem] items-center gap-2 overflow-hidden rounded-base border border-border bg-canvas p-3 shadow-sm">
                   {l.tag && (
-                    <span class="link-tag rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
+                    <span class="link-tag absolute left-0 top-0 z-10 rounded-br px-1.5 py-0.5 text-[10px] text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
                   )}
-                  <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="cf-friends-link flex min-w-0 flex-1 items-center gap-3">
+                  <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="cf-friends-link flex min-w-0 flex-1 items-center gap-2.5">
                     {l.logo ? (
                       <img src={l.logo} alt={l.name} loading="lazy" class="flink-avatar h-10 w-10 shrink-0 rounded-full object-cover" />
                     ) : (

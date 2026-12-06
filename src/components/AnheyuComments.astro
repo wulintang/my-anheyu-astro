@@ -4,13 +4,23 @@ const { targetPath } = Astro.props;
 ---
 
 <section class="anheyu-comments mt-14 pt-8 border-t border-gray-200 dark:border-gray-700" data-target-path={targetPath} aria-label="评论">
-  <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white">评论 <span data-comment-count class="text-base font-normal text-gray-400"></span></h2>
+  <div class="mb-6 flex items-center justify-between gap-3">
+    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">评论 <span data-comment-count class="text-base font-normal text-gray-400"></span></h2>
+    <a href="/privacy" class="text-step--1 text-fg-muted hover:text-fg">隐私政策</a>
+  </div>
 
-  <!-- 未登录提示（后端要求登录评论时显示） -->
-  <div data-comment-login-required class="hidden mb-6 p-5 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-    <p class="text-gray-700 dark:text-gray-200">本站评论需要登录后发表。</p>
-    <a href={`/login?redirect=${encodeURIComponent('/')}`} data-login-link
-      class="inline-block mt-3 px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium">登录 / 注册</a>
+  <!-- 未登录提示：对齐后端 CommentRequireLogin（需登录后评论时显示） -->
+  <div data-comment-login-required class="hidden mb-8 rounded-xl border border-border bg-muted px-6 py-10 text-center">
+    <div class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-canvas text-fg-muted">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </div>
+    <p class="mb-5 text-lg font-semibold text-fg">请登录后发表评论</p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a href={`/login?redirect=${encodeURIComponent('/')}`} data-login-link
+        class="inline-flex items-center justify-center rounded-base bg-accent px-6 py-2.5 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90">去登录</a>
+      <a href="/login?register=1" data-register-link data-register-entry
+        class="inline-flex items-center justify-center rounded-base border border-border bg-canvas px-6 py-2.5 text-sm font-medium text-fg transition-colors hover:bg-hover">立即注册</a>
+    </div>
   </div>
 
   <form class="comment-form flex flex-col gap-3 mb-8" data-comment-form>
@@ -116,8 +126,10 @@ const { targetPath } = Astro.props;
     const userBox = root.querySelector<HTMLElement>('[data-comment-user]')!;
     const nicknameInput = form.querySelector<HTMLInputElement>('[name="nickname"]')!;
     const loginLink = root.querySelector<HTMLAnchorElement>('[data-login-link]')!;
+    const registerLink = root.querySelector<HTMLAnchorElement>('[data-register-link]');
 
     let loginRequiredFlag = false;
+    let registrationEnabled = true;
     let replyToID: string | null = null;
     let parentID: string | null = null;
 
@@ -133,6 +145,10 @@ const { targetPath } = Astro.props;
         form.classList.add('hidden');
         loginRequired.classList.remove('hidden');
         loginLink.href = `/login?redirect=${encodeURIComponent(location.pathname)}`;
+        if (registerLink) {
+          registerLink.href = `/login?register=1&redirect=${encodeURIComponent(location.pathname)}`;
+          registerLink.classList.toggle('hidden', !registrationEnabled);
+        }
       } else {
         userBox.innerHTML = '<span class="text-gray-500">游客评论</span>';
         nicknameInput.closest('div')!.classList.remove('hidden');
@@ -146,8 +162,11 @@ const { targetPath } = Astro.props;
         const r = await fetch('/api/public/site-config');
         const j = await r.json();
         const cfg = j.data || {};
-        const v = cfg['comment.login_required'];
+        const commentCfg = cfg.comment ?? {};
+        const v = commentCfg.login_required ?? cfg['comment.login_required'];
         loginRequiredFlag = v === true || v === 'true' || v === '1' || v === 1;
+        const reg = cfg.ENABLE_REGISTRATION ?? cfg.enable_registration;
+        registrationEnabled = reg === undefined ? true : (reg === true || reg === 'true' || reg === '1' || reg === 1);
       } catch {}
       renderAuth();
       window.addEventListener('anheyu:auth', renderAuth);

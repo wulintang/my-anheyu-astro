@@ -1,55 +1,241 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import AnheyuComments from '../components/AnheyuComments.astro';
 import { articleImage, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
 
-// 对齐后端 about 页：数据来自 site-config.about.page
+// 对齐后端 about/_components/AboutPageContent：数据全部来自 site-config.about.page，
+// 按 enable.* 开关渲染全部卡片区块；样式沿用主题语义 class，只补必要布局。
 const site = await getSiteSettings();
 const cfg = await getSiteConfigRaw();
 const about = cfg?.about?.page || {};
 const enable = about?.enable || {};
 const isOn = (v: unknown) => v !== false;
 
-// self_info 可能是对象或 JSON 字符串
-let selfInfo: any = about.self_info;
-if (typeof selfInfo === 'string') { try { selfInfo = JSON.parse(selfInfo); } catch { selfInfo = {}; } }
-selfInfo = selfInfo || {};
-let maxim: any = about.maxim;
-if (typeof maxim === 'string') { try { maxim = JSON.parse(maxim); } catch { maxim = {}; } }
-maxim = maxim || {};
+const parseObj = (v: any) => { if (typeof v === 'string') { try { return JSON.parse(v); } catch { return {}; } } return v || {}; };
+const selfInfo = parseObj(about.self_info);
+const maxim = parseObj(about.maxim);
+const mapCfg = parseObj(about.map);
+const careers = parseObj(about.careers);
+const personalities = parseObj(about.personalities);
+const skillsTips = parseObj(about.skills_tips);
+const aboutSiteTips = parseObj(about.about_site_tips);
+
+// 统计数据由公开接口提供，SSR 阶段取；失败则显示加载中，不影响整页。
+let stats: any = null;
+try {
+  const origin = import.meta.env.PUBLIC_ANHEYU_ORIGIN || import.meta.env.PUBLIC_ANHEYU_API_BASE || '';
+  const base = String(origin).replace(/\/api\/?$/, '').replace(/\/$/, '');
+  if (base) {
+    const r = await fetch(`${base}/api/public/articles/statistics`, { headers: { Accept: 'application/json' } });
+    if (r.ok) { const j = await r.json(); stats = j?.data ?? null; }
+  }
+} catch { stats = null; }
+
+const avatarSkillsLeft: string[] = Array.isArray(about.avatar_skills_left) ? about.avatar_skills_left : [];
+const avatarSkillsRight: string[] = Array.isArray(about.avatar_skills_right) ? about.avatar_skills_right : [];
+const careerList: any[] = Array.isArray(careers.list) ? careers.list : [];
+const comicList: any[] = Array.isArray(about.comic?.list) ? about.comic.list : [];
+const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.word : [];
 ---
 
 <BaseLayout title={`关于 · ${site.title}`} description={about.description || '关于本站'} toc={false}>
-  <h1 class="mb-8 text-3xl font-bold md:text-4xl">关于</h1>
+  <div class="about-page mx-auto max-w-5xl space-y-8">
 
-  <div class="space-y-8">
+    {/* 1. 作者头像框 AuthorBox */}
     {isOn(enable.author_box) && about.avatar_img && (
-      <section class="flex flex-col items-center gap-4 rounded-xl border border-border bg-canvas p-8 text-center">
-        <img src={articleImage(about.avatar_img)} alt={about.name || ''} class="h-24 w-24 rounded-full object-cover" />
-        {about.name && <h2 class="text-2xl font-semibold">{about.name}</h2>}
-        {about.description && <p class="max-w-xl text-fg-muted">{about.description}</p>}
+      <section class="about-card rounded-xl border border-border bg-canvas p-8">
+        <div class="flex flex-col items-center gap-4">
+          <img src={articleImage(about.avatar_img)} alt={about.name || ''} class="h-24 w-24 rounded-full object-cover" />
+          <div class="flex flex-wrap justify-center gap-2">
+            {avatarSkillsLeft.map((s) => <span class="rounded-base bg-muted px-2 py-1 text-step--1 text-fg-muted">{s}</span>)}
+            {avatarSkillsRight.map((s) => <span class="rounded-base bg-muted px-2 py-1 text-step--1 text-fg-muted">{s}</span>)}
+          </div>
+        </div>
       </section>
     )}
 
-    {isOn(enable.page_content) && about.name && !about.avatar_img && (
-      <section class="rounded-xl border border-border bg-canvas p-8">
-        <h2 class="text-2xl font-semibold">{about.name}</h2>
-        {about.description && <p class="mt-3 text-fg-muted">{about.description}</p>}
+    {/* 2. 基础介绍 AuthorPageContent + AboutSiteTips */}
+    {isOn(enable.page_content) && (
+      <section class="about-card rounded-xl border border-border bg-canvas p-8 text-center">
+        <h1 class="text-step-3 font-bold">{about.name || ''}</h1>
+        {about.subtitle && <p class="mt-2 text-step-0 text-fg-muted">{about.subtitle}</p>}
+        {about.description && <p class="mt-1 text-step-0 text-fg-muted">{about.description}</p>}
+        {wordList.length > 0 && (
+          <div class="mt-5 flex flex-wrap justify-center gap-2">
+            {wordList.map((w) => <span class="rounded-base border border-border px-3 py-1 text-step--1">{w}</span>)}
+          </div>
+        )}
       </section>
     )}
 
-    {isOn(enable.maxim) && (maxim.text || maxim.content || maxim.author) && (
-      <blockquote class="rounded-xl border-l-4 border-accent bg-canvas p-6 text-lg italic">
-        {maxim.text || maxim.content}
-        {maxim.author && <span class="mt-2 block text-sm not-italic text-fg-muted">— {maxim.author}</span>}
-      </blockquote>
+    {/* 3. 技能 SkillsCard + 职业经历 CareersCard */}
+    {(isOn(enable.skills) || isOn(enable.careers)) && (
+      <div class="grid gap-6 md:grid-cols-2">
+        {isOn(enable.skills) && (skillsTips.title || skillsTips.tips) && (
+          <section class="about-card rounded-xl border border-border bg-canvas p-6">
+            <p class="text-step--1 text-fg-muted">{skillsTips.tips}</p>
+            <h2 class="text-step-1 font-semibold">{skillsTips.title}</h2>
+          </section>
+        )}
+        {isOn(enable.careers) && careerList.length > 0 && (
+          <section class="about-card rounded-xl border border-border bg-canvas p-6">
+            <p class="text-step--1 text-fg-muted">{careers.tips}</p>
+            <h2 class="mb-4 text-step-1 font-semibold">{careers.title}</h2>
+            <ul class="space-y-3">
+              {careerList.map((c) => (
+                <li class="flex items-start gap-2 text-step--1 text-fg-muted">
+                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={`background:${c.color || 'var(--accent)'}`}></span>
+                  <span>{c.desc}</span>
+                </li>
+              ))}
+            </ul>
+            {careers.img && <img src={articleImage(careers.img)} alt="" class="mt-4 w-full rounded-base object-cover" loading="lazy" />}
+          </section>
+        )}
+      </div>
     )}
 
-    {isOn(enable.map_and_info) && (selfInfo.description || selfInfo.address) && (
-      <section class="rounded-xl border border-border bg-canvas p-6">
-        <h2 class="mb-3 text-xl font-semibold">个人信息</h2>
-        {selfInfo.description && <p class="text-fg-muted">{selfInfo.description}</p>}
-        {selfInfo.address && <p class="mt-2 text-fg-muted">所在地：{selfInfo.address}</p>}
+    {/* 4. 统计 StatisticCard + 地图信息 MapAndInfoCard */}
+    {(isOn(enable.statistic) || isOn(enable.map_and_info)) && (
+      <div class="grid gap-6 md:grid-cols-2">
+        {isOn(enable.statistic) && about.statistics_background && (
+          <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-6">
+            <img src={articleImage(about.statistics_background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" loading="lazy" />
+            <div class="relative">
+              <p class="text-step--1 text-fg-muted">数据</p>
+              <h2 class="mb-4 text-step-1 font-semibold">访问统计</h2>
+              {stats ? (
+                <div class="grid grid-cols-2 gap-3 text-step--1">
+                  <div><span class="block text-xl font-bold text-fg">{stats.total_posts ?? 0}</span>文章</div>
+                  <div><span class="block text-xl font-bold text-fg">{stats.total_views ?? 0}</span>访问</div>
+                  <div><span class="block text-xl font-bold text-fg">{stats.total_words ?? 0}</span>字数</div>
+                  <div><span class="block text-xl font-bold text-fg">{stats.avg_words ?? 0}</span>篇均</div>
+                </div>
+              ) : <p class="text-step--1 text-fg-muted">统计加载中…</p>}
+              <p class="mt-4 text-step--1 text-fg-muted">数据由本站自主统计</p>
+            </div>
+          </section>
+        )}
+        {isOn(enable.map_and_info) && (mapCfg.title || selfInfo.tips1) && (
+          <section class="about-card rounded-xl border border-border bg-canvas p-6">
+            {mapCfg.background && <img src={articleImage(mapCfg.background)} alt="" class="mb-4 h-28 w-full rounded-base object-cover" loading="lazy" />}
+            <p class="text-step--1 text-fg-muted">{mapCfg.strengthenTitle || mapCfg.title}</p>
+            <ul class="mt-3 space-y-2 text-step--1">
+              {selfInfo.tips1 && <li><span class="text-fg-muted">{selfInfo.tips1}</span> — {selfInfo.contentYear}</li>}
+              {selfInfo.tips2 && <li><span class="text-fg-muted">{selfInfo.tips2}</span> — {selfInfo.content2}</li>}
+              {selfInfo.tips3 && <li><span class="text-fg-muted">{selfInfo.tips3}</span> — {selfInfo.content3}</li>}
+            </ul>
+          </section>
+        )}
+      </div>
+    )}
+
+    {/* 5. 性格 PersonalityCard + 照片 PhotoCard */}
+    {(isOn(enable.personality) || isOn(enable.photo)) && personalities.name && (
+      <section class="about-card rounded-xl border border-border bg-canvas p-6">
+        <p class="text-step--1 text-fg-muted">{personalities.tips}</p>
+        <h2 class="text-step-1 font-semibold">
+          {personalities.authorName}
+          {personalities.nameUrl && <a href={personalities.nameUrl} target="_blank" rel="noopener noreferrer" class="ml-2 text-step--1 text-accent-text">{personalities.personalityType}</a>}
+        </h2>
+        {isOn(enable.photo) && personalities.photoUrl && (
+          <img src={articleImage(personalities.photoUrl)} alt="照片" class="mt-4 w-full rounded-base object-cover" loading="lazy" />
+        )}
+        {isOn(enable.personality) && personalities.personalityImg && (
+          <img src={articleImage(personalities.personalityImg)} alt="性格" class="mt-4 w-full rounded-base object-cover" loading="lazy" />
+        )}
       </section>
     )}
+
+    {/* 6. 座右铭 MaximCard + BuffCard */}
+    {(isOn(enable.maxim) || isOn(enable.buff)) && (
+      <div class="grid gap-6 md:grid-cols-2">
+        {isOn(enable.maxim) && (maxim.top || maxim.bottom) && (
+          <blockquote class="about-card rounded-xl border border-border bg-canvas p-6">
+            <p class="text-step--1 text-fg-muted">{maxim.tips}</p>
+            <p class="mt-2 text-step-1 font-semibold">{maxim.top}{maxim.bottom}</p>
+          </blockquote>
+        )}
+        {isOn(enable.buff) && (about.buff?.top || about.buff?.bottom) && (
+          <section class="about-card rounded-xl border border-border bg-canvas p-6">
+            <p class="text-step--1 text-fg-muted">{about.buff.tips}</p>
+            <p class="mt-2 text-step-1 font-semibold">{about.buff.top}</p>
+            <p class="mt-1 text-step--1 text-fg-muted">{about.buff.bottom}</p>
+          </section>
+        )}
+      </div>
+    )}
+
+    {/* 7. 游戏 GameCard + 追番 ComicCard */}
+    {(isOn(enable.game) || isOn(enable.comic)) && (
+      <div class="grid gap-6 md:grid-cols-2">
+        {isOn(enable.game) && about.game?.title && (
+          <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-6">
+            {about.game.background && <img src={articleImage(about.game.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" loading="lazy" />}
+            <div class="relative">
+              <p class="text-step--1 text-fg-muted">{about.game.tips}</p>
+              <h2 class="mt-2 text-step-1 font-semibold">{about.game.title}</h2>
+              {about.game.uid && <p class="mt-1 text-step--1 text-fg-muted">{about.game.uid}</p>}
+            </div>
+          </section>
+        )}
+        {isOn(enable.comic) && comicList.length > 0 && (
+          <section class="about-card rounded-xl border border-border bg-canvas p-6">
+            <p class="text-step--1 text-fg-muted">{about.comic?.tips}</p>
+            <h2 class="mb-4 text-step-1 font-semibold">追番</h2>
+            <div class="grid grid-cols-3 gap-3">
+              {comicList.map((c) => (
+                <a href={c.href} target="_blank" rel="noopener noreferrer" title={c.name}>
+                  <img src={c.cover} alt={c.name} class="aspect-[3/4] w-full rounded-base object-cover" loading="lazy" />
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    )}
+
+    {/* 8. 技术偏好 LikeTechCard + 音乐 MusicCard */}
+    {(isOn(enable.like_tech) || isOn(enable.music)) && (
+      <div class="grid gap-6 md:grid-cols-2">
+        {isOn(enable.like_tech) && about.like?.title && (
+          <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-6">
+            {about.like.background && <img src={articleImage(about.like.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" loading="lazy" />}
+            <div class="relative">
+              <p class="text-step--1 text-fg-muted">{about.like.tips}</p>
+              <h2 class="mt-2 text-step-1 font-semibold">{about.like.title}</h2>
+              {about.like.bottom && <p class="mt-1 text-step--1 text-fg-muted">{about.like.bottom}</p>}
+            </div>
+          </section>
+        )}
+        {isOn(enable.music) && about.music?.title && (
+          <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-6">
+            {about.music.background && <img src={articleImage(about.music.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" loading="lazy" />}
+            <div class="relative">
+              <p class="text-step--1 text-fg-muted">{about.music.tips}</p>
+              <h2 class="mt-2 text-step-1 font-semibold">{about.music.title}</h2>
+              {about.music.link && <a href={about.music.link} class="mt-2 inline-block text-step--1 text-accent-text">更多推荐</a>}
+            </div>
+          </section>
+        )}
+      </div>
+    )}
+
+    {/* 9. 自定义内容块 */}
+    {isOn(enable.custom_code) && about.custom_code_html && (
+      <div class="about-card rounded-xl border border-border bg-canvas p-6" set:html={about.custom_code_html} />
+    )}
+
+    {/* 10. 赞赏名单 RewardCard */}
+    {isOn(enable.reward) && (
+      <section class="about-card rounded-xl border border-border bg-canvas p-6">
+        <p class="text-step--1 text-fg-muted">致谢</p>
+        <h2 class="text-step-1 font-semibold">赞赏名单</h2>
+        <p class="mt-2 text-step--1 text-fg-muted">感谢因为有你们，让我更加有创作的动力。</p>
+      </section>
+    )}
+
+    {/* 11. 评论区 */}
+    {isOn(enable.comment) && site.commentEnabled && <AnheyuComments targetPath="/about" />}
   </div>
 </BaseLayout>

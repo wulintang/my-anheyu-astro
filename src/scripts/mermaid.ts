@@ -8,6 +8,34 @@ type Diagram = { code: string; mount: HTMLElement };
 
 const diagrams: Diagram[] = [];
 
+/*
+ * Mermaid 11 的 flowchart.setupToolTips 会给 g.node 绑定 mouseover/mouseout，
+ * 回调里调用 d3 selection.transition()。打包后它拿到的 selection 与 d3-transition
+ * 不是同一实例，于是悬停节点时抛 `t.transition is not a function`（上游已知问题：
+ * docusaurus#12938，11.17.2/12.x 可复现）。这里只在 render 期间拦截这两个 tooltip
+ * 监听器，保留图表渲染与其他交互，避免错误事件链。
+ */
+const nativeAddEventListener = EventTarget.prototype.addEventListener;
+let suppressTooltipHandlers = false;
+
+EventTarget.prototype.addEventListener = function (
+  this: EventTarget,
+  type: string,
+  listener: EventListenerOrEventListenerObject | null,
+  options?: boolean | AddEventListenerOptions,
+) {
+  if (
+    suppressTooltipHandlers &&
+    (type === 'mouseover' || type === 'mouseout') &&
+    this instanceof Element &&
+    this.tagName.toLowerCase() === 'g' &&
+    this.classList.contains('node')
+  ) {
+    return;
+  }
+  return nativeAddEventListener.call(this, type, listener, options);
+};
+
 // 1) code.language-mermaid（后端主用）
 document.querySelectorAll<HTMLElement>('code.language-mermaid').forEach((code) => {
   // 若已经在某个 mermaid 容器里渲染过，跳过
@@ -58,6 +86,7 @@ if (diagrams.length > 0) {
       if (rendering) return;
 
       rendering = true;
+      suppressTooltipHandlers = true;
       try {
         while (pendingMode) {
           const activeMode = pendingMode;
@@ -92,6 +121,7 @@ if (diagrams.length > 0) {
       } catch (error) {
         console.error('Failed to render Mermaid diagrams.', error);
       } finally {
+        suppressTooltipHandlers = false;
         rendering = false;
         if (pendingMode) void renderDiagrams(pendingMode);
       }

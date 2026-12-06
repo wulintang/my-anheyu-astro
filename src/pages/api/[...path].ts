@@ -10,24 +10,55 @@ function backendOrigin(): string {
   return '';
 }
 
-const PASS_HEADERS = ['content-type', 'authorization', 'accept'];
+// 透传浏览器请求头：referer 是后端图片/附件接口可能校验的来源；user-agent 等保持原样。
+// Host 由 fetch 按目标 URL 自动设置，不在这里手写，避免代理到错误主机。
+const PASS_HEADERS = [
+  'content-type',
+  'authorization',
+  'accept',
+  'referer',
+  'origin',
+  'user-agent',
+  'accept-language',
+];
+
+/** 只允许跟随后端自己域名及其子域名的 302，避免把代理变成任意 URL 跳转器。 */
+function isAllowedRedirect(location: string, base: string, origin: string): boolean {
+  let target: URL;
+  let backend: URL;
+  try {
+    target = new URL(location, base);
+    backend = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (!['http:', 'https:'].includes(target.protocol)) return false;
+  // api.<主域> -> <主域>，允许 api / img / www 等兄弟子域。
+  const bareHost = backend.hostname.replace(/^api\./, '');
+  return (
+    target.hostname === backend.hostname ||
+    target.hostname === bareHost ||
+    target.hostname.endsWith(`.${bareHost}`)
+  );
+}
+
+function jsonResponse(code: number, message: string, status: number): Response {
+  return new Response(JSON.stringify({ code, message }), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8' },
+  });
+}
 
 export const ALL: APIRoute = async ({ request, params }) => {
   const origin = backendOrigin();
   if (!origin) {
-    return new Response(
-      JSON.stringify({ code: 500, message: '未配置后端地址：请在部署环境设置 PUBLIC_ANHEYU_ORIGIN 为 anheyu 后端源站地址' }),
-      { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } }
-    );
+    return jsonResponse(500, '未配置后端地址：请在部署环境设置 PUBLIC_ANHEYU_ORIGIN 为 anheyu 后端源站地址', 500);
   }
 
   // 自检测：后端地址不能指向本站自己，否则 /api 反代会无限自我调用（fetch failed / 502）
   const selfOrigin = new URL(request.url).origin;
   if (origin === selfOrigin || origin.replace(/^https?:\/\//, '') === selfOrigin.replace(/^https?:\/\//, '')) {
-    return new Response(
-      JSON.stringify({ code: 500, message: '后端地址配置错误：PUBLIC_ANHEYU_ORIGIN 指向了本站自己。请填写 anheyu 后端的真实源站地址（不是当前博客域名）' }),
-      { status: 500, headers: { 'content-type': 'application/json; charset=utf-8' } }
-    );
+    return jsonResponse(500, '后端地址配置错误：PUBLIC_ANHEYU_ORIGIN 指向了本站自己。请填写 anheyu 后端的真实源站地址（不是当前博客域名）', 500);
   }
 
   const path = params.path || '';
@@ -39,22 +70,44 @@ export const ALL: APIRoute = async ({ request, params }) => {
     const v = request.headers.get(h);
     if (v) headers.set(h, v);
   }
+  // 后端图片接口可能按来源校验；浏览器没带 referer 时用后端源站兜底，不硬编码域名。
+  if (!headers.has('referer')) headers.set('referer', `${origin}/`);
+
+  const isBodyMethod = !['GET', 'HEAD'].includes(request.method);
+  const body = isBodyMethod ? await request.arrayBuffer() : undefined;
 
   try {
-    const res = await fetch(target, {
+    let res = await fetch(target, {
       method: request.method,
       headers,
-      body: ['GET', 'HEAD'].includes(request.method) ? undefined : await request.arrayBuffer(),
+      body,
+      redirect: 'manual',
     });
+
+    // 后端 /api/pro/images/* 会 302 到附件真实地址（绝对 URL，指向后端主域）。
+    // 浏览器本来会跟这个 Location 跳出同源，且原代理把 Location 丢了导致图片直接不加载。
+    // 这里在服务端按允许域名跟随，最终把图片字节同源返回给浏览器。
+    let hops = 0;
+    while (res.status >= 300 && res.status < 400 && hops < 3) {
+      const location = res.headers.get('location');
+      if (!location) break;
+      const next = new URL(location, target).toString();
+      if (!isAllowedRedirect(location, target, origin)) {
+        return jsonResponse(502, '代理拒绝跳转到非后端地址：' + location, 502);
+      }
+      if (isBodyMethod) {
+        return jsonResponse(502, '代理拒绝跟随非 GET 请求的重定向', 502);
+      }
+      res = await fetch(next, { method: 'GET', headers, redirect: 'manual' });
+      hops += 1;
+    }
+
     const out = new Headers();
     const ct = res.headers.get('content-type');
     if (ct) out.set('content-type', ct);
     out.set('cache-control', 'no-store');
     return new Response(res.body, { status: res.status, headers: out });
   } catch (e: any) {
-    return new Response(JSON.stringify({ code: 502, message: `代理失败: ${e.message}` }), {
-      status: 502,
-      headers: { 'content-type': 'application/json; charset=utf-8' },
-    });
+    return jsonResponse(502, `代理失败: ${e.message}`, 502);
   }
 };

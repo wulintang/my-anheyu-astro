@@ -1,5 +1,21 @@
 export {};
 
+/* 「宝藏博主」：后端真实行为是取一条随机友链并新窗口打开，
+   见 anheyu-app Header/index.tsx 的 navigateToRandomLink。不是「开往」外链。 */
+async function openRandomFriendLink() {
+  try {
+    const response = await fetch('/api/public/links/random?num=1');
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const json = await response.json();
+    const links = json?.data;
+    if (Array.isArray(links) && links.length > 0 && links[0]?.url) {
+      window.open(links[0].url, '_blank', 'noopener,noreferrer');
+    }
+  } catch (error) {
+    console.error('获取随机友链失败:', error);
+  }
+}
+
 document.addEventListener('click', (event) => {
   const target = event.target as HTMLElement;
 
@@ -14,6 +30,13 @@ document.addEventListener('click', (event) => {
 
   if (target.closest('[data-back-top]')) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // 「宝藏博主」：后端是随机友链，不是开往外链。
+  const travelLink = target.closest<HTMLAnchorElement>('[data-travelling="1"]');
+  if (travelLink) {
+    event.preventDefault();
+    void openRandomFriendLink();
   }
 
   if (target.closest('[data-comments-jump]')) {
