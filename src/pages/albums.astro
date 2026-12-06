@@ -1,9 +1,14 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
-import { getAlbums, getSiteSettings } from '../lib/anheyu';
+import AnheyuComments from '../components/AnheyuComments.astro';
+import { getAlbums, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
 
 const site = await getSiteSettings();
+const cfg = await getSiteConfigRaw();
 const { list, total } = await getAlbums(1, 60);
+// 后端 AlbumPageClient：album.enable_comment（兼容扁平键）+ 全局 comment.enable
+const albumCommentOn = cfg?.album?.enable_comment ?? cfg?.['album.enable_comment'];
+const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true' || albumCommentOn === '1';
 ---
 
 <BaseLayout title={`相册 · ${site.title}`} description="相册">
@@ -28,6 +33,14 @@ const { list, total } = await getAlbums(1, 60);
     <img data-lightbox-img src="" alt="" class="max-w-full max-h-full object-contain" />
     <button type="button" data-lightbox-close class="absolute top-4 right-4 text-white text-3xl leading-none">&times;</button>
   </div>
+
+  {/* 相册评论：后端 AlbumPageClient 挂 CommentSection targetPath="/album" */}
+  {site.commentEnabled && albumCommentEnabled && (
+    <section id="comments" class="mt-14 scroll-mt-24">
+      <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
+      <AnheyuComments targetPath="/album" loginRequired={site.commentLoginRequired} />
+    </section>
+  )}
 </BaseLayout>
 
 <script>

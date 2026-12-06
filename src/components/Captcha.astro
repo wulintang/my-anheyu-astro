@@ -1,26 +1,32 @@
 ---
-// 人机验证组件：按后端 /public/captcha/config 动态渲染 none / image / turnstile / geetest
+// 人机验证组件：按后端 /public/captcha/config 动态渲染 none / image / turnstile / geetest。
+// 对齐 anheyu 后端 CaptchaWidget.tsx：geetest 用 product:"bind"，登录提交走 verify() Promise，
+// 点击提交时 showCaptcha() 弹出验证，onSuccess 拿到 validate 后才 resolve，绝不同步 return null 中断流程。
 interface Props { id?: string }
 const { id = 'captcha' } = Astro.props;
 ---
 
 <div class="captcha-widget" data-captcha id={id}>
-  <div class="captcha-none text-xs text-gray-500" data-captcha-none hidden>无需验证</div>
+  <div class="captcha-none text-xs text-fg-muted" data-captcha-none hidden>无需验证</div>
 
   <div class="captcha-image flex gap-2 items-center" data-captcha-image hidden>
-    <img data-captcha-img src="" alt="验证码" class="h-11 rounded-lg border border-gray-300 dark:border-gray-600 cursor-pointer" title="点击刷新" />
+    <img data-captcha-img src="" alt="验证码" class="h-11 rounded-base border border-border cursor-pointer" title="点击刷新" />
     <input type="text" data-captcha-answer maxlength="8" placeholder="输入验证码"
-      class="flex-1 px-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm" />
-    <button type="button" data-captcha-refresh class="px-3 py-2.5 rounded-lg border border-gray-300 dark:border-gray-600 text-sm">刷新</button>
+      class="flex-1 rounded-base border border-border bg-canvas px-3 py-2.5 text-fg text-sm outline-none focus:border-accent" />
+    <button type="button" data-captcha-refresh class="rounded-base border border-border px-3 py-2.5 text-sm">刷新</button>
   </div>
 
   <div class="captcha-turnstile" data-captcha-turnstile hidden>
     <div data-turnstile-box></div>
   </div>
 
+  <!-- geetest: bind 模式不渲染内联按钮，点登录时弹窗验证；仅加载失败时显示错误提示 -->
   <div class="captcha-geetest" data-captcha-geetest hidden>
-    <div data-geetest-box></div>
-    <p class="text-xs text-amber-600 mt-1">当前站点启用极验，请在此完成验证</p>
+    <div data-geetest-error hidden class="rounded-base border border-border bg-muted px-4 py-3 text-step--1">
+      <p class="font-medium text-fg">验证码加载失败</p>
+      <p class="mt-1 text-fg-muted">可能是网络问题，请点击下方按钮重试。</p>
+      <button type="button" data-geetest-retry class="mt-3 rounded-base border border-border px-3 py-1.5 text-fg hover:bg-hover">重新加载</button>
+    </div>
   </div>
 </div>
 
@@ -33,8 +39,7 @@ const { id = 'captcha' } = Astro.props;
   function loadScript(src: string): Promise<void> {
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[data-captcha-lib="${src}"]`)) {
-        // 已加载过，等一小会儿让全局对象就绪
-        setTimeout(() => resolve(), 100);
+        setTimeout(resolve, 100);
         return;
       }
       const s = document.createElement('script');
@@ -59,12 +64,15 @@ const { id = 'captcha' } = Astro.props;
     const answer = root.querySelector<HTMLInputElement>('[data-captcha-answer]')!;
     const refreshBtn = root.querySelector<HTMLButtonElement>('[data-captcha-refresh]')!;
     const tsBox = root.querySelector<HTMLElement>('[data-turnstile-box]')!;
-    const gtBox = root.querySelector<HTMLElement>('[data-geetest-box]')!;
+    const gtError = root.querySelector<HTMLElement>('[data-geetest-error]')!;
+    const gtRetry = root.querySelector<HTMLButtonElement>('[data-geetest-retry]')!;
 
     let config: any = { provider: 'none' };
     let imageId = '';
     let turnstileToken = '';
     let gtInstance: any = null;
+    let gtResult: Record<string, string> | null = null;
+    let gtResolve: ((v: CaptchaParams | null) => void) | null = null;
 
     function hideAll() {
       [noneEl, imageEl, turnstileEl, geetestEl].forEach((e) => (e.hidden = true));
@@ -75,7 +83,7 @@ const { id = 'captcha' } = Astro.props;
         const r = await fetch('/api/public/captcha/image');
         const j = await r.json();
         if (j.code === 200 && j.data) {
-          imageId = j.data.captcha_id || '';
+          imageId = j.data.captcha_id || j.data.id || '';
           img.src = j.data.image_base64 || '';
         }
       } catch {}
@@ -84,19 +92,45 @@ const { id = 'captcha' } = Astro.props;
     refreshBtn.addEventListener('click', fetchImage);
     img.addEventListener('click', fetchImage);
 
-    async function renderGeetest() {
+    /** 极验 4.0：product="bind"，不内联按钮，onSuccess 收集 validate。 */
+    async function initGeetest() {
       try {
         await loadScript(GEETEST_URL);
         const w = window as any;
-        if (!w.initGeetest4 || !config.geetest_captcha_id) return;
+        if (!w.initGeetest4 || !config.geetest_captcha_id) {
+          gtError.hidden = false;
+          return;
+        }
         w.initGeetest4(
-          { captchaId: config.geetest_captcha_id, product: 'float', language: 'zh-cn' },
+          {
+            captchaId: config.geetest_captcha_id,
+            product: 'bind',
+            language: 'zho',
+            protocol: `${location.protocol}//`,
+            onError: () => { gtError.hidden = false; if (gtResolve) { gtResolve(null); gtResolve = null; } },
+          },
           (instance: any) => {
             gtInstance = instance;
-            instance.appendTo(gtBox);
+            gtError.hidden = true;
+            instance.onSuccess(() => {
+              const v = instance.getValidate();
+              if (v) {
+                gtResult = {
+                  geetest_lot_number: v.lot_number,
+                  geetest_captcha_output: v.captcha_output,
+                  geetest_pass_token: v.pass_token,
+                  geetest_gen_time: v.gen_time,
+                };
+                if (gtResolve) { gtResolve(gtResult); gtResolve = null; }
+              }
+            });
+            instance.onClose(() => { if (gtResolve) { gtResolve(null); gtResolve = null; } });
+            instance.onError(() => { gtError.hidden = false; if (gtResolve) { gtResolve(null); gtResolve = null; } });
           }
         );
-      } catch {}
+      } catch {
+        gtError.hidden = false;
+      }
     }
 
     async function renderTurnstile() {
@@ -111,6 +145,12 @@ const { id = 'captcha' } = Astro.props;
         });
       } catch {}
     }
+
+    gtRetry.addEventListener('click', () => {
+      gtError.hidden = true;
+      gtInstance = null;
+      void initGeetest();
+    });
 
     (async () => {
       try {
@@ -133,57 +173,49 @@ const { id = 'captcha' } = Astro.props;
           await renderTurnstile();
           break;
         case 'geetest':
-          geetestEl.hidden = false;
-          await renderGeetest();
+          geetestEl.hidden = false; // bind 模式容器存在但不显示内联按钮；错误时才显示提示
+          await initGeetest();
           break;
       }
-      // 通知页面验证组件已就绪
       root.dispatchEvent(new CustomEvent('captcha:ready', { bubbles: true }));
     })();
 
-    /** 页面提交时调用，返回验证参数；失败返回 null */
-    async function getParams(): Promise<CaptchaParams | null> {
+    /**
+     * 提交验证：geetest 返回 Promise，showCaptcha() 后等 onSuccess 才 resolve。
+     * 返回 null 表示用户取消/失败，调用方应中止提交。
+     */
+    async function verify(): Promise<CaptchaParams | null> {
       switch (config.provider) {
         case 'none':
           return {};
         case 'image': {
           const v = answer.value.trim();
-          if (!v || !imageId) {
-            alert('请输入验证码');
-            return null;
-          }
+          if (!v || !imageId) { alert('请输入验证码'); return null; }
           return { image_captcha_id: imageId, image_captcha_answer: v };
         }
         case 'turnstile': {
-          if (!turnstileToken) {
-            alert('请完成人机验证');
-            return null;
-          }
+          if (!turnstileToken) { alert('请完成人机验证'); return null; }
           return { turnstile_token: turnstileToken };
         }
         case 'geetest': {
-          if (!gtInstance) {
-            alert('验证组件尚未就绪，请稍后重试');
-            return null;
-          }
-          const v = gtInstance.getValidate();
-          if (!v) {
+          if (!gtInstance) { gtError.hidden = false; return null; }
+          if (gtResult) return gtResult;
+          return new Promise<CaptchaParams | null>((resolve) => {
+            gtResolve = resolve;
             gtInstance.showCaptcha();
-            return null;
-          }
-          return {
-            geetest_lot_number: v.lot_number,
-            geetest_captcha_output: v.captcha_output,
-            geetest_pass_token: v.pass_token,
-            geetest_gen_time: v.gen_time,
-          };
+          });
         }
         default:
           return {};
       }
     }
 
-    (root as any).getCaptchaParams = getParams;
+    (root as any).verify = verify;
+    // 兼容旧调用：geetest 无现成结果时返回 null（调用方应改用 verify）
+    (root as any).getCaptchaParams = () => {
+      if (config.provider === 'geetest') return Promise.resolve(gtResult);
+      return verify();
+    };
     (root as any).refreshCaptcha = () => {
       if (config.provider === 'image') fetchImage();
       if (config.provider === 'turnstile') {
@@ -191,7 +223,10 @@ const { id = 'captcha' } = Astro.props;
         if (w.turnstile) w.turnstile.reset();
         turnstileToken = '';
       }
-      if (gtInstance) gtInstance.reset();
+      if (config.provider === 'geetest') {
+        gtResult = null;
+        if (gtInstance && typeof gtInstance.reset === 'function') gtInstance.reset();
+      }
     };
   }
 

@@ -81,7 +81,7 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
       <section id="comments" class="mt-12 scroll-mt-24">
         <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
         <Comments
-          targetPath={`/posts/${entry.id}/`}
+          targetPath={`/posts/${entry.id}`}
           loginRequired={site.commentLoginRequired}
         />
       </section>

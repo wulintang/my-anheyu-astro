@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import AnheyuComments from '../components/AnheyuComments.astro';
 import { getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
 
 // 对齐后端 equipment 页：分类来自 site-config.equipment.list（可能是 JSON 字符串）
@@ -56,5 +57,13 @@ try {
         </section>
       ))}
     </div>
+  )}
+
+  {/* 装备页评论：后端 EquipmentPageContent 挂 CommentSection targetPath="/equipment" */}
+  {site.commentEnabled && (
+    <section id="comments" class="mt-14 scroll-mt-24">
+      <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
+      <AnheyuComments targetPath="/equipment" loginRequired={site.commentLoginRequired} />
+    </section>
   )}
 </BaseLayout>

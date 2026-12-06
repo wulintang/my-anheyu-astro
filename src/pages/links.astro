@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import Captcha from '../components/Captcha.astro';
+import AnheyuComments from '../components/AnheyuComments.astro';
 import { getLinkGroups, getSiteSettings } from '../lib/anheyu';
 
 // 与 anheyu 后端 FriendLinkPageClient / LinkListSection 一致：
@@ -105,6 +106,14 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
       <p data-apply-msg class="text-sm text-fg-muted" role="status"></p>
     </form>
   </section>
+
+  {/* 友链页评论：后端 FriendLinkPageClient 挂 CommentSection targetPath="/link" */}
+  {site.commentEnabled && (
+    <section id="comments" class="mt-14 scroll-mt-24">
+      <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
+      <AnheyuComments targetPath="/link" loginRequired={site.commentLoginRequired} />
+    </section>
+  )}
 </BaseLayout>
 
 <script>
@@ -114,8 +123,11 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
     e.preventDefault();
     const fd = new FormData(form);
     const captchaEl = document.getElementById('link-captcha') as any;
-    const cp = captchaEl && typeof captchaEl.getCaptchaParams === 'function'
-      ? await captchaEl.getCaptchaParams() : {};
+    // 优先 verify()：极验 bind 模式弹窗验证完成后才 resolve
+    const cp = captchaEl && typeof captchaEl.verify === 'function'
+      ? await captchaEl.verify()
+      : captchaEl && typeof captchaEl.getCaptchaParams === 'function'
+        ? await captchaEl.getCaptchaParams() : {};
     if (cp === null) return;
     const body = {
       name: fd.get('name'), url: fd.get('url'),

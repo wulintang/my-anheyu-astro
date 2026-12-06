@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import { getSiteConfigRaw } from '../lib/anheyu';
-import { getMoments } from '../lib/moments';
+import { getMomentSources } from '../lib/moments';
 
 const cfg = await getSiteConfigRaw();
 const moments = cfg?.moments ?? {};
@@ -11,8 +11,25 @@ const subtitle = moments.subtitle || '订阅友链最新文章';
 const tips = moments.tips || '友链';
 const buttonText = moments.button_text || '友情链接';
 const buttonLink = moments.button_link || '/link';
-const displayLimit = Number(moments.display_limit || 24);
-const items = enabled ? await getMoments(displayLimit) : [];
+
+// 卡片级分页：一页展示多少张友链卡片（后台 display_limit，默认 12）。
+// 每张卡片内部固定展示该友链最新 10 条（标题+日期），不做二次分页。
+const perPage = Math.max(1, Number(moments.display_limit || 12));
+const pageParam = Number(Astro.url.searchParams.get('page') || 1);
+const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
+
+const allSources = enabled ? await getMomentSources(10) : [];
+const totalPages = Math.max(1, Math.ceil(allSources.length / perPage));
+const currentPage = Math.min(page, totalPages);
+const sources = allSources.slice((currentPage - 1) * perPage, currentPage * perPage);
+
+const pageUrl = (p: number) => `${Astro.url.pathname}?page=${p}`;
+
+function formatDate(iso: string): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('zh-CN');
+}
 ---
 
 <BaseLayout title={title} description={subtitle}>
@@ -32,28 +49,58 @@ const items = enabled ? await getMoments(displayLimit) : [];
       <section class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">
         朋友圈功能已在后台关闭。
       </section>
-    ) : items.length === 0 ? (
+    ) : sources.length === 0 ? (
       <section class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">
         暂无好友动态。
       </section>
     ) : (
-      <div class="grid gap-4 sm:grid-cols-2">
-        {items.map((item) => (
-          <article class="rounded-base border border-border bg-canvas p-5 transition-shadow hover:shadow-md">
-            <div class="mb-3 flex items-center gap-2 text-step--1 text-fg-muted">
-              {item.logo ? (
-                <img src={item.logo} alt="" class="h-5 w-5 rounded-full object-cover" loading="lazy" />
-              ) : null}
-              <a href={item.sourceUrl} target="_blank" rel="external nofollow" class="hover:text-accent-text">{item.source}</a>
-              {item.date ? <time datetime={item.date}>{new Date(item.date).toLocaleDateString('zh-CN')}</time> : null}
-            </div>
-            <h2 class="text-step-0 font-semibold leading-snug">
-              <a href={item.url} target="_blank" rel="external nofollow" class="hover:text-accent-text">{item.title}</a>
-            </h2>
-            {item.summary ? <p class="mt-2 line-clamp-3 text-step--1 leading-relaxed text-fg-muted">{item.summary}</p> : null}
-          </article>
-        ))}
-      </div>
+      <>
+        <!-- 每个有 feed 的友链一张卡片，卡片按该友链最新更新时间降序 -->
+        <div class="grid gap-5 sm:grid-cols-2">
+          {sources.map((s) => (
+            <article class="moment-card overflow-hidden rounded-base border border-border bg-canvas">
+              <div class="flex items-center gap-3 border-b border-border px-5 py-4">
+                {s.logo ? (
+                  <img src={s.logo} alt="" class="h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />
+                ) : (
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-fg-muted">{(s.source || '?').slice(0, 1)}</span>
+                )}
+                <div class="min-w-0">
+                  <a href={s.sourceUrl} target="_blank" rel="external nofollow" class="block truncate font-semibold text-fg hover:text-accent-text">{s.source}</a>
+                  <span class="text-step--1 text-fg-muted">最新 {s.items.length} 篇</span>
+                </div>
+              </div>
+              <ul class="divide-y divide-border px-5">
+                {s.items.map((item) => (
+                  <li class="flex items-center gap-3 py-2.5">
+                    <a href={item.url} target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg hover:text-accent-text" title={item.title}>{item.title}</a>
+                    {item.date && <time datetime={item.date} class="shrink-0 text-step--1 text-fg-muted">{formatDate(item.date)}</time>}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+
+        <!-- 卡片级分页：友链卡片过多时分页 -->
+        {totalPages > 1 && (
+          <nav class="mt-8 flex flex-wrap items-center justify-center gap-2 text-step--1" aria-label="朋友圈分页">
+            {currentPage > 1 && <a href={pageUrl(currentPage - 1)} class="rounded-base border border-border px-3 py-1.5 hover:bg-hover">上一页</a>}
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <a href={pageUrl(p)} aria-current={p === currentPage ? 'page' : undefined}
+                class:list={['rounded-base border px-3 py-1.5', p === currentPage ? 'border-accent bg-accent text-accent-contrast' : 'border-border hover:bg-hover']}>
+                {p}
+              </a>
+            ))}
+            {currentPage < totalPages && <a href={pageUrl(currentPage + 1)} class="rounded-base border border-border px-3 py-1.5 hover:bg-hover">下一页</a>}
+          </nav>
+        )}
+      </>
     )}
   </main>
 </BaseLayout>
+
+<style>
+  .moment-card { transition: box-shadow 180ms ease; }
+  .moment-card:hover { box-shadow: 0 4px 20px rgb(0 0 0 / 8%); }
+</style>

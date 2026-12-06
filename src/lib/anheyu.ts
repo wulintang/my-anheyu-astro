@@ -136,6 +136,16 @@ export async function getPost(slug: string): Promise<PostEntry | null> {
 }
 
 // ---------- 站点配置 ----------
+/** 后台单个菜单项：link 是单链接跳转，dropdown 是带子菜单的下拉 */
+export interface MenuEntry {
+  title: string;
+  href: string;
+  icon?: string;
+  external: boolean;
+  type: 'link' | 'dropdown';
+  items?: MenuEntry[];
+}
+
 export interface SiteSettings {
   title: string;
   subtitle: string;
@@ -145,11 +155,12 @@ export interface SiteSettings {
   authorDescription: string;
   email: string;
   avatar: string;
-  socials: { name: string; href: string }[];
+  socials: { name: string; href: string; icon?: string }[];
   registrationEnabled: boolean;
   commentLoginRequired: boolean;
   commentEnabled: boolean;
-  menu: { title: string; href: string; icon?: string; external: boolean }[];
+  /** 后台菜单：dropdown 顶级带子项，link 为单链接跳转 */
+  menu: MenuEntry[];
   // 站点图标/Logo，全部来自后台配置，前端零硬编码
   iconUrl: string;
   logoUrl: string;
@@ -196,9 +207,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     // 后端不可用时用兜底
   }
 
-  const socials: { name: string; href: string }[] = [];
+  const socials: { name: string; href: string; icon?: string }[] = [];
   const seen = new Set<string>();
-  const push = (name: string | undefined, link: string | undefined) => {
+  const push = (name: string | undefined, link: string | undefined, icon?: string) => {
     if (!name || !link || seen.has(link)) return;
     seen.add(link);
     socials.push({
@@ -208,30 +219,52 @@ export async function getSiteSettings(): Promise<SiteSettings> {
           ? new URL(link, cfg.SITE_URL || BACKEND_ORIGIN).toString()
           : link
         : link,
+      icon: icon || undefined,
     });
   };
   const authorSocial = cfg.sidebar?.author?.social ?? {};
-  for (const [name, v] of Object.entries(authorSocial)) push(name, (v as any)?.link);
+  for (const [name, v] of Object.entries(authorSocial)) push(name, (v as any)?.link, (v as any)?.icon);
   for (const item of [...(cfg.footer?.socialBar?.left ?? []), ...(cfg.footer?.socialBar?.right ?? [])]) {
-    push((item as any).title, (item as any).link);
+    push((item as any).title, (item as any).link, (item as any).icon);
   }
 
-  // 后台顶部菜单：后端 unflatten 会把 key "header.menu" 拆成 cfg.header.menu，
-  // 且 JSON 值已被服务端解析为数组；这里优先读嵌套结构，兼容旧的字符串形式。
+  // 后台顶部菜单：保留后端的顶级/二级结构。
+  // dropdown（type="dropdown" 或带 items）= 顶级标题 + 子菜单；其余为单链接跳转。
   const menu: SiteSettings["menu"] = [];
   try {
     const raw = cfg.header?.menu ?? cfg["header.menu"];
     const items = Array.isArray(raw) ? raw : typeof raw === "string" ? JSON.parse(raw) : [];
+    const normHref = (path: string | undefined) => (path || "").replace(/\/+$/, "") || "/";
     if (Array.isArray(items)) {
       for (const item of items) {
-        // 图标原样保留（Iconify 名或图片 URL 都交给 <iconify-icon> 渲染，支持任意图标集）
-        const pushMenu = (title: string | undefined, path: string | undefined, external: boolean, icon?: string) => {
-          if (!title || !path || menu.some((m) => m.href === path)) return;
-          menu.push({ title, href: external ? path : path.replace(/\/+$/, "") || "/", icon: icon || undefined, external });
-        };
-        pushMenu(item.title, item.path, Boolean(item.isExternal), item.icon);
-        for (const sub of item.items || []) {
-          pushMenu(sub.title, sub.path, Boolean(sub.isExternal), sub.icon);
+        const subs: any[] = Array.isArray(item.items) ? item.items : [];
+        const isDropdown = item.type === "dropdown" || subs.length > 0;
+        if (isDropdown) {
+          const children: MenuEntry[] = subs
+            .filter((s) => s && s.title)
+            .map((s) => ({
+              title: s.title,
+              href: normHref(s.path),
+              icon: s.icon || undefined,
+              external: Boolean(s.isExternal),
+              type: s.type === "dropdown" && Array.isArray(s.items) ? "dropdown" : "link",
+            }));
+          menu.push({
+            title: item.title || "",
+            href: item.path ? normHref(item.path) : "",
+            icon: item.icon || undefined,
+            external: Boolean(item.isExternal),
+            type: "dropdown",
+            items: children,
+          });
+        } else if (item.title && item.path) {
+          menu.push({
+            title: item.title,
+            href: normHref(item.path),
+            icon: item.icon || undefined,
+            external: Boolean(item.isExternal),
+            type: "link",
+          });
         }
       }
     }

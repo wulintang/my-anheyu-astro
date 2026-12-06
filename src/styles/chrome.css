@@ -172,6 +172,44 @@ body {
   gap: 0.25rem;
 }
 
+/* 菜单树：dropdown 顶级可展开，子项缩进 */
+.dock-nav-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.dock-menu-group {
+  border-radius: var(--radius-xs);
+}
+
+.dock-menu-summary {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-xs);
+  padding: 0.25rem 0.625rem;
+  color: var(--fg);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 180ms ease;
+}
+
+.dock-menu-summary::-webkit-details-marker { display: none; }
+.dock-menu-summary:hover { background: var(--hover); }
+.dock-menu-summary .dock-menu-chevron { margin-left: auto; transition: transform 180ms ease; }
+.dock-menu-group[open] > .dock-menu-summary .dock-menu-chevron { transform: rotate(180deg); }
+
+.dock-menu-children {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.125rem;
+  padding: 0.125rem 0 0.25rem 0.75rem;
+}
+
 /* Table of contents panel: a header that stays put plus its own scroll box. */
 .dock-toc {
   width: min(22rem, calc(100vw - 2rem));

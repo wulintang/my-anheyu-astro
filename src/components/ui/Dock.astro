@@ -8,12 +8,13 @@ import MenuIcon from './MenuIcon.astro';
 import UserMenu from './UserMenu.astro';
 import TocPanel from '../features/TocPanel.astro';
 import type { TocHeading, TocSubposts } from '../features/TocPanel.astro';
+import type { MenuEntry } from '../../lib/anheyu';
 
 interface Props {
   locale: Locale;
   headings?: TocHeading[];
   subposts?: TocSubposts;
-  extraNav?: { title: string; href: string; icon?: string; external: boolean }[];
+  extraNav?: MenuEntry[];
   registrationEnabled?: boolean;
   userPanel?: {
     showUserCenter: boolean;
@@ -44,11 +45,14 @@ const {
 } = Astro.props;
 const t = useTranslations(locale);
 // 完全以后端菜单为准，不再追加任何内置导航（用户明确要求：站点只有 /link，没有 /links）
-const navigation = extraNav.map((m) => ({
+// 保留 dropdown 顶级 + 子项结构，不再拍平；/travelling 仍是随机友链入口。
+const navigation: MenuEntry[] = extraNav.map((m) => ({
+  title: m.title,
   href: m.href,
-  label: m.title,
   icon: m.icon,
-  external: m.external
+  external: m.external,
+  type: m.type ?? 'link',
+  items: m.items,
 }));
 const currentPath = Astro.url.pathname;
 const commentsEnabled = siteConfig.comments.enabled;
@@ -141,21 +145,52 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
   <div data-menu-panel class="dock-popover glass hidden text-sm" aria-label={labels.menu}>
     <div class="dock-panel-section">
       <span class="dock-panel-title">{labels.menu}</span>
-      <nav class="dock-link-grid" aria-label={labels.menu}>
+      <nav class="dock-nav-tree" aria-label={labels.menu}>
         {
-          navigation.map((item) => (
-            <a
-              href={item.href === '/travelling' ? '#' : item.href}
-              class="dock-link"
-              data-travelling={item.href === '/travelling' ? '1' : undefined}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-            >
-              {item.icon && <MenuIcon icon={item.icon} size={16} class="h-4 w-4" />}
-              <span class="truncate">{item.label}</span>
-            </a>
-          ))
+          navigation.map((item) =>
+            item.type === 'dropdown' && item.items && item.items.length > 0 ? (
+              /* dropdown：顶级标题可展开，子项逐条链接 */
+              <details class="dock-menu-group">
+                <summary class="dock-menu-summary">
+                  {item.icon && <MenuIcon icon={item.icon} size={16} class="h-4 w-4" />}
+                  <span class="truncate">{item.title}</span>
+                  <Icon name="lucide:chevron-down" class="dock-menu-chevron h-3.5 w-3.5" />
+                </summary>
+                <div class="dock-menu-children">
+                  {item.items.map((sub) => {
+                    const isTravel = sub.href === '/travelling';
+                    const subActive = sub.href && isActive(sub.href);
+                    return (
+                      <a
+                        href={isTravel ? '#' : sub.href}
+                        class="dock-link"
+                        data-travelling={isTravel ? '1' : undefined}
+                        target={sub.external ? '_blank' : undefined}
+                        rel={sub.external ? 'noopener noreferrer' : undefined}
+                        aria-current={subActive ? 'page' : undefined}
+                      >
+                        {sub.icon && <MenuIcon icon={sub.icon} size={16} class="h-4 w-4" />}
+                        <span class="truncate">{sub.title}</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              </details>
+            ) : (
+              /* link：单链接跳转 */
+              <a
+                href={item.href === '/travelling' ? '#' : item.href}
+                class="dock-link"
+                data-travelling={item.href === '/travelling' ? '1' : undefined}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                aria-current={item.href && isActive(item.href) ? 'page' : undefined}
+              >
+                {item.icon && <MenuIcon icon={item.icon} size={16} class="h-4 w-4" />}
+                <span class="truncate">{item.title}</span>
+              </a>
+            )
+          )
         }
       </nav>
     </div>

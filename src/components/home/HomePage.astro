@@ -6,6 +6,7 @@ import { getSiteSettings, type PostEntry } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 import PostList from '../content/PostList.astro';
 import ViewAll from '../ui/ViewAll.astro';
+import MenuIcon from '../ui/MenuIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -18,7 +19,8 @@ const t = useTranslations(locale);
 
 const author = {
   name: site.author,
-  title: site.authorTitle,
+  // SUB_TITLE 与 SITE_DESCRIPTION 常为同一句，相同时只显示一条，避免头部简介重复
+  title: site.authorTitle && site.authorTitle !== site.authorDescription ? site.authorTitle : '',
   description: site.authorDescription,
   avatar: site.avatar,
   socials: site.socials
@@ -47,10 +49,11 @@ const author = {
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 rounded-base bg-muted px-3 py-2 text-step--1 font-medium text-fg-muted transition-colors duration-200 hover:bg-accent-bg hover:text-accent-text"
+                  class="inline-flex h-9 w-9 items-center justify-center rounded-base bg-muted text-fg-muted transition-colors duration-200 hover:bg-accent-bg hover:text-accent-text"
                   title={item.name}
+                  aria-label={item.name}
                 >
-                  <span>{item.name}</span>
+                  {item.icon ? <MenuIcon icon={item.icon} size={18} class="h-[18px] w-[18px]" /> : <span class="text-step--1">{item.name}</span>}
                 </a>
               ))}
             </div>

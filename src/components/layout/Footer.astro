@@ -1,9 +1,8 @@
 ---
 /**
- * 页脚：完全由后台 site-config 驱动（对齐 anheyu 后端 Footer 组件）。
- * 栏目 = footer.project.list；徽章 = footer.badge；社交 = footer.socialBar；
- * 底部栏 = footer.bar；运行时间/备案 = footer.runtime + ICP/POLICE 字段。
- * 前端不写死任何链接、图标或备案号。
+ * 页脚：数据完全来自后台 site-config.footer（对齐 anheyu 后端 Footer 组件）。
+ * 布局用 Astro 模板已有语义 token（canvas/border/fg-muted/accent），不引入后端 CSS。
+ * 响应式：栏目多列自适应、徽章居中换行、社交图标条、随机友链、运行时间、备案、状态页。
  */
 import type { Locale } from '../../config/i18n';
 import { getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
@@ -16,114 +15,177 @@ interface Props {
 const site = await getSiteSettings();
 const cfg = await getSiteConfigRaw();
 const year = new Date().getFullYear();
-
 const footer = cfg?.footer ?? {};
+
 const groups: any[] = Array.isArray(footer?.project?.list) ? footer.project.list : [];
 const badges: any[] = footer?.badge?.enable !== false && Array.isArray(footer?.badge?.list) ? footer.badge.list : [];
 const socialLeft: any[] = Array.isArray(footer?.socialBar?.left) ? footer.socialBar.left : [];
 const socialRight: any[] = Array.isArray(footer?.socialBar?.right) ? footer.socialBar.right : [];
+const socialCenter: string = typeof footer?.socialBar?.centerImg === 'string' ? footer.socialBar.centerImg : '';
 const barLinks: any[] = Array.isArray(footer?.bar?.linkList) ? footer.bar.linkList : [];
+const authorLink: string = typeof footer?.bar?.authorLink === 'string' ? footer.bar.authorLink : '/about';
+const ccLink: string = typeof footer?.bar?.cc?.link === 'string' ? footer.bar.cc.link : '';
 const owner = footer?.owner ?? {};
 const runtime = footer?.runtime ?? {};
+const randomFriends: number = Number(footer?.list?.randomFriends || 0);
+const uptime = footer?.uptime_kuma ?? {};
 const icp = typeof cfg?.ICP_NUMBER === 'string' ? cfg.ICP_NUMBER : '';
 const police = typeof cfg?.POLICE_RECORD_NUMBER === 'string' ? cfg.POLICE_RECORD_NUMBER : '';
 const policeIcon = typeof cfg?.POLICE_RECORD_ICON === 'string' ? cfg.POLICE_RECORD_ICON : '';
 const customText = typeof footer?.custom_text === 'string' ? footer.custom_text : '';
+
+let yearRange = String(year);
+if (owner.since && Number(owner.since) !== year) yearRange = `${owner.since} - ${year}`;
+
+// uptime kuma：从 page_url 解析 API 基址与 slug
+const uptimeMatch = typeof uptime.page_url === 'string'
+  ? uptime.page_url.replace(/\/$/, '').match(/^(https?:\/\/[^/]+)\/status\/(.+)$/)
+  : null;
+const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Boolean(uptimeMatch);
+
+const hasSocial = socialLeft.length > 0 || socialRight.length > 0 || Boolean(socialCenter);
 ---
 
-<footer class="mt-16 py-8 text-step--1 text-fg-muted">
-  <div class="mb-6 border-t border-border"></div>
+<footer class="site-footer mt-16 text-step--1 text-fg-muted">
+  <div class="footer-inner mx-auto w-full max-w-[var(--layout-content-width)] px-4">
 
-  <!-- 栏目导航（footer.project.list） -->
-  {groups.length > 0 && (
-    <nav class="footer-project mb-8" aria-label="站点导航">
-      {groups.map((g) => (
-        <div class="footer-project-col">
-          <div class="footer-project-title">{g.title}</div>
-          <ul>
-            {(g.links || []).map((l: any) => (
-              <li>
-                <a href={l.link || '#'} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined}>
-                  {l.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  )}
+    <!-- 栏目导航（footer.project.list） -->
+    {groups.length > 0 && (
+      <nav class="footer-project" aria-label="站点导航">
+        {groups.map((g) => (
+          <div class="footer-project-col">
+            <div class="footer-project-title">{g.title}</div>
+            <ul>
+              {(g.links || []).map((l: any) => (
+                <li>
+                  <a
+                    href={l.link || '#'}
+                    target={l.external === true || (l.external === undefined && /^https?:\/\//.test(l.link || '')) ? '_blank' : undefined}
+                    rel="noopener noreferrer"
+                  >{l.title}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    )}
 
-  <!-- 徽章（footer.badge.list） -->
-  {badges.length > 0 && (
-    <div class="footer-badges mb-6">
-      {badges.map((b) => (
-        <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" title={b.message}>
-          <img src={b.shields} alt={b.message} loading="lazy" />
-        </a>
-      ))}
-    </div>
-  )}
+    <!-- 徽章（footer.badge.list） -->
+    {badges.length > 0 && (
+      <div class="footer-badges">
+        {badges.map((b) => (
+          <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" title={b.message}>
+            <img src={b.shields} alt={b.message} loading="lazy" />
+          </a>
+        ))}
+      </div>
+    )}
 
-  <!-- 自定义文案（footer.custom_text） -->
-  {customText && <div class="footer-custom mb-4" set:html={customText} />}
+    <!-- 自定义文案（footer.custom_text） -->
+    {customText && <div class="footer-custom" set:html={customText} />}
 
-  <!-- 版权 / 备案 / 运行时间 -->
-  <div class="footer-meta">
-    <p>© {owner.since || year} - {year} {owner.name || site.author}</p>
-    {icp && <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icp}</a></p>}
-    {police && (
+    <!-- 版权 / 备案 / 运行时间 / 状态页 -->
+    <div class="footer-meta">
       <p>
-        <a href="http://www.beian.gov.cn/portal/registerSystemInfo" target="_blank" rel="noopener noreferrer">
-          {policeIcon && <img src={policeIcon} alt="公安备案" class="inline-block h-3.5 w-3.5 align-text-bottom" />}
-          {police}
-        </a>
+        © {yearRange}
+        <a href={authorLink}>{owner.name || site.author}</a>
+        {ccLink && <><span class="mx-1">·</span><a href={ccLink}>CC</a></>}
       </p>
-    )}
-    {runtime?.enable && runtime?.launch_time && (
-      <p data-runtime data-launch={runtime.launch_time}
-        data-work={runtime.work_description || ''} data-off={runtime.offduty_description || ''}></p>
-    )}
-  </div>
+      {icp && <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icp}</a></p>}
+      {police && (
+        <p>
+          <a href="http://www.beian.gov.cn/portal/registerSystemInfo" target="_blank" rel="noopener noreferrer">
+            {policeIcon && <img src={policeIcon} alt="公安备案" class="footer-police-icon" />}
+            {police}
+          </a>
+        </p>
+      )}
+      {runtime?.enable && runtime?.launch_time && (
+        <span class="footer-runtime" data-runtime data-launch={runtime.launch_time}
+          data-work={runtime.work_description || ''} data-off={runtime.offduty_description || ''}
+          data-work-img={runtime.work_img || ''} data-off-img={runtime.offduty_img || ''}>
+          <img class="footer-runtime-img" data-runtime-img src={runtime.work_img || runtime.offduty_img || ''} alt="" loading="lazy" />
+          <span data-runtime-text></span>
+        </span>
+      )}
+      {uptimeEnabled && (
+        <p>
+          <a href={uptime.page_url} target="_blank" rel="noopener noreferrer" data-uptime
+            data-api={uptimeMatch![1]} data-slug={uptimeMatch![2]}>服务状态检测中…</a>
+        </p>
+      )}
+    </div>
 
-  <!-- 底部栏链接 + 社交图标（footer.bar / socialBar） -->
-  <div class="footer-bar mt-5">
-    <div class="footer-bar-links">
-      {(barLinks || []).map((l: any) => (
-        <a href={l.link || '#'} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined}>{l.text}</a>
-      ))}
-    </div>
-    <div class="footer-social">
-      {socialLeft.map((s: any) => (
-        <a href={s.link || '#'} title={s.title} target="_blank" rel="noopener noreferrer">
-          {s.icon ? <MenuIcon icon={s.icon} size={15} class="h-4 w-4" /> : <span>{s.title}</span>}
-        </a>
-      ))}
-      {socialRight.map((s: any) => (
-        <a href={s.link || '#'} title={s.title} target="_blank" rel="noopener noreferrer">
-          {s.icon ? <MenuIcon icon={s.icon} size={15} class="h-4 w-4" /> : <span>{s.title}</span>}
-        </a>
-      ))}
-    </div>
+    <!-- 随机友链（footer.list.randomFriends） -->
+    {randomFriends > 0 && (
+      <div class="footer-random" data-random-friends data-num={randomFriends} aria-label="随机友链"></div>
+    )}
+
+    <!-- 社交图标条：左图标 + 中间图 + 右图标 -->
+    {hasSocial && (
+      <div class="footer-social-bar">
+        <div class="footer-social-group">
+          {socialLeft.map((s: any) => (
+            <a href={s.link || '#'} title={s.title} aria-label={s.title} target="_blank" rel="noopener noreferrer">
+              {s.icon ? <MenuIcon icon={s.icon} size={18} class="footer-social-icon" /> : <span>{s.title}</span>}
+            </a>
+          ))}
+        </div>
+        {socialCenter && <img src={socialCenter} alt="" class="footer-social-center" loading="lazy" />}
+        <div class="footer-social-group">
+          {socialRight.map((s: any) => (
+            <a href={s.link || '#'} title={s.title} aria-label={s.title} target="_blank" rel="noopener noreferrer">
+              {s.icon ? <MenuIcon icon={s.icon} size={18} class="footer-social-icon" /> : <span>{s.title}</span>}
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- 底部栏链接（footer.bar.linkList） -->
+    {barLinks.length > 0 && (
+      <div class="footer-bar-links">
+        {barLinks.map((l: any) => (
+          <a href={l.link || '#'} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined}>{l.text}</a>
+        ))}
+      </div>
+    )}
   </div>
 </footer>
 
 <style>
-  .footer-project { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1.5rem; }
+  .footer-inner { border-top: 1px solid var(--border); padding-top: 2rem; padding-bottom: 2rem; }
+  .footer-project { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
   .footer-project-title { margin-bottom: .5rem; font-weight: 600; color: var(--fg); }
   .footer-project-col ul { list-style: none; margin: 0; padding: 0; }
-  .footer-project-col li { margin: .25rem 0; }
-  .footer-project-col a { color: var(--fg-muted); text-decoration: none; }
-  .footer-project-col a:hover { color: var(--accent-text); }
-  .footer-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
-  .footer-badges img { height: 20px; }
+  .footer-project-col li { margin: .3rem 0; }
+  .footer-project-col a, .footer-meta a, .footer-bar-links a { color: var(--fg-muted); text-decoration: none; }
+  .footer-project-col a:hover, .footer-meta a:hover, .footer-bar-links a:hover { color: var(--accent-text); }
+  .footer-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: 1.5rem; }
+  .footer-badges img { height: 20px; max-width: 100%; }
+  .footer-custom { margin-bottom: 1rem; text-align: center; }
   .footer-meta { text-align: center; line-height: 1.9; }
-  .footer-meta a { color: var(--fg-muted); text-decoration: none; }
-  .footer-meta a:hover { color: var(--accent-text); }
-  .footer-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
-  .footer-bar-links, .footer-social { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-  .footer-bar a { color: var(--fg-muted); text-decoration: none; }
-  .footer-bar a:hover { color: var(--accent-text); }
+  .footer-police-icon { display: inline-block; height: 14px; width: 14px; vertical-align: text-bottom; }
+  .footer-runtime { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
+  .footer-runtime-img { height: 18px; width: auto; }
+  .footer-random { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1rem 0; }
+  .footer-random a { color: var(--fg-muted); text-decoration: none; padding: .2rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-xs); }
+  .footer-random a:hover { color: var(--accent-text); }
+  .footer-social-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; margin: 1.25rem 0; }
+  .footer-social-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; }
+  .footer-social-group a { display: inline-flex; align-items: center; justify-content: center; height: 2rem; width: 2rem; border: 1px solid var(--border); border-radius: var(--radius-xs); color: var(--fg-muted); text-decoration: none; transition: color .2s, border-color .2s; }
+  .footer-social-group a:hover { color: var(--accent-text); border-color: var(--accent-text); }
+  .footer-social-icon { height: 18px; width: 18px; }
+  .footer-social-center { height: 48px; max-width: 100%; object-fit: contain; }
+  .footer-bar-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; margin-top: .75rem; }
+
+  @media (min-width: 640px) {
+    .footer-project { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .footer-project { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
 </style>
 
 <script>
@@ -133,13 +195,52 @@ const customText = typeof footer?.custom_text === 'string' ? footer.custom_text 
     const start = new Date(launch.replace(/-/g, '/')).getTime();
     if (!Number.isFinite(start)) return;
     const work = el.dataset.work || '';
-    const off = el.dataset.off || '';
+    const img = el.querySelector<HTMLImageElement>('[data-runtime-img]');
+    const text = el.querySelector<HTMLElement>('[data-runtime-text]');
+    const workImg = el.dataset.workImg || '';
+    const offImg = el.dataset.offImg || '';
     const tick = () => {
       const days = Math.floor((Date.now() - start) / 86400000);
-      el.textContent = `${work} ${days} 天`;
-      el.title = off;
+      // 后端按上/下班切换文案与图片；白天(8-20)显示工作图，夜间显示下班图
+      const hour = new Date().getHours();
+      const isWork = hour >= 8 && hour < 20;
+      if (text) text.textContent = `${isWork ? work : (el.dataset.off || '')} ${days} 天`;
+      el.title = isWork ? (el.dataset.off || '') : work;
+      if (img) {
+        const target = isWork ? workImg : offImg;
+        if (target && img.getAttribute('src') !== target) img.setAttribute('src', target);
+      }
     };
     tick();
     window.setInterval(tick, 3600000);
+  });
+
+  // 随机友链：同源 /api 拉取，数量来自后台
+  document.querySelectorAll<HTMLElement>('[data-random-friends]').forEach((el) => {
+    const num = Number(el.dataset.num || 0);
+    if (num <= 0) return;
+    fetch(`/api/public/links/random?num=${num}`)
+      .then((r) => r.json())
+      .then((j) => {
+        const list = j?.data || [];
+        el.innerHTML = list.map((l: any) =>
+          `<a href="${String(l.url || '').replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">${String(l.name || '').replace(/</g, '&lt;')}</a>`
+        ).join('');
+      })
+      .catch(() => {});
+  });
+
+  // uptime kuma：按后端解析的 api + slug 读取分组状态
+  document.querySelectorAll<HTMLElement>('[data-uptime]').forEach((el) => {
+    const api = el.dataset.api;
+    const slug = el.dataset.slug;
+    if (!api || !slug) return;
+    fetch(`${api.replace(/\/$/, '')}/api/v1/status-page/${slug}/health`)
+      .then((r) => r.json())
+      .then((j) => {
+        const ok = j?.status === 200 || j?.status === 'ok';
+        el.textContent = ok ? '服务状态正常' : '服务状态异常';
+      })
+      .catch(() => { el.textContent = '服务状态未知'; });
   });
 </script>

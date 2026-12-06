@@ -1,13 +1,13 @@
 import { getLinks, type Link } from './anheyu';
 
-export interface MomentItem {
-  title: string;
-  url: string;
-  date: string;
-  summary: string;
+/** 单个友链的 feed 卡片：来源友链 + 该友链最新若干条（仅标题+日期） */
+export interface MomentSource {
   source: string;
   sourceUrl: string;
   logo?: string;
+  /** 该友链最新一条的时间戳（毫秒），用于卡片间排序 */
+  latest: number;
+  items: { title: string; url: string; date: string }[];
 }
 
 function decodeEntities(text: string): string {
@@ -48,50 +48,58 @@ function readLink(block: string): string {
   return attr ? decodeEntities(attr[1]) : '';
 }
 
-function parseFeed(xml: string, link: Link): MomentItem[] {
+function parseFeed(xml: string): { title: string; url: string; timestamp: number }[] {
   const blocks = xml.match(/<(item|entry)\b[\s\S]*?<\/\1>/gi) || [];
   return blocks
     .map((block) => {
-      const rawTitle = readTag(block, ['title']);
-      const rawSummary = readTag(block, ['description', 'summary', 'content:encoded', 'content']);
-      const dateText = readTag(block, ['pubDate', 'published', 'updated', 'dc:date']);
+      const title = stripTags(readTag(block, ['title'])) || '未命名文章';
       const url = readLink(block);
       if (!url) return null;
-      const parsedDate = dateText ? new Date(dateText) : null;
-      const date = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : '';
-      return {
-        title: stripTags(rawTitle) || '未命名文章',
-        url,
-        date,
-        summary: stripTags(rawSummary).slice(0, 180),
-        source: link.name,
-        sourceUrl: link.url,
-        logo: link.logo,
-      } satisfies MomentItem;
+      const dateText = readTag(block, ['pubDate', 'published', 'updated', 'dc:date']);
+      const parsed = dateText ? new Date(dateText) : null;
+      const timestamp = parsed && !Number.isNaN(parsed.getTime()) ? parsed.getTime() : 0;
+      return { title, url, timestamp };
     })
-    .filter((item): item is MomentItem => item !== null);
+    .filter((item): item is { title: string; url: string; timestamp: number } => item !== null)
+    .sort((a, b) => b.timestamp - a.timestamp);
 }
 
-/** 朋友圈：按后台 moments 配置聚合友链 RSS，不硬编码任何域名。 */
-export async function getMoments(limit = 24): Promise<MomentItem[]> {
+/**
+ * 朋友圈：每个提供 feed 的友链一张卡片，卡内最新 perSource 条（仅标题+日期）。
+ * 卡片之间按该友链最新一条的时间降序：最近更新的友链排最前。
+ * 不硬编码任何域名，feed 地址全部来自后台友链数据。
+ */
+export async function getMomentSources(perSource = 10): Promise<MomentSource[]> {
   const links = (await getLinks()).filter((link): link is Link & { rssUrl: string } => Boolean(link.rssUrl));
-  const groups = await Promise.all(
+  const sources = await Promise.all(
     links.map(async (link) => {
       try {
         const response = await fetch(link.rssUrl, {
           signal: AbortSignal.timeout(6000),
           headers: { 'User-Agent': 'anheyu-astro/1.0' },
         });
-        if (!response.ok) return [] as MomentItem[];
+        if (!response.ok) return null;
         const xml = await response.text();
-        return parseFeed(xml, link).slice(0, limit);
+        const parsed = parseFeed(xml).slice(0, perSource);
+        if (parsed.length === 0) return null;
+        const latest = parsed[0].timestamp;
+        return {
+          source: link.name,
+          sourceUrl: link.url,
+          logo: link.logo,
+          latest,
+          items: parsed.map((p) => ({
+            title: p.title,
+            url: p.url,
+            date: p.timestamp ? new Date(p.timestamp).toISOString() : '',
+          })),
+        } satisfies MomentSource;
       } catch {
-        return [] as MomentItem[];
+        return null;
       }
     })
   );
-  return groups
-    .flat()
-    .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime())
-    .slice(0, limit);
+  return sources
+    .filter((s): s is MomentSource => s !== null)
+    .sort((a, b) => b.latest - a.latest);
 }

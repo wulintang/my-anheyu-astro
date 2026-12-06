@@ -108,7 +108,12 @@ const site = await getSiteSettings();
     }
 
     const captchaEl = document.getElementById('auth-captcha') as any;
-    function captchaParams(): Promise<Record<string, string>> {
+    // 优先走 verify()：极验 bind 模式点提交时弹窗，等 onSuccess 拿到 validate 才 resolve，
+    // 不再用同步 getCaptchaParams（它会在验证未完成时就返回 null，中断登录流程）。
+    function captchaParams(): Promise<Record<string, string> | null> {
+      if (captchaEl && typeof captchaEl.verify === 'function') {
+        return captchaEl.verify().then((v: any) => v ?? null);
+      }
       if (captchaEl && typeof captchaEl.getCaptchaParams === 'function') {
         return captchaEl.getCaptchaParams().then((v: any) => v || {});
       }
