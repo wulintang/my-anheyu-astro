@@ -722,7 +722,7 @@ html[data-toc-pin] .toc-pin-off {
   border-radius: calc(var(--radius) - 0.125rem);
   background: transparent;
   padding: 0.25rem 0.5rem;
-  color: inherit;
+  color: var(--fg);
   text-align: left;
   transition: background-color 180ms ease;
 }
@@ -981,4 +981,88 @@ html[data-toc-pin] .toc-pin-off {
   .subpost-chevron {
     transition: none;
   }
+}
+
+/* ===== Dock 扩展：音乐封面按钮 / 播放器 / 快捷键面板 / 评论弹幕 ===== */
+.dock-music-btn { padding: .2rem; }
+.disc-cover {
+  position: relative; display: block; width: 1.9rem; height: 1.9rem; flex: none; border-radius: 50%;
+  background-color: var(--muted); background-position: center; background-size: cover;
+  border: 1px solid var(--border-strong); animation: disc-spin 8s linear infinite paused;
+}
+.disc-cover.playing { animation-play-state: running; box-shadow: 0 0 6px rgb(255 255 255 / 35%); }
+.disc-lg { width: 2.6rem; height: 2.6rem; }
+.disc-hole {
+  position: absolute; inset: 0; margin: auto; width: .34rem; height: .34rem; border-radius: 50%;
+  background: var(--canvas); border: 1px solid var(--border-strong);
+}
+.disc-bars { position: absolute; right: 1px; bottom: 1px; display: flex; align-items: flex-end; gap: 1px; height: .6rem; }
+.disc-bars i, .play-bars i { width: 2px; background: var(--fg); border-radius: 1px; }
+.disc-bars i { height: .3rem; }
+.disc-bars.playing i, .play-bars.playing i { animation: disc-pulse 1.5s ease-in-out infinite alternate; }
+.disc-bars.playing i:nth-child(2), .play-bars.playing i:nth-child(2) { animation-delay: .3s; }
+@keyframes disc-spin { to { transform: rotate(360deg); } }
+@keyframes disc-pulse { from { height: .18rem; } to { height: .6rem; } }
+.player-head { display: flex; align-items: center; gap: .6rem; }
+.play-bars { display: flex; align-items: flex-end; gap: 2px; height: .9rem; flex: none; }
+.play-bars i:nth-child(1) { height: 4px; animation-delay: 0s; }
+.play-bars i:nth-child(2) { height: 8px; animation-delay: .2s; }
+.play-bars i:nth-child(3) { height: 6px; animation-delay: .4s; }
+.play-bars i:nth-child(4) { height: 10px; animation-delay: .6s; }
+.song-list { list-style: none; margin: 0; padding: 0; }
+.song-list button {
+  display: flex; align-items: center; gap: .5rem; width: 100%; padding: .4rem .25rem; border: 0;
+  border-bottom: 1px solid var(--border); background: transparent; color: var(--fg);
+  font-size: .85rem; text-align: left; cursor: pointer;
+}
+.song-list button:hover { background: var(--hover); }
+.song-list button.current { color: var(--accent-text); background: var(--accent-bg); }
+.song-list .num { width: 1.1rem; color: var(--fg-muted); font-size: .75rem; }
+
+.shortcut-guide {
+  position: fixed; top: 80px; left: 20px; z-index: 9999; display: flex; flex-direction: column;
+  min-width: 320px; max-width: 400px; padding: 24px; pointer-events: none; user-select: none;
+  border: 1px solid var(--border); border-radius: 16px; background: var(--canvas);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 14%); opacity: 0; visibility: hidden;
+  transform: translateY(-10px) scale(.95);
+  transition: opacity .15s ease, visibility .15s ease, transform .3s cubic-bezier(.4,0,.2,1);
+}
+.shortcut-guide.show { opacity: 1; visibility: visible; pointer-events: all; transform: none; }
+.shortcut-head { margin-bottom: 16px; }
+.shortcut-title { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 16px; font-weight: 600; color: var(--fg); }
+.shortcut-subtitle { font-size: 12px; color: var(--fg-muted); opacity: .8; }
+.shortcut-list { display: flex; flex-direction: column; gap: 12px; }
+.shortcut-item { display: flex; align-items: center; padding: 4px 8px; border-radius: 8px; }
+.key-group { display: flex; flex: none; align-items: center; width: 150px; }
+.key-group kbd {
+  display: inline-grid; place-items: center; min-width: 24px; height: 28px; padding: 6px 10px; margin-right: 6px;
+  font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 12px; font-weight: 500; line-height: 1;
+  color: var(--fg); background: var(--muted); border: 1px solid var(--border-strong);
+  border-bottom-width: 2px; border-radius: 6px; box-shadow: 0 2px 4px rgb(0 0 0 / 10%);
+}
+.shortcut-desc { font-size: 14px; color: var(--fg); }
+.shortcut-foot { padding-top: 16px; margin-top: 8px; text-align: center; border-top: 1px solid var(--border); font-size: 11px; color: var(--fg-muted); opacity: .7; }
+
+.barrage { position: fixed; right: 60px; bottom: 16px; z-index: 35; pointer-events: none; transition: transform .6s cubic-bezier(.4,0,.2,1); }
+.barrage[hidden] { display: none; }
+.barrage[data-hidden='true'] { transform: translateY(140%); }
+.barrage-item {
+  position: relative; width: 300px; min-height: 80px; padding: 8px 14px; margin: 4px; pointer-events: auto;
+  border: 1px solid var(--border); border-radius: 8px; color: var(--fg);
+  background: color-mix(in srgb, var(--canvas), transparent 15%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 12%); animation: barrage-pop .6s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes barrage-pop { from { opacity: 0; transform: translateY(50px) scale(.8); } to { opacity: 1; transform: none; } }
+.barrage-close { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 4px; background: var(--muted); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
+.barrage-user { display: flex; align-items: center; gap: 8px; padding-right: 30px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+.barrage-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--muted); border: 1px solid var(--border); object-fit: cover; }
+.barrage-nick { font-size: .78rem; font-weight: 600; }
+.barrage-master { font-size: .7rem; padding: 1px 5px; border-radius: 4px; background: var(--accent-bg); color: var(--accent-text); }
+.barrage-body { padding: 6px 0 0; font-size: .85rem; overflow-wrap: anywhere; }
+.barrage-op { margin-top: 6px; display: flex; justify-content: flex-end; }
+.barrage-op button { border: 0; background: transparent; color: var(--fg-muted); font-size: .72rem; cursor: pointer; }
+
+@media (max-width: 768px) {
+  .shortcut-guide { display: none; }
+  .barrage { display: none !important; }
 }

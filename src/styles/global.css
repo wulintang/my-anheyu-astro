@@ -82,7 +82,7 @@ select {
 }
 
 a {
-  color: inherit;
+  color: var(--accent-text);
 }
 
 ::selection {
@@ -226,11 +226,7 @@ body::after {
     oklch(var(--picker-lightness-max) 0 var(--seed-h))
   );
 }
-/*
- * Project card GitHub link. `a { color: inherit }` above is unlayered, so a
- * `text-fg-muted` utility on the link would lose the cascade; this keeps the
- * muted-to-foreground hover pair explicit.
- */
+/* Project card GitHub link */
 .project-github {
   color: var(--fg-muted);
   transition:

@@ -12,12 +12,10 @@ const site = await getSiteSettings();
       <h1 class="text-step-2 font-bold text-center" data-login-title>登录账号</h1>
       <p class="mt-1.5 text-step--1 text-center text-fg-muted" data-login-sub>请输入邮箱继续</p>
 
-      <!-- 单个验证码容器，三个步骤共用，避免多实例重复初始化 -->
       <div class="mt-5">
         <Captcha id="auth-captcha" />
       </div>
 
-      <!-- 步骤 1：邮箱 -->
       <div data-step="email" class="mt-5 space-y-4">
         <input type="email" data-email placeholder="电子邮箱" autocomplete="email"
           class="w-full rounded-base border border-border bg-canvas px-4 py-3 text-fg outline-none focus:border-accent" />
@@ -30,7 +28,6 @@ const site = await getSiteSettings();
         )}
       </div>
 
-      <!-- 步骤 2：密码 -->
       <div data-step="password" class="mt-5 space-y-4 hidden">
         <p class="text-step--1 text-fg-muted">登录邮箱：<span data-email-display class="font-medium"></span></p>
         <input type="password" data-password placeholder="密码" autocomplete="current-password"
@@ -43,7 +40,6 @@ const site = await getSiteSettings();
         </div>
       </div>
 
-      <!-- 步骤 3：注册 -->
       <div data-step="register" class="mt-5 space-y-4 hidden">
         <input type="email" data-reg-email placeholder="电子邮箱" autocomplete="email"
           class="w-full rounded-base border border-border bg-canvas px-4 py-3 text-fg outline-none focus:border-accent" />
@@ -60,7 +56,6 @@ const site = await getSiteSettings();
         </p>
       </div>
 
-      <!-- 步骤 4：忘记密码 -->
       <div data-step="forgot" class="mt-5 space-y-4 hidden">
         <p class="text-step--1 text-fg-muted">输入注册邮箱，我们会发送重置链接。</p>
         <input type="email" data-forgot-email placeholder="电子邮箱"

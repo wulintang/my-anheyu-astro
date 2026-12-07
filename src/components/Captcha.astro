@@ -20,7 +20,6 @@ const { id = 'captcha' } = Astro.props;
     <div data-turnstile-box></div>
   </div>
 
-  <!-- geetest: bind 模式不渲染内联按钮，点登录时弹窗验证；仅加载失败时显示错误提示 -->
   <div class="captcha-geetest" data-captcha-geetest hidden>
     <div data-geetest-error hidden class="rounded-base border border-border bg-muted px-4 py-3 text-step--1">
       <p class="font-medium text-fg">验证码加载失败</p>

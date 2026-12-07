@@ -204,7 +204,7 @@
   margin-block: var(--space-m);
   border-left: 0.25rem solid var(--alert-color);
   padding: var(--space-3xs) var(--space-s);
-  color: inherit;
+  color: var(--fg);
   font-style: normal;
   font-weight: 400;
 }

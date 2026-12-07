@@ -146,19 +146,60 @@ export interface MenuEntry {
   items?: MenuEntry[];
 }
 
+/** 后台评论配置（comment.*，对齐后端 CommentSection / CommentForm） */
+export interface CommentConfig {
+  enable: boolean;
+  loginRequired: boolean;
+  placeholder: string;
+  limitLength: number;
+  pageSize: number;
+  masterTag: string;
+  showRegion: boolean;
+  showUa: boolean;
+  allowImageUpload: boolean;
+  emojiCdn: string;
+  barrageEnable: boolean;
+  randomPraise: boolean;
+  anonymousEmail: string;
+  bloggerEmail: string;
+}
+
+/** 后台友链申请配置（FRIEND_LINK_*，对齐后端 ApplyLink） */
+export interface FriendLinkConfig {
+  defaultCategory: string;
+  conditions: string[];
+  placeholders: {
+    name: string;
+    url: string;
+    description: string;
+    logo: string;
+    siteshot: string;
+  };
+  customCodeHtml: string;
+}
+
 export interface SiteSettings {
   title: string;
   subtitle: string;
   description: string;
+  /** 站点 URL（SEO canonical / og:url），来自后台 SITE_URL */
+  siteUrl: string;
+  /** 站点关键词（SEO keywords），来自后台 SITE_KEYWORDS */
+  keywords: string[];
   author: string;
   authorTitle: string;
   authorDescription: string;
   email: string;
   avatar: string;
+  /** Gravatar 服务地址与默认头像类型（评论头像用，禁止前端硬编码） */
+  gravatarUrl: string;
+  gravatarDefault: string;
   socials: { name: string; href: string; icon?: string }[];
   registrationEnabled: boolean;
   commentLoginRequired: boolean;
   commentEnabled: boolean;
+  comment: CommentConfig;
+  friendLink: FriendLinkConfig;
   /** 后台菜单：dropdown 顶级带子项，link 为单链接跳转 */
   menu: MenuEntry[];
   // 站点图标/Logo，全部来自后台配置，前端零硬编码
@@ -272,20 +313,61 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     // 菜单配置损坏时忽略
   }
 
+  // 后台评论配置：comment 是嵌套对象，兼容扁平旧 key
+  const c = cfg.comment ?? {};
+  const comment: CommentConfig = {
+    enable: asBool(c.enable ?? cfg["comment.enable"], true),
+    loginRequired: asBool(c.login_required ?? cfg["comment.login_required"], false),
+    placeholder: typeof c.placeholder === "string" ? c.placeholder : "",
+    limitLength: Number(c.limit_length ?? cfg["comment.limit_length"]) || 10000,
+    pageSize: Number(c.page_size ?? cfg["comment.page_size"]) || 10,
+    masterTag: typeof c.master_tag === "string" ? c.master_tag : "博主",
+    showRegion: asBool(c.show_region ?? cfg["comment.show_region"], false),
+    showUa: asBool(c.show_ua ?? cfg["comment.show_ua"], false),
+    allowImageUpload: asBool(c.allow_image_upload ?? cfg["comment.allow_image_upload"], false),
+    emojiCdn: typeof c.emoji_cdn === "string" ? c.emoji_cdn : "",
+    barrageEnable: asBool(c.barrage_enable ?? cfg["comment.barrage_enable"], false),
+    randomPraise: asBool(c.random_praise ?? cfg["comment.random_praise"], false),
+    anonymousEmail: typeof c.anonymous_email === "string" ? c.anonymous_email : "",
+    bloggerEmail: typeof c.blogger_email === "string" ? c.blogger_email : "",
+  };
+
+  const conditionsRaw = cfg.FRIEND_LINK_APPLY_CONDITION;
+  const friendLink: FriendLinkConfig = {
+    defaultCategory: String(cfg.FRIEND_LINK_DEFAULTCATEGORY ?? ""),
+    conditions: Array.isArray(conditionsRaw) ? conditionsRaw.map(String) : [],
+    placeholders: {
+      name: typeof cfg.FRIEND_LINK_PLACEHOLDER_NAME === "string" ? cfg.FRIEND_LINK_PLACEHOLDER_NAME : "",
+      url: typeof cfg.FRIEND_LINK_PLACEHOLDER_URL === "string" ? cfg.FRIEND_LINK_PLACEHOLDER_URL : "",
+      description: typeof cfg.FRIEND_LINK_PLACEHOLDER_DESCRIPTION === "string" ? cfg.FRIEND_LINK_PLACEHOLDER_DESCRIPTION : "",
+      logo: typeof cfg.FRIEND_LINK_PLACEHOLDER_LOGO === "string" ? cfg.FRIEND_LINK_PLACEHOLDER_LOGO : "",
+      siteshot: typeof cfg.FRIEND_LINK_PLACEHOLDER_SITESHOT === "string" ? cfg.FRIEND_LINK_PLACEHOLDER_SITESHOT : "",
+    },
+    customCodeHtml: typeof cfg.FRIEND_LINK_APPLY_CUSTOM_CODE_HTML === "string" ? cfg.FRIEND_LINK_APPLY_CUSTOM_CODE_HTML : "",
+  };
+
   cachedSite = {
     title: cfg.APP_NAME || "我的博客",
     subtitle: cfg.SUB_TITLE || "",
     description: cfg.SITE_DESCRIPTION || cfg.SUB_TITLE || "",
+    siteUrl: typeof cfg.SITE_URL === "string" ? cfg.SITE_URL : "",
+    keywords: typeof cfg.SITE_KEYWORDS === "string"
+      ? cfg.SITE_KEYWORDS.split(/[,，]/).map((s: string) => s.trim()).filter(Boolean)
+      : Array.isArray(cfg.SITE_KEYWORDS) ? cfg.SITE_KEYWORDS.map(String) : [],
     author: cfg.frontDesk?.siteOwner?.name || cfg.footer?.owner?.name || "博主",
     authorTitle: cfg.SUB_TITLE || "",
     authorDescription: cfg.SITE_DESCRIPTION || cfg.SUB_TITLE || "",
     email: cfg.frontDesk?.siteOwner?.email || "",
     avatar: absUrl(cfg.USER_AVATAR) || "",
+    gravatarUrl: typeof cfg.GRAVATAR_URL === "string" ? cfg.GRAVATAR_URL : "",
+    gravatarDefault: typeof cfg.DEFAULT_GRAVATAR_TYPE === "string" ? cfg.DEFAULT_GRAVATAR_TYPE : "mp",
     socials,
     registrationEnabled: asBool(cfg.ENABLE_REGISTRATION, true),
     // 后端 site-config 的 comment 是嵌套对象（不是扁平 key），优先读嵌套、兼容扁平旧值。
-    commentLoginRequired: asBool(cfg.comment?.login_required ?? cfg["comment.login_required"], false),
-    commentEnabled: asBool(cfg.comment?.enable ?? cfg["comment.enable"], true),
+    commentLoginRequired: comment.loginRequired,
+    commentEnabled: comment.enable,
+    comment,
+    friendLink,
     menu,
     // 站点图标/Logo：全部来自后台，前端不写死任何路径
     iconUrl: absUrl(cfg.ICON_URL) || "",
@@ -492,33 +574,71 @@ export interface Comment {
   id: string;
   nickname: string;
   content: string;
+  contentHtml?: string;
   created_at: string;
   avatar?: string;
+  emailMd5?: string;
   is_admin?: boolean;
+  isAnonymous?: boolean;
+  region?: string;
+  ua?: string;
+  replyToNick?: string;
   reply_to?: string;
   children?: Comment[];
+  totalChildren?: number;
   like_count?: number;
 }
-export async function getComments(targetPath: string): Promise<Comment[]> {
+export interface CommentPage {
+  list: Comment[];
+  total: number;
+  totalWithChildren: number;
+  hasMore: boolean;
+}
+
+function mapComment(c: any): Comment {
+  const children = Array.isArray(c.children) ? c.children.map(mapComment) : [];
+  return {
+    id: String(c.id ?? ""),
+    nickname: c.nickname || c.author || "匿名",
+    content: c.content || "",
+    contentHtml: typeof c.content_html === "string" ? c.content_html : undefined,
+    created_at: c.created_at || "",
+    avatar: absUrl(c.avatar || c.avatar_url),
+    emailMd5: typeof c.email_md5 === "string" ? c.email_md5 : undefined,
+    is_admin: Boolean(c.is_admin || c.is_author || c.is_admin_comment),
+    isAnonymous: Boolean(c.is_anonymous),
+    region: typeof c.ip_location === "string" ? c.ip_location : undefined,
+    ua: typeof c.user_agent === "string" ? c.user_agent : undefined,
+    replyToNick: typeof c.reply_to_nick === "string" ? c.reply_to_nick : undefined,
+    reply_to: c.reply_to,
+    children,
+    totalChildren: Number(c.total_children || 0),
+    like_count: c.like_count || 0,
+  };
+}
+
+/** 评论分页（供 SSR / 客户端无限加载），page 从 1 开始 */
+export async function getCommentsPage(targetPath: string, page = 1, pageSize = 10): Promise<CommentPage> {
   try {
     const d = await api<any>(
-      `/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=100`
+      `/public/comments?target_path=${encodeURIComponent(targetPath)}&page=${page}&pageSize=${pageSize}`
     );
-    const list = Array.isArray(d) ? d : d?.list || d?.comments || [];
-    return list.map((c: any) => ({
-      id: String(c.id),
-      nickname: c.nickname || c.author || "匿名",
-      content: c.content || "",
-      created_at: c.created_at || "",
-      avatar: absUrl(c.avatar),
-      is_admin: Boolean(c.is_admin || c.is_author),
-      reply_to: c.reply_to,
-      children: c.children || [],
-      like_count: c.like_count || 0,
-    }));
+    const list: any[] = Array.isArray(d) ? d : d?.list || d?.comments || [];
+    const total = Number(d?.total || list.length);
+    const totalWithChildren = Number(d?.total_with_children || total);
+    return {
+      list: list.map(mapComment),
+      total,
+      totalWithChildren,
+      hasMore: page * pageSize < total,
+    };
   } catch {
-    return [];
+    return { list: [], total: 0, totalWithChildren: 0, hasMore: false };
   }
+}
+
+export async function getComments(targetPath: string): Promise<Comment[]> {
+  return (await getCommentsPage(targetPath, 1, 100)).list;
 }
 
 // ---------- 后端内置页面数据 ----------

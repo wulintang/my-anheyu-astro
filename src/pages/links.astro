@@ -4,126 +4,213 @@ import Captcha from '../components/Captcha.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { getLinkGroups, getSiteSettings } from '../lib/anheyu';
 
-// 与 anheyu 后端 FriendLinkPageClient / LinkListSection 一致：
-// 按分类分组渲染，每类独立拉全量（pageSize=200），card 用卡片网格、list 用列表，
-// 分类标题显示名称与总数，并展示分类描述与友链标签。
+// 与 anheyu 后端 FriendLinkPageClient 一致：
+// 横幅（随机访问 / 申请友链 / 头像滚动） + 分类列表（card/list 两种） + 申请区 + 评论。
 const site = await getSiteSettings();
 const groups = await getLinkGroups();
 const total = groups.reduce((sum, g) => sum + g.total, 0);
+const allLinks = groups.flatMap((g) => g.links);
+const bannerLinks = allLinks.slice(0, 30);
+const fl = site.friendLink;
+const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
 ---
 
 <BaseLayout title={`友链 · ${site.title}`} description="友情链接">
-  <h1 class="text-3xl md:text-4xl font-bold mb-2 text-fg">友情链接</h1>
-  <p class="mb-8 text-sm text-fg-muted">共 {total} 位伙伴</p>
-
-  {groups.length === 0 ? (
-    <p class="text-fg-muted">暂无友链分类</p>
-  ) : (
-    <div class="space-y-10">
-      {groups.map((group) => (
-        <section class="link-group" data-category-id={group.category.id}>
-          <div class="mb-4 border-b border-border pb-2">
-            <h2 id={group.category.name} class="text-xl font-semibold text-fg">
-              <a href={`#${encodeURIComponent(group.category.name)}`} class="headerlink">{group.category.name} ({group.total})</a>
-            </h2>
-            {group.category.description && (
-              <p class="mt-1 text-sm text-fg-muted">{group.category.description}</p>
-            )}
+  <main class="mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-4 py-10">
+    <section class="link-banner rounded-base border border-border bg-canvas" aria-label="友情链接横幅">
+      <div class="banner-top flex flex-wrap items-end justify-between gap-4 p-6 sm:p-8">
+        <div>
+          <p class="text-step--1 text-fg-muted">友情链接</p>
+          <h1 class="mt-1 text-step-3 font-bold tracking-tight text-fg">与数百名博主无限进步</h1>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-random-visit class="inline-flex items-center gap-1.5 rounded-base border border-border bg-canvas px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:bg-hover">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2z"/></svg>
+            随机访问
+          </button>
+          <a href="#apply" class="inline-flex items-center gap-1.5 rounded-base bg-accent px-3.5 py-2 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
+            申请友链
+          </a>
+        </div>
+      </div>
+      {bannerLinks.length > 0 && (
+        <div class="avatar-marquee" aria-hidden="true">
+          <div class="avatar-track">
+            {[...bannerLinks, ...bannerLinks].map((l, i) => (
+              <a href={l.url} target="_blank" rel="external nofollow" title={l.name} class="avatar-chip">
+                {l.logo ? <img src={l.logo} alt="" loading="lazy" /> : <span>{(l.name || '?').slice(0, 1)}</span>}
+                <small>{l.name}</small>
+              </a>
+            ))}
           </div>
-
-          {group.links.length === 0 ? (
-            <p class="text-sm text-fg-muted">该分类暂无友链</p>
-          ) : group.category.style === 'list' ? (
-            /* 后端 FlinkList：flink-list-item 本身是卡片（头像 + 名称 + 描述 + tag），网格排布 */
-            <div class="flink-list grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {group.links.map((l) => (
-                <div class="flink-list-item relative flex h-[5.6rem] items-center gap-2 overflow-hidden rounded-base border border-border bg-canvas p-3 shadow-sm">
-                  {l.tag && (
-                    <span class="link-tag absolute left-0 top-0 z-10 rounded-br px-1.5 py-0.5 text-[10px] text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
-                  )}
-                  <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="cf-friends-link flex min-w-0 flex-1 items-center gap-2.5">
-                    {l.logo ? (
-                      <img src={l.logo} alt={l.name} loading="lazy" class="flink-avatar h-10 w-10 shrink-0 rounded-full object-cover" />
-                    ) : (
-                      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
-                    )}
-                    <span class="flink-item-info min-w-0">
-                      <span class="flink-item-name block truncate font-medium text-fg">{l.name}</span>
-                      {l.description && <span class="flink-item-desc block truncate text-xs text-fg-muted" title={l.description}>{l.description}</span>}
-                    </span>
-                  </a>
-                </div>
-              ))}
-            </div>
-          ) : (
-            /* 后端 SiteCardGroup：网站截图大卡片（siteshot 主图 + 头像 + 名称 + 描述 + tag） */
-            <div class="site-card-group grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {group.links.map((l) => (
-                <div class="site-card relative overflow-hidden rounded-base bg-canvas border border-border">
-                  {l.tag && (
-                    <span class="link-tag absolute right-2 top-2 z-10 rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
-                  )}
-                  <a class="img block aspect-[16/9] overflow-hidden" target="_blank" title={l.name} href={l.url} rel="external nofollow">
-                    <img
-                      class="flink-avatar h-full w-full object-cover"
-                      src={l.siteshot || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}
-                      alt={l.name}
-                      loading="lazy"
-                    />
-                  </a>
-                  <a class="info flex items-center gap-3 p-3" target="_blank" title={l.name} href={l.url} rel="external nofollow">
-                    <span class="site-card-avatar shrink-0">
-                      {l.logo ? (
-                        <img class="flink-avatar h-10 w-10 rounded-full object-cover" src={l.logo} alt={l.name} loading="lazy" />
-                      ) : (
-                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
-                      )}
-                    </span>
-                    <span class="site-card-text min-w-0">
-                      <span class="title block truncate font-medium text-fg">{l.name}</span>
-                      {l.description && <span class="desc block truncate text-xs text-fg-muted" title={l.description}>{l.description}</span>}
-                    </span>
-                  </a>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      ))}
-    </div>
-  )}
-
-  <!-- 申请友链 -->
-  <section class="mt-12 p-6 rounded-2xl bg-muted">
-    <h2 class="text-xl font-bold mb-4 text-fg">申请友链</h2>
-    <form data-link-apply class="flex flex-col gap-3 max-w-lg">
-      <input name="name" placeholder="站点名称" required class="px-4 py-2.5 rounded-base border border-border bg-canvas text-fg text-sm" />
-      <input name="url" type="url" placeholder="站点地址（https://）" required class="px-4 py-2.5 rounded-base border border-border bg-canvas text-fg text-sm" />
-      <input name="description" placeholder="站点简介" class="px-4 py-2.5 rounded-base border border-border bg-canvas text-fg text-sm" />
-      <input name="email" type="email" placeholder="联系邮箱" required class="px-4 py-2.5 rounded-base border border-border bg-canvas text-fg text-sm" />
-      <Captcha id="link-captcha" />
-      <button type="submit" class="self-start px-5 py-2.5 rounded-base bg-accent hover:bg-accent-bg-hover text-accent-contrast text-sm font-medium">提交申请</button>
-      <p data-apply-msg class="text-sm text-fg-muted" role="status"></p>
-    </form>
-  </section>
-
-  {/* 友链页评论：后端 FriendLinkPageClient 挂 CommentSection targetPath="/link" */}
-  {site.commentEnabled && (
-    <section id="comments" class="mt-14 scroll-mt-24">
-      <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
-      <AnheyuComments targetPath="/link" loginRequired={site.commentLoginRequired} />
+        </div>
+      )}
     </section>
-  )}
+
+    <p class="mb-8 mt-8 text-sm text-fg-muted">共 {total} 位伙伴</p>
+
+    {groups.length === 0 ? (
+      <p class="text-fg-muted">暂无友链分类</p>
+    ) : (
+      <div class="space-y-10">
+        {groups.map((group) => (
+          <section class="link-group" data-category-id={group.category.id}>
+            <div class="mb-4 border-b border-border pb-2">
+              <h2 id={group.category.name} class="text-xl font-semibold text-fg">
+                <a href={`#${encodeURIComponent(group.category.name)}`} class="headerlink">{group.category.name} ({group.total})</a>
+              </h2>
+              {group.category.description && (
+                <p class="mt-1 text-sm text-fg-muted">{group.category.description}</p>
+              )}
+            </div>
+
+            {group.links.length === 0 ? (
+              <p class="text-sm text-fg-muted">该分类暂无友链</p>
+            ) : group.category.style === 'list' ? (
+              <div class="flink-list grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {group.links.map((l) => (
+                  <div class="flink-list-item relative flex items-center gap-3 overflow-hidden rounded-base border border-border bg-canvas p-4">
+                    {l.tag && (
+                      <span class="link-tag absolute left-0 top-0 z-10 rounded-br px-1.5 py-0.5 text-[10px] text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
+                    )}
+                    <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="flex min-w-0 flex-1 items-center gap-3">
+                      {l.logo ? (
+                        <img src={l.logo} alt={l.name} loading="lazy" class="h-12 w-12 shrink-0 rounded-full object-cover" />
+                      ) : (
+                        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
+                      )}
+                      <span class="min-w-0">
+                        <span class="block truncate font-medium text-fg">{l.name}</span>
+                        {l.description && <span class="mt-0.5 block text-step--1 leading-snug text-fg-muted" title={l.description}>{l.description}</span>}
+                      </span>
+                    </a>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div class="site-card-group grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {group.links.map((l) => (
+                  <div class="site-card relative flex flex-col overflow-hidden rounded-base border border-border bg-canvas">
+                    {l.tag && (
+                      <span class="link-tag absolute right-2 top-2 z-10 rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
+                    )}
+                    <a class="img block aspect-[16/9] overflow-hidden" target="_blank" title={l.name} href={l.url} rel="external nofollow">
+                      <img class="h-full w-full object-cover" src={l.siteshot || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'} alt={l.name} loading="lazy" />
+                    </a>
+                    <a class="info flex items-center gap-3 p-3" target="_blank" title={l.name} href={l.url} rel="external nofollow">
+                      {l.logo ? (
+                        <img class="h-10 w-10 shrink-0 rounded-full object-cover" src={l.logo} alt={l.name} loading="lazy" />
+                      ) : (
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
+                      )}
+                      <span class="min-w-0">
+                        <span class="block truncate font-medium text-fg">{l.name}</span>
+                        {l.description && <span class="mt-0.5 block text-step--1 leading-snug text-fg-muted" title={l.description}>{l.description}</span>}
+                      </span>
+                    </a>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+    )}
+
+    <section id="apply" class="mt-12 rounded-base border border-border bg-muted p-6 scroll-mt-24">
+      <h2 class="mb-4 text-xl font-bold text-fg">申请友链</h2>
+      {fl.customCodeHtml && <div class="apply-custom mb-5 text-step--1 text-fg-muted" set:html={fl.customCodeHtml} />}
+      {fl.conditions.length > 0 && (
+        <ul class="apply-conditions mb-5 space-y-2">
+          {fl.conditions.map((c) => (
+            <li>
+              <label class="flex items-start gap-2 text-sm text-fg">
+                <input type="checkbox" data-condition class="mt-1 h-4 w-4 shrink-0" />
+                <span set:html={c}></span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form data-link-apply class="flex max-w-2xl flex-col gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-apply-type="NEW" class="apply-tab active rounded-base border border-border bg-accent px-3 py-1.5 text-sm text-accent-contrast">新增友链</button>
+          <button type="button" data-apply-type="UPDATE" class="apply-tab rounded-base border border-border bg-canvas px-3 py-1.5 text-sm text-fg">修改友链</button>
+        </div>
+        <input name="name" placeholder={fl.placeholders.name || '站点名称'} required class="rounded-base border border-border bg-canvas px-4 py-2.5 text-sm text-fg" />
+        <input name="url" type="url" placeholder={fl.placeholders.url || '站点地址（https://）'} required class="rounded-base border border-border bg-canvas px-4 py-2.5 text-sm text-fg" />
+        <input name="logo" placeholder={fl.placeholders.logo || '站点 Logo（选填）'} class="rounded-base border border-border bg-canvas px-4 py-2.5 text-sm text-fg" />
+        <input name="siteshot" placeholder={fl.placeholders.siteshot || '网站截图（选填）'} class="rounded-base border border-border bg-canvas px-4 py-2.5 text-sm text-fg" />
+        <textarea name="description" rows="3" placeholder={fl.placeholders.description || '站点简介'} class="rounded-base border border-border bg-canvas px-4 py-2.5 text-sm text-fg"></textarea>
+        <input name="email" type="email" placeholder="联系邮箱（接收审核结果）" required class="rounded-base border border-border bg-canvas px-4 py-2.5 text-sm text-fg" />
+        <input name="rss" placeholder="RSS 地址（选填，用于朋友圈）" class="rounded-base border border-border bg-canvas px-4 py-2.5 text-sm text-fg" />
+        <Captcha id="link-captcha" />
+        <button type="submit" class="self-start rounded-base bg-accent px-5 py-2.5 text-sm font-medium text-accent-contrast hover:opacity-90">提交申请</button>
+        <p data-apply-msg class="text-sm text-fg-muted" role="status"></p>
+      </form>
+      <div class="apply-list mt-8" data-apply-list hidden>
+        <h3 class="mb-3 text-lg font-semibold text-fg">我的申请</h3>
+        <div data-apply-list-body></div>
+      </div>
+    </section>
+
+    {site.commentEnabled && (
+      <section id="comments" class="mt-14 scroll-mt-24">
+        <AnheyuComments targetPath="/link" loginRequired={site.commentLoginRequired} />
+      </section>
+    )}
+  </main>
 </BaseLayout>
+
+<style>
+  .avatar-marquee { overflow: hidden; border-top: 1px solid var(--border); padding: .9rem 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .avatar-track { display: flex; width: max-content; gap: .75rem; animation: marquee 60s linear infinite; }
+  .avatar-marquee:hover .avatar-track { animation-play-state: paused; }
+  .avatar-chip { display: flex; flex-direction: column; align-items: center; gap: .3rem; width: 4.5rem; flex: none; text-decoration: none; color: var(--fg-muted); }
+  .avatar-chip img, .avatar-chip > span { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--border); border-radius: 999px; object-fit: cover; background: var(--muted); font-weight: 600; }
+  .avatar-chip small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .7rem; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .apply-custom :global(details) { margin-bottom: .75rem; }
+  .apply-custom :global(summary) { cursor: pointer; font-weight: 600; }
+  .apply-tab.active { border-color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .avatar-track { animation: none; } }
+</style>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-link-apply]')!;
   const msg = document.querySelector<HTMLElement>('[data-apply-msg]')!;
+  const conditions = Array.from(document.querySelectorAll<HTMLInputElement>('[data-condition]'));
+  let applyType = 'NEW';
+
+  document.querySelectorAll<HTMLButtonElement>('[data-apply-type]').forEach((b) => {
+    b.addEventListener('click', () => {
+      applyType = b.dataset.applyType || 'NEW';
+      document.querySelectorAll<HTMLButtonElement>('[data-apply-type]').forEach((x) => {
+        x.classList.toggle('active', x === b);
+        x.style.background = x === b ? 'var(--accent)' : 'var(--canvas)';
+        x.style.color = x === b ? 'var(--accent-contrast)' : 'var(--fg)';
+      });
+    });
+  });
+
+  document.querySelector<HTMLButtonElement>('[data-random-visit]')?.addEventListener('click', async () => {
+    try {
+      const r = await fetch('/api/public/links/random?num=1');
+      const j = await r.json();
+      const link = j?.data?.[0];
+      if (link?.url) window.open(link.url, '_blank', 'noopener,noreferrer');
+    } catch {}
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (conditions.length && conditions.some((c) => !c.checked)) {
+      msg.textContent = '请先勾选全部申请条件';
+      return;
+    }
     const fd = new FormData(form);
     const captchaEl = document.getElementById('link-captcha') as any;
-    // 优先 verify()：极验 bind 模式弹窗验证完成后才 resolve
     const cp = captchaEl && typeof captchaEl.verify === 'function'
       ? await captchaEl.verify()
       : captchaEl && typeof captchaEl.getCaptchaParams === 'function'
@@ -131,9 +218,12 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
     if (cp === null) return;
     const body = {
       name: fd.get('name'), url: fd.get('url'),
+      logo: fd.get('logo') || undefined,
+      siteshot: fd.get('siteshot') || undefined,
       description: fd.get('description') || undefined,
       email: fd.get('email'),
-      type: 'NEW',
+      rss: fd.get('rss') || undefined,
+      type: applyType,
       ...cp,
     };
     msg.textContent = '提交中…';
@@ -143,7 +233,6 @@ const total = groups.reduce((sum, g) => sum + g.total, 0);
       });
       const j = await r.json();
       msg.textContent = j.code === 200 ? (j.message || '申请已提交，等待审核') : (j.message || '提交失败');
-      if (j.code === 200) form.reset();
     } catch (err: any) {
       msg.textContent = '提交失败：' + err.message;
     }

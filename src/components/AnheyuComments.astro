@@ -1,62 +1,168 @@
 ---
-interface Props { targetPath: string }
-const { targetPath } = Astro.props;
+interface Props {
+  targetPath: string;
+  /** 兼容旧调用；实际以 site-config.comment.login_required 为准 */
+  loginRequired?: boolean;
+}
+const { targetPath, loginRequired } = Astro.props;
 ---
 
-<section class="anheyu-comments mt-14 pt-8 border-t border-gray-200 dark:border-gray-700" data-target-path={targetPath} aria-label="评论">
-  <div class="mb-6 flex items-center justify-between gap-3">
-    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">评论 <span data-comment-count class="text-base font-normal text-gray-400"></span></h2>
-    <a href="/privacy" class="text-step--1 text-fg-muted hover:text-fg">隐私政策</a>
-  </div>
-
-  <!-- 未登录提示：对齐后端 CommentRequireLogin（需登录后评论时显示） -->
-  <div data-comment-login-required class="hidden mb-8 rounded-xl border border-border bg-muted px-6 py-10 text-center">
-    <div class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-canvas text-fg-muted">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-    </div>
-    <p class="mb-5 text-lg font-semibold text-fg">请登录后发表评论</p>
-    <div class="flex flex-wrap items-center justify-center gap-3">
-      <a href={`/login?redirect=${encodeURIComponent('/')}`} data-login-link
-        class="inline-flex items-center justify-center rounded-base bg-accent px-6 py-2.5 text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90">去登录</a>
-      <a href="/login?register=1" data-register-link data-register-entry
-        class="inline-flex items-center justify-center rounded-base border border-border bg-canvas px-6 py-2.5 text-sm font-medium text-fg transition-colors hover:bg-hover">立即注册</a>
+<section
+  id="post-comment"
+  class="anheyu-comments comments"
+  data-target-path={targetPath}
+  data-login-required={loginRequired === undefined ? '' : String(loginRequired)}
+  aria-label="评论"
+>
+  <div class="comments-head">
+    <h2>评论 <span class="count" data-count>—</span></h2>
+    <div class="tabs" role="group" aria-label="评论排序">
+      <button type="button" class="active" data-sort="new" aria-pressed="true">最新</button>
+      <button type="button" data-sort="hot" aria-pressed="false">最热</button>
     </div>
   </div>
 
-  <form class="comment-form flex flex-col gap-3 mb-8" data-comment-form>
-    <div data-comment-user class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300"></div>
-    <textarea name="content" placeholder="说点什么…（支持 Markdown）" maxlength="1000" required
-      class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white min-h-24 resize-y"></textarea>
-    <div class="flex flex-wrap gap-3">
-      <input type="text" name="nickname" placeholder="昵称（未登录时填写）" maxlength="50"
-        class="flex-1 min-w-40 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm" />
-      <input type="email" name="email" placeholder="邮箱（接收回复通知，选填）"
-        class="flex-1 min-w-40 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm" />
-      <input type="url" name="website" placeholder="网站（选填）"
-        class="flex-1 min-w-40 px-4 py-2.5 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm" />
+  <div class="login-required" data-guest hidden>
+    <div class="ico">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </div>
-    <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-      <input type="checkbox" name="is_anonymous" /> 匿名发表
-    </label>
-    <button type="submit"
-      class="self-start px-6 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-medium transition-colors">发表评论</button>
-    <p class="comment-msg text-sm text-gray-500" data-comment-msg role="status"></p>
+    <h3 data-guest-title>请登录后发表评论</h3>
+    <div class="acts">
+      <a class="btn btn-primary" data-login-jump href="/login">去登录</a>
+      <a class="btn btn-ghost" data-register-jump href="/login?register=1" hidden>立即注册</a>
+    </div>
+  </div>
+
+  <form class="comment-form" data-form hidden>
+    <div class="form-head">
+      <span class="avatar" data-form-avatar></span>
+      <span data-form-user></span>
+    </div>
+    <div class="editor">
+      <textarea name="content" data-input required></textarea>
+      <div class="editor-bar">
+        <div class="editor-tools">
+          <div class="emoji-wrap" data-emoji-wrap hidden>
+            <button type="button" data-emoji title="表情" aria-label="表情">☺</button>
+            <div class="emoji-panel" data-emoji-panel hidden>
+              <div class="emoji-tabs" data-emoji-tabs></div>
+              <div class="emoji-grid" data-emoji-grid></div>
+            </div>
+          </div>
+          <button type="button" data-praise title="随机夸夸" aria-label="随机夸夸" hidden>✦</button>
+          <button type="button" data-upload title="上传图片" aria-label="上传图片" hidden>▣</button>
+          <button type="button" data-preview title="预览" aria-label="预览">◉</button>
+        </div>
+        <span class="editor-count" data-count-text>0 / 10000</span>
+      </div>
+      <input type="file" data-upload-input accept="image/*" hidden />
+      <div class="preview-box" data-preview-box hidden></div>
+    </div>
+    <div class="form-foot">
+      <button type="submit" class="btn btn-primary" data-submit>发表评论</button>
+      <p class="form-msg" data-msg role="status"></p>
+    </div>
   </form>
 
-  <div class="comment-list" data-comment-list><p class="text-gray-500 text-sm">评论加载中…</p></div>
+  <div class="comment-list" data-list>
+    <div class="skeleton"><span class="spin"></span>评论加载中…</div>
+  </div>
+  <button type="button" class="load-more" data-load-more hidden>加载更多评论</button>
 </section>
+
+<style>
+  .comments { margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--border); scroll-margin-top: 5.5rem; }
+  .comments-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+  .comments-head h2 { margin: 0; font-size: var(--step-2); font-weight: 600; color: var(--fg); }
+  .count { margin-left: .35rem; padding: .1rem .5rem; border: 1px solid var(--border); border-radius: 99px; background: var(--muted); color: var(--fg-muted); font-size: var(--step--1); font-weight: 400; vertical-align: middle; }
+  .tabs { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-xs); overflow: hidden; }
+  .tabs button { padding: .35rem .8rem; border: 0; border-right: 1px solid var(--border); background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
+  .tabs button:last-child { border-right: 0; }
+  .tabs button:hover { background: var(--hover); color: var(--fg); }
+  .tabs button.active { background: var(--accent-bg); color: var(--accent-text); font-weight: 600; }
+  .login-required { margin-bottom: 1.5rem; padding: 2rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); text-align: center; }
+  .login-required[hidden] { display: none; }
+  .login-required .ico { margin: 0 auto .75rem; width: 3rem; height: 3rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); }
+  .login-required h3 { margin: 0 0 1rem; font-size: var(--step-1); color: var(--fg); }
+  .login-required .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+  .comment-form { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
+  .comment-form[hidden] { display: none; }
+  .form-head { display: flex; align-items: center; gap: .55rem; font-size: var(--step--1); color: var(--fg-muted); }
+  .avatar { flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); font-size: .8rem; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .editor { border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); }
+  .editor:focus-within { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+  .editor textarea { display: block; width: 100%; min-height: 6.5rem; padding: .6rem .75rem; border: 0; background: transparent; color: var(--fg); font-size: .9rem; resize: vertical; outline: 0; }
+  .editor-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem; border-top: 1px solid var(--border); }
+  .editor-tools { display: flex; align-items: center; gap: .15rem; }
+  .editor-tools button { display: inline-grid; place-items: center; min-width: 1.8rem; height: 1.8rem; padding: 0 .35rem; border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: .9rem; cursor: pointer; }
+  .editor-tools button:hover { background: var(--hover); color: var(--accent-text); border-color: var(--border); }
+  .editor-count { font-size: .75rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  .emoji-wrap { position: relative; }
+  .emoji-wrap[hidden] { display: none; }
+  .emoji-panel { position: absolute; left: 0; bottom: calc(100% + .4rem); width: 15rem; padding: .55rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); box-shadow: 0 8px 24px rgba(0,0,0,.12); z-index: 5; }
+  .emoji-panel[hidden] { display: none; }
+  .emoji-tabs { display: flex; gap: .35rem; margin-bottom: .5rem; flex-wrap: wrap; }
+  .emoji-tabs button { padding: .15rem .5rem; border: 1px solid var(--border); border-radius: 99px; background: var(--canvas); color: var(--fg-muted); font-size: .75rem; cursor: pointer; }
+  .emoji-tabs button.active { background: var(--accent-bg); color: var(--accent-text); }
+  .emoji-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: .25rem; }
+  .emoji-grid button { height: 2rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); cursor: pointer; }
+  .emoji-grid button:hover { background: var(--hover); }
+  .preview-box { margin-top: .6rem; padding: .6rem .75rem; border: 1px dashed var(--border); border-radius: var(--radius-xs); color: var(--fg); font-size: .9rem; overflow-wrap: anywhere; }
+  .preview-box[hidden] { display: none; }
+  .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .btn { padding: .45rem 1.05rem; border-radius: var(--radius-xs); font-size: .875rem; font-weight: 500; cursor: pointer; text-decoration: none; }
+  .btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-contrast); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost { border: 1px solid var(--border); background: var(--canvas); color: var(--fg); }
+  .btn-ghost:hover { background: var(--hover); }
+  .form-msg { margin: 0; color: var(--fg-muted); font-size: var(--step--1); }
+  .comment-list { display: flex; flex-direction: column; gap: .75rem; }
+  .comment-card { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); transition: border-color 180ms ease, background-color 180ms ease; }
+  .comment-card:hover { border-color: var(--border-strong); background: var(--muted); }
+  .comment-item { display: flex; gap: .75rem; min-width: 0; }
+  .comment-main { flex: 1; min-width: 0; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .4rem; font-size: var(--step--1); color: var(--fg-muted); }
+  .nick { color: var(--fg); font-weight: 600; }
+  .pill { padding: .05rem .45rem; border: 1px solid var(--border); border-radius: 99px; background: var(--muted); color: var(--fg-muted); font-size: .72rem; line-height: 1.5; }
+  .pill.master { background: var(--accent-bg); color: var(--accent-text); border-color: transparent; }
+  .pill.os { color: var(--accent-text); }
+  .meta time { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .body { overflow-wrap: anywhere; color: var(--fg); font-size: .9375rem; text-align: left; }
+  .body p { margin: .35rem 0; }
+  .body code { padding: .1rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--muted); font-size: .85em; }
+  .body .emotion { display: inline; width: 3rem; height: auto; margin: 0; vertical-align: middle; line-height: 1; }
+  .actions { display: flex; gap: .75rem; margin-top: .6rem; }
+  .actions button, .actions a { padding: .15rem .4rem; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
+  .actions button:hover, .actions a:hover { background: var(--hover); color: var(--accent-text); }
+  .children { display: flex; flex-direction: column; gap: .75rem; margin: .85rem 0 0 2.35rem; padding-left: 1rem; border-left: 1px solid var(--border); }
+  .children .comment-item { padding-top: .75rem; border-top: 1px solid var(--border); }
+  .children .comment-item:first-child { border-top: 0; padding-top: 0; }
+  .children .avatar { width: 2rem; height: 2rem; font-size: .7rem; }
+  .load-more { align-self: flex-start; margin-top: .75rem; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 99px; background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
+  .load-more[hidden] { display: none; }
+  .load-more:hover { background: var(--hover); color: var(--accent-text); }
+  .skeleton { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg-muted); font-size: var(--step--1); }
+  .spin { display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border: 2px solid var(--border); border-top-color: var(--accent-text); border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -1px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (max-width: 640px) {
+    .meta time { margin-left: 0; flex-basis: 100%; }
+    .children { margin-left: .5rem; padding-left: .6rem; }
+    .comment-card { padding: .85rem; }
+    .emoji-panel { width: 13rem; }
+  }
+</style>
 
 <script>
   import { getAuth, authHeaders } from '../lib/auth';
 
   const BOOT = '/api';
 
-  function esc(s: string) {
-    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  function esc(s: string): string {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
   }
 
-  // Chromium 用 Client Hints 区分 Win10/11，追加 |PV: 标记（与 anheyu 后端约定一致）
-  async function correctedUA() {
+  async function correctedUA(): Promise<string> {
     const ua = navigator.userAgent;
     const d = (navigator as any).userAgentData;
     if (!d || !d.getHighEntropyValues || d.platform !== 'Windows') return ua;
@@ -68,7 +174,7 @@ const { targetPath } = Astro.props;
     return ua;
   }
 
-  function parseOS(ua: string) {
+  function parseOS(ua: string): string {
     if (!ua) return '';
     const pv = ua.match(/\|PV:([\d.]+)/);
     const v = pv ? parseFloat(pv[1]) : 0;
@@ -81,79 +187,133 @@ const { targetPath } = Astro.props;
     return '';
   }
 
-  function avatarURL(c: any): string {
-    if (c.avatar_url) return c.avatar_url;
-    const hash = c.email_md5 || '';
-    return hash ? `https://cdn.v2ex.com/gravatar/${hash}?s=40&d=identicon` : '';
-  }
+  const PRAISES = ['写得真好，受益匪浅！', '感谢分享，收获满满～', '博主太用心了，支持！', '这篇文章质量真高！', '学到了，感谢博主！'];
 
-  function renderItem(c: any, isChild = false): string {
-    const nick = c.is_anonymous ? '匿名' : (c.nickname || '匿名');
-    const os = parseOS(c.user_agent || '');
-    const body = c.content_html || esc(c.content || '');
-    const avatar = avatarURL(c);
-    const adminTag = c.is_admin_comment ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">博主</span>' : '';
-    const loc = c.ip_location ? `<span class="text-gray-400 text-xs">${esc(c.ip_location)}</span>` : '';
-    const replyTo = c.reply_to_nick ? `<span class="text-gray-400">回复 <strong>${esc(c.reply_to_nick)}</strong></span>` : '';
-    const children = (c.children || []).map((ch: any) => renderItem(ch, true)).join('');
-    return `<div class="${isChild ? 'pl-5 border-l-2 border-gray-100 dark:border-gray-800' : 'py-4 border-b border-gray-100 dark:border-gray-800'}">
-      <div class="flex items-center gap-2 text-sm flex-wrap">
-        ${avatar ? `<img src="${avatar.replace(/"/g, '')}" alt="" class="w-7 h-7 rounded-full object-cover" />` : ''}
-        <strong class="text-gray-900 dark:text-white">${esc(nick)}</strong>${adminTag}
-        ${os ? `<span class="text-primary-600 text-xs">${esc(os)}</span>` : ''}${loc}${replyTo}
-        <time class="text-gray-400 ml-auto text-xs">${c.created_at ? new Date(c.created_at).toLocaleString('zh-CN') : ''}</time>
-      </div>
-      <div class="mt-2 text-gray-700 dark:text-gray-300 prose prose-sm dark:prose-invert max-w-none">${body}</div>
-      <div class="mt-2 flex gap-4 text-xs text-gray-500">
-        <button type="button" data-like="${esc(c.id)}" class="hover:text-primary-600">赞 <span data-like-count="${esc(c.id)}">${c.like_count || 0}</span></button>
-        <button type="button" data-reply="${esc(c.id)}" data-reply-nick="${esc(c.nickname || '')}" class="hover:text-primary-600">回复</button>
-      </div>
-      ${children ? `<div class="mt-1">${children}</div>` : ''}
-      ${!isChild && c.total_children > (c.children || []).length ? `<button type="button" data-more="${esc(c.id)}" class="mt-2 text-xs text-primary-600">查看全部 ${c.total_children} 条回复</button>` : ''}
-    </div>`;
-  }
-
-  function init(root: Element) {
+  function init(root: HTMLElement) {
     if ((root as any)._booted) return;
     (root as any)._booted = true;
 
     const targetPath = root.getAttribute('data-target-path') || '';
-    const list = root.querySelector<HTMLElement>('[data-comment-list]')!;
-    const form = root.querySelector<HTMLFormElement>('[data-comment-form]')!;
-    const msg = root.querySelector<HTMLElement>('[data-comment-msg]')!;
-    const countEl = root.querySelector<HTMLElement>('[data-comment-count]')!;
-    const loginRequired = root.querySelector<HTMLElement>('[data-comment-login-required]')!;
-    const userBox = root.querySelector<HTMLElement>('[data-comment-user]')!;
-    const nicknameInput = form.querySelector<HTMLInputElement>('[name="nickname"]')!;
-    const loginLink = root.querySelector<HTMLAnchorElement>('[data-login-link]')!;
-    const registerLink = root.querySelector<HTMLAnchorElement>('[data-register-link]');
+    const list = root.querySelector<HTMLElement>('[data-list]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const msg = root.querySelector<HTMLElement>('[data-msg]')!;
+    const countEl = root.querySelector<HTMLElement>('[data-count]')!;
+    const guest = root.querySelector<HTMLElement>('[data-guest]')!;
+    const input = root.querySelector<HTMLTextAreaElement>('[data-input]')!;
+    const countText = root.querySelector<HTMLElement>('[data-count-text]')!;
+    const loadMore = root.querySelector<HTMLButtonElement>('[data-load-more]')!;
 
-    let loginRequiredFlag = false;
-    let registrationEnabled = true;
+    const initialLoginRequired = root.getAttribute('data-login-required');
+    let cfg: any = {
+      loginRequired: initialLoginRequired === 'true' ? true : initialLoginRequired === 'false' ? false : true,
+      registrationEnabled: true, placeholder: '说点什么…', limitLength: 10000,
+      pageSize: 10, masterTag: '博主', showRegion: false, showUa: false, allowImageUpload: false,
+      emojiCdn: '', barrageEnable: false, randomPraise: false, gravatarUrl: '', gravatarDefault: 'mp',
+    };
+    let page = 1;
+    let hasMore = false;
+    let items: any[] = [];
     let replyToID: string | null = null;
     let parentID: string | null = null;
+    let sort: 'new' | 'hot' = 'new';
+
+    function avatarURL(c: any): string {
+      if (c.avatar) return c.avatar;
+      if (c.emailMd5 && cfg.gravatarUrl) {
+        return `${String(cfg.gravatarUrl).replace(/\/$/, '')}/${c.emailMd5}?s=40&d=${encodeURIComponent(cfg.gravatarDefault || 'mp')}`;
+      }
+      return '';
+    }
+
+    function formatTime(c: any): string {
+      const raw = c.created_at;
+      if (!raw) return '';
+      const d = new Date(raw);
+      return Number.isNaN(d.getTime()) ? String(raw) : d.toLocaleString('zh-CN');
+    }
+
+    function renderItem(c: any, isChild = false): string {
+      const nick = c.isAnonymous ? '匿名' : (c.nickname || '匿名');
+      const os = cfg.showUa ? parseOS(c.ua || '') : '';
+      const body = c.contentHtml || esc(c.content || '');
+      const avatar = avatarURL(c);
+      const adminTag = c.is_admin ? `<span class="pill master">${esc(cfg.masterTag)}</span>` : '';
+      const region = cfg.showRegion && c.region ? `<span class="pill">${esc(c.region)}</span>` : '';
+      const osPill = os ? `<span class="pill os">${esc(os)}</span>` : '';
+      const replyTo = c.replyToNick ? `<span>回复 <strong>${esc(c.replyToNick)}</strong></span>` : '';
+      const children = (c.children || []).map((ch: any) => renderItem(ch, true)).join('');
+      return `<div class="comment-card${isChild ? '' : ''}">
+        <div class="comment-item">
+          <span class="avatar">${avatar ? `<img src="${avatar.replace(/"/g, '')}" alt="" loading="lazy" />` : esc(nick.slice(0, 1))}</span>
+          <div class="comment-main">
+            <div class="meta">
+              <span class="nick">${esc(nick)}</span>${adminTag}${region}${osPill}${replyTo}
+              <time datetime="${esc(c.created_at || '')}">${esc(formatTime(c))}</time>
+            </div>
+            <div class="body">${body}</div>
+            <div class="actions">
+              <button type="button" data-like="${esc(c.id)}">赞 <span data-like-count="${esc(c.id)}">${c.like_count || 0}</span></button>
+              <button type="button" data-reply="${esc(c.id)}" data-reply-nick="${esc(c.nickname || '')}">回复</button>
+            </div>
+            ${children ? `<div class="children">${children}</div>` : ''}
+            ${!isChild && (c.totalChildren || 0) > (c.children || []).length ? `<button type="button" class="load-more" data-more="${esc(c.id)}">查看全部 ${c.totalChildren} 条回复</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderList() {
+      if (!items.length) {
+        list.innerHTML = '<div class="skeleton">还没有评论，来抢沙发～</div>';
+        loadMore.hidden = true;
+        return;
+      }
+      const ordered = sort === 'hot' ? [...items].sort((a, b) => (b.like_count || 0) - (a.like_count || 0)) : items;
+      list.innerHTML = ordered.map((c) => renderItem(c)).join('');
+      loadMore.hidden = !hasMore;
+    }
+
+    async function load(reset = false) {
+      if (reset) { page = 1; items = []; }
+      try {
+        const r = await fetch(`${BOOT}/public/comments?target_path=${encodeURIComponent(targetPath)}&page=${page}&pageSize=${cfg.pageSize}`, {
+          headers: { ...authHeaders() },
+        });
+        const j = await r.json();
+        if (j.code !== 200) throw new Error(j.message || '加载失败');
+        const d = j.data || {};
+        const batch: any[] = d.list || [];
+        items = items.concat(batch);
+        hasMore = page * cfg.pageSize < Number(d.total || 0);
+        countEl.textContent = d.total_with_children != null ? String(d.total_with_children) : String(d.total || items.length);
+        renderList();
+      } catch (e: any) {
+        list.innerHTML = `<div class="skeleton">评论加载失败：${esc(e.message)}</div>`;
+      }
+    }
 
     function renderAuth() {
       const a = getAuth();
       if (a) {
-        userBox.innerHTML = `<img src="${(a.userInfo?.avatar || '').replace(/"/g, '')}" alt="" class="w-7 h-7 rounded-full object-cover" /><span>以 <strong>${(a.userInfo?.nickname || '').replace(/</g, '&lt;')}</strong> 身份评论</span>`;
-        nicknameInput.closest('div')!.classList.add('hidden');
-        loginRequired.classList.add('hidden');
-        form.classList.remove('hidden');
-      } else if (loginRequiredFlag) {
-        userBox.innerHTML = '';
-        form.classList.add('hidden');
-        loginRequired.classList.remove('hidden');
-        loginLink.href = `/login?redirect=${encodeURIComponent(location.pathname)}`;
-        if (registerLink) {
-          registerLink.href = `/login?register=1&redirect=${encodeURIComponent(location.pathname)}`;
-          registerLink.classList.toggle('hidden', !registrationEnabled);
-        }
+        const u = (a as any).userInfo || {};
+        const url = u.avatar || '';
+        root.querySelector<HTMLElement>('[data-form-avatar]')!.innerHTML = url
+          ? `<img src="${esc(url)}" alt="" />`
+          : esc((u.nickname || u.username || '我').slice(0, 1));
+        root.querySelector<HTMLElement>('[data-form-user]')!.textContent = `以 ${u.nickname || u.username || ''} 身份评论`;
+        guest.hidden = true;
+        form.hidden = false;
+      } else if (cfg.loginRequired) {
+        form.hidden = true;
+        guest.hidden = false;
+        const loginJump = root.querySelector<HTMLAnchorElement>('[data-login-jump]')!;
+        loginJump.href = `/login?redirect=${encodeURIComponent(location.pathname)}`;
+        const regJump = root.querySelector<HTMLAnchorElement>('[data-register-jump]')!;
+        regJump.hidden = !cfg.registrationEnabled;
+        regJump.href = `/login?register=1&redirect=${encodeURIComponent(location.pathname)}`;
       } else {
-        userBox.innerHTML = '<span class="text-gray-500">游客评论</span>';
-        nicknameInput.closest('div')!.classList.remove('hidden');
-        loginRequired.classList.add('hidden');
-        form.classList.remove('hidden');
+        form.hidden = false;
+        guest.hidden = true;
       }
     }
 
@@ -161,47 +321,133 @@ const { targetPath } = Astro.props;
       try {
         const r = await fetch('/api/public/site-config');
         const j = await r.json();
-        const cfg = j.data || {};
-        const commentCfg = cfg.comment ?? {};
-        const v = commentCfg.login_required ?? cfg['comment.login_required'];
-        loginRequiredFlag = v === true || v === 'true' || v === '1' || v === 1;
-        const reg = cfg.ENABLE_REGISTRATION ?? cfg.enable_registration;
-        registrationEnabled = reg === undefined ? true : (reg === true || reg === 'true' || reg === '1' || reg === 1);
+        const raw = j.data || {};
+        const c = raw.comment || {};
+        cfg.loginRequired = c.login_required === true || c.login_required === 'true' || c.login_required === 1;
+        cfg.registrationEnabled = raw.ENABLE_REGISTRATION === undefined ? true : (raw.ENABLE_REGISTRATION === true || raw.ENABLE_REGISTRATION === 'true');
+        cfg.placeholder = typeof c.placeholder === 'string' ? c.placeholder : cfg.placeholder;
+        cfg.limitLength = Number(c.limit_length) || 10000;
+        cfg.pageSize = Number(c.page_size) || 10;
+        cfg.masterTag = c.master_tag || '博主';
+        cfg.showRegion = c.show_region === true || c.show_region === 'true';
+        cfg.showUa = c.show_ua === true || c.show_ua === 'true';
+        cfg.allowImageUpload = c.allow_image_upload === true || c.allow_image_upload === 'true';
+        cfg.emojiCdn = typeof c.emoji_cdn === 'string' ? c.emoji_cdn : '';
+        cfg.randomPraise = c.random_praise === true || c.random_praise === 'true';
+        cfg.gravatarUrl = typeof raw.GRAVATAR_URL === 'string' ? raw.GRAVATAR_URL : '';
+        cfg.gravatarDefault = typeof raw.DEFAULT_GRAVATAR_TYPE === 'string' ? raw.DEFAULT_GRAVATAR_TYPE : 'mp';
       } catch {}
+      input.placeholder = cfg.placeholder;
+      input.maxLength = cfg.limitLength;
+      countText.textContent = `0 / ${cfg.limitLength}`;
+      root.querySelector<HTMLElement>('[data-upload]')!.hidden = !cfg.allowImageUpload;
+      root.querySelector<HTMLElement>('[data-praise]')!.hidden = !cfg.randomPraise;
       renderAuth();
-      window.addEventListener('anheyu:auth', renderAuth);
+      renderList();
+      load(true);
     }
 
-    async function load() {
-      try {
-        const r = await fetch(`${BOOT}/public/comments?target_path=${encodeURIComponent(targetPath)}&pageSize=50`, {
-          headers: { ...authHeaders() },
+    input.addEventListener('input', () => {
+      countText.textContent = `${input.value.length} / ${cfg.limitLength}`;
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach((b) => {
+      b.addEventListener('click', () => {
+        sort = b.dataset.sort as 'new' | 'hot';
+        root.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach((x) => {
+          const on = x === b;
+          x.classList.toggle('active', on);
+          x.setAttribute('aria-pressed', String(on));
         });
-        const j = await r.json();
-        if (j.code !== 200) throw new Error(j.message || '加载失败');
-        const data = j.data || {};
-        const items = data.list || [];
-        countEl.textContent = data.total_with_children ? `(${data.total_with_children})` : '';
-        if (!items.length) {
-          list.innerHTML = '<p class="text-gray-500 text-sm">还没有评论，来抢沙发～</p>';
-          return;
-        }
-        list.innerHTML = items.map((c: any) => renderItem(c)).join('');
-      } catch (e: any) {
-        list.innerHTML = `<p class="text-gray-500 text-sm">评论加载失败：${esc(e.message)}</p>`;
-      }
+        renderList();
+      });
+    });
+
+    // 表情面板：从 emoji_cdn 异步拉表情包；失败则不显示表情按钮
+    let emojiPackages: any[] = [];
+    if (cfg.emojiCdn) {
+      fetch(cfg.emojiCdn)
+        .then((r) => r.json())
+        .then((j) => {
+          emojiPackages = Array.isArray(j) ? j : (j?.packages || []);
+          if (emojiPackages.length) root.querySelector<HTMLElement>('[data-emoji-wrap]')!.hidden = false;
+          const tabs = root.querySelector<HTMLElement>('[data-emoji-tabs]')!;
+          tabs.innerHTML = emojiPackages.map((p: any, i: number) => `<button type="button" data-emoji-tab="${i}" class="${i === 0 ? 'active' : ''}">${esc(p.name || '默认')}</button>`).join('');
+          const grid = root.querySelector<HTMLElement>('[data-emoji-grid]')!;
+          const first = emojiPackages[0]?.emojis || [];
+          grid.innerHTML = first.map((e: any, i: number) => `<button type="button" data-emoji-item="${i}" title="${esc(e.name || '')}"><img src="${esc(e.icon || e.url || '')}" alt="${esc(e.name || '')}" loading="lazy" /></button>`).join('');
+          tabs.addEventListener('click', (ev: any) => {
+            const t = ev.target.closest('[data-emoji-tab]');
+            if (!t) return;
+            tabs.querySelectorAll('button').forEach((x: any) => x.classList.remove('active'));
+            t.classList.add('active');
+            const list = emojiPackages[Number(t.dataset.emojiTab)]?.emojis || [];
+            grid.innerHTML = list.map((e: any, i: number) => `<button type="button" data-emoji-item="${i}" title="${esc(e.name || '')}"><img src="${esc(e.icon || e.url || '')}" alt="${esc(e.name || '')}" loading="lazy" /></button>`).join('');
+          });
+          grid.addEventListener('click', (ev: any) => {
+            const b = ev.target.closest('[data-emoji-item]');
+            if (!b) return;
+            const img = b.querySelector('img');
+            if (!img) return;
+            const at = input.selectionStart ?? input.value.length;
+            input.value = input.value.slice(0, at) + img.alt + input.value.slice(at);
+            input.dispatchEvent(new Event('input'));
+          });
+        })
+        .catch(() => {});
     }
 
-    // 评论交互：点赞 / 回复 / 加载子评论（事件委托）
+    const emojiBtn = root.querySelector<HTMLButtonElement>('[data-emoji]');
+    const emojiPanel = root.querySelector<HTMLElement>('[data-emoji-panel]')!;
+    emojiBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      emojiPanel.hidden = !emojiPanel.hidden;
+    });
+    document.addEventListener('click', (e) => {
+      if (!root.contains(e.target as Node)) emojiPanel.hidden = true;
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-praise]')!.addEventListener('click', () => {
+      const text = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+      const at = input.selectionStart ?? input.value.length;
+      input.value = input.value.slice(0, at) + text + input.value.slice(at);
+      input.dispatchEvent(new Event('input'));
+    });
+
+    const uploadInput = root.querySelector<HTMLInputElement>('[data-upload-input]')!;
+    root.querySelector<HTMLButtonElement>('[data-upload]')!.addEventListener('click', () => uploadInput.click());
+    uploadInput.addEventListener('change', () => {
+      const file = uploadInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const at = input.selectionStart ?? input.value.length;
+        input.value = input.value.slice(0, at) + `\n![${file.name}](${reader.result})\n` + input.value.slice(at);
+        input.dispatchEvent(new Event('input'));
+      };
+      reader.readAsDataURL(file);
+      uploadInput.value = '';
+    });
+
+    const previewBox = root.querySelector<HTMLElement>('[data-preview-box]')!;
+    root.querySelector<HTMLButtonElement>('[data-preview]')!.addEventListener('click', () => {
+      previewBox.hidden = !previewBox.hidden;
+      if (!previewBox.hidden) previewBox.textContent = input.value || '（空）';
+    });
+
+    loadMore.addEventListener('click', () => {
+      if (!hasMore) return;
+      page += 1;
+      void load(false);
+    });
+
     list.addEventListener('click', async (e: any) => {
       const likeBtn = e.target.closest('[data-like]');
       const replyBtn = e.target.closest('[data-reply]');
       const moreBtn = e.target.closest('[data-more]');
       if (likeBtn) {
         try {
-          const r = await fetch(`${BOOT}/public/comments/${likeBtn.dataset.like}/like`, {
-            method: 'POST', headers: { ...authHeaders() },
-          });
+          const r = await fetch(`${BOOT}/public/comments/${likeBtn.dataset.like}/like`, { method: 'POST', headers: { ...authHeaders() } });
           const j = await r.json();
           if (j.code === 200) {
             const span = root.querySelector(`[data-like-count="${likeBtn.dataset.like}"]`);
@@ -212,19 +458,17 @@ const { targetPath } = Astro.props;
       if (replyBtn) {
         replyToID = replyBtn.dataset.reply;
         parentID = replyBtn.dataset.reply;
-        const ta = form.querySelector('textarea')!;
-        ta.placeholder = `回复 @${replyBtn.dataset.replyNick || ''}…`;
-        ta.focus();
-        ta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        input.placeholder = `回复 @${replyBtn.dataset.replyNick || ''}…`;
+        input.focus();
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       if (moreBtn) {
         try {
-          const r = await fetch(`${BOOT}/public/comments/${moreBtn.dataset.more}/children?page=1&pageSize=50`, {
-            headers: { ...authHeaders() },
-          });
+          const r = await fetch(`${BOOT}/public/comments/${moreBtn.dataset.more}/children?page=1&pageSize=50`, { headers: { ...authHeaders() } });
           const j = await r.json();
           if (j.code === 200) {
             const wrap = document.createElement('div');
+            wrap.className = 'children';
             wrap.innerHTML = (j.data?.list || []).map((c: any) => renderItem(c, true)).join('');
             moreBtn.replaceWith(wrap);
           }
@@ -232,31 +476,18 @@ const { targetPath } = Astro.props;
       }
     });
 
-    form.addEventListener('submit', async e => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(form);
-      const content = String(fd.get('content') || '').trim();
+      const content = input.value.trim();
       if (!content) { msg.textContent = '内容不能为空'; return; }
       const a = getAuth();
-      if (loginRequiredFlag && !a) { msg.textContent = '请先登录后再评论'; return; }
-      const nickname = String(fd.get('nickname') || '').trim();
-      if (!a && nickname.length < 2) { msg.textContent = '昵称至少 2 字'; return; }
+      if (cfg.loginRequired && !a) { msg.textContent = '请先登录后再评论'; return; }
+      if (content.length > cfg.limitLength) { msg.textContent = `内容不能超过 ${cfg.limitLength} 字`; return; }
       msg.textContent = '提交中…';
       try {
         const ua = await correctedUA();
-        const body: any = {
-          target_path: targetPath,
-          target_title: document.title,
-          content,
-          is_anonymous: fd.get('is_anonymous') === 'on',
-          user_agent: ua,
-        };
-        const email = String(fd.get('email') || '').trim();
-        const website = String(fd.get('website') || '').trim();
-        if (email) body.email = email;
-        if (website) body.website = website;
+        const body: any = { target_path: targetPath, target_title: document.title, content, user_agent: ua };
         if (replyToID) { body.parent_id = parentID; body.reply_to_id = replyToID; }
-        if (!a) body.nickname = nickname;
         const r = await fetch(`${BOOT}/public/comments`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...authHeaders() },
@@ -266,20 +497,23 @@ const { targetPath } = Astro.props;
         if (j.code !== 200) throw new Error(j.message || '提交失败');
         form.reset();
         replyToID = parentID = null;
-        form.querySelector('textarea')!.placeholder = '说点什么…（支持 Markdown）';
+        input.placeholder = cfg.placeholder;
+        input.dispatchEvent(new Event('input'));
+        previewBox.hidden = true;
         msg.textContent = '评论已提交，等待审核。';
-        load();
+        page = 1; items = [];
+        void load(true);
       } catch (err: any) {
         msg.textContent = `提交失败：${err.message}`;
       }
     });
 
     loadConfig();
-    load();
+    window.addEventListener('anheyu:auth', renderAuth);
   }
 
   function boot() {
-    document.querySelectorAll<HTMLElement>('.anheyu-comments').forEach(root => init(root));
+    document.querySelectorAll<HTMLElement>('.anheyu-comments').forEach(init);
   }
   document.addEventListener('astro:page-load', boot);
   boot();

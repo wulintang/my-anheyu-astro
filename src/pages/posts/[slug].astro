@@ -49,6 +49,16 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
   toc={true}
   comments={false}
   breadcrumbs={breadcrumbs}
+  image={entry.data.cover}
+  article={{
+    headline: entry.data.title,
+    description: entry.data.description,
+    image: entry.data.cover,
+    datePublished: entry.data.date instanceof Date ? entry.data.date.toISOString() : String(entry.data.date),
+    dateModified: entry.data.updatedDate
+      ? (entry.data.updatedDate instanceof Date ? entry.data.updatedDate.toISOString() : String(entry.data.updatedDate))
+      : undefined,
+  }}
 >
   {
     entry.data.cover && (

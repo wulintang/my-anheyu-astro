@@ -5,6 +5,8 @@ export interface AuthUser {
   avatar: string;
   email: string;
   username?: string;
+  /** 后端角色列表；含 1 表示管理员（对齐后端 useAuthStore.isAdmin） */
+  roles?: (string | number)[];
 }
 
 export interface AuthState {

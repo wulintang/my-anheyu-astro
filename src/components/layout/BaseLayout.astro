@@ -12,12 +12,22 @@ import type { TocSubposts } from '../features/TocPanel.astro';
 import Comments from '../features/Comments.astro';
 import GalleryLightbox from '../features/GalleryLightbox.astro';
 import { useTranslations } from '../../i18n/utils';
-import { getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
+import { apiOrigin, getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
 
 interface Heading {
   depth: number;
   slug: string;
   text: string;
+}
+
+/** 文章页 SEO：有值时输出 BlogPosting JSON-LD + og:type=article */
+export interface ArticleSeo {
+  headline: string;
+  description?: string;
+  image?: string;
+  datePublished?: string;
+  dateModified?: string;
+  authorName?: string;
 }
 
 interface Props {
@@ -29,6 +39,12 @@ interface Props {
   subposts?: TocSubposts;
   comments?: boolean;
   breadcrumbs?: Crumb[];
+  /** 文章页结构化数据（可选） */
+  article?: ArticleSeo;
+  /** og:image（可选，缺省用 logo） */
+  image?: string;
+  /** 404 等页面禁止索引 */
+  noindex?: boolean;
 }
 
 const site = await getSiteSettings();
@@ -64,6 +80,42 @@ const contextCrumbs: Crumb[] | undefined = breadcrumbs
   : undefined;
 const pageTitle = title === siteName ? title : `${title} | ${siteName}`;
 const htmlLang = localeMeta[locale].htmlLang;
+
+/* SEO：对齐后端 lib/seo.ts（SITE_URL canonical / SITE_KEYWORDS keywords / og / twitter / robots / JSON-LD） */
+const siteUrl = site.siteUrl.replace(/\/$/, '');
+const canonicalPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonicalUrl = siteUrl ? `${siteUrl}${canonicalPath === '/' ? '/' : canonicalPath}` : canonicalPath;
+const keywords = site.keywords.join(', ');
+const ogTitle = pageTitle;
+const ogImage = props.image || props.article?.image || site.logoUrl || '';
+const ogImageUrl = ogImage && /^https?:\/\//.test(ogImage) ? ogImage : (siteUrl && ogImage ? `${siteUrl}${ogImage.startsWith('/') ? '' : '/'}${ogImage}` : ogImage);
+const ogType = props.article ? 'article' : 'website';
+const robots = props.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const webSiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: siteName,
+  description: description,
+  url: siteUrl || canonicalUrl,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: { '@type': 'EntryPoint', urlTemplate: `${siteUrl || canonicalUrl.replace(/\/$/, '')}/search?q={search_term_string}` },
+    'query-input': 'required name=search_term_string',
+  },
+};
+const articleJsonLd = props.article ? {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: props.article.headline,
+  description: props.article.description || description,
+  ...(ogImageUrl ? { image: [ogImageUrl] } : {}),
+  datePublished: props.article.datePublished || undefined,
+  dateModified: props.article.dateModified || props.article.datePublished || undefined,
+  author: { '@type': 'Person', name: props.article.authorName || site.author },
+  publisher: { '@type': 'Organization', name: siteName },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+  url: canonicalUrl,
+} : null;
 /*
  * Whether the TOC panel starts pinned open. `ASTRO_TOC_PIN` (build time, so it
  * can be flipped per deployment) overrides the config default; anything other
@@ -117,15 +169,34 @@ const themeInit = `
   lang={htmlLang}
   data-theme={defaultTheme}
   data-scheme={defaultScheme}
+  data-backend-origin={apiOrigin()}
   style={`--layout-content-width: ${siteConfig.contentWidth}`}
 >
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {keywords && <meta name="keywords" content={keywords} />}
+    <meta name="robots" content={robots} />
     <meta name="generator" content={Astro.generator} />
+    {siteUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="zh_CN" />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {props.article && props.article.datePublished && <meta property="article:published_time" content={props.article.datePublished} />}
+    {props.article && props.article.dateModified && <meta property="article:modified_time" content={props.article.dateModified} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
     <link rel="icon" href={iconUrl} type={faviconMime} sizes="any" />
     <title>{pageTitle}</title>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(webSiteJsonLd)} />
+    {articleJsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />}
     <script is:inline set:html={themeInit} />
     {/* 后台自定义代码注入：对齐后端 app/layout.tsx（CUSTOM_CSS/CUSTOM_JS/CUSTOM_HEADER_HTML） */}
     {site.customCss && <style is:inline set:html={site.customCss} />}
@@ -166,6 +237,12 @@ const themeInit = `
           }}
           gravatarUrl={rawCfg?.GRAVATAR_URL || ''}
           defaultGravatarType={rawCfg?.DEFAULT_GRAVATAR_TYPE || ''}
+          features={{
+            shortcuts: true,
+            barrage: rawCfg?.comment?.barrage_enable !== false,
+            sidebar: false,
+            music: rawCfg?.music?.player?.enable !== false,
+          }}
         />
       )
     }

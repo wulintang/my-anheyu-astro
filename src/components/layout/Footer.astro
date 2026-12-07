@@ -1,8 +1,8 @@
 ---
 /**
- * 页脚：数据完全来自后台 site-config.footer（对齐 anheyu 后端 Footer 组件）。
- * 布局用 Astro 模板已有语义 token（canvas/border/fg-muted/accent），不引入后端 CSS。
- * 响应式：栏目多列自适应、徽章居中换行、社交图标条、随机友链、运行时间、备案、状态页。
+ * 页脚：数据全部来自后台 site-config.footer（对齐 anheyu 后端 Footer 组件）。
+ * 布局用 Astro 模板语义 token；宽度与 header/main 同一个 max-width 容器。
+ * footer.project.list 栏目 + 随机友链同处一个网格；无社交图标；运行状态与 Uptime 徽章同组。
  */
 import type { Locale } from '../../config/i18n';
 import { getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
@@ -19,12 +19,10 @@ const footer = cfg?.footer ?? {};
 
 const groups: any[] = Array.isArray(footer?.project?.list) ? footer.project.list : [];
 const badges: any[] = footer?.badge?.enable !== false && Array.isArray(footer?.badge?.list) ? footer.badge.list : [];
-const socialLeft: any[] = Array.isArray(footer?.socialBar?.left) ? footer.socialBar.left : [];
-const socialRight: any[] = Array.isArray(footer?.socialBar?.right) ? footer.socialBar.right : [];
-const socialCenter: string = typeof footer?.socialBar?.centerImg === 'string' ? footer.socialBar.centerImg : '';
 const barLinks: any[] = Array.isArray(footer?.bar?.linkList) ? footer.bar.linkList : [];
 const authorLink: string = typeof footer?.bar?.authorLink === 'string' ? footer.bar.authorLink : '/about';
 const ccLink: string = typeof footer?.bar?.cc?.link === 'string' ? footer.bar.cc.link : '';
+const ccText: string = typeof footer?.bar?.cc?.text === 'string' ? footer.bar.cc.text : 'CC BY-NC-ND 4.0';
 const owner = footer?.owner ?? {};
 const runtime = footer?.runtime ?? {};
 const randomFriends: number = Number(footer?.list?.randomFriends || 0);
@@ -37,210 +35,223 @@ const customText = typeof footer?.custom_text === 'string' ? footer.custom_text 
 let yearRange = String(year);
 if (owner.since && Number(owner.since) !== year) yearRange = `${owner.since} - ${year}`;
 
-// uptime kuma：从 page_url 解析 API 基址与 slug
+// uptime kuma：后端从 page_url 解析 api_url + slug，取 heartbeat 列表最后一条 status 判断
 const uptimeMatch = typeof uptime.page_url === 'string'
   ? uptime.page_url.replace(/\/$/, '').match(/^(https?:\/\/[^/]+)\/status\/(.+)$/)
   : null;
 const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Boolean(uptimeMatch);
-
-const hasSocial = socialLeft.length > 0 || socialRight.length > 0 || Boolean(socialCenter);
 ---
 
-<footer class="site-footer mt-16 text-step--1 text-fg-muted">
+<footer class="site-footer">
   <div class="footer-inner mx-auto w-full max-w-[var(--layout-content-width)] px-4">
+    <div class="footer-project" aria-label="站点导航">
+      {groups.map((g) => (
+        <nav class="footer-group">
+          <h3>{g.title}</h3>
+          <ul>
+            {(g.links || []).map((l: any) => (
+              <li>
+                <a
+                  href={l.link || '#'}
+                  target={l.external === true || (l.external === undefined && /^https?:\/\//.test(l.link || '')) ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                >{l.title}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
 
-    <!-- 栏目导航（footer.project.list） -->
-    {groups.length > 0 && (
-      <nav class="footer-project" aria-label="站点导航">
-        {groups.map((g) => (
-          <div class="footer-project-col">
-            <div class="footer-project-title">{g.title}</div>
-            <ul>
-              {(g.links || []).map((l: any) => (
-                <li>
-                  <a
-                    href={l.link || '#'}
-                    target={l.external === true || (l.external === undefined && /^https?:\/\//.test(l.link || '')) ? '_blank' : undefined}
-                    rel="noopener noreferrer"
-                  >{l.title}</a>
-                </li>
-              ))}
-            </ul>
+      {randomFriends > 0 && (
+        <nav class="footer-group">
+          <div class="group-head">
+            <h3>友链</h3>
+            <button type="button" class="refresh" data-random-refresh title="换一批友情链接" aria-label="换一批友情链接">
+              <MenuIcon icon="lucide:refresh-cw" size={14} />
+            </button>
           </div>
-        ))}
-      </nav>
+          <ul data-random-links data-num={randomFriends}></ul>
+        </nav>
+      )}
+    </div>
+
+    {runtime?.enable && runtime?.launch_time && (
+      <div class="footer-runtime" data-runtime data-launch={runtime.launch_time}
+        data-work={runtime.work_description || ''} data-off={runtime.offduty_description || ''}
+        data-work-img={runtime.work_img || ''} data-off-img={runtime.offduty_img || ''}>
+        <span class="runtime-img" data-runtime-img title={runtime.work_description || ''}>
+          <img data-runtime-img-el src={runtime.work_img || ''} alt="" loading="lazy" />
+          <span data-runtime-desc></span>
+        </span>
+        <span class="runtime-days" data-runtime-days></span>
+        <span class="runtime-clock" data-runtime-clock></span>
+        <span class="heartbeat" aria-hidden="true">♥</span>
+        {uptimeEnabled && (
+          <span class="status-pill" data-uptime
+            data-api={uptimeMatch![1]} data-slug={uptimeMatch![2]}
+            title="状态来自 Uptime Kuma">
+            <span class="dot"></span><span data-uptime-text>状态检测中…</span>
+          </span>
+        )}
+      </div>
     )}
 
-    <!-- 徽章（footer.badge.list） -->
     {badges.length > 0 && (
-      <div class="footer-badges">
+      <div class="badges" aria-label="徽章">
         {badges.map((b) => (
-          <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" title={b.message}>
+          <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" title={b.message} class="badge">
             <img src={b.shields} alt={b.message} loading="lazy" />
           </a>
         ))}
       </div>
     )}
 
-    <!-- 自定义文案（footer.custom_text） -->
     {customText && <div class="footer-custom" set:html={customText} />}
 
-    <!-- 版权 / 备案 / 运行时间 / 状态页 -->
-    <div class="footer-meta">
-      <p>
-        © {yearRange}
-        <a href={authorLink}>{owner.name || site.author}</a>
-        {ccLink && <><span class="mx-1">·</span><a href={ccLink}>CC</a></>}
-      </p>
-      {icp && <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icp}</a></p>}
-      {police && (
-        <p>
-          <a href="http://www.beian.gov.cn/portal/registerSystemInfo" target="_blank" rel="noopener noreferrer">
-            {policeIcon && <img src={policeIcon} alt="公安备案" class="footer-police-icon" />}
-            {police}
-          </a>
-        </p>
-      )}
-      {runtime?.enable && runtime?.launch_time && (
-        <span class="footer-runtime" data-runtime data-launch={runtime.launch_time}
-          data-work={runtime.work_description || ''} data-off={runtime.offduty_description || ''}
-          data-work-img={runtime.work_img || ''} data-off-img={runtime.offduty_img || ''}>
-          <img class="footer-runtime-img" data-runtime-img src={runtime.work_img || runtime.offduty_img || ''} alt="" loading="lazy" />
-          <span data-runtime-text></span>
-        </span>
-      )}
-      {uptimeEnabled && (
-        <p>
-          <a href={uptime.page_url} target="_blank" rel="noopener noreferrer" data-uptime
-            data-api={uptimeMatch![1]} data-slug={uptimeMatch![2]}>服务状态检测中…</a>
-        </p>
-      )}
+    <div class="footer-bottom">
+      <div class="bottom-left">
+        <div>© {yearRange} By <a href={authorLink}>{owner.name || site.author}</a></div>
+        <div class="records">
+          {police && (
+            <a href="http://www.beian.gov.cn/portal/registerSystemInfo" target="_blank" rel="noopener noreferrer">
+              {policeIcon && <img src={policeIcon} alt="公安备案" class="police-icon" />}
+              {police}
+            </a>
+          )}
+          {icp && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{icp}</a>}
+        </div>
+      </div>
+      <div class="bottom-right">
+        {barLinks.length > 0 && (
+          <div class="records">
+            {barLinks.map((l: any) => (
+              <a href={l.link || '#'} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined}>{l.text}</a>
+            ))}
+          </div>
+        )}
+        {ccLink && <span class="cc"><a href={ccLink} target="_blank" rel="external nofollow">{ccText}</a></span>}
+      </div>
     </div>
-
-    <!-- 随机友链（footer.list.randomFriends） -->
-    {randomFriends > 0 && (
-      <div class="footer-random" data-random-friends data-num={randomFriends} aria-label="随机友链"></div>
-    )}
-
-    <!-- 社交图标条：左图标 + 中间图 + 右图标 -->
-    {hasSocial && (
-      <div class="footer-social-bar">
-        <div class="footer-social-group">
-          {socialLeft.map((s: any) => (
-            <a href={s.link || '#'} title={s.title} aria-label={s.title} target="_blank" rel="noopener noreferrer">
-              {s.icon ? <MenuIcon icon={s.icon} size={18} class="footer-social-icon" /> : <span>{s.title}</span>}
-            </a>
-          ))}
-        </div>
-        {socialCenter && <img src={socialCenter} alt="" class="footer-social-center" loading="lazy" />}
-        <div class="footer-social-group">
-          {socialRight.map((s: any) => (
-            <a href={s.link || '#'} title={s.title} aria-label={s.title} target="_blank" rel="noopener noreferrer">
-              {s.icon ? <MenuIcon icon={s.icon} size={18} class="footer-social-icon" /> : <span>{s.title}</span>}
-            </a>
-          ))}
-        </div>
-      </div>
-    )}
-
-    <!-- 底部栏链接（footer.bar.linkList） -->
-    {barLinks.length > 0 && (
-      <div class="footer-bar-links">
-        {barLinks.map((l: any) => (
-          <a href={l.link || '#'} target={l.external ? '_blank' : undefined} rel={l.external ? 'noopener noreferrer' : undefined}>{l.text}</a>
-        ))}
-      </div>
-    )}
   </div>
 </footer>
 
 <style>
-  .footer-inner { border-top: 1px solid var(--border); padding-top: 2rem; padding-bottom: 2rem; }
-  .footer-project { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
-  .footer-project-title { margin-bottom: .5rem; font-weight: 600; color: var(--fg); }
-  .footer-project-col ul { list-style: none; margin: 0; padding: 0; }
-  .footer-project-col li { margin: .3rem 0; }
-  .footer-project-col a, .footer-meta a, .footer-bar-links a { color: var(--fg-muted); text-decoration: none; }
-  .footer-project-col a:hover, .footer-meta a:hover, .footer-bar-links a:hover { color: var(--accent-text); }
-  .footer-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: 1.5rem; }
-  .footer-badges img { height: 20px; max-width: 100%; }
-  .footer-custom { margin-bottom: 1rem; text-align: center; }
-  .footer-meta { text-align: center; line-height: 1.9; }
-  .footer-police-icon { display: inline-block; height: 14px; width: 14px; vertical-align: text-bottom; }
-  .footer-runtime { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
-  .footer-runtime-img { height: 18px; width: auto; }
-  .footer-random { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1rem 0; }
-  .footer-random a { color: var(--fg-muted); text-decoration: none; padding: .2rem .6rem; border: 1px solid var(--border); border-radius: var(--radius-xs); }
-  .footer-random a:hover { color: var(--accent-text); }
-  .footer-social-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; margin: 1.25rem 0; }
-  .footer-social-group { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; }
-  .footer-social-group a { display: inline-flex; align-items: center; justify-content: center; height: 2rem; width: 2rem; border: 1px solid var(--border); border-radius: var(--radius-xs); color: var(--fg-muted); text-decoration: none; transition: color .2s, border-color .2s; }
-  .footer-social-group a:hover { color: var(--accent-text); border-color: var(--accent-text); }
-  .footer-social-icon { height: 18px; width: 18px; }
-  .footer-social-center { height: 48px; max-width: 100%; object-fit: contain; }
-  .footer-bar-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; margin-top: .75rem; }
-
-  @media (min-width: 640px) {
-    .footer-project { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (min-width: 1024px) {
-    .footer-project { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .site-footer { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: var(--space-m, 1.5rem); padding-bottom: 2.5rem; }
+  .footer-project { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--border); }
+  .footer-group { background: var(--canvas); padding: .95rem 1rem; }
+  .footer-group h3 { margin: 0 0 .7rem; font-size: var(--step--1); font-weight: 600; color: var(--fg-muted); }
+  .group-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .7rem; }
+  .group-head h3 { margin: 0; }
+  .refresh { flex: none; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); color: var(--fg-muted); cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
+  .refresh:hover { background: var(--hover); color: var(--accent-text); }
+  .footer-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .15rem; }
+  .footer-group li { margin: 0; }
+  .footer-group li a { display: block; margin-inline: -.4rem; padding: .25rem .4rem; border-radius: var(--radius-xs); color: var(--fg); font-size: var(--step--1); text-decoration: none; transition: background-color 180ms ease, color 180ms ease; }
+  .footer-group li a:hover { background: var(--hover); color: var(--accent-text); }
+  .footer-group li a.more { color: var(--accent-text); }
+  .footer-runtime { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin-top: 1rem; padding: .7rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); font-size: var(--step--1); color: var(--fg-muted); }
+  .runtime-img { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .55rem; border: 1px solid var(--border); border-radius: 99px; background: var(--muted); color: var(--fg-muted); font-size: .75rem; }
+  .runtime-img img { height: 18px; width: auto; }
+  .runtime-days { color: var(--fg); font-weight: 600; }
+  .runtime-clock { font-variant-numeric: tabular-nums; color: var(--fg); }
+  .heartbeat { color: var(--accent-text); font-size: 1rem; line-height: 1; }
+  .status-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border: 1px solid var(--border); border-radius: 99px; color: var(--fg-muted); font-size: .75rem; text-decoration: none; }
+  .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--border-strong); }
+  .status-pill.ok .dot { background: #16a34a; }
+  .status-pill.bad .dot { background: #dc2626; }
+  .status-pill.warn .dot { background: #d97706; }
+  .badges { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1rem 0; }
+  .badge { display: inline-flex; padding: .2rem .6rem; border: 1px solid var(--border); border-radius: 99px; background: var(--canvas); }
+  .badge img { height: 20px; max-width: 100%; }
+  .footer-custom { margin-bottom: 1rem; }
+  .footer-bottom { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .9rem 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--border); }
+  .bottom-left, .bottom-right { display: flex; flex-direction: column; gap: .45rem; font-size: var(--step--1); color: var(--fg-muted); }
+  .bottom-right { align-items: flex-start; }
+  .records { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; }
+  .records a, .cc a { color: var(--fg-muted); text-decoration: none; }
+  .records a:hover, .cc a:hover { color: var(--accent-text); }
+  .police-icon { display: inline-block; height: 14px; width: 14px; vertical-align: text-bottom; }
+  @media (max-width: 640px) {
+    .footer-project { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-bottom { flex-direction: column; }
   }
 </style>
 
 <script>
+  // 运行时间：后端是 9-18 点工作时段切换文案/图片，天数 + 剩余 时分秒实时更新
   document.querySelectorAll<HTMLElement>('[data-runtime]').forEach((el) => {
     const launch = el.dataset.launch;
     if (!launch) return;
     const start = new Date(launch.replace(/-/g, '/')).getTime();
     if (!Number.isFinite(start)) return;
-    const work = el.dataset.work || '';
-    const img = el.querySelector<HTMLImageElement>('[data-runtime-img]');
-    const text = el.querySelector<HTMLElement>('[data-runtime-text]');
+    const descEl = el.querySelector<HTMLElement>('[data-runtime-desc]');
+    const imgEl = el.querySelector<HTMLImageElement>('[data-runtime-img-el]');
+    const daysEl = el.querySelector<HTMLElement>('[data-runtime-days]');
+    const clockEl = el.querySelector<HTMLElement>('[data-runtime-clock]');
     const workImg = el.dataset.workImg || '';
     const offImg = el.dataset.offImg || '';
+    const workDesc = el.dataset.work || '';
+    const offDesc = el.dataset.off || '';
     const tick = () => {
-      const days = Math.floor((Date.now() - start) / 86400000);
-      // 后端按上/下班切换文案与图片；白天(8-20)显示工作图，夜间显示下班图
+      const diff = Date.now() - start;
+      if (diff < 0) return;
+      const days = Math.floor(diff / 86400000);
+      const remainder = diff % 86400000;
+      const h = Math.floor(remainder / 3600000);
+      const m = Math.floor((remainder % 3600000) / 60000);
+      const s = Math.floor((remainder % 60000) / 1000);
       const hour = new Date().getHours();
-      const isWork = hour >= 8 && hour < 20;
-      if (text) text.textContent = `${isWork ? work : (el.dataset.off || '')} ${days} 天`;
-      el.title = isWork ? (el.dataset.off || '') : work;
-      if (img) {
-        const target = isWork ? workImg : offImg;
-        if (target && img.getAttribute('src') !== target) img.setAttribute('src', target);
-      }
+      const isWorking = hour >= 9 && hour < 18;
+      const desc = isWorking ? (workDesc || offDesc) : (offDesc || workDesc);
+      const img = isWorking ? (workImg || offImg) : (offImg || workImg);
+      if (descEl) descEl.textContent = desc;
+      if (imgEl && img && imgEl.getAttribute('src') !== img) imgEl.setAttribute('src', img);
+      if (daysEl) daysEl.textContent = `本站居然运行了 ${days} 天`;
+      if (clockEl) clockEl.textContent = `${h} 小时 ${m} 分 ${s} 秒`;
     };
     tick();
-    window.setInterval(tick, 3600000);
+    window.setInterval(tick, 1000);
   });
 
-  // 随机友链：同源 /api 拉取，数量来自后台
-  document.querySelectorAll<HTMLElement>('[data-random-friends]').forEach((el) => {
-    const num = Number(el.dataset.num || 0);
+  // 随机友链：同源 /api 拉取，并入 footer-project 网格，数量来自后台
+  const linksBox = document.querySelector<HTMLElement>('[data-random-links]');
+  async function loadRandomFriends() {
+    if (!linksBox) return;
+    const num = Number(linksBox.dataset.num || 0);
     if (num <= 0) return;
-    fetch(`/api/public/links/random?num=${num}`)
-      .then((r) => r.json())
-      .then((j) => {
-        const list = j?.data || [];
-        el.innerHTML = list.map((l: any) =>
-          `<a href="${String(l.url || '').replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">${String(l.name || '').replace(/</g, '&lt;')}</a>`
-        ).join('');
-      })
-      .catch(() => {});
-  });
+    try {
+      const r = await fetch(`/api/public/links/random?num=${num}`);
+      const j = await r.json();
+      const list = j?.data || [];
+      linksBox.innerHTML = list.map((l: any) =>
+        `<li><a href="${String(l.url || '').replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">${String(l.name || '').replace(/</g, '&lt;')}</a></li>`
+      ).join('') + '<li><a href="/link" class="more">更多</a></li>';
+    } catch {}
+  }
+  loadRandomFriends();
+  document.querySelector('[data-random-refresh]')?.addEventListener('click', loadRandomFriends);
 
-  // uptime kuma：按后端解析的 api + slug 读取分组状态
+  // Uptime Kuma：按后端逻辑遍历 heartbeatList，每个监控取最后一条 status，!==1 即异常
   document.querySelectorAll<HTMLElement>('[data-uptime]').forEach((el) => {
     const api = el.dataset.api;
     const slug = el.dataset.slug;
+    const pill = el;
+    const text = el.querySelector<HTMLElement>('[data-uptime-text]');
     if (!api || !slug) return;
-    fetch(`${api.replace(/\/$/, '')}/api/v1/status-page/${slug}/health`)
-      .then((r) => r.json())
+    const apply = (cls: string, label: string) => {
+      pill.className = `status-pill ${cls}`;
+      if (text) text.textContent = label;
+    };
+    fetch(`${api.replace(/\/$/, '')}/api/status-page/heartbeat/${slug}`)
+      .then((r) => { if (!r.ok) throw new Error('http'); return r.json(); })
       .then((j) => {
-        const ok = j?.status === 200 || j?.status === 'ok';
-        el.textContent = ok ? '服务状态正常' : '服务状态异常';
+        const monitors = Object.values(j?.heartbeatList || {}) as any[][];
+        let hasDown = false;
+        for (const heartbeats of monitors) {
+          if (heartbeats.length > 0 && heartbeats[heartbeats.length - 1]?.status !== 1) { hasDown = true; break; }
+        }
+        apply(hasDown ? 'warn' : 'ok', hasDown ? '部分服务异常' : '所有业务正常');
       })
-      .catch(() => { el.textContent = '服务状态未知'; });
+      .catch(() => apply('bad', '状态获取失败'));
   });
 </script>
