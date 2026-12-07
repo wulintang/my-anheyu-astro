@@ -128,7 +128,6 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
         <span class="runtime-row">
           <span class="runtime-img" data-runtime-img title={runtime.work_description || ''}>
             <img data-runtime-img-el src={runtime.work_img || ''} alt="" loading="lazy" />
-            <span data-runtime-desc></span>
           </span>
         </span>
         <span class="runtime-row">
@@ -146,17 +145,17 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
 </footer>
 
 <style is:global>
-  .site-footer { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: var(--space-m, 1.5rem); padding-bottom: 2.5rem; }
+  .site-footer { --footer-item-h: 20px; margin-top: 2rem; border-top: 1px solid var(--border); padding-top: var(--space-m, 1.5rem); padding-bottom: 2.5rem; }
   .site-footer .footer-project { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 12px; width: 100%; }
   .site-footer .footer-group { min-width: 0; padding: 0; text-align: center; }
-  .site-footer .footer-group h3 { margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--fg-muted); text-align: center; }
+  .site-footer .footer-group h3 { margin: 0 0 10px; font-size: 12px; line-height: var(--footer-item-h); font-weight: 600; color: var(--fg-muted); text-align: center; }
   .site-footer .group-head { display: flex; align-items: center; justify-content: center; gap: .375rem; margin-bottom: 10px; }
   .site-footer .group-head h3 { margin: 0; }
   .site-footer .refresh { flex: none; width: 16px; height: 16px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--fg-muted); cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
   .site-footer .refresh:hover { background: var(--hover); color: var(--accent-text); }
   .site-footer .footer-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .site-footer .footer-group li { margin: 0; min-width: 0; }
-  .site-footer .footer-group li a { display: block; padding: 0; color: var(--fg-muted); font-size: 12px; text-decoration: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 180ms ease; }
+  .site-footer .footer-group li a { display: block; padding: 0; color: var(--fg-muted); font-size: 12px; line-height: var(--footer-item-h); min-height: var(--footer-item-h); text-decoration: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 180ms ease; }
   .site-footer .footer-group li a:hover { color: var(--accent-text); text-decoration: underline; }
   /* 导航网格下方只保留一条横线 */
   .site-footer .footer-divider { border: 0; border-top: 1px solid var(--border); margin: 26px 0 0; }
@@ -183,7 +182,7 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
   .site-footer .footer-custom { margin-bottom: 1rem; }
   .site-footer .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin-top: 14px; font-size: 12px; color: var(--fg-muted); }
   .site-footer .bottom-left, .site-footer .bottom-right { display: contents; }
-  .site-footer .bottom-left > div, .site-footer .bottom-right > * { font-size: var(--step--1); color: var(--fg-muted); }
+  .site-footer .bottom-left > div, .site-footer .bottom-right > * { font-size: var(--step--1); line-height: var(--footer-item-h); min-height: var(--footer-item-h); color: var(--fg-muted); }
   .site-footer .records { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; }
   .site-footer .records a, .site-footer .cc a { color: var(--fg-muted); text-decoration: none; }
   .site-footer .records a:hover, .site-footer .cc a:hover { color: var(--accent-text); }
@@ -211,7 +210,6 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
       if (!launch) return;
       const start = new Date(launch.replace(/-/g, '/')).getTime();
       if (!Number.isFinite(start)) return;
-      const descEl = el.querySelector<HTMLElement>('[data-runtime-desc]');
       const imgEl = el.querySelector<HTMLImageElement>('[data-runtime-img-el]');
       const daysEl = el.querySelector<HTMLElement>('[data-runtime-days]');
       const clockEl = el.querySelector<HTMLElement>('[data-runtime-clock]');
@@ -231,7 +229,9 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
         const isWorking = hour >= 9 && hour < 18;
         const desc = isWorking ? (workDesc || offDesc) : (offDesc || workDesc);
         const img = isWorking ? (workImg || offImg) : (offImg || workImg);
-        if (descEl) descEl.textContent = desc;
+        // 描述只放 title（hover 显示），绝不进正文——否则卡片被撑长，runtime-img 无法与 status-pill 同排。
+        const imgWrap = el.querySelector<HTMLElement>('[data-runtime-img]');
+        if (imgWrap && desc && imgWrap.getAttribute('title') !== desc) imgWrap.setAttribute('title', desc);
         if (imgEl && img && imgEl.getAttribute('src') !== img) imgEl.setAttribute('src', img);
         if (daysEl) daysEl.textContent = `本站居然运行了 ${days} 天`;
         if (clockEl) clockEl.textContent = `${h} 小时 ${m} 分 ${s} 秒`;

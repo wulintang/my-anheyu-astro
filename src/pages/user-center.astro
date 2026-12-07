@@ -26,7 +26,7 @@ const oauthData = JSON.stringify(oauthProviders);
 ---
 
 <BaseLayout title="用户中心" description="管理个人资料、密码、通知设置等">
-  <main class="mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-4 py-10">
+  <div class="py-10">
     <section data-user-center data-multi-author={multiAuthorEnabled ? '1' : '0'} data-oauth={oauthData}>
       <div data-uc-guest class="rounded-base border border-border bg-canvas p-10 text-center">
         <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-muted text-fg-muted">
@@ -108,7 +108,7 @@ const oauthData = JSON.stringify(oauthProviders);
         </div>
       </div>
     </section>
-  </main>
+  </div>
 
   <div data-uc-dialog="profile" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-4" role="dialog" aria-modal="true">
     <div class="w-full max-w-md rounded-base border border-border bg-canvas p-6 shadow-xl" data-uc-dialog-stop>

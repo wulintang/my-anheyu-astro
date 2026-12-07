@@ -19,7 +19,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
 ---
 
 <BaseLayout title={title} description={subtitle} toc={false}>
-  <main class="mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-4 py-10">
+  <div class="py-10">
     <section class="mb-10 overflow-hidden rounded-base border border-border bg-canvas" style={topBackground ? `background:${topBackground}` : undefined}>
       <div class="p-6 sm:p-8">
         <p class="text-step--1 text-fg-muted">{tips}</p>
@@ -40,9 +40,10 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
     </div>
 
     <div class="mt-12">
+      <p data-essay-comment-hint class="mb-2 text-step--1 text-fg-muted">全部留言</p>
       <Comments targetPath="/essay" />
     </div>
-  </main>
+  </div>
 </BaseLayout>
 
 <script>
@@ -101,11 +102,44 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       if (sec < 2592000) return `${Math.floor(sec / 86400)}天前`;
       return d.toLocaleDateString('zh-CN');
     }
+    // 统一音乐接口：/api/public/music/playlist 返回 data.songs（id/name/artist/url/pic/lrc/neteaseId）。
+    // 按 aplayer.id 匹配 neteaseId 或 id，展示真实歌名/歌手，而不是「音乐 · ID」占位。
+    interface Song { id: string; neteaseId: string; name: string; artist: string; url: string; pic: string }
+    let songs: Song[] = [];
+    function loadSongs() {
+      fetch('/api/public/music/playlist')
+        .then((r) => { if (!r.ok) throw new Error('music'); return r.json(); })
+        .then((j) => {
+          const raw = j?.data?.songs ?? j?.songs ?? [];
+          songs = (Array.isArray(raw) ? raw : []).map((s: any) => ({
+            id: String(s.id ?? ''),
+            neteaseId: String(s.neteaseId ?? ''),
+            name: String(s.name ?? ''),
+            artist: String(s.artist ?? ''),
+            url: String(s.url ?? ''),
+            pic: String(s.pic ?? ''),
+          }));
+          // 歌单到达后刷新已渲染卡片的音乐块
+          app.querySelectorAll<HTMLElement>('[data-essay-music]').forEach((el) => {
+            const s = findSong(el.dataset.essayMusic || '');
+            const label = el.querySelector<HTMLElement>('[data-music-label]');
+            if (label && s) label.textContent = `${s.name}${s.artist ? ' · ' + s.artist : ''}`;
+          });
+        })
+        .catch(() => {});
+    }
+    function findSong(musicId: string): Song | undefined {
+      if (!musicId || !songs.length) return undefined;
+      return songs.find((s) => s.neteaseId === musicId || s.id === musicId);
+    }
     function musicHtml(e: Essay): string {
       if (!e.musicId) return '';
+      const s = findSong(e.musicId);
+      const label = s ? `${s.name}${s.artist ? ' · ' + s.artist : ''}` : `音乐 · ${e.musicId}`;
+      const pic = s?.pic ? `<img src="${esc(s.pic)}" alt="" loading="lazy" class="h-9 w-9 shrink-0 rounded-base object-cover" />` : `<span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast">♫</span>`;
       return `<div class="mt-4 flex items-center gap-3 rounded-base border border-border bg-hover/40 p-3 text-step--1" data-essay-music="${esc(e.musicId)}">
-        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast">♫</span>
-        <span class="text-fg-muted">音乐 · ${esc(e.musicId)}</span>
+        ${pic}
+        <span class="min-w-0 truncate text-fg-muted" data-music-label>${esc(label)}</span>
       </div>`;
     }
     function cardHtml(e: Essay): string {
@@ -130,7 +164,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
         <hr class="my-4 border-border" />
         <div class="flex flex-wrap items-center justify-between gap-3 text-step--1 text-fg-muted">
           <div class="flex flex-wrap items-center gap-4">${meta}</div>
-          <button type="button" data-essay-comment="${esc(e.id)}" title="评论" aria-label="评论">💬</button>
+          <button type="button" data-essay-comment="${esc(e.id)}" title="引用这条说说发表评论" aria-label="评论">💬 评论</button>
         </div>
       </li>`;
     }
@@ -140,6 +174,15 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       else list.innerHTML = html;
       list.querySelectorAll<HTMLButtonElement>('[data-essay-comment]').forEach((b) => {
         b.onclick = () => {
+          // 线上真实行为：点单条说说的评论按钮 = 把该说说正文作为引用带进底部统一评论区。
+          const li = b.closest<HTMLElement>('[data-essay-id]');
+          const bodyEl = li?.querySelector<HTMLElement>('.prose');
+          const text = (bodyEl?.textContent || '').trim();
+          if (text) {
+            window.dispatchEvent(new CustomEvent('comment-form-set-quote', {
+              detail: { text, targetPath: '/essay' },
+            }));
+          }
           const target = document.getElementById('post-comment');
           if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
         };
@@ -191,5 +234,6 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       }
     }
     load();
+    loadSongs();
   }
 </script>

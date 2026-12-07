@@ -16,7 +16,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
 ---
 
 <BaseLayout title={`友链 · ${site.title}`} description="友情链接">
-  <main class="mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-4 py-10">
+  <div class="py-10">
     <section class="link-banner rounded-base border border-border bg-canvas" aria-label="友情链接横幅">
       <div class="banner-top flex flex-wrap items-end justify-between gap-4 p-6 sm:p-8">
         <div>
@@ -174,7 +174,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
         <AnheyuComments targetPath="/link" loginRequired={site.commentLoginRequired} />
       </section>
     )}
-  </main>
+  </div>
 </BaseLayout>
 
 <style>

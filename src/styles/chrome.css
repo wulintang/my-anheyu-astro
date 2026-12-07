@@ -323,31 +323,18 @@ html[data-toc-pin] .toc-pin-off {
   place-items: center;
 }
 .dock-shell[data-collapsed='true'] .user-menu {
-  width: 0;
-  height: 0;
-  margin: 0;
-  overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  /* display:none 而非 visibility:hidden：彻底移出 grid 流，避免占位把三横线按钮顶偏上 */
+  display: none;
 }
 .dock-shell[data-collapsed='true'] [data-menu-toggle] svg {
   width: 0.875rem;
   height: 0.875rem;
   transition: width 180ms ease, height 180ms ease;
 }
-.dock-shell[data-collapsed='true'] .dock-control:not([data-menu-toggle]) {
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
+.dock-shell[data-collapsed='true'] .dock-control:not([data-menu-toggle]),
 .dock-shell[data-collapsed='true'] .dock-divider {
-  width: 1px;
-  height: 0;
-  opacity: 0;
+  /* display:none：不占 grid 行，grid 内只剩 [data-menu-toggle] 一个 item，place-items:center 才真正居中 */
+  display: none;
 }
 
 /* Floating side capsule: wide landscape or a horizontally folded viewport. */

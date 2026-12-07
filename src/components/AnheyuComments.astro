@@ -39,10 +39,17 @@ const { targetPath, loginRequired } = Astro.props;
       <span data-form-user></span>
     </div>
     <div class="editor">
+      <div class="quote-preview" data-quote-preview hidden>
+        <div class="quote-preview-head">
+          <span class="quote-preview-title">❝ 正在引用</span>
+          <button type="button" class="quote-preview-close" data-quote-clear title="取消引用" aria-label="取消引用">✕</button>
+        </div>
+        <div class="quote-preview-content" data-quote-text></div>
+      </div>
       <textarea name="content" data-input required></textarea>
       <div class="editor-bar">
         <div class="editor-tools">
-          <div class="emoji-wrap" data-emoji-wrap hidden>
+          <div class="emoji-wrap" data-emoji-wrap>
             <button type="button" data-emoji title="表情" aria-label="表情">☺</button>
             <div class="emoji-panel" data-emoji-panel hidden>
               <div class="emoji-tabs" data-emoji-tabs></div>
@@ -93,6 +100,11 @@ const { targetPath, loginRequired } = Astro.props;
   .anheyu-comments .editor { border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); }
   .anheyu-comments .editor:focus-within { outline: 2px solid var(--accent-text); outline-offset: 1px; }
   .anheyu-comments .editor textarea { display: block; width: 100%; min-height: 6.5rem; padding: .6rem .75rem; border: 0; background: transparent; color: var(--fg); font-size: .9rem; resize: vertical; outline: 0; }
+  .anheyu-comments .quote-preview { margin: .5rem .6rem 0; padding: .5rem .7rem; border: 1px solid var(--accent-text); border-radius: var(--radius-xs); background: var(--hover); font-size: .85rem; }
+  .anheyu-comments .quote-preview[hidden] { display: none; }
+  .anheyu-comments .quote-preview-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; color: var(--accent-text); font-size: .8rem; font-weight: 600; }
+  .anheyu-comments .quote-preview-close { border: 0; background: transparent; color: var(--fg-muted); cursor: pointer; }
+  .anheyu-comments .quote-preview-content { padding-left: .5rem; border-left: 2px solid var(--accent-text); color: var(--fg-muted); overflow-wrap: anywhere; }
   .anheyu-comments .editor-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem; border-top: 1px solid var(--border); }
   .anheyu-comments .editor-tools { display: flex; align-items: center; gap: .15rem; }
   .anheyu-comments .editor-tools button { display: inline-grid; place-items: center; min-width: 1.8rem; height: 1.8rem; padding: 0 .35rem; border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: .9rem; cursor: pointer; }
@@ -219,6 +231,8 @@ const { targetPath, loginRequired } = Astro.props;
     if ((root as any)._booted) return;
     (root as any)._booted = true;
 
+    // 评论区始终是同一个 targetPath；点单条说说的评论按钮是把该说说内容作为引用带进评论框
+    // （线上 comment-form-set-quote 机制），不切换 targetPath、不按 id 分离评论区。
     const targetPath = root.getAttribute('data-target-path') || '';
     const list = root.querySelector<HTMLElement>('[data-list]')!;
     const form = root.querySelector<HTMLFormElement>('[data-form]')!;
@@ -227,6 +241,17 @@ const { targetPath, loginRequired } = Astro.props;
     const guest = root.querySelector<HTMLElement>('[data-guest]')!;
     const input = root.querySelector<HTMLTextAreaElement>('[data-input]')!;
     const countText = root.querySelector<HTMLElement>('[data-count-text]')!;
+    const quotePreview = root.querySelector<HTMLElement>('[data-quote-preview]')!;
+    const quoteText = root.querySelector<HTMLElement>('[data-quote-text]')!;
+    const quoteClear = root.querySelector<HTMLButtonElement>('[data-quote-clear]')!;
+    let quote = '';
+    function setQuote(text: string) {
+      quote = (text || '').trim();
+      quoteText.textContent = quote;
+      quotePreview.hidden = !quote;
+      if (quote) requestAnimationFrame(() => input.focus());
+    }
+    quoteClear.addEventListener('click', () => setQuote(''));
     const loadMore = root.querySelector<HTMLButtonElement>('[data-load-more]')!;
 
     const initialLoginRequired = root.getAttribute('data-login-required');
@@ -416,14 +441,15 @@ const { targetPath, loginRequired } = Astro.props;
     // 表情面板：严格按后端 CommentForm.tsx 对 emoji_cdn 的解析——
     // JSON 结构 { "<img ... title=分类名>": { type, container: [{ icon:'<img src=...>', text }] } }。
     // 后端把每个 item 解析为 { icon: src, text: `:${text}:` }，点击插入 :text:。
-    // 后端没有内置表情兜底；拉取失败/未配置就不显示表情工具，绝不用前端假表情冒充后台内容。
+    // 对齐线上真实前端：表情按钮常驻 DOM（面板 createPortal 到 body），
+    // CDN 拉取只负责填充面板数据；失败/未配置时按钮仍在，只是面板内容为空——绝不隐藏按钮。
     let emojiPackages: Array<{ name: string; items: Array<{ icon: string; text: string }> }> = [];
     function renderEmojiPanel() {
       const wrap = root.querySelector<HTMLElement>('[data-emoji-wrap]')!;
       const tabs = root.querySelector<HTMLElement>('[data-emoji-tabs]')!;
       const grid = root.querySelector<HTMLElement>('[data-emoji-grid]')!;
-      if (!emojiPackages.length) { wrap.hidden = true; return; }
-      wrap.hidden = false;
+      // 按钮常驻：不再因空数据隐藏 wrap。
+      if (!emojiPackages.length) return;
       tabs.innerHTML = emojiPackages.map((p, i) =>
         `<button type="button" data-emoji-tab="${i}" class="${i === 0 ? 'active' : ''}">${esc(p.name || 'Emojis')}</button>`
       ).join('');
@@ -570,7 +596,9 @@ const { targetPath, loginRequired } = Astro.props;
       msg.textContent = '提交中…';
       try {
         const ua = await correctedUA();
-        const body: any = { target_path: targetPath, target_title: document.title, content, user_agent: ua };
+        // 线上真实逻辑：有引用时把引用拼进 content（> 引用  正文），target_path 保持不变。
+        const finalContent = quote ? `> ${quote}  ${content}` : content;
+        const body: any = { target_path: targetPath, target_title: document.title, content: finalContent, user_agent: ua };
         if (replyToID) { body.parent_id = parentID; body.reply_to_id = replyToID; }
         const r = await fetch(`${BOOT}/public/comments`, {
           method: 'POST',
@@ -581,6 +609,7 @@ const { targetPath, loginRequired } = Astro.props;
         if (j.code !== 200) throw new Error(j.message || '提交失败');
         form.reset();
         replyToID = parentID = null;
+        setQuote('');
         input.placeholder = cfg.placeholder;
         input.dispatchEvent(new Event('input'));
         previewBox.hidden = true;
@@ -590,6 +619,17 @@ const { targetPath, loginRequired } = Astro.props;
       } catch (err: any) {
         msg.textContent = `提交失败：${err.message}`;
       }
+    });
+
+    // 线上真实机制：点单条说说的评论按钮 → dispatch comment-form-set-quote{detail:{text,targetPath?}}。
+    // 把该说说内容作为引用带进底部统一评论区；target_path 不变（有传且不匹配时忽略）。
+    window.addEventListener('comment-form-set-quote', (ev: any) => {
+      if (!document.contains(root)) return;
+      const detail = ev.detail || {};
+      const text = String(detail.text || '').trim();
+      const tp = detail.targetPath ? String(detail.targetPath) : '';
+      if (!text || (tp && tp !== targetPath)) return;
+      setQuote(text);
     });
 
     loadConfig();
