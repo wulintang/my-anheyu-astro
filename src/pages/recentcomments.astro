@@ -10,17 +10,17 @@ const banner = cfg?.recent_comments?.banner;
 ---
 
 <BaseLayout title={`最近评论 · ${site.title}`} description="最近评论" toc={false}>
-  {banner?.title && <h1 class="mb-2 text-3xl font-bold md:text-4xl">{banner.title}</h1>}
-  {!banner?.title && <h1 class="mb-6 text-3xl font-bold md:text-4xl">最近评论</h1>}
-  {banner?.description && <p class="mb-8 text-fg-muted">{banner.description}</p>}
+  {banner?.title && <h1 class="mb-[var(--space-xs)] text-3xl font-bold md:text-4xl">{banner.title}</h1>}
+  {!banner?.title && <h1 class="mb-[var(--space-m)] text-3xl font-bold md:text-4xl">最近评论</h1>}
+  {banner?.description && <p class="mb-[var(--space-xl)] text-fg-muted">{banner.description}</p>}
 
   {comments.length === 0 ? (
     <p class="text-fg-muted">暂无评论</p>
   ) : (
-    <div class="space-y-4">
+    <div class="space-y-[var(--space-s)]">
       {comments.map((c) => (
-        <article class="rounded-xl border border-border bg-canvas p-5">
-          <div class="mb-2 flex items-center gap-3">
+        <article class="rounded-xl border border-border bg-canvas p-[var(--space-s)]">
+          <div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)]">
             {c.avatar ? <img src={c.avatar} alt="" loading="lazy" class="h-9 w-9 rounded-full object-cover" /> : <span class="flex h-9 w-9 items-center justify-center rounded-full bg-muted">🙂</span>}
             <span class="font-medium">{c.nickname}</span>
             {c.is_admin && <span class="rounded bg-accent px-1.5 py-0.5 text-xs text-accent-contrast">博主</span>}

@@ -8,15 +8,15 @@ const { songs, total } = await getPlaylist();
 ---
 
 <BaseLayout title={`音乐馆 · ${site.title}`} description="音乐馆" toc={false}>
-  <h1 class="mb-2 text-3xl font-bold md:text-4xl">音乐馆</h1>
-  <p class="mb-8 text-sm text-fg-muted">共 {total} 首</p>
+  <h1 class="mb-[var(--space-xs)] text-3xl font-bold md:text-4xl">音乐馆</h1>
+  <p class="mb-[var(--space-xl)] text-sm text-fg-muted">共 {total} 首</p>
 
   {songs.length === 0 ? (
     <p class="text-fg-muted">后端暂无播放列表，请先在管理后台配置音乐。</p>
   ) : (
     <div class="overflow-hidden rounded-xl border border-border bg-canvas">
       {songs.map((song, i) => (
-        <div class="flex items-center gap-4 border-b border-border px-4 py-3 last:border-0" data-song
+        <div class="flex items-center gap-[var(--space-s)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)] last:border-0" data-song
           data-src={song.url || ''} data-pic={song.pic || ''} data-name={song.name} data-artist={song.artist}>
           <span class="w-6 shrink-0 text-center text-sm text-fg-muted">{i + 1}</span>
           {song.pic ? (
@@ -28,16 +28,17 @@ const { songs, total } = await getPlaylist();
             <span class="block truncate font-medium">{song.name}</span>
             <span class="block truncate text-xs text-fg-muted">{song.artist}</span>
           </span>
-          <button type="button" data-play class="rounded-full border border-border px-3 py-1 text-sm transition-colors hover:bg-hover">播放</button>
+          <button type="button" data-play class="rounded-full border border-border px-[var(--space-xs)] py-1 text-sm transition-colors hover:bg-hover">播放</button>
         </div>
       ))}
     </div>
   )}
 
-  <audio id="music-player" class="mt-6 w-full" controls></audio>
+  <audio id="music-player" class="mt-[var(--space-m)] w-full" controls></audio>
 </BaseLayout>
 
 <script>
+  document.addEventListener('astro:page-load', () => {
   const player = document.getElementById('music-player') as HTMLAudioElement | null;
   document.querySelectorAll<HTMLElement>('[data-song] [data-play]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -46,5 +47,6 @@ const { songs, total } = await getPlaylist();
       player.src = row.dataset.src || '';
       player.play().catch(() => {});
     });
+  });
   });
 </script>

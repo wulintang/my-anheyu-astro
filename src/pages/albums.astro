@@ -12,11 +12,11 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
 ---
 
 <BaseLayout title={`相册 · ${site.title}`} description="相册">
-  <h1 class="text-3xl md:text-4xl font-bold mb-2 text-fg">相册</h1>
-  <p class="text-sm text-fg-muted mb-8">共 {total} 张照片</p>
+  <h1 class="text-3xl md:text-4xl font-bold mb-[var(--space-xs)] text-fg">相册</h1>
+  <p class="text-sm text-fg-muted mb-[var(--space-xl)]">共 {total} 张照片</p>
 
   {list.length ? (
-    <div class="columns-2 md:columns-3 gap-4 space-y-4">
+    <div class="columns-2 md:columns-3 gap-[var(--space-s)] space-y-[var(--space-s)]">
       {list.map((a) => (
         <figure class="break-inside-avoid">
           <img src={a.thumb || a.url} alt={a.title || ''} loading="lazy"
@@ -28,7 +28,7 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
     </div>
   ) : <p class="text-fg-muted">暂无照片</p>}
 
-  <div data-lightbox class="hidden fixed inset-0 z-50 bg-black/90 items-center justify-center p-4" role="dialog">
+  <div data-lightbox class="hidden fixed inset-0 z-50 bg-black/90 items-center justify-center p-[var(--space-s)]" role="dialog">
     <img data-lightbox-img src="" alt="" class="max-w-full max-h-full object-contain" />
     <button type="button" data-lightbox-close class="absolute top-4 right-4 text-white text-3xl leading-none">&times;</button>
   </div>
@@ -36,13 +36,14 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
   {/* 相册评论：后端 AlbumPageClient 挂 CommentSection targetPath="/album" */}
   {site.commentEnabled && albumCommentEnabled && (
     <section id="comments" class="mt-14 scroll-mt-24">
-      <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
+      <h2 class="mb-[var(--space-s)] text-step-2 font-semibold">评论</h2>
       <AnheyuComments targetPath="/album" loginRequired={site.commentLoginRequired} />
     </section>
   )}
 </BaseLayout>
 
 <script>
+  document.addEventListener('astro:page-load', () => {
   const box = document.querySelector<HTMLElement>('[data-lightbox]')!;
   const boxImg = document.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
   document.querySelectorAll<HTMLImageElement>('[data-album-img]').forEach((img) => {
@@ -58,5 +59,6 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
   });
   box.addEventListener('click', (e) => {
     if (e.target === box) { box.classList.add('hidden'); box.classList.remove('flex'); }
+  });
   });
 </script>

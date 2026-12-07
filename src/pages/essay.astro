@@ -21,34 +21,39 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
 ---
 
 <BaseLayout title={title} description={subtitle} toc={false}>
-  <div class="py-10">
-    <section class="mb-10 overflow-hidden rounded-base border border-border bg-canvas" style={topBackground ? `background:${topBackground}` : undefined}>
-      <div class="p-6 sm:p-8">
+  <div class="py-[var(--space-xl)]">
+    <section class="mb-[var(--space-xl)] overflow-hidden rounded-base border border-border bg-canvas" style={topBackground ? `background:${topBackground}` : undefined}>
+      <div class="p-[var(--space-m)] sm:p-[var(--space-l)]">
         <p class="text-step--1 text-fg-muted">{tips}</p>
-        <h1 class="mt-2 text-step-3 font-bold tracking-tight">{title}</h1>
-        <p class="mt-3 text-step-0 text-fg-muted">{subtitle}</p>
-        <a href={buttonLink} class="mt-5 inline-flex items-center rounded-base bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition-colors hover:opacity-90">
+        <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
+        <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{subtitle}</p>
+        <a href={buttonLink} class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast transition-colors hover:opacity-90">
           {buttonText}
         </a>
       </div>
     </section>
 
     <div id="essay-app" data-page={page} data-limit={limit} data-mode={paginationMode} data-music-base={musicBase}>
-      <div data-essay-loading class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">正在加载即刻…</div>
-      <ul data-essay-list class="space-y-5"></ul>
-      <div data-essay-empty class="hidden rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">暂无即刻内容</div>
-      <div data-essay-more-wrap class="mt-6 text-center"></div>
-      <nav data-essay-pagination class="mt-8 flex flex-wrap items-center justify-center gap-2 text-step--1" aria-label="即刻分页"></nav>
+      <div data-essay-loading class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">正在加载即刻…</div>
+      <ul data-essay-list class="grid grid-cols-1 gap-[var(--space-m)] sm:grid-cols-2"></ul>
+      <div data-essay-empty class="hidden rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">暂无即刻内容</div>
+      <div data-essay-more-wrap class="mt-[var(--space-m)] text-center"></div>
+      <nav data-essay-pagination class="mt-[var(--space-xl)] flex flex-wrap items-center justify-center gap-[var(--space-xs)] text-step--1" aria-label="即刻分页"></nav>
     </div>
 
-    <div class="mt-12">
-      <p data-essay-comment-hint class="mb-2 text-step--1 text-fg-muted">全部留言</p>
+    <div class="mt-[var(--space-xl)]">
+      <p data-essay-comment-hint class="mb-[var(--space-xs)] text-step--1 text-fg-muted">全部留言</p>
       <Comments targetPath="/essay" />
     </div>
   </div>
 </BaseLayout>
 
 <script>
+  let cleanupEssayMusic: (() => void) | undefined;
+  document.addEventListener('astro:before-swap', () => { cleanupEssayMusic?.(); cleanupEssayMusic = undefined; });
+  document.addEventListener('astro:page-load', () => {
+    cleanupEssayMusic?.();
+    cleanupEssayMusic = undefined;
   const app = document.getElementById('essay-app') as HTMLElement | null;
   if (app) {
     const limit = Math.max(1, Number(app.dataset.limit || 30));
@@ -104,12 +109,29 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       if (sec < 2592000) return `${Math.floor(sec / 86400)}天前`;
       return d.toLocaleDateString('zh-CN');
     }
-    // 说说内嵌音乐：按真实前端行为，拿 aplayer.id 调后台配置的音乐 API Song_V1
-    // （base_url 取 music.api.base_url，后台已填 https://api.dao.js.cn），取 name/ar_name/pic/url/lyric
-    // 渲染成带封面、歌名、歌词、进度、audio 的真实播放器，播放时与 dock 互斥。
+    // 说说内嵌音乐：Song_V1 只取真实字段；控件不创建 audio，统一交给 Dock 的单一音频。
     const MUSIC_BASE = String(app.dataset.musicBase || 'https://api.dao.js.cn').replace(/\/+$/, '');
     interface Song { id: string; name: string; artist: string; pic: string; url: string; lyric: string }
+    interface BusState {
+      song: Song | null;
+      playing: boolean;
+      currentTime: number;
+      duration: number;
+      volume: number;
+      mode: string;
+    }
+    interface MusicBus {
+      command(cmd: { type: 'toggle' | 'play' | 'pause' | 'seek' | 'volume' | 'mode'; song?: Song; songId?: string; value?: number; mode?: string }): void;
+      subscribe(fn: (state: BusState) => void): () => void;
+      registerWave(canvas: HTMLCanvasElement, kind?: 'ring' | 'wave'): () => void;
+      getState(): BusState;
+    }
+    const bus = (window as any).anheyuMusic as MusicBus | undefined;
     const songCache = new Map<string, Song>();
+    const waveUnsubs: Array<() => void> = [];
+    let stateUnsub: (() => void) | undefined;
+    const playIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    const pauseIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
     function fetchSong(id: string): Promise<Song> {
       const cached = songCache.get(id);
       if (cached) return Promise.resolve(cached);
@@ -121,73 +143,74 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
           if (j?.status !== 200 || !d.url) throw new Error('no source');
           const s: Song = {
             id: String(d.id ?? id), name: String(d.name || '未知歌曲'), artist: String(d.ar_name || '未知艺术家'),
-            pic: String(d.pic || ''), url: String(d.url || ''), lyric: String(d.lyric || ''),
+            pic: String(d.pic || '').replace(/^http:\/\//, 'https://'),
+            url: String(d.url || '').replace(/^http:\/\//, 'https://'),
+            lyric: String(d.lyric || ''),
           };
           songCache.set(id, s);
+          songCache.set(s.id, s);
           return s;
         });
     }
     function escAttr(s: string): string { return esc(s); }
+    function formatTime(sec: number): string {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    }
+    function lyricAt(lrc: string, time: number): string {
+      if (!lrc) return '';
+      const lines = lrc.split('\n').map((line) => {
+        const m = line.match(/^\[(\d{1,2}):(\d{2}(?:\.\d+)?)\](.*)$/);
+        return m ? { t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() } : null;
+      }).filter((x): x is { t: number; text: string } => Boolean(x) && Boolean(x!.text));
+      if (!lines.length) return '';
+      let active = lines[0];
+      for (const line of lines) { if (line.t <= time) active = line; else break; }
+      return active.text;
+    }
     function musicHtml(e: Essay): string {
       if (!e.musicId) return '';
-      return `<div class="essay-music-player mt-4 rounded-base border border-border bg-hover/40 p-3 text-step--1" data-essay-music="${escAttr(e.musicId)}">
-        <span data-music-loading class="inline-flex items-center gap-2 text-fg-muted">加载音乐中…</span>
+      return `<div class="essay-music-player mt-[var(--space-s)] rounded-base border border-border bg-hover/40 p-[var(--space-xs)] text-step--1" data-essay-music="${escAttr(e.musicId)}">
+        <span data-music-loading class="inline-flex items-center gap-[var(--space-xs)] text-fg-muted">加载音乐中…</span>
       </div>`;
     }
-    // 逐条填充播放器： Song_V1 -> 封面/歌名-歌手/歌词/进度/audio，播放时发 essay-music-play 让 dock 暂停。
     function fillMusicBlock(el: HTMLElement) {
       const id = el.dataset.essayMusic || '';
-      if (!id || el.dataset.musicFilled === '1') return;
+      if (!id || el.dataset.musicFilled === '1' || !bus) return;
       fetchSong(id).then((s) => {
-        if (el.dataset.musicFilled === '1') return;
+        if (!el.isConnected || el.dataset.musicFilled === '1') return;
         el.dataset.musicFilled = '1';
-        const lyricLines = s.lyric.split('\n').filter(Boolean).map((line) => {
-          const m = line.match(/^\[(\d{2}):(\d{2}(?:\.\d+)?)\](.*)$/);
-          return m ? { t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() } : null;
-        }).filter(Boolean) as { t: number; text: string }[];
-        const cover = s.pic
-          ? `<img src="${esc(s.pic)}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-base object-cover" />`
-          : `<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast">♫</span>`;
-        el.innerHTML = `<div class="flex items-center gap-3">
-          <button type="button" data-music-toggle class="shrink-0" aria-label="播放/暂停">${cover}</button>
-          <div class="min-w-0 flex-1">
-            <div class="truncate font-medium">${esc(s.name)} <span class="text-fg-muted">- ${esc(s.artist)}</span></div>
-            <div class="music-progress mt-1 flex items-center gap-2 text-fg-muted"><span data-music-cur>0:00</span><span class="music-bar flex-1 rounded-full bg-muted"><span data-music-bar class="block h-0.5 rounded-full bg-accent" style="width:0%"></span></span><span data-music-dur>0:00</span></div>
-            ${lyricLines.length ? `<div data-music-lyric class="music-lyric mt-1 truncate text-fg-muted">${esc(lyricLines[0].text)}</div>` : ''}
-          </div>
+        el.innerHTML = `<div class="flex items-center gap-[var(--space-xs)]">
+          ${s.pic ? `<img src="${esc(s.pic)}" alt="" loading="lazy" class="h-10 w-10 shrink-0 rounded-base object-cover" />` : '<span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></span>'}
+          <span class="min-w-0 flex-1">
+            <span class="block truncate font-medium">${esc(s.name)} <span class="text-fg-muted">- ${esc(s.artist)}</span></span>
+            <span class="essay-music-lyric block truncate text-step--1 text-fg-muted" data-essay-lyric></span>
+          </span>
+          <button type="button" data-essay-music-toggle class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border text-fg-muted transition-colors hover:bg-hover hover:text-fg" aria-label="播放/暂停">${playIcon}</button>
         </div>
-        <audio data-music-audio preload="metadata" src="${esc(s.url)}"></audio>`;
-        const audio = el.querySelector<HTMLAudioElement>('[data-music-audio]')!;
-        const toggle = el.querySelector<HTMLButtonElement>('[data-music-toggle]')!;
-        const cur = el.querySelector<HTMLElement>('[data-music-cur]')!;
-        const dur = el.querySelector<HTMLElement>('[data-music-dur]')!;
-        const bar = el.querySelector<HTMLElement>('[data-music-bar]')!;
-        const lyricEl = el.querySelector<HTMLElement>('[data-music-lyric]');
-        const fmt = (sec: number) => Number.isFinite(sec) ? `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}` : '0:00';
-        toggle.onclick = () => {
-          if (audio.paused) {
-            window.dispatchEvent(new CustomEvent('essay-music-play'));
-            audio.play().catch(() => {});
-          } else audio.pause();
-        };
-        audio.addEventListener('loadedmetadata', () => { dur.textContent = fmt(audio.duration); });
-        audio.addEventListener('timeupdate', () => {
-          cur.textContent = fmt(audio.currentTime);
-          bar.style.width = `${audio.duration ? (audio.currentTime / audio.duration) * 100 : 0}%`;
-          if (lyricEl && lyricLines.length) {
-            const t = audio.currentTime;
-            let active = lyricLines[0];
-            for (const line of lyricLines) { if (line.t <= t) active = line; else break; }
-            if (lyricEl.textContent !== active.text) lyricEl.textContent = active.text;
-          }
+        <canvas class="essay-wave" data-essay-wave aria-hidden="true"></canvas>
+        <div class="mt-[var(--space-2xs)] flex items-center gap-[var(--space-xs)] text-step--1 text-fg-muted">
+          <span data-essay-cur class="shrink-0 tabular-nums">0:00</span>
+          <input type="range" min="0" max="100" value="0" data-essay-progress class="music-range min-w-0 flex-1" aria-label="播放进度" />
+          <span data-essay-dur class="shrink-0 tabular-nums">0:00</span>
+          <input type="range" min="0" max="100" value="70" data-essay-volume class="music-range w-12" aria-label="音量" />
+        </div>`;
+        const toggle = el.querySelector<HTMLButtonElement>('[data-essay-music-toggle]')!;
+        const progress = el.querySelector<HTMLInputElement>('[data-essay-progress]')!;
+        const volume = el.querySelector<HTMLInputElement>('[data-essay-volume]')!;
+        const canvas = el.querySelector<HTMLCanvasElement>('[data-essay-wave]')!;
+        waveUnsubs.push(bus.registerWave(canvas, 'wave'));
+        toggle.addEventListener('click', () => bus.command({ type: 'toggle', song: s, songId: id }));
+        progress.addEventListener('pointerdown', () => { el.dataset.seeking = '1'; });
+        progress.addEventListener('pointerup', () => { delete el.dataset.seeking; });
+        progress.addEventListener('change', () => { delete el.dataset.seeking; });
+        progress.addEventListener('input', (e) => {
+          el.dataset.seeking = '1';
+          bus.command({ type: 'seek', song: s, songId: id, value: Number((e.target as HTMLInputElement).value) / 100 });
         });
-        audio.addEventListener('play', () => { window.dispatchEvent(new CustomEvent('essay-music-play')); });
-        // dock 开始播放时暂停本播放器。
-        const pauseSelf = () => { if (!audio.paused) audio.pause(); };
-        window.addEventListener('music-player-toggle-play', pauseSelf);
-        window.addEventListener('music-player-play', pauseSelf);
-        window.addEventListener('ai-podcast-play', pauseSelf);
+        volume.addEventListener('input', (e) => bus.command({ type: 'volume', value: Number((e.target as HTMLInputElement).value) / 100 }));
       }).catch(() => {
+        if (!el.isConnected) return;
         el.dataset.musicFilled = '1';
         el.textContent = '该歌曲暂无可用音源';
       });
@@ -195,11 +218,40 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
     function fillAllMusic() {
       app.querySelectorAll<HTMLElement>('[data-essay-music]').forEach((el) => fillMusicBlock(el));
     }
+    function renderMusicState(s: BusState) {
+      app.querySelectorAll<HTMLElement>('[data-essay-music]').forEach((el) => {
+        const id = el.dataset.essayMusic || '';
+        const active = Boolean(s.song && s.song.id === id);
+        el.dataset.active = String(active);
+        const toggle = el.querySelector<HTMLElement>('[data-essay-music-toggle]');
+        if (toggle) toggle.innerHTML = active && s.playing ? pauseIcon : playIcon;
+        const cur = el.querySelector<HTMLElement>('[data-essay-cur]');
+        if (cur) cur.textContent = formatTime(active ? s.currentTime : 0);
+        const dur = el.querySelector<HTMLElement>('[data-essay-dur]');
+        if (dur) dur.textContent = formatTime(active ? s.duration : 0);
+        const progress = el.querySelector<HTMLInputElement>('[data-essay-progress]');
+        if (progress && el.dataset.seeking !== '1') {
+          progress.value = String(active && s.duration ? Math.round((s.currentTime / s.duration) * 100) : 0);
+        }
+        const volume = el.querySelector<HTMLInputElement>('[data-essay-volume]');
+        if (volume) volume.value = String(Math.round(s.volume * 100));
+        const lyric = el.querySelector<HTMLElement>('[data-essay-lyric]');
+        if (lyric) lyric.textContent = active && s.song ? lyricAt(s.song.lyric, s.currentTime) : '';
+      });
+    }
+    if (bus) {
+      stateUnsub = bus.subscribe(renderMusicState);
+      cleanupEssayMusic = () => {
+        stateUnsub?.();
+        waveUnsubs.forEach((fn) => fn());
+        waveUnsubs.length = 0;
+      };
+    }
     function cardHtml(e: Essay): string {
       // content 是后端渲染好的 HTML，按真实前端直接注入。
       const body = e.content;
       const imgs = e.images.length
-        ? `<div class="mt-4 grid grid-cols-3 gap-2">${e.images.map((u) => `<a href="${esc(u)}" target="_blank" rel="external nofollow noreferrer" class="block overflow-hidden rounded-base"><img src="${esc(u)}" alt="图片" loading="lazy" class="h-32 w-full object-cover" /></a>`).join('')}${Array.from({ length: Math.max(0, 3 - e.images.length) }).map(() => '<div class="h-32"></div>').join('')}</div>`
+        ? `<div class="mt-[var(--space-s)] grid grid-cols-3 gap-[var(--space-xs)]">${e.images.map((u) => `<a href="${esc(u)}" target="_blank" rel="external nofollow noreferrer" class="block overflow-hidden rounded-base"><img src="${esc(u)}" alt="图片" loading="lazy" class="h-32 w-full object-cover" /></a>`).join('')}${Array.from({ length: Math.max(0, 3 - e.images.length) }).map(() => '<div class="h-32"></div>').join('')}</div>`
         : '';
       const meta = [
         `<span class="inline-flex items-center gap-1"><span>◷</span><time datetime="${esc(e.createdAt)}">${esc(relativeTime(e.createdAt))}</time></span>`,
@@ -209,14 +261,14 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       ].filter(Boolean).join('');
       const avatar = e.avatar ? `<img src="${esc(e.avatar)}" alt="" loading="lazy" class="h-8 w-8 rounded-full object-cover" />` : '';
       const author = e.author ? `<span class="font-medium">${esc(e.author)}</span>` : '';
-      return `<li data-essay-id="${esc(e.id)}" class="rounded-base border border-border bg-canvas p-5">
-        ${avatar || author ? `<div class="mb-3 flex items-center gap-2 text-step--1 text-fg-muted">${avatar}${author}</div>` : ''}
+      return `<li data-essay-id="${esc(e.id)}" class="rounded-base border border-border bg-canvas p-[var(--space-s)]">
+        ${avatar || author ? `<div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)] text-step--1 text-fg-muted">${avatar}${author}</div>` : ''}
         <div class="prose prose-sm max-w-none">${body}</div>
         ${imgs}
         ${musicHtml(e)}
         <hr class="my-4 border-border" />
-        <div class="flex flex-wrap items-center justify-between gap-3 text-step--1 text-fg-muted">
-          <div class="flex flex-wrap items-center gap-4">${meta}</div>
+        <div class="flex flex-wrap items-center justify-between gap-[var(--space-xs)] text-step--1 text-fg-muted">
+          <div class="flex flex-wrap items-center gap-[var(--space-s)]">${meta}</div>
           <button type="button" data-essay-comment="${esc(e.id)}" title="引用这条说说发表评论" aria-label="评论">💬 评论</button>
         </div>
       </li>`;
@@ -241,12 +293,13 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
         };
       });
       fillAllMusic();
+      if (bus) renderMusicState(bus.getState());
     }
     function renderPagination(totalPages: number) {
       pagination.innerHTML = '';
       if (mode === 'loadmore') {
         moreWrap.innerHTML = totalPages > page
-          ? '<button type="button" data-essay-more class="rounded-base border border-border bg-canvas px-4 py-2 transition-colors hover:bg-hover">下滑继续浏览更多即刻</button>'
+          ? '<button type="button" data-essay-more class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] transition-colors hover:bg-hover">下滑继续浏览更多即刻</button>'
           : (totalPages > 1 ? '<span class="text-step--1 text-fg-muted">— 已经到底啦 —</span>' : '');
         const more = moreWrap.querySelector<HTMLButtonElement>('[data-essay-more]');
         if (more) more.onclick = () => { page += 1; load(true); };
@@ -255,7 +308,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       moreWrap.innerHTML = '';
       if (totalPages <= 1) return;
       const btn = (p: number, label: string, active = false) =>
-        `<button type="button" data-essay-page="${p}" class="rounded-base border px-3 py-1.5 ${active ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas'}">${label}</button>`;
+        `<button type="button" data-essay-page="${p}" class="rounded-base border px-[var(--space-xs)] py-1.5 ${active ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas'}">${label}</button>`;
       const parts: string[] = [];
       if (page > 1) parts.push(btn(page - 1, '上一页'));
       for (let p = 1; p <= totalPages; p++) parts.push(btn(p, String(p), p === page));
@@ -289,4 +342,5 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
     }
     load();
   }
+  });
 </script>

@@ -13,8 +13,8 @@ const github = Object.entries(entry.data.links).find(
 )?.[1];
 ---
 
-<article class="flex h-full flex-col rounded-base border border-border bg-canvas p-5">
-  <div class="flex items-start justify-between gap-3">
+<article class="flex h-full flex-col rounded-base border border-border bg-canvas p-[var(--space-s)]">
+  <div class="flex items-start justify-between gap-[var(--space-xs)]">
     <h2 class="text-step-0 leading-snug font-semibold">{entry.data.title}</h2>
     {
       github && (
@@ -33,7 +33,7 @@ const github = Object.entries(entry.data.links).find(
   </div>
   {
     entry.data.description && (
-      <p class="mt-2 line-clamp-3 text-step--1 leading-relaxed text-fg-muted">
+      <p class="mt-[var(--space-xs)] line-clamp-3 text-step--1 leading-relaxed text-fg-muted">
         {entry.data.description}
       </p>
     )
@@ -41,9 +41,9 @@ const github = Object.entries(entry.data.links).find(
 
   {
     tags.length > 0 && (
-      <div class="mt-3 flex flex-wrap gap-1.5">
+      <div class="mt-[var(--space-xs)] flex flex-wrap gap-1.5">
         {tags.map((tag) => (
-          <span class="rounded-full bg-muted px-2.5 py-0.5 text-xs text-fg-muted">#{tag}</span>
+          <span class="rounded-full bg-muted px-[var(--space-xs)] py-0.5 text-xs text-fg-muted">#{tag}</span>
         ))}
       </div>
     )

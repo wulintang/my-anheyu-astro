@@ -9,11 +9,11 @@ const { id = 'captcha' } = Astro.props;
 <div class="captcha-widget" data-captcha id={id}>
   <div class="captcha-none text-xs text-fg-muted" data-captcha-none hidden>无需验证</div>
 
-  <div class="captcha-image flex gap-2 items-center" data-captcha-image hidden>
+  <div class="captcha-image flex gap-[var(--space-xs)] items-center" data-captcha-image hidden>
     <img data-captcha-img src="" alt="验证码" class="h-11 rounded-base border border-border cursor-pointer" title="点击刷新" />
     <input type="text" data-captcha-answer maxlength="8" placeholder="输入验证码"
-      class="flex-1 rounded-base border border-border bg-canvas px-3 py-2.5 text-fg text-sm outline-none focus:border-accent" />
-    <button type="button" data-captcha-refresh class="rounded-base border border-border px-3 py-2.5 text-sm">刷新</button>
+      class="flex-1 rounded-base border border-border bg-canvas px-[var(--space-xs)] py-[var(--space-xs)] text-fg text-sm outline-none focus:border-accent" />
+    <button type="button" data-captcha-refresh class="rounded-base border border-border px-[var(--space-xs)] py-[var(--space-xs)] text-sm">刷新</button>
   </div>
 
   <div class="captcha-turnstile" data-captcha-turnstile hidden>
@@ -21,10 +21,10 @@ const { id = 'captcha' } = Astro.props;
   </div>
 
   <div class="captcha-geetest" data-captcha-geetest hidden>
-    <div data-geetest-error hidden class="rounded-base border border-border bg-muted px-4 py-3 text-step--1">
+    <div data-geetest-error hidden class="rounded-base border border-border bg-muted px-[var(--space-s)] py-[var(--space-xs)] text-step--1">
       <p class="font-medium text-fg">验证码加载失败</p>
       <p class="mt-1 text-fg-muted">可能是网络问题，请点击下方按钮重试。</p>
-      <button type="button" data-geetest-retry class="mt-3 rounded-base border border-border px-3 py-1.5 text-fg hover:bg-hover">重新加载</button>
+      <button type="button" data-geetest-retry class="mt-[var(--space-xs)] rounded-base border border-border px-[var(--space-xs)] py-1.5 text-fg hover:bg-hover">重新加载</button>
     </div>
   </div>
 </div>

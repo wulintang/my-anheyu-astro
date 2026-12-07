@@ -17,16 +17,16 @@ const t = useTranslations(locale);
 
 {
   posts.length > 0 && (
-    <section class="mt-12 border-t border-border pt-8">
+    <section class="mt-[var(--space-xl)] border-t border-border pt-[var(--space-l)]">
       <h2 class="text-step-1 font-semibold">{t('related.title')}</h2>
-      <div class="mt-2">
+      <div class="mt-[var(--space-xs)]">
         {posts.map((entry) => {
           const date = entryDate(entry);
           return (
-            <article class="border-b border-border py-4 last:border-b-0">
+            <article class="border-b border-border py-[var(--space-s)] last:border-b-0">
               <a
                 href={localizedEntryPath('posts', entry)}
-                class="group flex items-center justify-between gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                class="group flex items-center justify-between gap-[var(--space-s)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <div class="min-w-0">
                   <h3 class="truncate font-medium transition-colors group-hover:text-accent-text">

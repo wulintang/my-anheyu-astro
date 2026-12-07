@@ -17,8 +17,8 @@ const t = useTranslations(locale);
 
 {
   subposts.length > 0 && (
-    <section class="mb-12" aria-labelledby="subpost-list-title">
-      <div class="mb-4 flex items-end justify-between gap-4">
+    <section class="mb-[var(--space-xl)]" aria-labelledby="subpost-list-title">
+      <div class="mb-[var(--space-s)] flex items-end justify-between gap-[var(--space-s)]">
         <h2 id="subpost-list-title" class="text-step-1 font-semibold">
           {t('subpost.chapters')}
         </h2>
@@ -34,7 +34,7 @@ const t = useTranslations(locale);
             <li>
               <a
                 href={localizedEntryPath('posts', subpost)}
-                class="group grid gap-3 p-4 transition-colors duration-200 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:p-5"
+                class="group grid gap-[var(--space-xs)] p-[var(--space-s)] transition-colors duration-200 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:p-[var(--space-s)]"
               >
                 <span class="text-step--1 font-semibold text-fg-muted tabular-nums group-hover:text-accent-text">
                   {String(index + 1).padStart(2, '0')}
@@ -49,7 +49,7 @@ const t = useTranslations(locale);
                     </span>
                   )}
                 </span>
-                <span class="flex items-center gap-2 text-xs text-fg-muted">
+                <span class="flex items-center gap-[var(--space-xs)] text-xs text-fg-muted">
                   <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
                   <Icon
                     name="lucide:arrow-right"

@@ -25,11 +25,11 @@ const t = useTranslations(locale);
   aria-modal="true"
   aria-label={t('search.label')}
 >
-  <div class="flex items-center gap-2 border-b border-border px-3 py-2">
+  <div class="flex items-center gap-[var(--space-xs)] border-b border-border px-[var(--space-xs)] py-[var(--space-xs)]">
     <Icon name="lucide:search" class="h-4 w-4 text-fg-muted" />
     <input
       id="search-input"
-      class="min-w-0 flex-1 bg-transparent py-2 outline-none"
+      class="min-w-0 flex-1 bg-transparent py-[var(--space-xs)] outline-none"
       placeholder={t('search.placeholder')}
     />
     <button
@@ -41,14 +41,14 @@ const t = useTranslations(locale);
       <Icon name="lucide:x" class="h-4 w-4" />
     </button>
   </div>
-  <div class="max-h-[60vh] overflow-auto p-2">
-    <p id="search-empty" class="px-3 py-10 text-center text-step--1 text-fg-muted">
+  <div class="max-h-[60vh] overflow-auto p-[var(--space-xs)]">
+    <p id="search-empty" class="px-[var(--space-xs)] py-[var(--space-xl)] text-center text-step--1 text-fg-muted">
       {t('search.empty')}
     </p>
-    <p id="search-loading" class="hidden px-3 py-10 text-center text-step--1 text-fg-muted">
+    <p id="search-loading" class="hidden px-[var(--space-xs)] py-[var(--space-xl)] text-center text-step--1 text-fg-muted">
       {t('search.loading')}
     </p>
-    <p id="search-no-results" class="hidden px-3 py-10 text-center text-step--1 text-fg-muted">
+    <p id="search-no-results" class="hidden px-[var(--space-xs)] py-[var(--space-xl)] text-center text-step--1 text-fg-muted">
       {t('search.noResults')}
     </p>
     <div id="search-results" class="space-y-1"></div>

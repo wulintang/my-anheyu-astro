@@ -9,17 +9,47 @@ const API_BASE = BACKEND_ORIGIN ? `${BACKEND_ORIGIN}/api` : "";
 
 type Envelope<T> = { code: number; message: string; data: T };
 
+// R2：大响应接口（如 136KB 的 site-config）会间歇性超时，取数加超时 + 有限重试。
+const API_TIMEOUT_MS = 8000;
+const API_RETRIES = 2;
+
+async function apiOnce<T>(url: string): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = (await res.json()) as Envelope<T>;
+    if (json.code !== 200) throw new Error(json.message || "接口返回失败");
+    return json.data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function api<T>(path: string): Promise<T> {
   if (!API_BASE) {
     throw new Error("未配置后端地址：请在部署环境设置 PUBLIC_ANHEYU_ORIGIN");
   }
-  const res = await fetch(API_BASE + path, {
-    headers: { Accept: "application/json" },
-  });
-  if (!res.ok) throw new Error(`API ${path} HTTP ${res.status}`);
-  const json = (await res.json()) as Envelope<T>;
-  if (json.code !== 200) throw new Error(json.message || `API ${path} 失败`);
-  return json.data;
+  const url = API_BASE + path;
+  let lastErr: unknown;
+  for (let attempt = 0; attempt <= API_RETRIES; attempt++) {
+    try {
+      return await apiOnce<T>(url);
+    } catch (err) {
+      lastErr = err;
+      if (attempt < API_RETRIES) {
+        await new Promise((resolve) => setTimeout(resolve, 200 * (attempt + 1)));
+      }
+    }
+  }
+  const msg = lastErr instanceof Error ? lastErr.message : String(lastErr);
+  // R3：失败显性化，记录到服务端日志，不再静默吞掉。
+  console.error(`[anheyu] API ${path} 取数失败（已重试 ${API_RETRIES} 次）：${msg}`);
+  throw new Error(`API ${path} 取数失败：${msg}`);
 }
 
 function absUrl(url: string | undefined): string | undefined {
@@ -230,23 +260,17 @@ let cachedRawConfig: any | null = null;
 /** 后端原始站点配置（供内置页读取 about.page / equipment.list 等结构化配置） */
 export async function getSiteConfigRaw(): Promise<any> {
   if (cachedRawConfig) return cachedRawConfig;
-  try {
-    cachedRawConfig = await api<any>("/public/site-config");
-  } catch {
-    cachedRawConfig = {};
-  }
-  return cachedRawConfig;
+  // R1/R3：取数失败直接抛出，不写 {} 兜底缓存，让下次请求可重试、失败显性化。
+  const cfg = await api<any>("/public/site-config");
+  cachedRawConfig = cfg;
+  return cfg;
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   if (cachedSite) return cachedSite;
-  let cfg: any = {};
-  try {
-    cfg = await api<any>("/public/site-config");
-    cachedRawConfig = cfg;
-  } catch {
-    // 后端不可用时用兜底
-  }
+  // R1/R3：取数失败直接抛出，不落兜底假数据、不固化缓存，避免一次抖动永久显示假配置。
+  const cfg = await api<any>("/public/site-config");
+  cachedRawConfig = cfg;
 
   const socials: { name: string; href: string; icon?: string }[] = [];
   const seen = new Set<string>();

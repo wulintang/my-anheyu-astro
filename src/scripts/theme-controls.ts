@@ -176,6 +176,32 @@ function setPanel(panel: HTMLElement | null, button: HTMLElement | null, open: b
   setExpanded(button, open);
 }
 
+// 用户面板（登录/注册悬浮 + 已登录面板）与 dock 其他面板共用同一套互斥：
+// 打开任一面板前先关掉用户面板；用户面板自己打开时会关掉其余 dock 面板。
+function closeUserPanels() {
+  document.querySelectorAll<HTMLElement>('[data-user-guest-panel], [data-user-auth-panel]')
+    .forEach((p) => p.classList.add('hidden'));
+  setExpanded(document.querySelector<HTMLElement>('[data-user-menu-trigger]'), false);
+}
+// 供 UserMenu.astro 打开自身时调用：关掉其余全部 dock 面板（点 A 只开 A）。
+function closeDockPanels() {
+  document.querySelectorAll<HTMLElement>('[data-menu-panel], [data-toc-panel], [data-display-panel], [data-player-panel]')
+    .forEach((p) => p.classList.add('hidden'));
+  setExpanded(document.querySelector<HTMLElement>('[data-menu-toggle]'), false);
+  setExpanded(document.querySelector<HTMLElement>('[data-display-menu]'), false);
+  setExpanded(document.querySelector<HTMLElement>('[data-music-btn]'), false);
+}
+
+// 即刻卡片投稿后由 Dock 主动展开播放器；沿用同一套面板互斥，不新增第二套开关逻辑。
+document.addEventListener('dock:open-player', () => {
+  const playerPanel = document.querySelector<HTMLElement>('[data-player-panel]');
+  if (!playerPanel) return;
+  setPanel(playerPanel, document.querySelector<HTMLElement>('[data-music-btn]'), true);
+  setPanel(document.querySelector<HTMLElement>('[data-menu-panel]'), document.querySelector<HTMLElement>('[data-menu-toggle]'), false);
+  setPanel(document.querySelector<HTMLElement>('[data-display-panel]'), document.querySelector<HTMLElement>('[data-display-menu]'), false);
+  closeUserPanels();
+});
+
 document.addEventListener('input', (event) => {
   const target = event.target as HTMLElement;
 
@@ -244,6 +270,7 @@ document.addEventListener('click', (event) => {
   const displayButton = target.closest<HTMLElement>('[data-display-menu]');
   const menuButton = target.closest<HTMLElement>('[data-menu-toggle]');
   const musicButton = target.closest<HTMLElement>('[data-music-btn]');
+  const userTrigger = target.closest<HTMLElement>('[data-user-menu-trigger]');
   const displayPanel = document.querySelector<HTMLElement>('[data-display-panel]');
   const menuPanel = document.querySelector<HTMLElement>('[data-menu-panel]');
   const playerPanel = document.querySelector<HTMLElement>('[data-player-panel]');
@@ -253,6 +280,7 @@ document.addEventListener('click', (event) => {
     setPanel(displayPanel, displayButton, willOpen);
     setPanel(menuPanel, document.querySelector('[data-menu-toggle]'), false);
     setPanel(playerPanel, document.querySelector('[data-music-btn]'), false);
+    closeUserPanels();
     return;
   }
 
@@ -266,6 +294,7 @@ document.addEventListener('click', (event) => {
     setPanel(menuPanel, menuButton, willOpen);
     setPanel(displayPanel, document.querySelector('[data-display-menu]'), false);
     setPanel(playerPanel, document.querySelector('[data-music-btn]'), false);
+    closeUserPanels();
     return;
   }
 
@@ -274,6 +303,13 @@ document.addEventListener('click', (event) => {
     setPanel(playerPanel, musicButton, willOpen);
     setPanel(menuPanel, document.querySelector('[data-menu-toggle]'), false);
     setPanel(displayPanel, document.querySelector('[data-display-menu]'), false);
+    closeUserPanels();
+    return;
+  }
+
+  if (userTrigger) {
+    // 用户面板自身开关由 UserMenu.astro 处理（冒泡到这里），这里只负责关掉其余 dock 面板。
+    closeDockPanels();
     return;
   }
 
@@ -313,6 +349,8 @@ document.addEventListener('click', (event) => {
     setPanel(menuPanel, document.querySelector('[data-menu-toggle]'), false);
   if (!target.closest('[data-player-panel]'))
     setPanel(playerPanel, document.querySelector('[data-music-btn]'), false);
+  // 点 dock 外部时一并关闭用户面板（点 A 只留 A，这里 A 都不在则全关）
+  if (!target.closest('[data-user-menu]')) closeUserPanels();
 });
 
 document.addEventListener('keydown', (event) => {

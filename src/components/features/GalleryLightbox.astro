@@ -15,7 +15,7 @@ const labels =
 
 <div
   data-lightbox-root
-  class="invisible fixed inset-0 z-[80] grid place-items-center bg-black/80 p-4 opacity-0 transition-[opacity,visibility] duration-200 [&.is-open]:visible [&.is-open]:opacity-100"
+  class="invisible fixed inset-0 z-[80] grid place-items-center bg-black/80 p-[var(--space-s)] opacity-0 transition-[opacity,visibility] duration-200 [&.is-open]:visible [&.is-open]:opacity-100"
   role="dialog"
   aria-modal="true"
   aria-label={labels.dialog}
@@ -47,7 +47,7 @@ const labels =
   </button>
   <div
     data-lb-caption
-    class="absolute bottom-4 left-1/2 max-w-[80vw] -translate-x-1/2 rounded-base bg-black/55 px-3 py-1.5 text-center text-sm text-white"
+    class="absolute bottom-4 left-1/2 max-w-[80vw] -translate-x-1/2 rounded-base bg-black/55 px-[var(--space-xs)] py-1.5 text-center text-sm text-white"
   >
   </div>
 </div>

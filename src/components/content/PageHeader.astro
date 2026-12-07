@@ -12,7 +12,7 @@ interface Props {
 const { title, description, date, locale } = Astro.props;
 ---
 
-<header class="mb-10">
+<header class="mb-[var(--space-xl)]">
   {
     date && (
       <time class="text-step--1 text-fg-muted" datetime={date.toISOString()}>
@@ -20,6 +20,6 @@ const { title, description, date, locale } = Astro.props;
       </time>
     )
   }
-  <h1 class="mt-2 text-step-3 font-bold tracking-tight">{title}</h1>
-  {description && <p class="mt-4 max-w-2xl text-fg-muted">{description}</p>}
+  <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
+  {description && <p class="mt-[var(--space-s)] max-w-2xl text-fg-muted">{description}</p>}
 </header>

@@ -10,25 +10,25 @@ const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.ma
 ---
 
 <BaseLayout title={`文章统计 · ${site.title}`} description="文章统计" toc={false}>
-  <h1 class="mb-8 text-3xl font-bold md:text-4xl">文章统计</h1>
+  <h1 class="mb-[var(--space-xl)] text-3xl font-bold md:text-4xl">文章统计</h1>
 
   {!stat ? (
     <p class="text-fg-muted">后端统计接口暂不可用。</p>
   ) : (
     <>
-      <div class="mb-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div class="rounded-xl border border-border bg-canvas p-5"><p class="text-sm text-fg-muted">文章总数</p><p class="mt-1 text-2xl font-bold">{stat.total_posts}</p></div>
-        <div class="rounded-xl border border-border bg-canvas p-5"><p class="text-sm text-fg-muted">总字数</p><p class="mt-1 text-2xl font-bold">{stat.total_words}</p></div>
-        <div class="rounded-xl border border-border bg-canvas p-5"><p class="text-sm text-fg-muted">平均字数</p><p class="mt-1 text-2xl font-bold">{stat.avg_words}</p></div>
-        <div class="rounded-xl border border-border bg-canvas p-5"><p class="text-sm text-fg-muted">总浏览</p><p class="mt-1 text-2xl font-bold">{stat.total_views}</p></div>
+      <div class="mb-[var(--space-xl)] grid grid-cols-2 gap-[var(--space-s)] sm:grid-cols-4">
+        <div class="rounded-xl border border-border bg-canvas p-[var(--space-s)]"><p class="text-sm text-fg-muted">文章总数</p><p class="mt-1 text-2xl font-bold">{stat.total_posts}</p></div>
+        <div class="rounded-xl border border-border bg-canvas p-[var(--space-s)]"><p class="text-sm text-fg-muted">总字数</p><p class="mt-1 text-2xl font-bold">{stat.total_words}</p></div>
+        <div class="rounded-xl border border-border bg-canvas p-[var(--space-s)]"><p class="text-sm text-fg-muted">平均字数</p><p class="mt-1 text-2xl font-bold">{stat.avg_words}</p></div>
+        <div class="rounded-xl border border-border bg-canvas p-[var(--space-s)]"><p class="text-sm text-fg-muted">总浏览</p><p class="mt-1 text-2xl font-bold">{stat.total_views}</p></div>
       </div>
 
       {stat.category_stats?.length > 0 && (
-        <section class="mb-10">
-          <h2 class="mb-4 text-xl font-semibold">分类分布</h2>
-          <div class="space-y-2">
+        <section class="mb-[var(--space-xl)]">
+          <h2 class="mb-[var(--space-s)] text-xl font-semibold">分类分布</h2>
+          <div class="space-y-[var(--space-xs)]">
             {stat.category_stats.map((c) => (
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-[var(--space-xs)]">
                 <span class="w-28 shrink-0 truncate text-sm">{c.name}</span>
                 <span class="h-3 flex-1 rounded bg-muted"><span class="block h-3 rounded bg-accent" style={`width:${(c.count / maxCat) * 100}%`}></span></span>
                 <span class="w-10 shrink-0 text-right text-sm text-fg-muted">{c.count}</span>
@@ -39,9 +39,9 @@ const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.ma
       )}
 
       {stat.publish_trend?.length > 0 && (
-        <section class="mb-10">
-          <h2 class="mb-4 text-xl font-semibold">发布趋势</h2>
-          <div class="flex flex-wrap items-end gap-3">
+        <section class="mb-[var(--space-xl)]">
+          <h2 class="mb-[var(--space-s)] text-xl font-semibold">发布趋势</h2>
+          <div class="flex flex-wrap items-end gap-[var(--space-xs)]">
             {stat.publish_trend.map((t) => (
               <div class="flex w-12 flex-col items-center gap-1">
                 <span class="w-full rounded-t bg-accent" style={`height:${(t.count / maxTrend) * 80 + 4}px`}></span>
@@ -54,11 +54,11 @@ const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.ma
       )}
 
       {stat.tag_stats?.length > 0 && (
-        <section class="mb-10">
-          <h2 class="mb-4 text-xl font-semibold">标签</h2>
-          <div class="flex flex-wrap gap-2">
+        <section class="mb-[var(--space-xl)]">
+          <h2 class="mb-[var(--space-s)] text-xl font-semibold">标签</h2>
+          <div class="flex flex-wrap gap-[var(--space-xs)]">
             {stat.tag_stats.map((t) => (
-              <span class="rounded-full border border-border px-3 py-1 text-sm">{t.name} · {t.count}</span>
+              <span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-sm">{t.name} · {t.count}</span>
             ))}
           </div>
         </section>
@@ -66,10 +66,10 @@ const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.ma
 
       {stat.top_viewed_posts?.length > 0 && (
         <section>
-          <h2 class="mb-4 text-xl font-semibold">热门文章</h2>
-          <div class="space-y-3">
+          <h2 class="mb-[var(--space-s)] text-xl font-semibold">热门文章</h2>
+          <div class="space-y-[var(--space-xs)]">
             {stat.top_viewed_posts.map((p, i) => (
-              <a href={`/posts/${encodeURIComponent(p.id)}/`} class="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-hover">
+              <a href={`/posts/${encodeURIComponent(p.id)}/`} class="flex items-center gap-[var(--space-xs)] rounded-lg border border-border p-[var(--space-xs)] hover:bg-hover">
                 <span class="w-6 text-fg-muted">{i + 1}</span>
                 {p.cover_url ? <img src={articleImage(p.cover_url)} alt="" loading="lazy" class="h-10 w-10 rounded object-cover" /> : null}
                 <span class="min-w-0 flex-1 truncate">{p.title}</span>

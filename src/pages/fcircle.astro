@@ -20,20 +20,20 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
 ---
 
 <BaseLayout title={title} description={subtitle}>
-  <div class="py-10">
-    <section class="mb-10 overflow-hidden rounded-base border border-border bg-canvas" style={momentsCfg.top_background ? `background:${momentsCfg.top_background}` : undefined}>
-      <div class="p-6 sm:p-8">
+  <div class="py-[var(--space-xl)]">
+    <section class="mb-[var(--space-xl)] overflow-hidden rounded-base border border-border bg-canvas" style={momentsCfg.top_background ? `background:${momentsCfg.top_background}` : undefined}>
+      <div class="p-[var(--space-m)] sm:p-[var(--space-l)]">
         <p class="text-step--1 text-fg-muted">{tips}</p>
-        <h1 class="mt-2 text-step-3 font-bold tracking-tight">{title}</h1>
-        <p class="mt-3 text-step-0 text-fg-muted">{subtitle}</p>
-        <a href={buttonLink} class="mt-5 inline-flex items-center rounded-base bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition-colors hover:opacity-90">
+        <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
+        <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{subtitle}</p>
+        <a href={buttonLink} class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast transition-colors hover:opacity-90">
           {buttonText}
         </a>
       </div>
     </section>
 
     {!enabled ? (
-      <section class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">朋友圈功能已在后台关闭。</section>
+      <section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">朋友圈功能已在后台关闭。</section>
     ) : (
       <div
         id="moments-app"
@@ -41,15 +41,16 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
         data-perpage={perPage}
         data-sort={sortType}
       >
-        <div data-moments-loading class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">动态加载中…</div>
-        <div data-moments-grid class="grid gap-5 sm:grid-cols-2"></div>
-        <nav data-moments-pagination class="mt-8 flex flex-wrap items-center justify-center gap-2 text-step--1" aria-label="朋友圈分页"></nav>
+        <div data-moments-loading class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">动态加载中…</div>
+        <div data-moments-grid class="grid gap-[var(--space-m)] sm:grid-cols-2"></div>
+        <nav data-moments-pagination class="mt-[var(--space-xl)] flex flex-wrap items-center justify-center gap-[var(--space-xs)] text-step--1" aria-label="朋友圈分页"></nav>
       </div>
     )}
   </div>
 </BaseLayout>
 
 <script>
+  document.addEventListener('astro:page-load', () => {
   const app = document.getElementById('moments-app') as HTMLElement | null;
   if (app) {
     const sortType = app.dataset.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
@@ -60,9 +61,10 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
     const pagination = app.querySelector<HTMLElement>('[data-moments-pagination]');
     const CACHE_KEY = `anheyu-moments:${sortType}`;
     const CACHE_TTL = 10 * 60 * 1000;
-    // 首屏单次拉一页（不循环拉全库，避免几十个串行请求等几分钟）。
-    // 一页尽量多取以便覆盖更多友链；拿到后按 link_id 分组，一个友链始终一张卡。
-    const PAGE_SIZE = 100;
+    // 朋友圈数据源：先从友链列表筛出有 feed(rss_url) 且已通过审核的友链，
+    // 再逐链取该友链最新 10 条动态。用并发分批避免串行几十个请求等几分钟。
+    const FEED_PAGE_SIZE = 10;      // 每条友链取最新十条
+    const CONCURRENCY = 8;          // 每批并发数，兼顾速度与不过载
 
     interface Moment {
       link_id: number; link_name: string; link_logo: string; link_url: string;
@@ -116,7 +118,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       const current = Math.min(page, totalPages);
       const groups = groupsAll.slice((current - 1) * perPage, current * perPage);
       if (!groups.length) {
-        grid.innerHTML = '<section class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">暂无好友动态。</section>';
+        grid.innerHTML = '<section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">暂无好友动态。</section>';
       } else {
         grid.innerHTML = groups.map((g) => {
           const avatar = g.logo
@@ -124,9 +126,9 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
             : `<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-fg-muted">${esc((g.name || '?').slice(0, 1))}</span>`;
           const items = g.items.map((m) => {
             const d = m.published_at || m.created_at;
-            return `<li class="flex items-center gap-3 py-2.5"><a href="${esc(m.post_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg hover:text-accent-text" title="${esc(m.post_title)}">${esc(m.post_title)}</a><time datetime="${esc(d)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(d)}</time></li>`;
+            return `<li class="flex items-center gap-[var(--space-xs)] py-[var(--space-xs)]"><a href="${esc(m.post_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg hover:text-accent-text" title="${esc(m.post_title)}">${esc(m.post_title)}</a><time datetime="${esc(d)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(d)}</time></li>`;
           }).join('');
-          return `<article class="moment-card overflow-hidden rounded-base border border-border bg-canvas"><div class="flex items-center gap-3 border-b border-border px-5 py-4">${avatar}<a href="${esc(g.url)}" target="_blank" rel="external nofollow" class="min-w-0 block truncate font-semibold text-fg hover:text-accent-text">${esc(g.name)}</a><span class="ml-auto shrink-0 text-step--1 text-fg-muted">最新十条</span></div><ul class="divide-y divide-border px-5">${items}</ul></article>`;
+          return `<article class="moment-card overflow-hidden rounded-base border border-border bg-canvas"><div class="flex items-center gap-[var(--space-xs)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)]">${avatar}<a href="${esc(g.url)}" target="_blank" rel="external nofollow" class="min-w-0 block truncate font-semibold text-fg hover:text-accent-text">${esc(g.name)}</a><span class="ml-auto shrink-0 text-step--1 text-fg-muted">最新十条</span></div><ul class="divide-y divide-border px-[var(--space-s)]">${items}</ul></article>`;
         }).join('');
       }
       if (pagination) {
@@ -134,7 +136,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
           ? Array.from({ length: totalPages }, (_, i) => {
               const p = i + 1;
               const active = p === current;
-              return `<a href="/fcircle?page=${p}" aria-current="${active ? 'page' : 'none'}" class="${active ? 'rounded-base border border-accent bg-accent px-3 py-1.5 text-accent-contrast' : 'rounded-base border border-border px-3 py-1.5 hover:bg-hover'}">${p}</a>`;
+              return `<a href="/fcircle?page=${p}" aria-current="${active ? 'page' : 'none'}" class="${active ? 'rounded-base border border-accent bg-accent px-[var(--space-xs)] py-1.5 text-accent-contrast' : 'rounded-base border border-border px-[var(--space-xs)] py-1.5 hover:bg-hover'}">${p}</a>`;
             }).join('')
           : '';
       }
@@ -151,17 +153,51 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
     function writeCache(list: Moment[]) {
       try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ list, timestamp: Date.now() })); } catch {}
     }
+    // 取友链列表里所有有 feed(rss_url) 且已通过审核的友链 id。
+    async function fetchFeedLinkIds(): Promise<number[]> {
+      const ids: number[] = [];
+      let pageNo = 1;
+      while (true) {
+        const r = await fetch(`/api/public/links?page=${pageNo}&pageSize=100`);
+        if (!r.ok) throw new Error(`links http ${r.status}`);
+        const j = await r.json();
+        const d = j?.data ?? {};
+        const list = Array.isArray(d) ? d : (d.list ?? []);
+        for (const l of list) {
+          if (l?.rss_url && String(l.status || '').toUpperCase() === 'APPROVED') ids.push(Number(l.id));
+        }
+        const total = Number(d.total ?? 0);
+        if (!Array.isArray(list) || list.length === 0 || pageNo * 100 >= total) break;
+        pageNo++;
+      }
+      return ids.filter((n) => Number.isFinite(n) && n > 0);
+    }
+    // 并发分批取每条友链最新十条动态；单条失败不影响其它友链。
+    async function fetchMomentsByLink(ids: number[]): Promise<Moment[]> {
+      const out: Moment[] = [];
+      for (let i = 0; i < ids.length; i += CONCURRENCY) {
+        const batch = ids.slice(i, i + CONCURRENCY);
+        const results = await Promise.all(batch.map(async (id) => {
+          try {
+            const q = new URLSearchParams({ page: '1', page_size: String(FEED_PAGE_SIZE), sort_type: sortType });
+            const r = await fetch(`/api/pro/moments/link/${id}?${q.toString()}`);
+            if (!r.ok) return [] as Moment[];
+            const j = await r.json();
+            const d = j?.data ?? {};
+            const list = Array.isArray(d) ? d : (d.list ?? []);
+            return list.filter((x: any) => x && typeof x === 'object').map(normalize) as Moment[];
+          } catch { return [] as Moment[]; }
+        }));
+        results.forEach((arr) => out.push(...arr));
+      }
+      return out;
+    }
     async function load() {
       const cached = readCache();
       if (cached) { render(buildGroups(cached)); return; }
       try {
-        const q = new URLSearchParams({ page: '1', page_size: String(PAGE_SIZE), sort_type: sortType });
-        const r = await fetch(`/api/pro/moments?${q.toString()}`);
-        if (!r.ok) throw new Error(`moments http ${r.status}`);
-        const j = await r.json();
-        const data = j?.data ?? {};
-        const list: Moment[] = (Array.isArray(data) ? data : (data.list ?? []))
-          .filter((x: any) => x && typeof x === 'object').map(normalize);
+        const ids = await fetchFeedLinkIds();
+        const list = await fetchMomentsByLink(ids);
         writeCache(list);
         render(buildGroups(list));
       } catch {
@@ -170,6 +206,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
     }
     void load();
   }
+  });
 </script>
 
 <style is:global>

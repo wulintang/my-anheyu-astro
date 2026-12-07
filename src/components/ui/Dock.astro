@@ -311,15 +311,33 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
             <span class="min-w-0 flex-1">
               <strong class="block truncate" data-song-title>未播放</strong>
               <span class="block truncate text-step--1 text-fg-muted" data-song-artist>点击列表播放</span>
+              <span class="block truncate text-step--1 text-fg-muted" data-player-lyric></span>
             </span>
           </div>
-          <div class="mt-3 flex items-center justify-center gap-2">
+          <div class="mt-[var(--space-xs)] flex items-center justify-center gap-[var(--space-xs)]">
             <button type="button" data-song-prev class="grid h-8 w-8 place-items-center rounded-full border border-border" aria-label="上一首"><Icon name="lucide:skip-back" class="h-3.5 w-3.5" /></button>
             <button type="button" data-song-toggle class="grid h-9 w-9 place-items-center rounded-full border border-border" aria-label="播放/暂停"><Icon name="lucide:play" class="h-4 w-4" /></button>
             <button type="button" data-song-next class="grid h-8 w-8 place-items-center rounded-full border border-border" aria-label="下一首"><Icon name="lucide:skip-forward" class="h-3.5 w-3.5" /></button>
           </div>
           <canvas class="play-wave" data-play-wave aria-hidden="true"></canvas>
-          <span class="mt-1 block text-xs font-medium text-fg-muted">播放列表</span>
+          <div class="flex items-center gap-[var(--space-xs)] text-step--1 text-fg-muted">
+            <span data-player-cur class="shrink-0 tabular-nums">0:00</span>
+            <input type="range" min="0" max="100" value="0" data-player-progress class="music-range min-w-0 flex-1" aria-label="播放进度" />
+            <span data-player-dur class="shrink-0 tabular-nums">0:00</span>
+          </div>
+          <div class="mt-[var(--space-2xs)] flex items-center justify-between gap-[var(--space-xs)]">
+            <div class="flex items-center gap-[var(--space-2xs)]" role="group" aria-label="播放模式">
+              <button type="button" data-mode="once" aria-pressed="false" title="播完停止" aria-label="播完停止" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors hover:bg-hover hover:text-fg aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><Icon name="lucide:chevron-right" class="h-3.5 w-3.5" /></button>
+              <button type="button" data-mode="order" aria-pressed="false" title="顺序播放" aria-label="顺序播放" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors hover:bg-hover hover:text-fg aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><Icon name="lucide:list" class="h-3.5 w-3.5" /></button>
+              <button type="button" data-mode="shuffle" aria-pressed="false" title="随机播放" aria-label="随机播放" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors hover:bg-hover hover:text-fg aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><Icon name="lucide:shuffle" class="h-3.5 w-3.5" /></button>
+              <button type="button" data-mode="single" aria-pressed="false" title="单曲循环" aria-label="单曲循环" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors hover:bg-hover hover:text-fg aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><Icon name="lucide:repeat-1" class="h-3.5 w-3.5" /></button>
+            </div>
+            <div class="flex items-center gap-[var(--space-2xs)] text-fg-muted">
+              <Icon name="lucide:volume-2" class="h-3.5 w-3.5" />
+              <input type="range" min="0" max="100" value="70" data-player-volume class="music-range w-12" aria-label="音量" />
+            </div>
+          </div>
+          <span class="mt-[var(--space-xs)] block text-xs font-medium text-fg-muted">播放列表</span>
           <ul class="song-list" data-song-list></ul>
         </div>
       </>
@@ -344,7 +362,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     class="dock-popover glass hidden text-sm"
     aria-label={labels.display}
   >
-      <div class="mb-3 flex items-center justify-between gap-3">
+      <div class="mb-[var(--space-xs)] flex items-center justify-between gap-[var(--space-xs)]">
         <span class="font-semibold">{labels.display}</span>
         <button
           type="button"
@@ -369,7 +387,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                 type="button"
                 data-color-mode={scheme.value}
                 aria-pressed="false"
-                class="flex cursor-pointer items-center justify-center gap-1.5 rounded-xs px-2 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast aria-pressed:hover:bg-accent aria-pressed:hover:text-accent-contrast"
+                class="flex cursor-pointer items-center justify-center gap-1.5 rounded-xs px-[var(--space-xs)] py-1.5 text-xs font-medium text-fg-muted transition-colors hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast aria-pressed:hover:bg-accent aria-pressed:hover:text-accent-contrast"
               >
                 <Icon name={scheme.icon} class="h-3.5 w-3.5" />
                 <span>{scheme.label}</span>
@@ -381,10 +399,10 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
 
       <div class="my-3 h-px bg-border" aria-hidden="true"></div>
 
-      <div class="space-y-2.5">
+      <div class="space-y-[var(--space-xs)]">
         <div class="space-y-1.5">
           <span class="text-xs font-medium text-fg-muted">{labels.theme}</span>
-          <div class="flex items-center gap-2" role="group" aria-label={labels.theme}>
+          <div class="flex items-center gap-[var(--space-xs)]" role="group" aria-label={labels.theme}>
             {
               seedPresets.map((preset) => (
                 <button
@@ -399,8 +417,8 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
               ))
             }
           </div>
-          <div class="space-y-2">
-            <div class="flex items-center gap-4">
+          <div class="space-y-[var(--space-xs)]">
+            <div class="flex items-center gap-[var(--space-s)]">
               <div
                 data-seed-wheel
                 class="seed-wheel h-32 w-32 shrink-0"
@@ -414,17 +432,17 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                 <span class="seed-wheel-thumb" aria-hidden="true"></span>
               </div>
               <div class="flex min-w-0 flex-1 flex-col gap-1.5 text-xs text-fg-muted">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center justify-between gap-[var(--space-xs)]">
                   <span class="font-medium">{labels.seedHue}</span>
                   <output data-seed-h-output class="tabular-nums">{Math.round(inkSeed.h)}°</output>
                 </div>
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center justify-between gap-[var(--space-xs)]">
                   <span class="font-medium">{labels.seedChroma}</span>
                   <output data-seed-c-output class="tabular-nums">{inkSeed.c.toFixed(2)}</output>
                 </div>
               </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-[var(--space-xs)]">
               <label for="seed-lightness" class="w-14 shrink-0 text-xs font-medium text-fg-muted"
                 >{labels.seedLightness}</label
               >
@@ -461,7 +479,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                   type="button"
                   data-scheme-preset={scheme.id}
                   aria-pressed={scheme.id === defaultScheme ? 'true' : 'false'}
-                  class="flex cursor-pointer items-center justify-center rounded-xs px-2 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast aria-pressed:hover:bg-accent aria-pressed:hover:text-accent-contrast"
+                  class="flex cursor-pointer items-center justify-center rounded-xs px-[var(--space-xs)] py-1.5 text-xs font-medium text-fg-muted transition-colors hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast aria-pressed:hover:bg-accent aria-pressed:hover:text-accent-contrast"
                 >
                   {scheme.name}
                 </button>
@@ -469,7 +487,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
             }
           </div>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-[var(--space-xs)]">
           <label for="glass-blur" class="w-20 shrink-0 text-xs font-medium text-fg-muted"
             >{labels.glass}</label
           >
@@ -484,7 +502,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
             class="min-w-0 flex-1 cursor-pointer accent-accent"
           />
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-[var(--space-xs)]">
           <label for="grain" class="w-20 shrink-0 text-xs font-medium text-fg-muted"
             >{labels.grain}</label
           >
@@ -505,19 +523,19 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
 
       <div class="space-y-1">
         <span class="text-xs font-medium text-fg-muted">功能开关</span>
-        <label class="flex cursor-pointer items-center justify-between gap-3 py-1.5">
+        <label class="flex cursor-pointer items-center justify-between gap-[var(--space-xs)] py-1.5">
           <span>热评弹幕<span class="block text-xs text-fg-muted">文章页右下角气泡</span></span>
           <input type="checkbox" data-feature="barrage" class="h-4 w-4 accent-accent" checked={features.barrage} />
         </label>
-        <label class="flex cursor-pointer items-center justify-between gap-3 py-1.5">
+        <label class="flex cursor-pointer items-center justify-between gap-[var(--space-xs)] py-1.5">
           <span>快捷键<span class="block text-xs text-fg-muted">按住 Shift 查看</span></span>
           <input type="checkbox" data-feature="shortcuts" class="h-4 w-4 accent-accent" checked={features.shortcuts} />
         </label>
-        <label class="flex cursor-pointer items-center justify-between gap-3 py-1.5">
+        <label class="flex cursor-pointer items-center justify-between gap-[var(--space-xs)] py-1.5">
           <span>文章侧边栏<span class="block text-xs text-fg-muted">文章目录侧栏</span></span>
           <input type="checkbox" data-feature="sidebar" class="h-4 w-4 accent-accent" checked={features.sidebar} />
         </label>
-        <label class="flex cursor-pointer items-center justify-between gap-3 py-1.5">
+        <label class="flex cursor-pointer items-center justify-between gap-[var(--space-xs)] py-1.5">
           <span>音乐胶囊<span class="block text-xs text-fg-muted">显示歌曲封面图标</span></span>
           <input type="checkbox" data-feature="music" class="h-4 w-4 accent-accent" checked={features.music} />
         </label>
@@ -525,8 +543,8 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
 
       <div class="my-3 h-px bg-border" aria-hidden="true"></div>
 
-      <div class="space-y-2">
-        <div class="flex items-center justify-between gap-3">
+      <div class="space-y-[var(--space-xs)]">
+        <div class="flex items-center justify-between gap-[var(--space-xs)]">
           <label for="layout-width" class="font-medium">{labels.displayWidth}</label>
           <output data-layout-width-output for="layout-width" class="text-fg-muted tabular-nums"
             >{siteConfig.contentWidth}</output
@@ -543,14 +561,14 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           value={defaultContentWidth}
           class="w-full cursor-pointer accent-accent"
         />
-        <div class="flex items-center justify-between gap-3 text-xs text-fg-muted">
+        <div class="flex items-center justify-between gap-[var(--space-xs)] text-xs text-fg-muted">
           <span>{minimumContentWidth}rem</span>
           <span>{maximumContentWidth}rem</span>
         </div>
         <button
           type="button"
           data-layout-width-reset
-          class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-base border border-border bg-muted px-3 py-2 font-medium text-fg transition-colors hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50 disabled:hover:bg-muted disabled:hover:text-fg"
+          class="flex w-full cursor-pointer items-center justify-center gap-[var(--space-xs)] rounded-base border border-border bg-muted px-[var(--space-xs)] py-[var(--space-xs)] font-medium text-fg transition-colors hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50 disabled:hover:bg-muted disabled:hover:text-fg"
         >
           <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
           <span>{labels.displayReset}</span>

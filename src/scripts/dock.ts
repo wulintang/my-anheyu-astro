@@ -1,4 +1,4 @@
-export {};
+import { navigate } from 'astro:transitions/client';
 
 /* 「宝藏博主」：后端真实行为是取一条随机友链并新窗口打开，
    见 anheyu-app Header/index.tsx 的 navigateToRandomLink。不是「开往」外链。 */
@@ -51,10 +51,10 @@ document.addEventListener('click', (event) => {
         block: 'start'
       });
     } else {
-      // 无评论区 → 跳关于页的评论区域
+      // 无评论区 → SPA 导航跳关于页评论区域，保持 dock/audio persist 不中断续播
       jumpBtn.setAttribute('aria-label', '留言');
       jumpBtn.setAttribute('title', '留言');
-      window.location.href = '/about#post-comment';
+      void navigate('/about#post-comment');
     }
   }
 
@@ -213,13 +213,26 @@ if (dock) {
   const discWaves = document.querySelectorAll<HTMLCanvasElement>('[data-disc-wave]');
   const playWave = document.querySelector<HTMLCanvasElement>('[data-play-wave]');
   const discCovers = document.querySelectorAll<HTMLElement>('[data-disc-cover], [data-player-cover]');
-  const toggleIcon = document.querySelector<HTMLElement>('[data-song-toggle]');
+  const toggleIcon = document.querySelector<HTMLButtonElement>('[data-song-toggle]');
+  const playerLyric = document.querySelector<HTMLElement>('[data-player-lyric]');
+  const playerCur = document.querySelector<HTMLElement>('[data-player-cur]');
+  const playerDur = document.querySelector<HTMLElement>('[data-player-dur]');
+  const playerProgress = document.querySelector<HTMLInputElement>('[data-player-progress]');
+  const playerVolume = document.querySelector<HTMLInputElement>('[data-player-volume]');
+  const modeButtons = document.querySelectorAll<HTMLElement>('[data-player-panel] [data-mode]');
   const PLAYLIST_CACHE_KEY = 'anheyu-capsule-playlist-cache';
   const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000;
-  interface Song { id?: string; neteaseId?: string; name: string; artist: string; url: string; pic: string; lrc: string; }
+  type MusicMode = 'once' | 'order' | 'shuffle' | 'single';
+  interface Song { id: string; neteaseId?: string; name: string; artist: string; url: string; pic: string; lrc: string; temp?: boolean; }
+  interface MusicState { song: Song | null; playing: boolean; currentTime: number; duration: number; volume: number; mode: MusicMode; }
+  interface MusicCommand { type: 'toggle' | 'play' | 'pause' | 'seek' | 'volume' | 'mode'; song?: Song; songId?: string; value?: number; mode?: MusicMode; }
   let songs: Song[] = [];
   let songIndex = -1;
   let playing = false;
+  let mode: MusicMode = 'once';
+  let seekingPanel = false;
+  const listeners = new Set<(state: MusicState) => void>();
+  const waveCanvases = new Set<{ canvas: HTMLCanvasElement; kind: 'ring' | 'wave' }>();
   const audioUrlCache = new Map<string, string>();
 
   // https 页面不能加载 http 资源（Mixed Content）：网易 CDN 均支持 https，统一升级协议
@@ -229,6 +242,39 @@ if (dock) {
   function setCover(el: HTMLElement, url: string) {
     const u = toHttps(url);
     if (u) el.style.backgroundImage = `url("${u.replace(/"/g, '%22')}")`;
+  }
+
+  function formatTime(sec: number): string {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+  }
+  function lyricAt(lrc: string, time: number): string {
+    if (!lrc) return '';
+    const lines = lrc.split('\n').map((line) => {
+      const m = line.match(/^\[(\d{1,2}):(\d{2}(?:\.\d+)?)\](.*)$/);
+      return m ? { t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() } : null;
+    }).filter((x): x is { t: number; text: string } => Boolean(x) && Boolean(x!.text));
+    if (!lines.length) return '';
+    let active = lines[0];
+    for (const line of lines) { if (line.t <= time) active = line; else break; }
+    return active.text;
+  }
+  function stateSnapshot(): MusicState {
+    const current = songs[songIndex] || null;
+    const duration = audio && Number.isFinite(audio.duration) ? audio.duration : 0;
+    return {
+      song: current,
+      playing,
+      currentTime: audio ? audio.currentTime : 0,
+      duration,
+      volume: audio ? audio.volume : 1,
+      mode,
+    };
+  }
+  function emitState() {
+    const snapshot = stateSnapshot();
+    renderPanel(snapshot);
+    listeners.forEach((fn) => fn(snapshot));
   }
 
   /* ---- 真实频谱音浪：AudioContext + AnalyserNode 驱动两处 canvas ---- */
@@ -339,6 +385,7 @@ if (dock) {
     if (!playing) {
       discWaves.forEach((c) => sizeCanvas(c)?.ctx.clearRect(0, 0, c.width, c.height));
       if (playWave) sizeCanvas(playWave)?.ctx.clearRect(0, 0, playWave.width, playWave.height);
+      waveCanvases.forEach(({ canvas }) => sizeCanvas(canvas)?.ctx.clearRect(0, 0, canvas.width, canvas.height));
       return;
     }
     if (audioCtx?.state === 'suspended') void audioCtx.resume();
@@ -361,6 +408,10 @@ if (dock) {
       }
       discWaves.forEach((c) => drawRing(c, data, accent));
       if (playWave) drawWave(playWave, data, accent);
+      waveCanvases.forEach(({ canvas, kind }) => {
+        if (kind === 'ring') drawRing(canvas, data, accent);
+        else drawWave(canvas, data, accent);
+      });
       waveRaf = requestAnimationFrame(loop);
     };
     waveRaf = requestAnimationFrame(loop);
@@ -372,11 +423,24 @@ if (dock) {
     if (toggleIcon) toggleIcon.innerHTML = playing
       ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
       : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    emitState();
   }
-  function renderList() {
+  function renderPanel(s: MusicState) {
+    if (songTitle) songTitle.textContent = s.song?.name || '未播放';
+    if (songArtist) songArtist.textContent = s.song ? s.song.artist : '点击列表播放';
+    if (playerLyric) playerLyric.textContent = s.song ? lyricAt(s.song.lrc, s.currentTime) : '';
+    if (playerCur) playerCur.textContent = formatTime(s.currentTime);
+    if (playerDur) playerDur.textContent = formatTime(s.duration);
+    if (playerProgress && !seekingPanel) {
+      playerProgress.value = String(s.duration ? Math.round((s.currentTime / s.duration) * 100) : 0);
+    }
+    if (playerVolume) playerVolume.value = String(Math.round(s.volume * 100));
+    modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === s.mode)));
+  }
+  function renderList(highlightIndex = -1) {
     if (!songList) return;
     songList.innerHTML = songs.map((s, i) =>
-      `<li><button type="button" data-song-index="${i}"><span class="num">${i + 1}</span><span class="min-w-0 flex-1 truncate">${String(s.name || '未命名').replace(/</g, '&lt;')}</span></button></li>`
+      `<li><button type="button" data-song-index="${i}" class="${i === highlightIndex ? 'is-new' : ''}"><span class="num">${i + 1}</span><span class="min-w-0 flex-1 truncate">${String(s.name || '未命名').replace(/</g, '&lt;')}</span></button></li>`
     ).join('');
     songList.querySelectorAll<HTMLElement>('[data-song-index]').forEach((b) => {
       b.addEventListener('click', () => void applySong(Number(b.dataset.songIndex), true));
@@ -427,6 +491,7 @@ if (dock) {
     if (playing && audio) {
       try {
         await audio.play();
+        document.dispatchEvent(new CustomEvent('music-player-play'));
         // 带 CORS 播放成功：此刻建立 analyser 才不会让音频被静音，音浪拿到真实频谱
         if (!analyser && audio.crossOrigin !== null) ensureAnalyser();
       } catch {
@@ -467,12 +532,130 @@ if (dock) {
       renderPlaying();
       if (audio) {
         if (audioCtx?.state === 'suspended') void audioCtx.resume();
-        try { void audio.play(); } catch { armUnlock(); }
+        try { void audio.play(); document.dispatchEvent(new CustomEvent('music-player-play')); } catch { armUnlock(); }
       }
     }
   }
-  // ended：按自动播放意愿续播下一首；用户暂停过则停在当前
-  // （原 ended 监听在下方，改为读 wantPlaying）
+  function nextIndex(): number {
+    if (!songs.length) return -1;
+    if (mode === 'shuffle') {
+      if (songs.length === 1) return songIndex;
+      let next = songIndex;
+      while (next === songIndex) next = Math.floor(Math.random() * songs.length);
+      return next;
+    }
+    if (mode === 'order') return (songIndex + 1) % songs.length;
+    return songIndex;
+  }
+  function registerTemporary(song: Song, idOverride = song.id): number {
+    const id = idOverride || song.id || '';
+    const existing = songs.findIndex((s) => s.id && s.id === id);
+    if (existing >= 0) return existing;
+    const normalized: Song = {
+      id,
+      neteaseId: song.neteaseId || song.id || '',
+      name: song.name || '未命名',
+      artist: song.artist || '',
+      url: toHttps(song.url || ''),
+      pic: toHttps(song.pic || ''),
+      lrc: song.lrc || '',
+      temp: true,
+    };
+    if (!normalized.id) return -1;
+    const insertAt = songIndex >= 0 ? songIndex + 1 : songs.length;
+    songs.splice(insertAt, 0, normalized);
+    songIndex = insertAt;
+    mode = 'once';
+    renderList(insertAt);
+    return insertAt;
+  }
+  function seekAudio(ratio: number) {
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    audio.currentTime = Math.max(0, Math.min(0.999, Number(ratio) || 0)) * audio.duration;
+    emitState();
+  }
+  function command(cmd: MusicCommand) {
+    if (!audio) return;
+    if (cmd.type === 'volume') {
+      audio.volume = Math.max(0, Math.min(1, Number(cmd.value ?? 0)));
+      emitState();
+      return;
+    }
+    if (cmd.type === 'mode') {
+      mode = cmd.mode || 'once';
+      emitState();
+      return;
+    }
+    const song = cmd.song;
+    const id = cmd.songId || song?.id || '';
+    const current = songs[songIndex];
+    const matches = Boolean(current && current.id === id);
+    if (cmd.type === 'play' || cmd.type === 'toggle' || (cmd.type === 'seek' && !matches)) {
+      document.dispatchEvent(new CustomEvent('dock:open-player'));
+    }
+    if (cmd.type === 'seek') {
+      if (!matches && song) {
+        mode = 'once';
+        if (registerTemporary(song, id) >= 0) void applySong(songIndex, true).then(() => seekAudio(Number(cmd.value ?? 0)));
+      } else seekAudio(Number(cmd.value ?? 0));
+      return;
+    }
+    if (cmd.type === 'play') {
+      if (!matches && song) {
+        mode = 'once';
+        if (registerTemporary(song, id) >= 0) void applySong(songIndex, true);
+      } else void applySong(songIndex, true);
+      wantPlaying = true;
+      saveWantPlaying();
+      return;
+    }
+    if (cmd.type === 'pause') {
+      if (matches) { playing = false; audio.pause(); wantPlaying = false; saveWantPlaying(); renderPlaying(); }
+      return;
+    }
+    if (cmd.type === 'toggle') {
+      if (!matches && song) {
+        mode = 'once';
+        if (registerTemporary(song, id) >= 0) void applySong(songIndex, true);
+        wantPlaying = true;
+        saveWantPlaying();
+        return;
+      }
+      togglePlay();
+    }
+  }
+  function handleEnded() {
+    if (!songs.length || songIndex < 0) return;
+    const next = nextIndex();
+    if (next === songIndex && mode === 'once') {
+      playing = false;
+      wantPlaying = false;
+      saveWantPlaying();
+      renderPlaying();
+      return;
+    }
+    wantPlaying = true;
+    saveWantPlaying();
+    void applySong(next, true, true);
+  }
+  function subscribe(fn: (state: MusicState) => void) {
+    listeners.add(fn);
+    fn(stateSnapshot());
+    return () => { listeners.delete(fn); };
+  }
+  function registerWave(canvas: HTMLCanvasElement, kind: 'ring' | 'wave' = 'wave') {
+    const entry = { canvas, kind };
+    waveCanvases.add(entry);
+    if (playing) renderWaves();
+    return () => { waveCanvases.delete(entry); };
+  }
+  (window as any).anheyuMusic = {
+    command,
+    subscribe,
+    registerWave,
+    getState: stateSnapshot,
+  };
+
   function readCachedPlaylist(): Song[] | null {
     try {
       const raw = localStorage.getItem(PLAYLIST_CACHE_KEY);
@@ -483,7 +666,8 @@ if (dock) {
     } catch { return null; }
   }
   function writeCachedPlaylist(list: Song[]) {
-    try { localStorage.setItem(PLAYLIST_CACHE_KEY, JSON.stringify({ data: list, timestamp: Date.now() })); } catch {}
+    const persistent = list.filter((s) => !s.temp);
+    try { localStorage.setItem(PLAYLIST_CACHE_KEY, JSON.stringify({ data: persistent, timestamp: Date.now() })); } catch {}
   }
   // 自动播放意愿：默认 true（对齐 honglonglong 的 wantPlaying），用户手动暂停后置 false
   let wantPlaying = true;
@@ -540,11 +724,29 @@ if (dock) {
     else showFirstSong();
   }
   void loadPlaylist();
-  document.querySelector('[data-song-toggle]')?.addEventListener('click', togglePlay);
-  document.querySelector('[data-song-next]')?.addEventListener('click', () => { if (songs.length) { wantPlaying = true; saveWantPlaying(); void applySong(songIndex + 1, true); } });
+  toggleIcon?.addEventListener('click', togglePlay);
+  document.querySelector('[data-song-next]')?.addEventListener('click', () => { if (songs.length) { const next = nextIndex(); wantPlaying = true; saveWantPlaying(); void applySong(next >= 0 ? next : songIndex + 1, true); } });
   document.querySelector('[data-song-prev]')?.addEventListener('click', () => { if (songs.length) { wantPlaying = true; saveWantPlaying(); void applySong(songIndex - 1, true); } });
-  // ended 只在自然播完时触发（暂停不会触发），因此无条件续播；applySong 取模让末首回到第一首
-  audio?.addEventListener('ended', () => { if (songs.length) void applySong(songIndex + 1, true, true); });
+  audio?.addEventListener('ended', handleEnded);
+  audio?.addEventListener('timeupdate', () => emitState());
+  audio?.addEventListener('loadedmetadata', () => emitState());
+  audio?.addEventListener('volumechange', () => emitState());
+  playerProgress?.addEventListener('pointerdown', () => { seekingPanel = true; });
+  window.addEventListener('pointerup', () => { if (seekingPanel) { seekingPanel = false; emitState(); } });
+  playerProgress?.addEventListener('input', (e) => {
+    const ratio = Number((e.target as HTMLInputElement).value) / 100;
+    seekAudio(ratio);
+  });
+  playerVolume?.addEventListener('input', (e) => command({ type: 'volume', value: Number((e.target as HTMLInputElement).value) / 100 }));
+  modeButtons.forEach((b) => b.addEventListener('click', () => command({ type: 'mode', mode: b.dataset.mode as MusicMode })));
+  window.addEventListener('essay-music-play', () => {
+    if (!playing) return;
+    playing = false;
+    wantPlaying = false;
+    saveWantPlaying();
+    audio?.pause();
+    renderPlaying();
+  });
 
   /* ---------- 快捷键：按住 Shift 显示面板，松开关闭，Shift+K 切换总开关 ---------- */
   // 快捷键层不是 persist 元素：切页后 DOM 会被替换，必须每次 page-load 重新取节点，

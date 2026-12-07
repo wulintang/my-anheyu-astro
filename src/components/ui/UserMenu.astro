@@ -99,7 +99,9 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
 </div>
 
 <style>
-  .user-menu { position: relative; display: flex; }
+  /* 不设 position:relative：让 .dock-popover 的 absolute 参照回退到 dock-shell，
+     与其他 dock 面板一致居中（原先以头像按钮为参照，手机端整体偏左） */
+  .user-menu { display: flex; }
   .user-menu-avatar { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 999px; overflow: hidden; background: var(--muted); color: var(--fg-muted); }
   .user-menu-avatar img { width: 100%; height: 100%; object-fit: cover; }
   /* 与其他 dock-popover 同一套定位，不再覆盖 right/top/transform（修复错位） */
@@ -151,7 +153,13 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
         a.rel = 'noopener noreferrer';
       });
 
-      const closePanels = () => { guestPanel.classList.add('hidden'); authPanel.classList.add('hidden'); trigger.setAttribute('aria-expanded','false'); };
+      // 用户面板只管自己的开关；与其他 dock 面板的互斥统一由 theme-controls.ts
+      // 的 document 委托处理（点 A 只开 A、关其余全部）。
+      const closePanels = () => {
+        guestPanel.classList.add('hidden');
+        authPanel.classList.add('hidden');
+        trigger.setAttribute('aria-expanded','false');
+      };
 
       // 对齐线上 useAuthStore.isAdmin：userGroupID===1 或 roles 含 '1'
       const isAdmin = (u: any) => {
@@ -190,8 +198,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
         }
       };
 
-      trigger.addEventListener('click', (e) => {
-        e.stopPropagation();
+      trigger.addEventListener('click', () => {
         const a = getAuth();
         const panel = a ? authPanel : guestPanel;
         const willOpen = panel.classList.contains('hidden');

@@ -62,7 +62,7 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
 >
   {
     entry.data.cover && (
-      <div class="mb-8 overflow-hidden rounded-base">
+      <div class="mb-[var(--space-xl)] overflow-hidden rounded-base">
         <img
           src={entry.data.cover}
           alt={entry.data.title}
@@ -81,15 +81,15 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
     tags={entry.data.tags}
   />
   {site.customPostTopHtml && <Fragment set:html={site.customPostTopHtml} />}
-  <article class="prose mb-12" set:html={entry.contentHtml} />
+  <article class="prose mb-[var(--space-xl)]" set:html={entry.contentHtml} />
   {site.customPostBottomHtml && <Fragment set:html={site.customPostBottomHtml} />}
   <PostNavigation previous={adjacent.previous} next={adjacent.next} locale={locale} kind="post" />
   <RelatedPosts posts={related} locale={locale} />
 
   {
     site.commentEnabled && (
-      <section id="comments" class="mt-12 scroll-mt-24">
-        <h2 class="mb-4 text-step-2 font-semibold">评论</h2>
+      <section id="comments" class="mt-[var(--space-xl)] scroll-mt-24">
+        <h2 class="mb-[var(--space-s)] text-step-2 font-semibold">评论</h2>
         <Comments
           targetPath={`/posts/${entry.id}`}
           loginRequired={site.commentLoginRequired}

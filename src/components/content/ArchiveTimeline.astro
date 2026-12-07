@@ -21,9 +21,9 @@ const groups = sorted.reduce<Record<string, Array<PostEntry>>>((acc, entry) => {
 const orderedYears = Object.keys(groups).sort((a, b) => Number(b) - Number(a));
 ---
 
-<div id="archive-results" class="relative mt-10">
+<div id="archive-results" class="relative mt-[var(--space-xl)]">
   <div class="absolute top-2 bottom-0 left-4 w-px bg-border"></div>
-  <div class="space-y-10">
+  <div class="space-y-[var(--space-xl)]">
     {
       orderedYears.map((year) => (
         <section data-archive-year={year} class="relative pl-12">
@@ -31,7 +31,7 @@ const orderedYears = Object.keys(groups).sort((a, b) => Number(b) - Number(a));
             {year.slice(2)}
           </div>
           <h2 class="text-step-2 font-semibold">{year}</h2>
-          <div class="mt-4 divide-y divide-border overflow-hidden rounded-base border border-border bg-canvas">
+          <div class="mt-[var(--space-s)] divide-y divide-border overflow-hidden rounded-base border border-border bg-canvas">
             {groups[year].map((entry) => {
               const date = entryDate(entry);
               return (
@@ -39,7 +39,7 @@ const orderedYears = Object.keys(groups).sort((a, b) => Number(b) - Number(a));
                   href={localizedEntryPath('posts', entry)}
                   data-archive-entry
                   data-tags={JSON.stringify(entry.data.tags || [])}
-                  class="grid gap-1 p-4 transition-colors duration-200 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:grid-cols-[9rem_1fr] sm:items-center"
+                  class="grid gap-1 p-[var(--space-s)] transition-colors duration-200 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:grid-cols-[9rem_1fr] sm:items-center"
                 >
                   <time class="text-step--1 text-fg-muted" datetime={date.toISOString()}>
                     {formatDate(date, locale)}

@@ -28,8 +28,8 @@ const author = {
 ---
 
 <div class="space-y-fl-l">
-  <section class="rounded-base border border-border bg-canvas px-7 py-5 sm:px-8 sm:py-6">
-    <div class="flex flex-col items-center gap-6 text-center md:flex-row md:items-start md:text-left">
+  <section class="rounded-base border border-border bg-canvas px-7 py-[var(--space-s)] sm:px-[var(--space-l)] sm:py-[var(--space-m)]">
+    <div class="flex flex-col items-center gap-[var(--space-m)] text-center md:flex-row md:items-start md:text-left">
       <img
         src={author.avatar}
         alt={author.name}
@@ -39,11 +39,11 @@ const author = {
       <div class="min-w-0 flex-1">
         <h1 class="text-step-3 font-bold tracking-tight">{author.name}</h1>
         {author.title && <p class="mt-1.5 text-step-0 text-fg-muted">{author.title}</p>}
-        {author.description && <p class="mt-3 leading-relaxed text-fg">{author.description}</p>}
+        {author.description && <p class="mt-[var(--space-xs)] leading-relaxed text-fg">{author.description}</p>}
 
         {
           author.socials.length > 0 && (
-            <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
+            <div class="mt-[var(--space-s)] flex flex-wrap items-center justify-center gap-[var(--space-xs)] md:justify-start">
               {author.socials.map((item) => (
                 <a
                   href={item.href}
@@ -66,9 +66,9 @@ const author = {
   {
     recentPosts.length > 0 && (
       <section>
-        <h2 class="mb-3 text-step-2 font-semibold">{t('home.recentPosts')}</h2>
+        <h2 class="mb-[var(--space-xs)] text-step-2 font-semibold">{t('home.recentPosts')}</h2>
         <PostList posts={recentPosts} locale={locale} />
-        <div class="mt-6 flex justify-center">
+        <div class="mt-[var(--space-m)] flex justify-center">
           <ViewAll href={getLocalePath(locale, '/posts/')} locale={locale} />
         </div>
       </section>

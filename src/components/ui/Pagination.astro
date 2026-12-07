@@ -28,12 +28,12 @@ function pageItems(current: number, total: number) {
 
 const items = pageItems(current, total);
 const stepClass =
-  'grid h-9 min-w-9 place-items-center rounded-base px-2 text-step--1 text-fg-muted transition-colors duration-200 hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
+  'grid h-9 min-w-9 place-items-center rounded-base px-[var(--space-xs)] text-step--1 text-fg-muted transition-colors duration-200 hover:bg-hover hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
 ---
 
 {
   total > 1 && (
-    <nav class="mt-12 flex items-center justify-center gap-1" aria-label={t('pagination.label')}>
+    <nav class="mt-[var(--space-xl)] flex items-center justify-center gap-1" aria-label={t('pagination.label')}>
       {current > 1 ? (
         <a
           href={postListPagePath(locale, current - 1)}
@@ -44,7 +44,7 @@ const stepClass =
         </a>
       ) : (
         <span
-          class="grid h-9 min-w-9 place-items-center rounded-base px-2 text-fg-muted opacity-40"
+          class="grid h-9 min-w-9 place-items-center rounded-base px-[var(--space-xs)] text-fg-muted opacity-40"
           aria-hidden="true"
         >
           <Icon name="lucide:chevron-left" class="h-4 w-4" />
@@ -59,7 +59,7 @@ const stepClass =
         ) : item === current ? (
           <span
             aria-current="page"
-            class="grid h-9 min-w-9 place-items-center rounded-base bg-accent px-2 text-step--1 font-medium text-accent-contrast tabular-nums"
+            class="grid h-9 min-w-9 place-items-center rounded-base bg-accent px-[var(--space-xs)] text-step--1 font-medium text-accent-contrast tabular-nums"
           >
             {item}
           </span>
@@ -80,7 +80,7 @@ const stepClass =
         </a>
       ) : (
         <span
-          class="grid h-9 min-w-9 place-items-center rounded-base px-2 text-fg-muted opacity-40"
+          class="grid h-9 min-w-9 place-items-center rounded-base px-[var(--space-xs)] text-fg-muted opacity-40"
           aria-hidden="true"
         >
           <Icon name="lucide:chevron-right" class="h-4 w-4" />
