@@ -60,8 +60,26 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
     const pagination = app.querySelector<HTMLElement>('[data-moments-pagination]');
     const CACHE_KEY = `anheyu-moments:${sort}`;
     const CACHE_TTL = 10 * 60 * 1000;
-    // 一次性拉取足够多的动态用于按友链分组（每个友链最多取最新 10 条）。
-    const FETCH_SIZE = 1000;
+    // 后端 pro 接口对单次 pageSize 有上限，无法一次拉全；按页循环拉到 total 为止。
+    // 真实路径是 /pro/public/moments（同源反代 /api/* → 后端），pageSize=100。
+    const FETCH_SIZE = 100;
+    const MAX_PAGES = 40;
+
+    // 文档返回示例字段为占位符，做多命名兼容，避免字段名差异导致分组失败。
+    function normalize(raw: any): Moment {
+      const linkId = raw.link_id ?? raw.linkId ?? raw.linkID ?? raw.source_id ?? 0;
+      const published = raw.published_at || raw.created_at || raw.created || raw.updated || raw.date || '';
+      return {
+        link_id: Number(linkId) || 0,
+        link_name: String(raw.link_name || raw.linkName || raw.author || raw.link || raw.source_name || ''),
+        link_logo: String(raw.link_logo || raw.linkLogo || raw.avatar || raw.logo || ''),
+        link_url: String(raw.link_url || raw.linkUrl || raw.source_url || raw.link || '#'),
+        post_title: String(raw.post_title || raw.title || raw.article_title || ''),
+        post_url: String(raw.post_url || raw.url || raw.article_url || '#'),
+        published_at: String(published),
+        created_at: String(raw.created_at || raw.created || ''),
+      };
+    }
 
     interface Moment {
       link_id: number; link_name: string; link_logo: string; link_url: string;
@@ -145,11 +163,20 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
       const cached = readCache();
       if (cached) { render(buildGroups(cached.list)); return; }
       try {
-        const r = await fetch(`/api/pro/moments?page=1&pageSize=${FETCH_SIZE}&sort=${encodeURIComponent(sort)}`);
-        const j = await r.json();
-        const data = j?.data || {};
-        const list: Moment[] = Array.isArray(data.list) ? data.list : [];
-        writeCache(list, 0);
+        const all: any[] = [];
+        let total = 0;
+        for (let p = 1; p <= MAX_PAGES; p++) {
+          const r = await fetch(`/api/pro/public/moments?page=${p}&pageSize=${FETCH_SIZE}&sort=${encodeURIComponent(sort)}`);
+          const j = await r.json();
+          const data = j?.data || {};
+          const batch = Array.isArray(data.list) ? data.list : [];
+          total = Number(data.total || 0);
+          if (!batch.length) break;
+          all.push(...batch);
+          if (total > 0 && all.length >= total) break;
+        }
+        const list: Moment[] = all.filter((x) => x && typeof x === 'object').map(normalize);
+        writeCache(list, total);
         render(buildGroups(list));
       } catch {
         if (loading) loading.textContent = '动态加载失败，请稍后重试。';

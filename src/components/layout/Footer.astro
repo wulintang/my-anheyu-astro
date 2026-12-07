@@ -75,26 +75,8 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
       )}
     </div>
 
-    {runtime?.enable && runtime?.launch_time && (
-      <div class="footer-runtime" data-runtime data-launch={runtime.launch_time}
-        data-work={runtime.work_description || ''} data-off={runtime.offduty_description || ''}
-        data-work-img={runtime.work_img || ''} data-off-img={runtime.offduty_img || ''}>
-        <span class="runtime-img" data-runtime-img title={runtime.work_description || ''}>
-          <img data-runtime-img-el src={runtime.work_img || ''} alt="" loading="lazy" />
-          <span data-runtime-desc></span>
-        </span>
-        <span class="runtime-days" data-runtime-days></span>
-        <span class="runtime-clock" data-runtime-clock></span>
-        <span class="heartbeat" aria-hidden="true">♥</span>
-        {uptimeEnabled && (
-          <span class="status-pill" data-uptime
-            data-api={uptimeMatch![1]} data-slug={uptimeMatch![2]}
-            title="状态来自 Uptime Kuma">
-            <span class="dot"></span><span data-uptime-text>状态检测中…</span>
-          </span>
-        )}
-      </div>
-    )}
+    {/* 导航网格下方一条横线（替代原来状态区的大边框框） */}
+    <hr class="footer-divider" />
 
     {badges.length > 0 && (
       <div class="badges" aria-label="徽章">
@@ -132,130 +114,179 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
         {ccLink && <span class="cc"><a href={ccLink} target="_blank" rel="external nofollow">{ccText}</a></span>}
       </div>
     </div>
+
+    {/* 运行状态：最底部，三行全居中；各 span 保持原始样式不变 */}
+    {runtime?.enable && runtime?.launch_time && (
+      <div class="footer-runtime" data-runtime data-launch={runtime.launch_time}
+        data-work={runtime.work_description || ''} data-off={runtime.offduty_description || ''}
+        data-work-img={runtime.work_img || ''} data-off-img={runtime.offduty_img || ''}>
+        <span class="runtime-row">
+          <span class="runtime-days" data-runtime-days></span>
+          <span class="runtime-clock" data-runtime-clock></span>
+          <span class="heartbeat" aria-hidden="true">♥</span>
+        </span>
+        <span class="runtime-row">
+          <span class="runtime-img" data-runtime-img title={runtime.work_description || ''}>
+            <img data-runtime-img-el src={runtime.work_img || ''} alt="" loading="lazy" />
+            <span data-runtime-desc></span>
+          </span>
+        </span>
+        <span class="runtime-row">
+          {uptimeEnabled && (
+            <a class="status-pill" data-uptime href={uptime.page_url || '#'}
+              target="_blank" rel="noopener" title="查看服务状态 (Uptime Kuma)">
+              <span class="dot"></span><span data-uptime-text>状态检测中…</span>
+            </a>
+          )}
+        </span>
+      </div>
+    )}
   </div>
 </footer>
 
 <style is:global>
   .site-footer { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: var(--space-m, 1.5rem); padding-bottom: 2.5rem; }
-  .site-footer .footer-project { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1px; width: fit-content; max-width: 100%; margin-inline: auto; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--border); }
-  .site-footer .footer-group { background: var(--canvas); padding: .95rem 1rem; }
-  .site-footer .footer-group h3 { margin: 0 0 .7rem; font-size: var(--step--1); font-weight: 600; color: var(--fg-muted); }
-  .site-footer .group-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .7rem; }
+  .site-footer .footer-project { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--border); }
+  .site-footer .footer-group { background: var(--canvas); padding: .95rem 1rem; text-align: center; }
+  .site-footer .footer-group h3 { margin: 0 0 .7rem; font-size: var(--step--1); font-weight: 600; color: var(--fg-muted); text-align: center; }
+  .site-footer .group-head { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-bottom: .7rem; }
   .site-footer .group-head h3 { margin: 0; }
   .site-footer .refresh { flex: none; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); color: var(--fg-muted); cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
   .site-footer .refresh:hover { background: var(--hover); color: var(--accent-text); }
   .site-footer .footer-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .15rem; }
-  .site-footer .footer-group li { margin: 0; }
-  .site-footer .footer-group li { min-width: 0; }
-  .site-footer .footer-group li a { display: block; margin-inline: -.4rem; padding: .25rem .4rem; border-radius: var(--radius-xs); color: var(--fg); font-size: var(--step--1); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color 180ms ease, color 180ms ease; }
+  .site-footer .footer-group li { margin: 0; min-width: 0; }
+  .site-footer .footer-group li a { display: block; padding: .25rem .2rem; border-radius: var(--radius-xs); color: var(--fg); font-size: var(--step--1); text-decoration: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color 180ms ease, color 180ms ease; }
   .site-footer .footer-group li a:hover { background: var(--hover); color: var(--accent-text); }
-  .site-footer .footer-runtime { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin-top: 1rem; padding: .7rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); font-size: var(--step--1); color: var(--fg-muted); }
+  /* 导航网格下方一条横线，替代原来状态区的大边框框 */
+  .site-footer .footer-divider { border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0 0; }
+  /* 运行状态：最底部、三行全居中；容器不画边框/底色；下面各 span 保持前端原始样式不变 */
+  .site-footer .footer-runtime { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin: 1.25rem auto 0; font-size: var(--step--1); color: var(--fg-muted); }
+  .site-footer .runtime-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .8rem; }
+  /* ↓ 以下逐字沿用前端 Footer.astro 原始定义，未改样式 */
   .site-footer .runtime-img { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .55rem; border: 1px solid var(--border); border-radius: 99px; background: var(--muted); color: var(--fg-muted); font-size: .75rem; }
   .site-footer .runtime-img img { height: 18px; width: auto; }
+  .site-footer .runtime-img img[src=''] { display: none; }
   .site-footer .runtime-days { color: var(--fg); font-weight: 600; }
   .site-footer .runtime-clock { font-variant-numeric: tabular-nums; color: var(--fg); }
   .site-footer .heartbeat { color: var(--accent-text); font-size: 1rem; line-height: 1; }
   .site-footer .status-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border: 1px solid var(--border); border-radius: 99px; color: var(--fg-muted); font-size: .75rem; text-decoration: none; }
+  .site-footer .status-pill:hover { color: var(--accent-text); }
+  .site-footer .status-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .site-footer .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--border-strong); }
   .site-footer .status-pill.ok .dot { background: #16a34a; }
   .site-footer .status-pill.bad .dot { background: #dc2626; }
   .site-footer .status-pill.warn .dot { background: #d97706; }
-  .site-footer .badges { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin: 1rem 0; padding: 0; text-align: left; }
+  .site-footer .badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .45rem; margin: 1rem 0; padding: 0; }
   .site-footer .badge { display: inline-flex; align-items: center; }
   .site-footer .badge img { height: 20px; max-width: 100%; vertical-align: middle; }
   .site-footer .footer-custom { margin-bottom: 1rem; }
-  .site-footer .footer-bottom { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .9rem 1.5rem; padding-top: 1.1rem; border-top: 1px solid var(--border); }
-  .site-footer .bottom-left, .site-footer .bottom-right { display: flex; flex-direction: column; gap: .45rem; font-size: var(--step--1); color: var(--fg-muted); }
-  .site-footer .bottom-right { align-items: flex-start; }
+  .site-footer .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .9rem; margin-top: 1rem; font-size: var(--step--1); color: var(--fg-muted); }
+  .site-footer .bottom-left, .site-footer .bottom-right { display: contents; }
+  .site-footer .bottom-left > div, .site-footer .bottom-right > * { font-size: var(--step--1); color: var(--fg-muted); }
   .site-footer .records { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; }
   .site-footer .records a, .site-footer .cc a { color: var(--fg-muted); text-decoration: none; }
   .site-footer .records a:hover, .site-footer .cc a:hover { color: var(--accent-text); }
   .site-footer .police-icon { display: inline-block; height: 14px; width: 14px; vertical-align: text-bottom; }
   @media (max-width: 640px) {
     .site-footer .footer-project { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
-    .site-footer .footer-runtime { justify-content: center; text-align: center; }
+    .site-footer .footer-runtime { align-items: center; }
     .site-footer .badges { justify-content: center; }
-    .site-footer .footer-bottom { flex-direction: column; align-items: center; text-align: center; }
-    .site-footer .bottom-left, .site-footer .bottom-right { align-items: center; }
+    .site-footer .footer-bottom { justify-content: center; text-align: center; }
     .site-footer .records { justify-content: center; }
   }
 </style>
 
 <script>
-  // 运行时间：后端是 9-18 点工作时段切换文案/图片，天数 + 剩余 时分秒实时更新
-  document.querySelectorAll<HTMLElement>('[data-runtime]').forEach((el) => {
-    const launch = el.dataset.launch;
-    if (!launch) return;
-    const start = new Date(launch.replace(/-/g, '/')).getTime();
-    if (!Number.isFinite(start)) return;
-    const descEl = el.querySelector<HTMLElement>('[data-runtime-desc]');
-    const imgEl = el.querySelector<HTMLImageElement>('[data-runtime-img-el]');
-    const daysEl = el.querySelector<HTMLElement>('[data-runtime-days]');
-    const clockEl = el.querySelector<HTMLElement>('[data-runtime-clock]');
-    const workImg = el.dataset.workImg || '';
-    const offImg = el.dataset.offImg || '';
-    const workDesc = el.dataset.work || '';
-    const offDesc = el.dataset.off || '';
-    const tick = () => {
-      const diff = Date.now() - start;
-      if (diff < 0) return;
-      const days = Math.floor(diff / 86400000);
-      const remainder = diff % 86400000;
-      const h = Math.floor(remainder / 3600000);
-      const m = Math.floor((remainder % 3600000) / 60000);
-      const s = Math.floor((remainder % 60000) / 1000);
-      const hour = new Date().getHours();
-      const isWorking = hour >= 9 && hour < 18;
-      const desc = isWorking ? (workDesc || offDesc) : (offDesc || workDesc);
-      const img = isWorking ? (workImg || offImg) : (offImg || workImg);
-      if (descEl) descEl.textContent = desc;
-      if (imgEl && img && imgEl.getAttribute('src') !== img) imgEl.setAttribute('src', img);
-      if (daysEl) daysEl.textContent = `本站居然运行了 ${days} 天`;
-      if (clockEl) clockEl.textContent = `${h} 小时 ${m} 分 ${s} 秒`;
-    };
-    tick();
-    window.setInterval(tick, 1000);
-  });
+  // 页脚本对 SPA 敏感：切页后 footer DOM 被替换，必须每次 astro:page-load 重新初始化，
+  // 否则运行天数/状态/随机友链会消失或卡在「状态检测中」（强刷才恢复）。
+  const runtimeBound = new WeakSet<HTMLElement>();
 
-  // 随机友链：同源 /api 拉取，并入 footer-project 网格，数量来自后台
-  const linksBox = document.querySelector<HTMLElement>('[data-random-links]');
-  async function loadRandomFriends() {
-    if (!linksBox) return;
-    const num = Number(linksBox.dataset.num || 0);
-    if (num <= 0) return;
-    try {
-      const r = await fetch(`/api/public/links/random?num=${num}&_t=${Date.now()}`);
-      const j = await r.json();
-      const list = j?.data || [];
-      linksBox.innerHTML = list.map((l: any) =>
-        `<li><a href="${String(l.url || '').replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">${String(l.name || '').replace(/</g, '&lt;')}</a></li>`
-      ).join('') + '<li><a href="/link" title="更多友情链接">更多</a></li>';
-    } catch {}
+  function bootFooter() {
+    // 运行时间：9-18 点工作时段切换文案/图片；interval 每个元素只注册一次
+    document.querySelectorAll<HTMLElement>('[data-runtime]').forEach((el) => {
+      const launch = el.dataset.launch;
+      if (!launch) return;
+      const start = new Date(launch.replace(/-/g, '/')).getTime();
+      if (!Number.isFinite(start)) return;
+      const descEl = el.querySelector<HTMLElement>('[data-runtime-desc]');
+      const imgEl = el.querySelector<HTMLImageElement>('[data-runtime-img-el]');
+      const daysEl = el.querySelector<HTMLElement>('[data-runtime-days]');
+      const clockEl = el.querySelector<HTMLElement>('[data-runtime-clock]');
+      const workImg = el.dataset.workImg || '';
+      const offImg = el.dataset.offImg || '';
+      const workDesc = el.dataset.work || '';
+      const offDesc = el.dataset.off || '';
+      const tick = () => {
+        const diff = Date.now() - start;
+        if (diff < 0) return;
+        const days = Math.floor(diff / 86400000);
+        const remainder = diff % 86400000;
+        const h = Math.floor(remainder / 3600000);
+        const m = Math.floor((remainder % 3600000) / 60000);
+        const s = Math.floor((remainder % 60000) / 1000);
+        const hour = new Date().getHours();
+        const isWorking = hour >= 9 && hour < 18;
+        const desc = isWorking ? (workDesc || offDesc) : (offDesc || workDesc);
+        const img = isWorking ? (workImg || offImg) : (offImg || workImg);
+        if (descEl) descEl.textContent = desc;
+        if (imgEl && img && imgEl.getAttribute('src') !== img) imgEl.setAttribute('src', img);
+        if (daysEl) daysEl.textContent = `本站居然运行了 ${days} 天`;
+        if (clockEl) clockEl.textContent = `${h} 小时 ${m} 分 ${s} 秒`;
+      };
+      tick();
+      if (!runtimeBound.has(el)) { runtimeBound.add(el); window.setInterval(tick, 1000); }
+    });
+
+    // 随机友链：每次进入页面重新拉，数量来自后台
+    const linksBox = document.querySelector<HTMLElement>('[data-random-links]');
+    async function loadRandomFriends() {
+      if (!linksBox) return;
+      const num = Number(linksBox.dataset.num || 0);
+      if (num <= 0) return;
+      try {
+        const r = await fetch(`/api/public/links/random?num=${num}&_t=${Date.now()}`);
+        const j = await r.json();
+        const list = j?.data || [];
+        linksBox.innerHTML = list.map((l: any) =>
+          `<li><a href="${String(l.url || '').replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">${String(l.name || '').replace(/</g, '&lt;')}</a></li>`
+        ).join('') + '<li><a href="/link" title="更多友情链接">更多</a></li>';
+      } catch {}
+    }
+    loadRandomFriends();
+    const refreshBtn = document.querySelector('[data-random-refresh]');
+    if (refreshBtn && !(refreshBtn as any)._bound) {
+      (refreshBtn as any)._bound = true;
+      refreshBtn.addEventListener('click', loadRandomFriends);
+    }
+
+    // Uptime Kuma：遍历 heartbeatList，每个监控取最后一条 status，!==1 即异常
+    document.querySelectorAll<HTMLElement>('[data-uptime]').forEach((el) => {
+      const api = el.dataset.api;
+      const slug = el.dataset.slug;
+      const pill = el;
+      const text = el.querySelector<HTMLElement>('[data-uptime-text]');
+      if (!api || !slug) return;
+      // 每次进入先复位成「检测中」，避免残留上一页结果
+      pill.className = 'status-pill';
+      if (text) text.textContent = '状态检测中…';
+      const apply = (cls: string, label: string) => {
+        pill.className = `status-pill ${cls}`;
+        if (text) text.textContent = label;
+      };
+      fetch(`${api.replace(/\/$/, '')}/api/status-page/heartbeat/${slug}`)
+        .then((r) => { if (!r.ok) throw new Error('http'); return r.json(); })
+        .then((j) => {
+          const monitors = Object.values(j?.heartbeatList || {}) as any[][];
+          let hasDown = false;
+          for (const heartbeats of monitors) {
+            if (heartbeats.length > 0 && heartbeats[heartbeats.length - 1]?.status !== 1) { hasDown = true; break; }
+          }
+          apply(hasDown ? 'warn' : 'ok', hasDown ? '部分服务异常' : '所有业务正常');
+        })
+        .catch(() => apply('bad', '状态获取失败'));
+    });
   }
-  loadRandomFriends();
-  document.querySelector('[data-random-refresh]')?.addEventListener('click', loadRandomFriends);
 
-  // Uptime Kuma：按后端逻辑遍历 heartbeatList，每个监控取最后一条 status，!==1 即异常
-  document.querySelectorAll<HTMLElement>('[data-uptime]').forEach((el) => {
-    const api = el.dataset.api;
-    const slug = el.dataset.slug;
-    const pill = el;
-    const text = el.querySelector<HTMLElement>('[data-uptime-text]');
-    if (!api || !slug) return;
-    const apply = (cls: string, label: string) => {
-      pill.className = `status-pill ${cls}`;
-      if (text) text.textContent = label;
-    };
-    fetch(`${api.replace(/\/$/, '')}/api/status-page/heartbeat/${slug}`)
-      .then((r) => { if (!r.ok) throw new Error('http'); return r.json(); })
-      .then((j) => {
-        const monitors = Object.values(j?.heartbeatList || {}) as any[][];
-        let hasDown = false;
-        for (const heartbeats of monitors) {
-          if (heartbeats.length > 0 && heartbeats[heartbeats.length - 1]?.status !== 1) { hasDown = true; break; }
-        }
-        apply(hasDown ? 'warn' : 'ok', hasDown ? '部分服务异常' : '所有业务正常');
-      })
-      .catch(() => apply('bad', '状态获取失败'));
-  });
+  document.addEventListener('astro:page-load', bootFooter);
+  bootFooter();
 </script>

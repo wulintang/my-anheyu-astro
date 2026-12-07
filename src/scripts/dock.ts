@@ -222,8 +222,13 @@ if (dock) {
   let playing = false;
   const audioUrlCache = new Map<string, string>();
 
+  // https 页面不能加载 http 资源（Mixed Content）：网易 CDN 均支持 https，统一升级协议
+  function toHttps(url: string): string {
+    return /^http:\/\//i.test(url) ? 'https://' + url.slice(7) : url;
+  }
   function setCover(el: HTMLElement, url: string) {
-    if (url) el.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`;
+    const u = toHttps(url);
+    if (u) el.style.backgroundImage = `url("${u.replace(/"/g, '%22')}")`;
   }
 
   /* ---- 真实频谱音浪：AudioContext + AnalyserNode 驱动两处 canvas ---- */
@@ -291,24 +296,28 @@ if (dock) {
     }
     ctx.globalAlpha = 1;
   }
-  // SiriWave 风格波形：三条正弦叠加，振幅由实时频段能量驱动（classic 风格）
+  // SiriWave ios9 风格（示例第二个音浪）：getDefinition 的 4 色曲线
+  //   白 255,255,255（supportLine）/ 深蓝 15,82,169 / 红 173,57,76 / 绿 48,220,155
+  // 振幅由 AnalyserNode 实时频段能量驱动，保留真实频谱；作为播放器与列表之间的分隔横线。
   let wavePhase = 0;
-  function drawWave(canvas: HTMLCanvasElement, data: Uint8Array | null, accent: string) {
+  function drawWave(canvas: HTMLCanvasElement, _data: Uint8Array | null, _accent: string) {
     const s = sizeCanvas(canvas);
     if (!s) return;
     const { ctx, w, h } = s;
     ctx.clearRect(0, 0, w, h);
     wavePhase = (wavePhase + 0.12) % (Math.PI * 2);
     const mid = h / 2;
+    const data = _data;
     const layers = [
-      { color: accent, alpha: 0.9, width: 1.6, freq: 1.6, scale: 1 },
-      { color: '#38bdf8', alpha: 0.55, width: 1.2, freq: 2.2, scale: 0.7 },
-      { color: '#f472b6', alpha: 0.45, width: 1.0, freq: 2.8, scale: 0.5 },
+      { color: '255,255,255', alpha: 0.5,  width: 1.4, freq: 1.3, scale: 1.15 }, // supportLine 白
+      { color: '15,82,169',   alpha: 0.9,  width: 1.6, freq: 1.9, scale: 0.85 }, // 深蓝
+      { color: '173,57,76',   alpha: 0.85, width: 1.3, freq: 2.5, scale: 0.65 }, // 红
+      { color: '48,220,155',  alpha: 0.85, width: 1.2, freq: 3.1, scale: 0.5  }, // 绿
     ];
     for (const layer of layers) {
       ctx.beginPath();
       ctx.globalAlpha = layer.alpha;
-      ctx.strokeStyle = layer.color;
+      ctx.strokeStyle = `rgb(${layer.color})`;
       ctx.lineWidth = layer.width;
       for (let x = 0; x <= w; x += 2) {
         const t = x / w;
@@ -379,7 +388,7 @@ if (dock) {
   }
   // 调后端音源接口换真实 audioUrl（歌单里的 url 常常为空，不能直接播）
   async function resolveAudioUrl(s: Song): Promise<string> {
-    if (s.url && /^https?:\/\//i.test(s.url)) return s.url;
+    if (s.url && /^https?:\/\//i.test(s.url)) return toHttps(s.url);
     const key = s.neteaseId || s.id || '';
     if (!key) return '';
     if (audioUrlCache.has(key)) return audioUrlCache.get(key)!;
@@ -392,7 +401,7 @@ if (dock) {
       const j = await r.json();
       const url: string = j?.data?.audioUrl || '';
       if (url) audioUrlCache.set(key, url);
-      return url;
+      return toHttps(url);
     } catch { return ''; }
   }
   async function applySong(i: number, autoplay: boolean, isAuto = false) {
@@ -534,7 +543,8 @@ if (dock) {
   document.querySelector('[data-song-toggle]')?.addEventListener('click', togglePlay);
   document.querySelector('[data-song-next]')?.addEventListener('click', () => { if (songs.length) { wantPlaying = true; saveWantPlaying(); void applySong(songIndex + 1, true); } });
   document.querySelector('[data-song-prev]')?.addEventListener('click', () => { if (songs.length) { wantPlaying = true; saveWantPlaying(); void applySong(songIndex - 1, true); } });
-  audio?.addEventListener('ended', () => { if (songs.length && wantPlaying) void applySong(songIndex + 1, true, true); });
+  // ended 只在自然播完时触发（暂停不会触发），因此无条件续播；applySong 取模让末首回到第一首
+  audio?.addEventListener('ended', () => { if (songs.length) void applySong(songIndex + 1, true, true); });
 
   /* ---------- 快捷键：按住 Shift 显示面板，松开关闭，Shift+K 切换总开关 ---------- */
   const kbdGuide = document.querySelector<HTMLElement>('[data-shortcut-guide]');
@@ -590,19 +600,17 @@ if (dock) {
     if (!(e.target as HTMLElement)?.closest('[data-shortcut-guide]')) { shiftDown = false; setKbd(false); }
   });
 
-  /* ---------- 评论弹幕：异步拉当前页评论，右下角单条气泡，5 秒换条，滚到评论区滑出 ---------- */
+  /* ---------- 评论弹幕：按当前页 path 拉评论，右下角单条气泡，5 秒换条，滚到评论区滑出 ----------
+     后端 CommentBarrage 用 usePathname() 作为 target_path，即弹幕永远是「当前页面」的评论。
+     Dock 是 persist 元素、本模块只执行一次，因此必须监听 astro:page-load 在每次切页后
+     重新定位评论锚点并按新 path 拉评论，否则会残留上一页（如友链页）的评论。 */
   const barrage = document.querySelector<HTMLElement>('[data-barrage]');
-  const commentAnchor = document.getElementById('post-comment') || document.getElementById('comments');
-  if (barrage && commentAnchor) {
-    barrage.hidden = false;
+  if (barrage) {
     let comments: any[] = [];
     let ci = 0;
+    let currentAnchor: HTMLElement | null = null;
     const barrageConfig = { gravatarUrl: '', gravatarDefault: 'mp' };
-    const targetPath = commentAnchor.getAttribute('data-target-path') || location.pathname.replace(/\/$/, '');
-    fetch(`/api/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=20`)
-      .then((r) => r.json())
-      .then((j) => { comments = j?.data?.list || []; })
-      .catch(() => {});
+
     fetch('/api/public/site-config')
       .then((r) => r.json())
       .then((j) => {
@@ -611,6 +619,20 @@ if (dock) {
         if (typeof raw.DEFAULT_GRAVATAR_TYPE === 'string') barrageConfig.gravatarDefault = raw.DEFAULT_GRAVATAR_TYPE;
       })
       .catch(() => {});
+
+    // 每次切页调用：按当前 path 重新拉评论、重置索引与锚点
+    function refreshBarrage() {
+      currentAnchor = document.getElementById('post-comment') || document.getElementById('comments');
+      const targetPath = currentAnchor?.getAttribute('data-target-path') || location.pathname.replace(/\/$/, '') || '/';
+      ci = 0;
+      comments = [];
+      barrage!.hidden = !state.isCommentBarrageVisible;
+      fetch(`/api/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=20`)
+        .then((r) => r.json())
+        .then((j) => { comments = j?.data?.list || []; })
+        .catch(() => {});
+    }
+
     function fly() {
       if (!state.isCommentBarrageVisible || !comments.length) return;
       const c = comments[ci++ % comments.length];
@@ -618,27 +640,40 @@ if (dock) {
       const avatar = c.avatar_url || (c.email_md5 && barrageConfig.gravatarUrl
         ? `${barrageConfig.gravatarUrl.replace(/\/$/, '')}/avatar/${c.email_md5}?s=40&d=${encodeURIComponent(barrageConfig.gravatarDefault || 'mp')}`
         : '');
+      // 正文：后端公开接口的字段是 content_html；兜底 content/text/body，避免个别返回命名差异导致空正文
+      const rawBody = c.content_html || c.content || c.text || c.body || '';
+      const plain = String(rawBody)
+        .replace(/<img[^>]*alt=["']([^"']+)["'][^>]*>/gi, '$1') // 图片表情用 alt 兜住
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
       barrage!.innerHTML =
         '<div class="barrage-item">' +
         '<button type="button" class="barrage-close" aria-label="关闭热评"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
         '<div class="barrage-user"><span class="barrage-avatar">' + (avatar ? `<img src="${avatar.replace(/"/g, '')}" alt="" />` : '') + '</span><span class="barrage-nick">' + String(nick).replace(/</g, '&lt;') + '</span>' + (c.is_admin_comment ? '<span class="barrage-master">博主</span>' : '') + '</div>' +
-        '<div class="barrage-body">' + (() => { const t = String(c.content_html || '').replace(/<[^>]+>/g, '').replace(/</g, '&lt;'); return t.length > 80 ? t.slice(0, 80) + '…' : t; })() + '</div>' +
+        '<div class="barrage-body">' + String(plain.length > 80 ? plain.slice(0, 80) + '…' : plain).replace(/</g, '&lt;') + '</div>' +
         '<div class="barrage-op"><button type="button" data-barrage-jump>查看评论 →</button></div>' +
         '</div>';
       barrage!.querySelector('.barrage-close')?.addEventListener('click', () => {
         state.isCommentBarrageVisible = false; persist(); barrage!.hidden = true;
         document.querySelectorAll<HTMLInputElement>('[data-feature="barrage"]').forEach((i) => { i.checked = false; });
       });
+      // 跳到这条评论本身 #comment-{id}（AnheyuComments 已渲染该 id），没有则回退评论区顶部
       barrage!.querySelector('[data-barrage-jump]')?.addEventListener('click', () => {
-        commentAnchor!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const id = c?.id ? `comment-${c.id}` : '';
+        const target = (id ? document.getElementById(id) : null) ||
+          currentAnchor || document.getElementById('post-comment');
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }
     window.setTimeout(fly, 1500);
     window.setInterval(() => { if (state.isCommentBarrageVisible && comments.length) fly(); }, 5000);
     window.addEventListener('scroll', () => {
-      const rect = commentAnchor!.getBoundingClientRect();
+      if (!currentAnchor) return;
+      const rect = currentAnchor.getBoundingClientRect();
       barrage!.setAttribute('data-hidden', rect.top < window.innerHeight && rect.bottom > 0 ? 'true' : 'false');
     }, { passive: true });
     document.addEventListener('dock:barrage', (e: any) => { barrage!.hidden = !e.detail; });
+    document.addEventListener('astro:page-load', refreshBarrage);
+    refreshBarrage();
   }
 })();
