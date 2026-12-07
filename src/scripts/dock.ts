@@ -205,7 +205,7 @@ if (dock) {
   // 初始应用音乐开关
   document.querySelectorAll<HTMLElement>('[data-music-btn]').forEach((b) => { b.hidden = !state.isMusicPlayerVisible; });
 
-  /* ---------- 音乐播放器：异步拉歌单，封面旋转 + 音浪，循环播放 ---------- */
+  /* ---------- 音乐播放器：歌单缓存 + 音源解析 + 封面旋转 + 音浪 ---------- */
   const audio = document.querySelector<HTMLAudioElement>('[data-music-audio]');
   const songList = document.querySelector<HTMLElement>('[data-song-list]');
   const songTitle = document.querySelector<HTMLElement>('[data-song-title]');
@@ -213,9 +213,13 @@ if (dock) {
   const playBars = document.querySelectorAll<HTMLElement>('[data-play-bars], [data-disc-bars]');
   const discCovers = document.querySelectorAll<HTMLElement>('[data-disc-cover], [data-player-cover]');
   const toggleIcon = document.querySelector<HTMLElement>('[data-song-toggle]');
-  let songs: any[] = [];
+  const PLAYLIST_CACHE_KEY = 'anheyu-capsule-playlist-cache';
+  const CACHE_DURATION = 7 * 24 * 60 * 60 * 1000;
+  interface Song { id?: string; neteaseId?: string; name: string; artist: string; url: string; pic: string; lrc: string; }
+  let songs: Song[] = [];
   let songIndex = -1;
   let playing = false;
+  const audioUrlCache = new Map<string, string>();
 
   function setCover(el: HTMLElement, url: string) {
     if (url) el.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`;
@@ -227,50 +231,100 @@ if (dock) {
       ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
       : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
   }
-  function applySong() {
+  function renderList() {
+    if (!songList) return;
+    songList.innerHTML = songs.map((s, i) =>
+      `<li><button type="button" data-song-index="${i}"><span class="num">${i + 1}</span><span class="min-w-0 flex-1 truncate">${String(s.name || '未命名').replace(/</g, '&lt;')}</span></button></li>`
+    ).join('');
+    songList.querySelectorAll<HTMLElement>('[data-song-index]').forEach((b) => {
+      b.addEventListener('click', () => void applySong(Number(b.dataset.songIndex), true));
+    });
+    markCurrent();
+  }
+  function markCurrent() {
+    songList?.querySelectorAll<HTMLElement>('[data-song-index]').forEach((b, i) => b.classList.toggle('current', i === songIndex));
+  }
+  // 调后端音源接口换真实 audioUrl（歌单里的 url 常常为空，不能直接播）
+  async function resolveAudioUrl(s: Song): Promise<string> {
+    if (s.url && /^https?:\/\//i.test(s.url)) return s.url;
+    const key = s.neteaseId || s.id || '';
+    if (!key) return '';
+    if (audioUrlCache.has(key)) return audioUrlCache.get(key)!;
+    try {
+      const r = await fetch('/api/public/music/song-resources', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ neteaseId: key }),
+      });
+      const j = await r.json();
+      const url: string = j?.data?.audioUrl || '';
+      if (url) audioUrlCache.set(key, url);
+      return url;
+    } catch { return ''; }
+  }
+  async function applySong(i: number, autoplay: boolean) {
+    if (!songs.length) return;
+    songIndex = (i + songs.length) % songs.length;
     const s = songs[songIndex];
     if (!s) return;
     if (songTitle) songTitle.textContent = s.name || '未命名';
     if (songArtist) songArtist.textContent = s.artist || '';
     discCovers.forEach((c) => setCover(c, s.pic || ''));
-    if (songList) songList.querySelectorAll<HTMLElement>('[data-song-index]').forEach((b, i) => b.classList.toggle('current', i === songIndex));
-    if (audio && s.url) { audio.src = s.url; if (playing) audio.play().catch(() => {}); }
-  }
-  function selectSong(i: number) {
-    songIndex = (i + songs.length) % songs.length;
-    playing = true;
+    markCurrent();
+    const url = await resolveAudioUrl(s);
+    if (audio && url && audio.getAttribute('src') !== url) audio.src = url;
+    playing = autoplay && Boolean(url);
     renderPlaying();
-    applySong();
+    if (audio && url) {
+      if (playing) { try { await audio.play(); } catch {} }
+      else audio.pause();
+    } else if (!url) {
+      playing = false;
+      renderPlaying();
+    }
   }
   function togglePlay() {
     if (!songs.length) return;
-    if (songIndex < 0) { selectSong(Math.floor(Math.random() * songs.length)); return; }
+    if (songIndex < 0) { void applySong(Math.floor(Math.random() * songs.length), true); return; }
     playing = !playing;
     renderPlaying();
-    if (audio) { if (playing) audio.play().catch(() => {}); else audio.pause(); }
+    if (audio) { if (playing) { try { void audio.play(); } catch {} } else audio.pause(); }
   }
-
-  if (songList) {
-    fetch('/api/public/music/playlist')
-      .then((r) => r.json())
-      .then((j) => {
-        songs = j?.data?.list || j?.data?.songs || [];
-        if (!songs.length) return;
-        // 随机选第一首（与后端一致），预提取封面主色由 CSS 近似处理
-        songList.innerHTML = songs.map((s: any, i: number) =>
-          `<li><button type="button" data-song-index="${i}"><span class="num">${i + 1}</span><span class="min-w-0 flex-1 truncate">${String(s.name || '未命名').replace(/</g, '&lt;')}</span></button></li>`
-        ).join('');
-        songList.querySelectorAll<HTMLElement>('[data-song-index]').forEach((b) => {
-          b.addEventListener('click', () => selectSong(Number(b.dataset.songIndex)));
-        });
-      })
-      .catch(() => {});
+  function readCachedPlaylist(): Song[] | null {
+    try {
+      const raw = localStorage.getItem(PLAYLIST_CACHE_KEY);
+      if (!raw) return null;
+      const c = JSON.parse(raw);
+      if (Date.now() - c.timestamp > CACHE_DURATION || !Array.isArray(c.data) || c.data.length === 0) return null;
+      return c.data;
+    } catch { return null; }
   }
+  function writeCachedPlaylist(list: Song[]) {
+    try { localStorage.setItem(PLAYLIST_CACHE_KEY, JSON.stringify({ data: list, timestamp: Date.now() })); } catch {}
+  }
+  async function loadPlaylist() {
+    const cached = readCachedPlaylist();
+    if (cached) { songs = cached; renderList(); return; }
+    try {
+      const r = await fetch('/api/public/music/playlist');
+      const j = await r.json();
+      const list: Song[] = j?.data?.songs || j?.data?.list || [];
+      if (!list.length) return;
+      songs = list.map((s) => ({
+        id: s.id || s.neteaseId || '', neteaseId: s.neteaseId || s.id || '',
+        name: s.name || '未知歌曲', artist: s.artist || '未知歌手',
+        url: s.url || '', pic: s.pic || '', lrc: s.lrc || '',
+      }));
+      writeCachedPlaylist(songs);
+      renderList();
+    } catch {}
+  }
+  void loadPlaylist();
   document.querySelector('[data-song-toggle]')?.addEventListener('click', togglePlay);
-  document.querySelector('[data-song-next]')?.addEventListener('click', () => { if (songs.length) selectSong(songIndex + 1); });
-  document.querySelector('[data-song-prev]')?.addEventListener('click', () => { if (songs.length) selectSong(songIndex - 1); });
-  audio?.addEventListener('ended', () => { if (songs.length) selectSong(songIndex + 1); });
-  // 顶级封面按钮点击 → 弹出播放列表
+  document.querySelector('[data-song-next]')?.addEventListener('click', () => { if (songs.length) void applySong(songIndex + 1, playing); });
+  document.querySelector('[data-song-prev]')?.addEventListener('click', () => { if (songs.length) void applySong(songIndex - 1, playing); });
+  audio?.addEventListener('ended', () => { if (songs.length) void applySong(songIndex + 1, true); });
+  // 顶级封面按钮点击 → 弹出播放列表；是否播放由用户点播放键决定，不自动播放
   document.querySelectorAll<HTMLElement>('[data-music-btn]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();

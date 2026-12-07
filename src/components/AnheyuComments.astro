@@ -70,86 +70,86 @@ const { targetPath, loginRequired } = Astro.props;
   <button type="button" class="load-more" data-load-more hidden>加载更多评论</button>
 </section>
 
-<style>
-  .comments { margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--border); scroll-margin-top: 5.5rem; }
-  .comments-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
-  .comments-head h2 { margin: 0; font-size: var(--step-2); font-weight: 600; color: var(--fg); }
-  .count { margin-left: .35rem; padding: .1rem .5rem; border: 1px solid var(--border); border-radius: 99px; background: var(--muted); color: var(--fg-muted); font-size: var(--step--1); font-weight: 400; vertical-align: middle; }
-  .tabs { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-xs); overflow: hidden; }
-  .tabs button { padding: .35rem .8rem; border: 0; border-right: 1px solid var(--border); background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
-  .tabs button:last-child { border-right: 0; }
-  .tabs button:hover { background: var(--hover); color: var(--fg); }
-  .tabs button.active { background: var(--accent-bg); color: var(--accent-text); font-weight: 600; }
-  .login-required { margin-bottom: 1.5rem; padding: 2rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); text-align: center; }
-  .login-required[hidden] { display: none; }
-  .login-required .ico { margin: 0 auto .75rem; width: 3rem; height: 3rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); }
-  .login-required h3 { margin: 0 0 1rem; font-size: var(--step-1); color: var(--fg); }
-  .login-required .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
-  .comment-form { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
-  .comment-form[hidden] { display: none; }
-  .form-head { display: flex; align-items: center; gap: .55rem; font-size: var(--step--1); color: var(--fg-muted); }
-  .avatar { flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); font-size: .8rem; overflow: hidden; }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .editor { border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); }
-  .editor:focus-within { outline: 2px solid var(--accent-text); outline-offset: 1px; }
-  .editor textarea { display: block; width: 100%; min-height: 6.5rem; padding: .6rem .75rem; border: 0; background: transparent; color: var(--fg); font-size: .9rem; resize: vertical; outline: 0; }
-  .editor-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem; border-top: 1px solid var(--border); }
-  .editor-tools { display: flex; align-items: center; gap: .15rem; }
-  .editor-tools button { display: inline-grid; place-items: center; min-width: 1.8rem; height: 1.8rem; padding: 0 .35rem; border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: .9rem; cursor: pointer; }
-  .editor-tools button:hover { background: var(--hover); color: var(--accent-text); border-color: var(--border); }
-  .editor-count { font-size: .75rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
-  .emoji-wrap { position: relative; }
-  .emoji-wrap[hidden] { display: none; }
-  .emoji-panel { position: absolute; left: 0; bottom: calc(100% + .4rem); width: 15rem; padding: .55rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); box-shadow: 0 8px 24px rgba(0,0,0,.12); z-index: 5; }
-  .emoji-panel[hidden] { display: none; }
-  .emoji-tabs { display: flex; gap: .35rem; margin-bottom: .5rem; flex-wrap: wrap; }
-  .emoji-tabs button { padding: .15rem .5rem; border: 1px solid var(--border); border-radius: 99px; background: var(--canvas); color: var(--fg-muted); font-size: .75rem; cursor: pointer; }
-  .emoji-tabs button.active { background: var(--accent-bg); color: var(--accent-text); }
-  .emoji-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: .25rem; }
-  .emoji-grid button { height: 2rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); cursor: pointer; }
-  .emoji-grid button:hover { background: var(--hover); }
-  .preview-box { margin-top: .6rem; padding: .6rem .75rem; border: 1px dashed var(--border); border-radius: var(--radius-xs); color: var(--fg); font-size: .9rem; overflow-wrap: anywhere; }
-  .preview-box[hidden] { display: none; }
-  .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-  .btn { padding: .45rem 1.05rem; border-radius: var(--radius-xs); font-size: .875rem; font-weight: 500; cursor: pointer; text-decoration: none; }
-  .btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-contrast); }
-  .btn-primary:hover { filter: brightness(1.08); }
-  .btn-ghost { border: 1px solid var(--border); background: var(--canvas); color: var(--fg); }
-  .btn-ghost:hover { background: var(--hover); }
-  .form-msg { margin: 0; color: var(--fg-muted); font-size: var(--step--1); }
-  .comment-list { display: flex; flex-direction: column; gap: .75rem; }
-  .comment-card { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); transition: border-color 180ms ease, background-color 180ms ease; }
-  .comment-card:hover { border-color: var(--border-strong); background: var(--muted); }
-  .comment-item { display: flex; gap: .75rem; min-width: 0; }
-  .comment-main { flex: 1; min-width: 0; }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .4rem; font-size: var(--step--1); color: var(--fg-muted); }
-  .nick { color: var(--fg); font-weight: 600; }
-  .pill { padding: .05rem .45rem; border: 1px solid var(--border); border-radius: 99px; background: var(--muted); color: var(--fg-muted); font-size: .72rem; line-height: 1.5; }
-  .pill.master { background: var(--accent-bg); color: var(--accent-text); border-color: transparent; }
-  .pill.os { color: var(--accent-text); }
-  .meta time { margin-left: auto; font-variant-numeric: tabular-nums; }
-  .body { overflow-wrap: anywhere; color: var(--fg); font-size: .9375rem; text-align: left; }
-  .body p { margin: .35rem 0; }
-  .body code { padding: .1rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--muted); font-size: .85em; }
-  .body .emotion { display: inline; width: 3rem; height: auto; margin: 0; vertical-align: middle; line-height: 1; }
-  .actions { display: flex; gap: .75rem; margin-top: .6rem; }
-  .actions button, .actions a { padding: .15rem .4rem; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
-  .actions button:hover, .actions a:hover { background: var(--hover); color: var(--accent-text); }
-  .children { display: flex; flex-direction: column; gap: .75rem; margin: .85rem 0 0 2.35rem; padding-left: 1rem; border-left: 1px solid var(--border); }
-  .children .comment-item { padding-top: .75rem; border-top: 1px solid var(--border); }
-  .children .comment-item:first-child { border-top: 0; padding-top: 0; }
-  .children .avatar { width: 2rem; height: 2rem; font-size: .7rem; }
-  .load-more { align-self: flex-start; margin-top: .75rem; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 99px; background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
-  .load-more[hidden] { display: none; }
-  .load-more:hover { background: var(--hover); color: var(--accent-text); }
-  .skeleton { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg-muted); font-size: var(--step--1); }
-  .spin { display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border: 2px solid var(--border); border-top-color: var(--accent-text); border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -1px; }
+<style is:global>
+  .anheyu-comments { margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--border); scroll-margin-top: 5.5rem; }
+  .anheyu-comments .comments-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+  .anheyu-comments .comments-head h2 { margin: 0; font-size: var(--step-2); font-weight: 600; color: var(--fg); }
+  .anheyu-comments .count { margin-left: .35rem; padding: .1rem .5rem; border: 1px solid var(--border); border-radius: 99px; background: var(--muted); color: var(--fg-muted); font-size: var(--step--1); font-weight: 400; vertical-align: middle; }
+  .anheyu-comments .tabs { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-xs); overflow: hidden; }
+  .anheyu-comments .tabs button { padding: .35rem .8rem; border: 0; border-right: 1px solid var(--border); background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
+  .anheyu-comments .tabs button:last-child { border-right: 0; }
+  .anheyu-comments .tabs button:hover { background: var(--hover); color: var(--fg); }
+  .anheyu-comments .tabs button.active { background: var(--accent-bg); color: var(--accent-text); font-weight: 600; }
+  .anheyu-comments .login-required { margin-bottom: 1.5rem; padding: 2rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); text-align: center; }
+  .anheyu-comments .login-required[hidden] { display: none; }
+  .anheyu-comments .login-required .ico { margin: 0 auto .75rem; width: 3rem; height: 3rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); }
+  .anheyu-comments .login-required h3 { margin: 0 0 1rem; font-size: var(--step-1); color: var(--fg); }
+  .anheyu-comments .login-required .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+  .anheyu-comments .comment-form { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
+  .anheyu-comments .comment-form[hidden] { display: none; }
+  .anheyu-comments .form-head { display: flex; align-items: center; gap: .55rem; font-size: var(--step--1); color: var(--fg-muted); }
+  .anheyu-comments .avatar { flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); font-size: .8rem; overflow: hidden; }
+  .anheyu-comments .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .anheyu-comments .editor { border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); }
+  .anheyu-comments .editor:focus-within { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+  .anheyu-comments .editor textarea { display: block; width: 100%; min-height: 6.5rem; padding: .6rem .75rem; border: 0; background: transparent; color: var(--fg); font-size: .9rem; resize: vertical; outline: 0; }
+  .anheyu-comments .editor-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem; border-top: 1px solid var(--border); }
+  .anheyu-comments .editor-tools { display: flex; align-items: center; gap: .15rem; }
+  .anheyu-comments .editor-tools button { display: inline-grid; place-items: center; min-width: 1.8rem; height: 1.8rem; padding: 0 .35rem; border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: .9rem; cursor: pointer; }
+  .anheyu-comments .editor-tools button:hover { background: var(--hover); color: var(--accent-text); border-color: var(--border); }
+  .anheyu-comments .editor-count { font-size: .75rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  .anheyu-comments .emoji-wrap { position: relative; }
+  .anheyu-comments .emoji-wrap[hidden] { display: none; }
+  .anheyu-comments .emoji-panel { position: absolute; left: 0; bottom: calc(100% + .4rem); width: 15rem; padding: .55rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); box-shadow: 0 8px 24px rgba(0,0,0,.12); z-index: 5; }
+  .anheyu-comments .emoji-panel[hidden] { display: none; }
+  .anheyu-comments .emoji-tabs { display: flex; gap: .35rem; margin-bottom: .5rem; flex-wrap: wrap; }
+  .anheyu-comments .emoji-tabs button { padding: .15rem .5rem; border: 1px solid var(--border); border-radius: 99px; background: var(--canvas); color: var(--fg-muted); font-size: .75rem; cursor: pointer; }
+  .anheyu-comments .emoji-tabs button.active { background: var(--accent-bg); color: var(--accent-text); }
+  .anheyu-comments .emoji-grid { display: grid; grid-template-columns: repeat(6,1fr); gap: .25rem; }
+  .anheyu-comments .emoji-grid button { height: 2rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); cursor: pointer; }
+  .anheyu-comments .emoji-grid button:hover { background: var(--hover); }
+  .anheyu-comments .preview-box { margin-top: .6rem; padding: .6rem .75rem; border: 1px dashed var(--border); border-radius: var(--radius-xs); color: var(--fg); font-size: .9rem; overflow-wrap: anywhere; }
+  .anheyu-comments .preview-box[hidden] { display: none; }
+  .anheyu-comments .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+  .anheyu-comments .btn { padding: .45rem 1.05rem; border-radius: var(--radius-xs); font-size: .875rem; font-weight: 500; cursor: pointer; text-decoration: none; }
+  .anheyu-comments .btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-contrast); }
+  .anheyu-comments .btn-primary:hover { filter: brightness(1.08); }
+  .anheyu-comments .btn-ghost { border: 1px solid var(--border); background: var(--canvas); color: var(--fg); }
+  .anheyu-comments .btn-ghost:hover { background: var(--hover); }
+  .anheyu-comments .form-msg { margin: 0; color: var(--fg-muted); font-size: var(--step--1); }
+  .anheyu-comments .comment-list { display: flex; flex-direction: column; gap: .75rem; }
+  .anheyu-comments .comment-card { padding: 1rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); transition: border-color 180ms ease, background-color 180ms ease; }
+  .anheyu-comments .comment-card:hover { border-color: var(--border-strong); background: var(--muted); }
+  .anheyu-comments .comment-item { display: flex; gap: .75rem; min-width: 0; }
+  .anheyu-comments .comment-main { flex: 1; min-width: 0; }
+  .anheyu-comments .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .4rem; font-size: var(--step--1); color: var(--fg-muted); }
+  .anheyu-comments .nick { color: var(--fg); font-weight: 600; }
+  .anheyu-comments .pill { padding: .05rem .45rem; border: 1px solid var(--border); border-radius: 99px; background: var(--muted); color: var(--fg-muted); font-size: .72rem; line-height: 1.5; }
+  .anheyu-comments .pill.master { background: var(--accent-bg); color: var(--accent-text); border-color: transparent; }
+  .anheyu-comments .pill.os { color: var(--accent-text); }
+  .anheyu-comments .meta time { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .anheyu-comments .body { overflow-wrap: anywhere; color: var(--fg); font-size: .9375rem; text-align: left; }
+  .anheyu-comments .body p { margin: .35rem 0; }
+  .anheyu-comments .body code { padding: .1rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--muted); font-size: .85em; }
+  .anheyu-comments .body .emotion { display: inline; width: 3rem; height: auto; margin: 0; vertical-align: middle; line-height: 1; }
+  .anheyu-comments .actions { display: flex; gap: .75rem; margin-top: .6rem; }
+  .anheyu-comments .actions button, .anheyu-comments .actions a { padding: .15rem .4rem; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
+  .anheyu-comments .actions button:hover, .anheyu-comments .actions a:hover { background: var(--hover); color: var(--accent-text); }
+  .anheyu-comments .children { display: flex; flex-direction: column; gap: .75rem; margin: .85rem 0 0 2.35rem; padding-left: 1rem; border-left: 1px solid var(--border); }
+  .anheyu-comments .children .comment-item { padding-top: .75rem; border-top: 1px solid var(--border); }
+  .anheyu-comments .children .comment-item:first-child { border-top: 0; padding-top: 0; }
+  .anheyu-comments .children .avatar { width: 2rem; height: 2rem; font-size: .7rem; }
+  .anheyu-comments .load-more { align-self: flex-start; margin-top: .75rem; padding: .3rem .8rem; border: 1px solid var(--border); border-radius: 99px; background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
+  .anheyu-comments .load-more[hidden] { display: none; }
+  .anheyu-comments .load-more:hover { background: var(--hover); color: var(--accent-text); }
+  .anheyu-comments .skeleton { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg-muted); font-size: var(--step--1); }
+  .anheyu-comments .spin { display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border: 2px solid var(--border); border-top-color: var(--accent-text); border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -1px; }
   @keyframes sp { to { transform: rotate(360deg); } }
   @media (max-width: 640px) {
-    .meta time { margin-left: 0; flex-basis: 100%; }
-    .children { margin-left: .5rem; padding-left: .6rem; }
-    .comment-card { padding: .85rem; }
-    .emoji-panel { width: 13rem; }
+    .anheyu-comments .meta time { margin-left: 0; flex-basis: 100%; }
+    .anheyu-comments .children { margin-left: .5rem; padding-left: .6rem; }
+    .anheyu-comments .comment-card { padding: .85rem; }
+    .anheyu-comments .emoji-panel { width: 13rem; }
   }
 </style>
 

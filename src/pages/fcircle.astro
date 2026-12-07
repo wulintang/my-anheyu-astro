@@ -1,28 +1,25 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import { getSiteConfigRaw } from '../lib/anheyu';
-import { getMomentSourcesMeta } from '../lib/moments';
 
 const cfg = await getSiteConfigRaw();
-const moments = cfg?.moments ?? {};
-const enabled = moments.enable !== false && moments.enable !== 'false';
-const title = moments.title || '朋友圈';
-const subtitle = moments.subtitle || '订阅友链最新文章';
-const tips = moments.tips || '友链';
-const buttonText = moments.button_text || '友情链接';
-const buttonLink = moments.button_link || '/link';
+const momentsCfg = cfg?.moments ?? {};
+const enabled = momentsCfg.enable !== false && momentsCfg.enable !== 'false';
+const title = momentsCfg.title || '朋友圈';
+const subtitle = momentsCfg.subtitle || '订阅友链最新文章';
+const tips = momentsCfg.tips || '友链';
+const buttonText = momentsCfg.button_text || '友情链接';
+const buttonLink = momentsCfg.button_link || '/link';
 
-// 卡片级分页：一页展示多少张友链卡片（后台 display_limit）
-const perPage = Math.max(1, Number(moments.display_limit || 24));
-
-// SSR 只取友链元信息（无网络请求），卡片内容是客户端异步加载，秒开。
-const metas = enabled ? await getMomentSourcesMeta() : [];
-const totalPages = Math.max(1, Math.ceil(metas.length / perPage));
+// 后台 display_limit：每页展示多少条动态（卡片级分页）
+const perPage = Math.max(1, Number(momentsCfg.display_limit || 24));
+const page = Math.max(1, Number(Astro.url.searchParams.get('page') || 1));
+const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
 ---
 
 <BaseLayout title={title} description={subtitle}>
   <main class="mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-4 py-10">
-    <section class="mb-10 overflow-hidden rounded-base border border-border bg-canvas" style={moments.top_background ? `background:${moments.top_background}` : undefined}>
+    <section class="mb-10 overflow-hidden rounded-base border border-border bg-canvas" style={momentsCfg.top_background ? `background:${momentsCfg.top_background}` : undefined}>
       <div class="p-6 sm:p-8">
         <p class="text-step--1 text-fg-muted">{tips}</p>
         <h1 class="mt-2 text-step-3 font-bold tracking-tight">{title}</h1>
@@ -33,182 +30,130 @@ const totalPages = Math.max(1, Math.ceil(metas.length / perPage));
       </div>
     </section>
 
-    <div data-moment-root
-      data-enabled={enabled ? '1' : '0'}
-      data-per-page={perPage}
-      data-total-pages={totalPages}
-      data-sources={JSON.stringify(metas)}>
-      {!enabled ? (
-        <section class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">朋友圈功能已在后台关闭。</section>
-      ) : metas.length === 0 ? (
-        <section class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">暂无好友动态。</section>
-      ) : (
-        <>
-          <p class="mb-4 text-sm text-fg-muted"><span class="spin"></span>正在获取好友动态…</p>
-          <div class="grid gap-5 sm:grid-cols-2" data-moment-list>
-            {metas.map((m, i) => (
-              <article class="moment-card overflow-hidden rounded-base border border-border bg-canvas" data-moment-card={i}>
-                <div class="flex items-center gap-3 border-b border-border px-5 py-4">
-                  {m.logo ? (
-                    <img src={m.logo} alt="" class="h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />
-                  ) : (
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-fg-muted">{(m.source || '?').slice(0, 1)}</span>
-                  )}
-                  <div class="min-w-0">
-                    <a href={m.sourceUrl} target="_blank" rel="external nofollow" class="block truncate font-semibold text-fg hover:text-accent-text">{m.source}</a>
-                    {m.description && <span class="block truncate text-step--1 text-fg-muted" title={m.description}>{m.description}</span>}
-                    <span class="text-step--1 text-fg-muted" data-moment-status>加载中…</span>
-                  </div>
-                </div>
-                <ul class="divide-y divide-border px-5" data-moment-items></ul>
-              </article>
-            ))}
-          </div>
-          <nav class="mt-8 flex flex-wrap items-center justify-center gap-2 text-step--1" aria-label="朋友圈分页" data-moment-pagination hidden></nav>
-        </>
-      )}
-    </div>
+    {!enabled ? (
+      <section class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">朋友圈功能已在后台关闭。</section>
+    ) : (
+      <div
+        id="moments-app"
+        data-page={page}
+        data-perpage={perPage}
+        data-sort={sort}
+      >
+        <div data-moments-loading class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">动态加载中…</div>
+        <div data-moments-grid class="grid gap-5 sm:grid-cols-2"></div>
+        <nav data-moments-pagination class="mt-8 flex flex-wrap items-center justify-center gap-2 text-step--1" aria-label="朋友圈分页"></nav>
+      </div>
+    )}
   </main>
 </BaseLayout>
 
-<style>
-  .moment-card { transition: box-shadow 180ms ease; }
-  .moment-card:hover { box-shadow: 0 4px 20px rgb(0 0 0 / 8%); }
-  .spin { display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border: 2px solid var(--border); border-top-color: var(--accent-text); border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -1px; }
-  @keyframes sp { to { transform: rotate(360deg); } }
-</style>
-
 <script>
-  function decodeEntities(text: string): string {
-    return text
-      .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&#x27;/gi, "'")
-      .replace(/&nbsp;/g, ' ')
-      .replace(/&#(\d+);/g, (_, code: string) => String.fromCharCode(Number(code)));
-  }
-  function stripTags(html: string): string {
-    return decodeEntities(html)
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  }
-  function readTag(block: string, names: string[]): string {
-    for (const name of names) {
-      const re = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${name}>`, 'i');
-      const m = block.match(re);
-      if (m && m[1]) return m[1].trim();
+  const app = document.getElementById('moments-app') as HTMLElement | null;
+  if (app) {
+    const page = Math.max(1, Number(app.dataset.page || 1));
+    const perPage = Math.max(1, Number(app.dataset.perpage || 24));
+    const sort = app.dataset.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
+    const loading = app.querySelector<HTMLElement>('[data-moments-loading]');
+    const grid = app.querySelector<HTMLElement>('[data-moments-grid]');
+    const pagination = app.querySelector<HTMLElement>('[data-moments-pagination]');
+    const CACHE_KEY = `anheyu-moments:${page}:${perPage}:${sort}`;
+    const CACHE_TTL = 10 * 60 * 1000;
+
+    interface Moment {
+      link_id: number; link_name: string; link_logo: string; link_url: string;
+      post_title: string; post_url: string; published_at: string; created_at: string;
     }
-    return '';
-  }
-  function readLink(block: string): string {
-    const textLink = readTag(block, ['link', 'guid']);
-    if (textLink && /^https?:\/\//i.test(textLink)) return decodeEntities(textLink);
-    const attr = block.match(/<link[^>]+href=["']([^"']+)["']/i);
-    return attr ? decodeEntities(attr[1]) : '';
-  }
-  function parseFeed(xml: string) {
-    const blocks = xml.match(/<(item|entry)\b[\s\S]*?<\/\1>/gi) || [];
-    return blocks.map((block) => {
-      const title = stripTags(readTag(block, ['title'])) || '未命名文章';
-      const url = readLink(block);
-      if (!url) return null;
-      const dateText = readTag(block, ['pubDate', 'published', 'updated', 'dc:date']);
-      const parsed = dateText ? new Date(dateText) : null;
-      const timestamp = parsed && !Number.isNaN(parsed.getTime()) ? parsed.getTime() : 0;
-      return { title, url, date: timestamp ? new Date(timestamp).toISOString() : '', timestamp };
-    }).filter((x): x is { title: string; url: string; date: string; timestamp: number } => x !== null)
-      .sort((a, b) => b.timestamp - a.timestamp);
-  }
-  function esc(s: string): string {
-    return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-  }
-  function formatDate(iso: string): string {
-    if (!iso) return '';
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('zh-CN');
-  }
+    interface Group { linkId: number; name: string; logo: string; url: string; items: Moment[]; latest: number }
 
-  function boot() {
-    const root = document.querySelector<HTMLElement>('[data-moment-root]');
-    if (!root || root.dataset.enabled !== '1' || (root as any)._booted) return;
-    (root as any)._booted = true;
-
-    const sources: any[] = JSON.parse(root.dataset.sources || '[]');
-    const perPage = Number(root.dataset.perPage || 24);
-    const totalPages = Number(root.dataset.totalPages || 1);
-    const list = root.querySelector<HTMLElement>('[data-moment-list]')!;
-    const pagination = root.querySelector<HTMLElement>('[data-moment-pagination]')!;
-    if (!sources.length) return;
-
-    const CACHE_KEY = 'anheyu-moments-v1';
-    let cache: Record<string, { items: any[]; latest: number; at: number }> = {};
-    try { cache = JSON.parse(sessionStorage.getItem(CACHE_KEY) || '{}'); } catch {}
-
-    function renderCard(meta: any, index: number) {
-      const feed = cache[meta.rssUrl];
-      const items = (feed?.items || []).slice(0, 10);
-      const card = root.querySelector<HTMLElement>(`[data-moment-card="${index}"]`);
-      if (!card) return { index, latest: feed?.latest || 0 };
-      const status = card.querySelector<HTMLElement>('[data-moment-status]');
-      if (status) status.textContent = feed ? `最新 ${feed.items.length} 篇` : '暂无动态';
-      const ul = card.querySelector<HTMLElement>('[data-moment-items]')!;
-      ul.innerHTML = items.map((it: any) =>
-        `<li class="flex items-center gap-3 py-2.5"><a href="${esc(it.url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg hover:text-accent-text" title="${esc(it.title)}">${esc(it.title)}</a>${it.date ? `<time datetime="${esc(it.date)}" class="shrink-0 text-step--1 text-fg-muted">${formatDate(it.date)}</time>` : ''}</li>`
-      ).join('');
-      return { index, latest: feed?.latest || 0 };
+    function esc(s: string): string {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
     }
-
-    function renderPage(page: number) {
-      const start = (page - 1) * perPage;
-      const pageSources = sources.slice(start, start + perPage);
-      // 卡片按该友链最新文章时间降序
-      const rendered = pageSources.map((m) => renderCard(m, sources.indexOf(m))).sort((a, b) => b.latest - a.latest);
-      const cardsHost = list;
-      rendered.forEach((r) => {
-        const card = root.querySelector<HTMLElement>(`[data-moment-card="${r.index}"]`);
-        if (card) cardsHost.appendChild(card);
-      });
-      pagination.hidden = totalPages <= 1;
-      pagination.innerHTML = Array.from({ length: totalPages }, (_, i) => i + 1).map((p) =>
-        `<a href="?page=${p}" data-page="${p}" aria-current="${p === page ? 'page' : undefined}" class="${p === page ? 'rounded-base border border-accent bg-accent px-3 py-1.5 text-accent-contrast' : 'rounded-base border border-border px-3 py-1.5 hover:bg-hover'}">${p}</a>`
-      ).join('');
-      pagination.querySelectorAll<HTMLAnchorElement>('[data-page]').forEach((a) => {
-        a.addEventListener('click', (e) => {
-          e.preventDefault();
-          const p = Number(a.dataset.page);
-          history.replaceState(null, '', `?page=${p}`);
-          renderPage(p);
-        });
-      });
+    function fmt(d: string): string {
+      if (!d) return '';
+      const dt = new Date(d);
+      return Number.isNaN(dt.getTime()) ? '' : dt.toLocaleDateString('zh-CN');
     }
-
-    const initialPage = Math.min(Math.max(1, Number(new URLSearchParams(location.search).get('page') || 1)), totalPages);
-    renderPage(initialPage);
-
-    // 并发抓取（限 6），优先展示已缓存的；完成后写 sessionStorage
-    const queue = [...sources];
-    async function worker() {
-      while (queue.length) {
-        const meta = queue.shift();
-        if (!meta) break;
-        const hit = cache[meta.rssUrl];
-        if (hit && Date.now() - hit.at < 10 * 60 * 1000) continue;
-        try {
-          const r = await fetch(`/api/rss?url=${encodeURIComponent(meta.rssUrl)}`);
-          if (!r.ok) continue;
-          const xml = await r.text();
-          const items = parseFeed(xml);
-          if (!items.length) continue;
-          cache[meta.rssUrl] = { items, latest: items[0].timestamp, at: Date.now() };
-        } catch {}
+    function buildGroups(list: Moment[]): Group[] {
+      const map = new Map<number, Group>();
+      for (const m of list) {
+        let g = map.get(m.link_id);
+        if (!g) {
+          g = { linkId: m.link_id, name: m.link_name || '', logo: m.link_logo || '', url: m.link_url || '#', items: [], latest: 0 };
+          map.set(m.link_id, g);
+        }
+        g.items.push(m);
+      }
+      return [...map.values()].map((g) => {
+        g.items.sort((a, b) => new Date(b.published_at || b.created_at).getTime() - new Date(a.published_at || a.created_at).getTime());
+        g.items = g.items.slice(0, 10);
+        g.latest = g.items.length ? new Date(g.items[0].published_at || g.items[0].created_at).getTime() : 0;
+        return g;
+      }).sort((a, b) => b.latest - a.latest);
+    }
+    function render(list: Moment[], total: number) {
+      if (loading) loading.hidden = true;
+      if (!grid) return;
+      const groups = buildGroups(list);
+      if (groups.length === 0) {
+        grid.innerHTML = '<section class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">暂无好友动态。</section>';
+      } else {
+        grid.innerHTML = groups.map((g) => {
+          const avatar = g.logo
+            ? `<img src="${esc(g.logo)}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />`
+            : `<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-fg-muted">${esc((g.name || '?').slice(0, 1))}</span>`;
+          const items = g.items.map((m) => {
+            const d = m.published_at || m.created_at;
+            return `<li class="flex items-center gap-3 py-2.5"><a href="${esc(m.post_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg hover:text-accent-text" title="${esc(m.post_title)}">${esc(m.post_title)}</a><time datetime="${esc(d)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(d)}</time></li>`;
+          }).join('');
+          return `<article class="moment-card overflow-hidden rounded-base border border-border bg-canvas"><div class="flex items-center gap-3 border-b border-border px-5 py-4">${avatar}<a href="${esc(g.url)}" target="_blank" rel="external nofollow" class="min-w-0 block truncate font-semibold text-fg hover:text-accent-text">${esc(g.name)}</a></div><ul class="divide-y divide-border px-5">${items}</ul></article>`;
+        }).join('');
+      }
+      if (pagination) {
+        const totalPages = Math.max(1, Math.ceil(total / perPage));
+        if (totalPages > 1) {
+          const links: string[] = [];
+          for (let p = 1; p <= totalPages; p++) {
+            const active = p === page;
+            links.push(`<a href="/fcircle?page=${p}" aria-current="${active ? 'page' : 'none'}" class="${active ? 'rounded-base border border-accent bg-accent px-3 py-1.5 text-accent-contrast' : 'rounded-base border border-border px-3 py-1.5 hover:bg-hover'}">${p}</a>`);
+          }
+          pagination.innerHTML = links.join('');
+        } else {
+          pagination.innerHTML = '';
+        }
       }
     }
-    Promise.all(Array.from({ length: Math.min(6, sources.length) }, () => worker())).then(() => {
-      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch {}
-      renderPage(initialPage);
-    });
+    function readCache(): { list: Moment[]; total: number } | null {
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const c = JSON.parse(raw);
+        if (Date.now() - c.timestamp > CACHE_TTL || !Array.isArray(c.list)) return null;
+        return { list: c.list, total: Number(c.total || 0) };
+      } catch { return null; }
+    }
+    function writeCache(list: Moment[], total: number) {
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ list, total, timestamp: Date.now() })); } catch {}
+    }
+    async function load() {
+      const cached = readCache();
+      if (cached) { render(cached.list, cached.total); return; }
+      try {
+        const r = await fetch(`/api/pro/moments?page=${page}&pageSize=${perPage}&sort=${encodeURIComponent(sort)}`);
+        const j = await r.json();
+        const data = j?.data || {};
+        const list: Moment[] = Array.isArray(data.list) ? data.list : [];
+        const total = Number(data.total || 0);
+        writeCache(list, total);
+        render(list, total);
+      } catch {
+        if (loading) loading.textContent = '动态加载失败，请稍后重试。';
+      }
+    }
+    void load();
   }
-
-  document.addEventListener('astro:page-load', boot);
-  boot();
 </script>
+
+<style is:global>
+  #moments-app .moment-card { transition: box-shadow 180ms ease; }
+  #moments-app .moment-card:hover { box-shadow: 0 4px 20px rgb(0 0 0 / 8%); }
+</style>

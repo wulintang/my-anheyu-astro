@@ -81,8 +81,10 @@ select {
   font: inherit;
 }
 
-a {
-  color: var(--accent-text);
+@layer base {
+  a {
+    color: var(--accent-text);
+  }
 }
 
 ::selection {
