@@ -157,6 +157,8 @@ const site = await getSiteSettings();
           refreshToken: data.refreshToken,
           expires: data.expires,
           userInfo: data.userInfo,
+          // 后端登录响应顶层 roles = [String(userGroupID)]，线上 isAdmin 依赖它
+          roles: Array.isArray(data.roles) ? data.roles : (data.userInfo?.userGroupID !== undefined ? [String(data.userInfo.userGroupID)] : []),
         });
         msg.textContent = '登录成功，正在跳转…';
         const redirect = new URLSearchParams(location.search).get('redirect') || '/';

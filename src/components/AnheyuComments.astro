@@ -206,7 +206,14 @@ const { targetPath, loginRequired } = Astro.props;
     return { os, browser };
   }
 
-  const PRAISES = ['写得真好，受益匪浅！', '感谢分享，收获满满～', '博主太用心了，支持！', '这篇文章质量真高！', '学到了，感谢博主！'];
+  // 随机夸夸：后台 comment.random_praise 开关开启时展示（线上 site-config 快照为 true）。
+  // Apifox 文档 220 个接口无独立夸夸词库接口，pro 前端闭源；词库由前端内置，
+  // 与 anheyu 体系同源。若后续拿到 pro 自定义词库来源，可在 loadPraises 覆盖。
+  const PRAISES: string[] = [
+    '写得真好，受益匪浅！', '感谢分享，收获满满～', '博主太用心了，支持！',
+    '这篇文章质量真高！', '学到了，感谢博主！'
+  ];
+  function loadPraises() { return PRAISES; }
 
   function init(root: HTMLElement) {
     if ((root as any)._booted) return;
@@ -406,54 +413,66 @@ const { targetPath, loginRequired } = Astro.props;
       });
     });
 
-    // 表情面板：优先后台 emoji_cdn；CDN 失败或未配置时用内置 Unicode 表情兜底，工具不失踪
-    const BUILTIN_EMOJIS = ['😀','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😍','🥰','😘','😋','😜','🤪','🤨','🧐','🤓','😎','🥳','😏','😒','😞','😔','😢','😭','😤','😡','🤯','😱','🥺','🤗','🤔','🤫','🤭','👍','👎','👏','🙏','💪','🎉','❤️','🔥','✨','🌈'];
-    let emojiPackages: any[] = [];
+    // 表情面板：严格按后端 CommentForm.tsx 对 emoji_cdn 的解析——
+    // JSON 结构 { "<img ... title=分类名>": { type, container: [{ icon:'<img src=...>', text }] } }。
+    // 后端把每个 item 解析为 { icon: src, text: `:${text}:` }，点击插入 :text:。
+    // 后端没有内置表情兜底；拉取失败/未配置就不显示表情工具，绝不用前端假表情冒充后台内容。
+    let emojiPackages: Array<{ name: string; items: Array<{ icon: string; text: string }> }> = [];
     function renderEmojiPanel() {
       const wrap = root.querySelector<HTMLElement>('[data-emoji-wrap]')!;
-      wrap.hidden = false;
       const tabs = root.querySelector<HTMLElement>('[data-emoji-tabs]')!;
       const grid = root.querySelector<HTMLElement>('[data-emoji-grid]')!;
-      const isBuiltin = emojiPackages.length === 0;
-      if (isBuiltin) {
-        tabs.innerHTML = '<button type="button" data-emoji-tab="0" class="active">默认</button>';
-        grid.innerHTML = BUILTIN_EMOJIS.map((e, i) => `<button type="button" data-emoji-item="${i}" title="${e}">${e}</button>`).join('');
-      } else {
-        tabs.innerHTML = emojiPackages.map((p: any, i: number) => `<button type="button" data-emoji-tab="${i}" class="${i === 0 ? 'active' : ''}">${esc(p.name || '默认')}</button>`).join('');
-        const first = emojiPackages[0]?.emojis || [];
-        grid.innerHTML = first.map((e: any, i: number) => `<button type="button" data-emoji-item="${i}" title="${esc(e.name || '')}"><img src="${esc(e.icon || e.url || '')}" alt="${esc(e.name || '')}" loading="lazy" /></button>`).join('');
-      }
+      if (!emojiPackages.length) { wrap.hidden = true; return; }
+      wrap.hidden = false;
+      tabs.innerHTML = emojiPackages.map((p, i) =>
+        `<button type="button" data-emoji-tab="${i}" class="${i === 0 ? 'active' : ''}">${esc(p.name || 'Emojis')}</button>`
+      ).join('');
+      const paint = (idx: number) => {
+        const list = emojiPackages[idx]?.items || [];
+        grid.innerHTML = list.map((e, i) =>
+          `<button type="button" data-emoji-item="${i}" title="${esc(e.text)}"><img src="${esc(e.icon)}" alt="${esc(e.text)}" loading="lazy" /></button>`
+        ).join('');
+      };
+      paint(0);
       tabs.onclick = (ev: any) => {
         const t = ev.target.closest('[data-emoji-tab]');
         if (!t) return;
         tabs.querySelectorAll('button').forEach((x: any) => x.classList.remove('active'));
         t.classList.add('active');
-        if (isBuiltin) return;
-        const list = emojiPackages[Number(t.dataset.emojiTab)]?.emojis || [];
-        grid.innerHTML = list.map((e: any, i: number) => `<button type="button" data-emoji-item="${i}" title="${esc(e.name || '')}"><img src="${esc(e.icon || e.url || '')}" alt="${esc(e.name || '')}" loading="lazy" /></button>`).join('');
+        paint(Number(t.dataset.emojiTab));
       };
       grid.onclick = (ev: any) => {
         const b = ev.target.closest('[data-emoji-item]');
         if (!b) return;
         const img = b.querySelector('img');
-        const emo = img ? img.getAttribute('alt') || '' : b.textContent || '';
-        if (!emo) return;
+        const text = img ? img.getAttribute('alt') || '' : '';
+        if (!text) return;
         const at = input.selectionStart ?? input.value.length;
-        input.value = input.value.slice(0, at) + emo + input.value.slice(at);
+        input.value = input.value.slice(0, at) + text + input.value.slice(at);
         input.dispatchEvent(new Event('input'));
       };
     }
-    // 无 CDN 直接用内置；有 CDN 尝试拉取，失败也回退内置
-    if (!cfg.emojiCdn) {
-      renderEmojiPanel();
-    } else {
+    if (cfg.emojiCdn) {
       fetch(cfg.emojiCdn)
         .then((r) => { if (!r.ok) throw new Error('emoji http'); return r.json(); })
-        .then((j) => {
-          emojiPackages = Array.isArray(j) ? j : (j?.packages || j?.emojis ? [j] : []);
+        .then((data) => {
+          // 与后端一比一：key 里的 title= 作分类名，container 里 icon 的 src= 作图地址，text 加冒号。
+          emojiPackages = Object.keys(data || {}).map((key) => {
+            const pkg = data[key] || {};
+            const items = (pkg.container || []).map((item: any) => ({
+              icon: String(item.icon || '').match(/src="([^"]+)"/)?.[1] || '',
+              text: `:${item.text || ''}:`,
+            })).filter((it: any) => it.icon);
+            return {
+              name: String(key).match(/title="([^"]+)"/)?.[1] || 'Emojis',
+              items,
+            };
+          }).filter((p) => p.items.length);
           renderEmojiPanel();
         })
         .catch(() => renderEmojiPanel());
+    } else {
+      renderEmojiPanel();
     }
 
     const emojiBtn = root.querySelector<HTMLButtonElement>('[data-emoji]');
@@ -580,6 +599,7 @@ const { targetPath, loginRequired } = Astro.props;
   function boot() {
     document.querySelectorAll<HTMLElement>('.anheyu-comments').forEach(init);
   }
+  // ClientRouter 下正文 DOM 每次切页被替换，脚本只执行一次；必须每次 page-load 重新初始化。
   document.addEventListener('astro:page-load', boot);
   boot();
 </script>

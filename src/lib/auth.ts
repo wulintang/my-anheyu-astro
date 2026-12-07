@@ -5,8 +5,10 @@ export interface AuthUser {
   avatar: string;
   email: string;
   username?: string;
-  /** 后端角色列表；含 1 表示管理员（对齐后端 useAuthStore.isAdmin） */
+  /** 后端角色列表；含 1 表示管理员（对齐线上 useAuthStore.isAdmin） */
   roles?: (string | number)[];
+  /** 后端用户组 ID；1 表示管理员（线上 isAdmin = userGroupID===1 || roles.includes('1')） */
+  userGroupID?: string | number;
 }
 
 export interface AuthState {
@@ -14,6 +16,8 @@ export interface AuthState {
   refreshToken: string;
   expires: string;
   userInfo: AuthUser;
+  /** 后端登录响应顶层 roles = [String(userGroupID)]，线上 isAdmin 依赖它 */
+  roles?: (string | number)[];
 }
 
 const KEY = 'anheyu_auth';

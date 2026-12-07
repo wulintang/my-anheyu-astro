@@ -36,6 +36,7 @@ const site = await getSiteSettings();
             refreshToken: j.data.refreshToken,
             expires: j.data.expires,
             userInfo: j.data.userInfo,
+            roles: Array.isArray(j.data.roles) ? j.data.roles : (j.data.userInfo?.userGroupID !== undefined ? [String(j.data.userInfo.userGroupID)] : []),
           });
           msg.textContent = '账号激活成功，即将跳转首页…';
           setTimeout(() => (location.href = '/'), 1500);

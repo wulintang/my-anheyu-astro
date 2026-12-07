@@ -547,9 +547,14 @@ if (dock) {
   audio?.addEventListener('ended', () => { if (songs.length) void applySong(songIndex + 1, true, true); });
 
   /* ---------- 快捷键：按住 Shift 显示面板，松开关闭，Shift+K 切换总开关 ---------- */
-  const kbdGuide = document.querySelector<HTMLElement>('[data-shortcut-guide]');
+  // 快捷键层不是 persist 元素：切页后 DOM 会被替换，必须每次 page-load 重新取节点，
+  // 否则 setKbd 操作的是已被移除的旧节点，面板永远不显示。
+  let kbdGuide = document.querySelector<HTMLElement>('[data-shortcut-guide]');
   let shiftDown = false;
   function setKbd(show: boolean) { kbdGuide?.classList.toggle('show', show); }
+  document.addEventListener('astro:page-load', () => {
+    kbdGuide = document.querySelector<HTMLElement>('[data-shortcut-guide]');
+  });
   function isInput(el: EventTarget | null): boolean {
     const node = el as HTMLElement | null;
     if (!node || !node.tagName) return false;
@@ -600,11 +605,11 @@ if (dock) {
     if (!(e.target as HTMLElement)?.closest('[data-shortcut-guide]')) { shiftDown = false; setKbd(false); }
   });
 
-  /* ---------- 评论弹幕：按当前页 path 拉评论，右下角单条气泡，5 秒换条，滚到评论区滑出 ----------
-     后端 CommentBarrage 用 usePathname() 作为 target_path，即弹幕永远是「当前页面」的评论。
-     Dock 是 persist 元素、本模块只执行一次，因此必须监听 astro:page-load 在每次切页后
-     重新定位评论锚点并按新 path 拉评论，否则会残留上一页（如友链页）的评论。 */
-  const barrage = document.querySelector<HTMLElement>('[data-barrage]');
+  /* ---------- 评论弹幕：只在真实存在评论容器的页面初始化 ----------
+     后端 CommentBarrage 用 usePathname() 作为 target_path；没有评论锚点的页面（如用户中心）
+     一律隐藏弹幕，不用 location.pathname 兜底，避免把别页评论带到当前页。
+     弹幕层不是 persist 元素：每次切页 DOM 都会重建，必须在 page-load 重新取节点。 */
+  let barrage = document.querySelector<HTMLElement>('[data-barrage]');
   if (barrage) {
     let comments: any[] = [];
     let ci = 0;
@@ -620,12 +625,27 @@ if (dock) {
       })
       .catch(() => {});
 
-    // 每次切页调用：按当前 path 重新拉评论、重置索引与锚点
     function refreshBarrage() {
+      // 弹幕层随页面重建，重新取新节点；下方 fly/scroll/dock:barrage 闭包共享这个 let 变量。
+      barrage = document.querySelector<HTMLElement>('[data-barrage]');
+      if (!barrage) return;
       currentAnchor = document.getElementById('post-comment') || document.getElementById('comments');
-      const targetPath = currentAnchor?.getAttribute('data-target-path') || location.pathname.replace(/\/$/, '') || '/';
       ci = 0;
       comments = [];
+      const targetEl =
+        currentAnchor?.querySelector<HTMLElement>('[data-target-path]') ||
+        (currentAnchor?.getAttribute('data-target-path') ? currentAnchor : null);
+      if (!currentAnchor || !targetEl) {
+        barrage!.hidden = true;
+        barrage!.innerHTML = '';
+        return;
+      }
+      const targetPath = targetEl.getAttribute('data-target-path') || '';
+      if (!targetPath) {
+        barrage!.hidden = true;
+        barrage!.innerHTML = '';
+        return;
+      }
       barrage!.hidden = !state.isCommentBarrageVisible;
       fetch(`/api/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=20`)
         .then((r) => r.json())
@@ -673,6 +693,8 @@ if (dock) {
       barrage!.setAttribute('data-hidden', rect.top < window.innerHeight && rect.bottom > 0 ? 'true' : 'false');
     }, { passive: true });
     document.addEventListener('dock:barrage', (e: any) => { barrage!.hidden = !e.detail; });
+    // 本模块只执行一次；弹幕层随页面重建，必须每次 page-load 重新取节点、重新定位评论锚点，
+    // 并按新页 target_path 拉评论，否则操作的是旧节点、弹幕串页或残留。
     document.addEventListener('astro:page-load', refreshBarrage);
     refreshBarrage();
   }

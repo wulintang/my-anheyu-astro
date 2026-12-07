@@ -67,8 +67,8 @@ const aboutGroup = navigation.find((m) => m.type === 'dropdown' && (m.title === 
 if (aboutGroup) {
   aboutGroup.items = [
     ...(aboutGroup.items ?? []),
-    { title: '站点地图', href: '/sitemap.xml', external: false, type: 'link' },
-    { title: 'RSS 订阅', href: '/atom.xml', external: false, type: 'link' },
+    { title: '地图', href: '/sitemap.xml', icon: 'lucide:map', external: false, type: 'link' },
+    { title: '订阅', href: '/atom.xml', icon: 'lucide:rss', external: false, type: 'link' },
   ];
 }
 const currentPath = Astro.url.pathname;
@@ -572,7 +572,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
   </button>
 </div>
 
-<div data-shortcut-guide class="shortcut-guide" aria-label="博客快捷键" transition:persist="shortcut-guide">
+<div data-shortcut-guide class="shortcut-guide" aria-label="博客快捷键">
   <div class="shortcut-head">
     <div class="shortcut-title"><Icon name="lucide:keyboard" class="h-5 w-5" />博客快捷键</div>
     <div class="shortcut-subtitle">按住 Shift 键查看可用快捷键</div>
@@ -598,5 +598,5 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
   <div class="shortcut-foot">松开 Shift 键或点击外部区域关闭</div>
 </div>
 
-<div data-barrage class="barrage" data-hidden="true" hidden transition:persist="barrage"></div>
+<div data-barrage class="barrage" data-hidden="true" hidden></div>
 <audio data-music-audio preload="metadata" crossorigin="anonymous" transition:persist="music-audio"></audio>

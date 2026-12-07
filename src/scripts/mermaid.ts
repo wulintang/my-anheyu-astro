@@ -153,6 +153,6 @@ function boot() {
   });
 }
 
-boot();
 // SPA 切页后重新扫描新文章的 mermaid 代码块（模块级事件监听只绑定一次，re-render 用 rerender 钩子）
 document.addEventListener('astro:page-load', boot);
+boot();

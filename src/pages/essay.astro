@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import Comments from '../components/AnheyuComments.astro';
+import { getSiteConfigRaw } from '../lib/anheyu';
+
+// 即刻（essay）为 PRO 功能：配置来自 site-config.essay，列表来自 PRO 接口 /api/pro/essays。
+const cfg = await getSiteConfigRaw();
+const essayCfg = cfg?.essay ?? {};
+const title = essayCfg.title || '即刻短文';
+const subtitle = essayCfg.subtitle || '咸鱼的日常生活。';
+const tips = essayCfg.tips || '随时随地，分享生活';
+const buttonText = essayCfg.button_text || '关于我';
+const buttonLink = essayCfg.button_link || '/about';
+const topBackground = essayCfg.top_background || '';
+const limit = Math.max(1, Number(essayCfg.limit || 30));
+const paginationMode = essayCfg.pagination_mode === 'loadmore' ? 'loadmore' : 'pagination';
+const pageParam = Number(Astro.url.searchParams.get('page') || 1);
+const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
+---
+
+<BaseLayout title={title} description={subtitle} toc={false}>
+  <main class="mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-4 py-10">
+    <section class="mb-10 overflow-hidden rounded-base border border-border bg-canvas" style={topBackground ? `background:${topBackground}` : undefined}>
+      <div class="p-6 sm:p-8">
+        <p class="text-step--1 text-fg-muted">{tips}</p>
+        <h1 class="mt-2 text-step-3 font-bold tracking-tight">{title}</h1>
+        <p class="mt-3 text-step-0 text-fg-muted">{subtitle}</p>
+        <a href={buttonLink} class="mt-5 inline-flex items-center rounded-base bg-accent px-4 py-2 text-sm font-medium text-accent-contrast transition-colors hover:opacity-90">
+          {buttonText}
+        </a>
+      </div>
+    </section>
+
+    <div id="essay-app" data-page={page} data-limit={limit} data-mode={paginationMode}>
+      <div data-essay-loading class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">正在加载即刻…</div>
+      <ul data-essay-list class="space-y-5"></ul>
+      <div data-essay-empty class="hidden rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">暂无即刻内容</div>
+      <div data-essay-more-wrap class="mt-6 text-center"></div>
+      <nav data-essay-pagination class="mt-8 flex flex-wrap items-center justify-center gap-2 text-step--1" aria-label="即刻分页"></nav>
+    </div>
+
+    <div class="mt-12">
+      <Comments targetPath="/essay" />
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  const app = document.getElementById('essay-app') as HTMLElement | null;
+  if (app) {
+    const limit = Math.max(1, Number(app.dataset.limit || 30));
+    const mode = app.dataset.mode === 'loadmore' ? 'loadmore' : 'pagination';
+    let page = Math.max(1, Number(app.dataset.page || 1));
+    const loading = app.querySelector<HTMLElement>('[data-essay-loading]')!;
+    const list = app.querySelector<HTMLElement>('[data-essay-list]')!;
+    const empty = app.querySelector<HTMLElement>('[data-essay-empty]')!;
+    const pagination = app.querySelector<HTMLElement>('[data-essay-pagination]')!;
+    const moreWrap = app.querySelector<HTMLElement>('[data-essay-more-wrap]')!;
+
+    const esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
+
+    // 字段以线上 pro 前端组件为准：content(HTML) / image[] / aplayer.id / created_at / link / from / address。
+    interface Essay {
+      id: string | number;
+      content: string;
+      images: string[];
+      musicId: string;
+      createdAt: string;
+      link: string;
+      from: string;
+      address: string;
+      author: string;
+      avatar: string;
+    }
+    function normalize(raw: any): Essay {
+      const rawImgs = raw.image ?? raw.images ?? raw.image_list ?? [];
+      const images = (Array.isArray(rawImgs) ? rawImgs : [])
+        .map((x: any) => (typeof x === 'string' ? x : x?.url || x?.src || x?.image || ''))
+        .filter(Boolean);
+      return {
+        id: raw.id ?? Math.random().toString(36).slice(2),
+        content: String(raw.content ?? ''),
+        images,
+        musicId: String(raw.aplayer?.id ?? raw.music_id ?? ''),
+        createdAt: String(raw.created_at ?? ''),
+        link: String(raw.link ?? ''),
+        from: String(raw.from ?? ''),
+        address: String(raw.address ?? ''),
+        author: String(raw.author ?? raw.nickname ?? ''),
+        avatar: String(raw.avatar ?? ''),
+      };
+    }
+    function relativeTime(s: string): string {
+      if (!s) return '';
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s;
+      const sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+      if (sec < 60) return '刚刚';
+      if (sec < 3600) return `${Math.floor(sec / 60)}分钟前`;
+      if (sec < 86400) return `${Math.floor(sec / 3600)}小时前`;
+      if (sec < 2592000) return `${Math.floor(sec / 86400)}天前`;
+      return d.toLocaleDateString('zh-CN');
+    }
+    function musicHtml(e: Essay): string {
+      if (!e.musicId) return '';
+      return `<div class="mt-4 flex items-center gap-3 rounded-base border border-border bg-hover/40 p-3 text-step--1" data-essay-music="${esc(e.musicId)}">
+        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast">♫</span>
+        <span class="text-fg-muted">音乐 · ${esc(e.musicId)}</span>
+      </div>`;
+    }
+    function cardHtml(e: Essay): string {
+      // content 是后端渲染好的 HTML，按真实前端直接注入。
+      const body = e.content;
+      const imgs = e.images.length
+        ? `<div class="mt-4 grid grid-cols-3 gap-2">${e.images.map((u) => `<a href="${esc(u)}" target="_blank" rel="external nofollow noreferrer" class="block overflow-hidden rounded-base"><img src="${esc(u)}" alt="图片" loading="lazy" class="h-32 w-full object-cover" /></a>`).join('')}${Array.from({ length: Math.max(0, 3 - e.images.length) }).map(() => '<div class="h-32"></div>').join('')}</div>`
+        : '';
+      const meta = [
+        `<span class="inline-flex items-center gap-1"><span>◷</span><time datetime="${esc(e.createdAt)}">${esc(relativeTime(e.createdAt))}</time></span>`,
+        e.link ? `<a href="${esc(e.link)}" target="_blank" rel="external nofollow noreferrer" class="hover:text-accent-text">🔗 链接</a>` : '',
+        e.from ? `<span class="inline-flex items-center gap-1"><span>♨</span>${esc(e.from)}</span>` : '',
+        e.address ? `<span class="inline-flex items-center gap-1"><span>⌖</span>${esc(e.address)}</span>` : '',
+      ].filter(Boolean).join('');
+      const avatar = e.avatar ? `<img src="${esc(e.avatar)}" alt="" loading="lazy" class="h-8 w-8 rounded-full object-cover" />` : '';
+      const author = e.author ? `<span class="font-medium">${esc(e.author)}</span>` : '';
+      return `<li data-essay-id="${esc(e.id)}" class="rounded-base border border-border bg-canvas p-5">
+        ${avatar || author ? `<div class="mb-3 flex items-center gap-2 text-step--1 text-fg-muted">${avatar}${author}</div>` : ''}
+        <div class="prose prose-sm max-w-none">${body}</div>
+        ${imgs}
+        ${musicHtml(e)}
+        <hr class="my-4 border-border" />
+        <div class="flex flex-wrap items-center justify-between gap-3 text-step--1 text-fg-muted">
+          <div class="flex flex-wrap items-center gap-4">${meta}</div>
+          <button type="button" data-essay-comment="${esc(e.id)}" title="评论" aria-label="评论">💬</button>
+        </div>
+      </li>`;
+    }
+    function render(items: Essay[], append = false) {
+      const html = items.map(cardHtml).join('');
+      if (append) list.insertAdjacentHTML('beforeend', html);
+      else list.innerHTML = html;
+      list.querySelectorAll<HTMLButtonElement>('[data-essay-comment]').forEach((b) => {
+        b.onclick = () => {
+          const target = document.getElementById('post-comment');
+          if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+        };
+      });
+    }
+    function renderPagination(totalPages: number) {
+      pagination.innerHTML = '';
+      if (mode === 'loadmore') {
+        moreWrap.innerHTML = totalPages > page
+          ? '<button type="button" data-essay-more class="rounded-base border border-border bg-canvas px-4 py-2 transition-colors hover:bg-hover">下滑继续浏览更多即刻</button>'
+          : (totalPages > 1 ? '<span class="text-step--1 text-fg-muted">— 已经到底啦 —</span>' : '');
+        const more = moreWrap.querySelector<HTMLButtonElement>('[data-essay-more]');
+        if (more) more.onclick = () => { page += 1; load(true); };
+        return;
+      }
+      moreWrap.innerHTML = '';
+      if (totalPages <= 1) return;
+      const btn = (p: number, label: string, active = false) =>
+        `<button type="button" data-essay-page="${p}" class="rounded-base border px-3 py-1.5 ${active ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas'}">${label}</button>`;
+      const parts: string[] = [];
+      if (page > 1) parts.push(btn(page - 1, '上一页'));
+      for (let p = 1; p <= totalPages; p++) parts.push(btn(p, String(p), p === page));
+      if (page < totalPages) parts.push(btn(page + 1, '下一页'));
+      pagination.innerHTML = parts.join('');
+      pagination.querySelectorAll<HTMLButtonElement>('[data-essay-page]').forEach((b) => {
+        b.onclick = () => { page = Number(b.dataset.essayPage) || 1; load(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      });
+    }
+
+    async function load(append = false) {
+      if (!append) loading.hidden = true;
+      try {
+        // 线上 pro 前端实际调用：GET /api/pro/essays?page=&page_size=（同源反代前缀 /api）。
+        const r = await fetch(`/api/pro/essays?page=${page}&page_size=${limit}`);
+        if (!r.ok) throw new Error(`essay http ${r.status}`);
+        const j = await r.json();
+        const data = j?.data ?? {};
+        const raw = Array.isArray(data) ? data : (data.list ?? []);
+        const items = raw.filter((x: any) => x && typeof x === 'object').map(normalize);
+        const total = Number(data.total ?? 0);
+        empty.classList.toggle('hidden', items.length > 0 || append);
+        render(items, append);
+        renderPagination(Math.max(1, Math.ceil(total / limit)));
+      } catch {
+        empty.classList.remove('hidden');
+        empty.textContent = '即刻加载失败，请稍后再试。';
+        pagination.innerHTML = '';
+        moreWrap.innerHTML = '';
+      }
+    }
+    load();
+  }
+</script>

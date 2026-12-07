@@ -73,12 +73,12 @@ const faviconMime =
   : 'image/x-icon';
 
 const t = useTranslations(locale);
-const contextCrumbs: Crumb[] | undefined = breadcrumbs
-  ? [
-      { label: t('nav.home'), href: getLocalePath(locale, '/'), icon: 'lucide:home' },
-      ...breadcrumbs
-    ]
-  : undefined;
+// 所有页面都必须有真实头部（#context-bar），不再由各页面是否传 breadcrumbs 决定。
+// 页面未显式提供面包屑时，用「首页 + 当前页标题」补一条，ContextBar 自身还会追加当前标题。
+const contextCrumbs: Crumb[] = [
+  { label: t('nav.home'), href: getLocalePath(locale, '/'), icon: 'lucide:home' },
+  ...(breadcrumbs?.length ? breadcrumbs : [{ label: title, href: Astro.url.pathname, icon: 'lucide:file' }])
+];
 const pageTitle = title === siteName ? title : `${title} | ${siteName}`;
 const htmlLang = localeMeta[locale].htmlLang;
 
@@ -207,17 +207,8 @@ const themeInit = `
   </head>
   <body class="min-h-screen bg-canvas text-fg antialiased">
     <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
-    {
-      contextCrumbs && (
-        <ContextBar locale={locale} items={contextCrumbs} title={title} subposts={subposts} />
-      )
-    }
-    <main
-      class:list={[
-        'mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-4',
-        !contextCrumbs && 'pt-8 sm:pt-12'
-      ]}
-    >
+    <ContextBar locale={locale} items={contextCrumbs} title={title} subposts={subposts} />
+    <main class="mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-4">
       <slot />
       {comments && <Comments />}
       <Footer locale={locale} />

@@ -10,13 +10,13 @@ const subtitle = momentsCfg.subtitle || '订阅友链最新文章';
 const tips = momentsCfg.tips || '友链';
 const buttonText = momentsCfg.button_text || '友情链接';
 const buttonLink = momentsCfg.button_link || '/link';
+const sortType = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
 
 // 后台 display_limit：每页展示多少张友链卡片（不是动态条数）。
 // 每个友链始终只有 1 张卡片，卡内只展示该友链最新 10 条，卡片按该友链最新更新时间排序。
 const perPage = Math.max(1, Number(momentsCfg.display_limit || 12));
 const pageParam = Number(Astro.url.searchParams.get('page') || 1);
 const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
-const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
 ---
 
 <BaseLayout title={title} description={subtitle}>
@@ -39,7 +39,7 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
         id="moments-app"
         data-page={page}
         data-perpage={perPage}
-        data-sort={sort}
+        data-sort={sortType}
       >
         <div data-moments-loading class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">动态加载中…</div>
         <div data-moments-grid class="grid gap-5 sm:grid-cols-2"></div>
@@ -54,18 +54,17 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
   if (app) {
     const page = Math.max(1, Number(app.dataset.page || 1));
     const perPage = Math.max(1, Number(app.dataset.perpage || 24));
-    const sort = app.dataset.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
+    const sortType = app.dataset.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
     const loading = app.querySelector<HTMLElement>('[data-moments-loading]');
     const grid = app.querySelector<HTMLElement>('[data-moments-grid]');
     const pagination = app.querySelector<HTMLElement>('[data-moments-pagination]');
-    const CACHE_KEY = `anheyu-moments:${sort}`;
+    const CACHE_KEY = `anheyu-moments:${sortType}`;
     const CACHE_TTL = 10 * 60 * 1000;
-    // 后端 pro 接口对单次 pageSize 有上限，无法一次拉全；按页循环拉到 total 为止。
-    // 真实路径是 /pro/public/moments（同源反代 /api/* → 后端），pageSize=100。
-    const FETCH_SIZE = 100;
+    // 线上 pro 前端实际调用：GET /api/pro/moments?page=&page_size=&sort_type=（同源反代前缀 /api）。
+    // 服务端分页：按 total 拉全后交给展示层分组；展示层仍是一友链一卡、卡内最新 10 条。
+    const FETCH_SIZE = 50;
     const MAX_PAGES = 40;
 
-    // 文档返回示例字段为占位符，做多命名兼容，避免字段名差异导致分组失败。
     function normalize(raw: any): Moment {
       const linkId = raw.link_id ?? raw.linkId ?? raw.linkID ?? raw.source_id ?? 0;
       const published = raw.published_at || raw.created_at || raw.created || raw.updated || raw.date || '';
@@ -75,6 +74,7 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
         link_logo: String(raw.link_logo || raw.linkLogo || raw.avatar || raw.logo || ''),
         link_url: String(raw.link_url || raw.linkUrl || raw.source_url || raw.link || '#'),
         post_title: String(raw.post_title || raw.title || raw.article_title || ''),
+        post_summary: String(raw.post_summary || raw.summary || ''),
         post_url: String(raw.post_url || raw.url || raw.article_url || '#'),
         published_at: String(published),
         created_at: String(raw.created_at || raw.created || ''),
@@ -83,7 +83,7 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
 
     interface Moment {
       link_id: number; link_name: string; link_logo: string; link_url: string;
-      post_title: string; post_url: string; published_at: string; created_at: string;
+      post_title: string; post_summary: string; post_url: string; published_at: string; created_at: string;
     }
     interface Group { linkId: number; name: string; logo: string; url: string; items: Moment[]; latest: number }
 
@@ -147,26 +147,28 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
         }
       }
     }
-    function readCache(): { list: Moment[]; total: number } | null {
+    function readCache(): Moment[] | null {
       try {
         const raw = sessionStorage.getItem(CACHE_KEY);
         if (!raw) return null;
         const c = JSON.parse(raw);
         if (Date.now() - c.timestamp > CACHE_TTL || !Array.isArray(c.list)) return null;
-        return { list: c.list, total: Number(c.total || 0) };
+        return c.list;
       } catch { return null; }
     }
-    function writeCache(list: Moment[], total: number) {
-      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ list, total, timestamp: Date.now() })); } catch {}
+    function writeCache(list: Moment[]) {
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ list, timestamp: Date.now() })); } catch {}
     }
     async function load() {
       const cached = readCache();
-      if (cached) { render(buildGroups(cached.list)); return; }
+      if (cached) { render(buildGroups(cached)); return; }
       try {
         const all: any[] = [];
         let total = 0;
         for (let p = 1; p <= MAX_PAGES; p++) {
-          const r = await fetch(`/api/pro/public/moments?page=${p}&pageSize=${FETCH_SIZE}&sort=${encodeURIComponent(sort)}`);
+          const q = new URLSearchParams({ page: String(p), page_size: String(FETCH_SIZE), sort_type: sortType });
+          const r = await fetch(`/api/pro/moments?${q.toString()}`);
+          if (!r.ok) throw new Error(`moments http ${r.status}`);
           const j = await r.json();
           const data = j?.data || {};
           const batch = Array.isArray(data.list) ? data.list : [];
@@ -176,7 +178,7 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
           if (total > 0 && all.length >= total) break;
         }
         const list: Moment[] = all.filter((x) => x && typeof x === 'object').map(normalize);
-        writeCache(list, total);
+        writeCache(list);
         render(buildGroups(list));
       } catch {
         if (loading) loading.textContent = '动态加载失败，请稍后重试。';

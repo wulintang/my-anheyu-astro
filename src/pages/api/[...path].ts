@@ -84,20 +84,26 @@ export const ALL: APIRoute = async ({ request, params }) => {
       redirect: 'manual',
     });
 
-    // 后端 /api/pro/images/* 会 302 到附件真实地址（绝对 URL，指向后端主域）。
-    // 浏览器本来会跟这个 Location 跳出同源，且原代理把 Location 丢了导致图片直接不加载。
-    // 这里在服务端按允许域名跟随，最终把图片字节同源返回给浏览器。
+    // 对齐后端 toSameOriginMediaUrl：只有本站托管路径（/api/f/、/static/ 等）走同源。
+    // 后端对 /api/pro/images/* 的 302：
+    //  - 目标是后端主域/兄弟子域 → 服务端跟随，同源返回字节（保留登录态）。
+    //  - 目标是七牛/OSS/第三方图床 → 后端已是绝对地址，本就该浏览器直连；
+    //    旧逻辑在服务端 fetch 外部图床，网络波动即 502 fetch failed，整页图片裂。
+    //    这里把 Location 原样透传给浏览器直连，不再服务端代理。
     let hops = 0;
     while (res.status >= 300 && res.status < 400 && hops < 3) {
       const location = res.headers.get('location');
       if (!location) break;
-      const next = new URL(location, target).toString();
       if (!isAllowedRedirect(location, target, origin)) {
-        return jsonResponse(502, '代理拒绝跳转到非后端地址：' + location, 502);
+        const out = new Headers();
+        out.set('location', location);
+        out.set('cache-control', 'no-store');
+        return new Response(null, { status: res.status, headers: out });
       }
       if (isBodyMethod) {
         return jsonResponse(502, '代理拒绝跟随非 GET 请求的重定向', 502);
       }
+      const next = new URL(location, target).toString();
       res = await fetch(next, { method: 'GET', headers, redirect: 'manual' });
       hops += 1;
     }

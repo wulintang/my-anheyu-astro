@@ -303,6 +303,10 @@ document.addEventListener('click', (event) => {
     return;
   }
 
+  // 整个 dock 内的交互（播放/上一首/下一首/列表项/iconify 图标等）都算「面板内部」，
+  // 不能当成点外部而把面板关掉。否则点击播放键时一旦 closest 判定落空，面板就被误关。
+  const insideDock = !!target.closest('[data-dock]');
+  if (insideDock) return;
   if (!target.closest('[data-display-panel]'))
     setPanel(displayPanel, document.querySelector('[data-display-menu]'), false);
   if (!target.closest('[data-menu-panel]'))

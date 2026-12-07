@@ -134,6 +134,7 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
         <span class="runtime-row">
           {uptimeEnabled && (
             <a class="status-pill" data-uptime href={uptime.page_url || '#'}
+              data-api={uptimeMatch?.[1]} data-slug={uptimeMatch?.[2]}
               target="_blank" rel="noopener" title="查看服务状态 (Uptime Kuma)">
               <span class="dot"></span><span data-uptime-text>状态检测中…</span>
             </a>
@@ -146,22 +147,22 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
 
 <style is:global>
   .site-footer { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: var(--space-m, 1.5rem); padding-bottom: 2.5rem; }
-  .site-footer .footer-project { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--border); }
-  .site-footer .footer-group { background: var(--canvas); padding: .95rem 1rem; text-align: center; }
-  .site-footer .footer-group h3 { margin: 0 0 .7rem; font-size: var(--step--1); font-weight: 600; color: var(--fg-muted); text-align: center; }
-  .site-footer .group-head { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-bottom: .7rem; }
+  .site-footer .footer-project { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 12px; width: 100%; }
+  .site-footer .footer-group { min-width: 0; padding: 0; text-align: center; }
+  .site-footer .footer-group h3 { margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--fg-muted); text-align: center; }
+  .site-footer .group-head { display: flex; align-items: center; justify-content: center; gap: .375rem; margin-bottom: 10px; }
   .site-footer .group-head h3 { margin: 0; }
-  .site-footer .refresh { flex: none; width: 1.6rem; height: 1.6rem; display: grid; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); color: var(--fg-muted); cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
+  .site-footer .refresh { flex: none; width: 16px; height: 16px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--fg-muted); cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
   .site-footer .refresh:hover { background: var(--hover); color: var(--accent-text); }
-  .site-footer .footer-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .15rem; }
+  .site-footer .footer-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .site-footer .footer-group li { margin: 0; min-width: 0; }
-  .site-footer .footer-group li a { display: block; padding: .25rem .2rem; border-radius: var(--radius-xs); color: var(--fg); font-size: var(--step--1); text-decoration: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background-color 180ms ease, color 180ms ease; }
-  .site-footer .footer-group li a:hover { background: var(--hover); color: var(--accent-text); }
-  /* 导航网格下方一条横线，替代原来状态区的大边框框 */
-  .site-footer .footer-divider { border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0 0; }
+  .site-footer .footer-group li a { display: block; padding: 0; color: var(--fg-muted); font-size: 12px; text-decoration: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 180ms ease; }
+  .site-footer .footer-group li a:hover { color: var(--accent-text); text-decoration: underline; }
+  /* 导航网格下方只保留一条横线 */
+  .site-footer .footer-divider { border: 0; border-top: 1px solid var(--border); margin: 26px 0 0; }
   /* 运行状态：最底部、三行全居中；容器不画边框/底色；下面各 span 保持前端原始样式不变 */
-  .site-footer .footer-runtime { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin: 1.25rem auto 0; font-size: var(--step--1); color: var(--fg-muted); }
-  .site-footer .runtime-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem .8rem; }
+  .site-footer .footer-runtime { display: flex; flex-direction: column; align-items: center; gap: .35rem; margin: 1rem auto 0; font-size: var(--step--1); color: var(--fg-muted); }
+  .site-footer .runtime-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem .5rem; }
   /* ↓ 以下逐字沿用前端 Footer.astro 原始定义，未改样式 */
   .site-footer .runtime-img { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .55rem; border: 1px solid var(--border); border-radius: 99px; background: var(--muted); color: var(--fg-muted); font-size: .75rem; }
   .site-footer .runtime-img img { height: 18px; width: auto; }
@@ -176,17 +177,20 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
   .site-footer .status-pill.ok .dot { background: #16a34a; }
   .site-footer .status-pill.bad .dot { background: #dc2626; }
   .site-footer .status-pill.warn .dot { background: #d97706; }
-  .site-footer .badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .45rem; margin: 1rem 0; padding: 0; }
+  .site-footer .badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 20px 0 0; padding: 0; }
   .site-footer .badge { display: inline-flex; align-items: center; }
   .site-footer .badge img { height: 20px; max-width: 100%; vertical-align: middle; }
   .site-footer .footer-custom { margin-bottom: 1rem; }
-  .site-footer .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .9rem; margin-top: 1rem; font-size: var(--step--1); color: var(--fg-muted); }
+  .site-footer .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin-top: 14px; font-size: 12px; color: var(--fg-muted); }
   .site-footer .bottom-left, .site-footer .bottom-right { display: contents; }
   .site-footer .bottom-left > div, .site-footer .bottom-right > * { font-size: var(--step--1); color: var(--fg-muted); }
   .site-footer .records { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; }
   .site-footer .records a, .site-footer .cc a { color: var(--fg-muted); text-decoration: none; }
   .site-footer .records a:hover, .site-footer .cc a:hover { color: var(--accent-text); }
   .site-footer .police-icon { display: inline-block; height: 14px; width: 14px; vertical-align: text-bottom; }
+  @media (max-width: 900px) {
+    .site-footer .footer-project { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
   @media (max-width: 640px) {
     .site-footer .footer-project { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
     .site-footer .footer-runtime { align-items: center; }
@@ -197,8 +201,7 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
 </style>
 
 <script>
-  // 页脚本对 SPA 敏感：切页后 footer DOM 被替换，必须每次 astro:page-load 重新初始化，
-  // 否则运行天数/状态/随机友链会消失或卡在「状态检测中」（强刷才恢复）。
+  // 页面现在是完整文档加载；这里只在当前文档初始化一次运行天数、随机友链和状态徽章。
   const runtimeBound = new WeakSet<HTMLElement>();
 
   function bootFooter() {
@@ -287,6 +290,8 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
     });
   }
 
+  // 页脚本对 SPA 敏感：切页后 footer DOM 被替换，必须每次 astro:page-load 重新初始化，
+  // 否则运行天数/状态/随机友链会消失或卡在「状态检测中」（强刷才恢复）。
   document.addEventListener('astro:page-load', bootFooter);
   bootFooter();
 </script>
