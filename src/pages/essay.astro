@@ -14,6 +14,8 @@ const buttonLink = essayCfg.button_link || '/about';
 const topBackground = essayCfg.top_background || '';
 const limit = Math.max(1, Number(essayCfg.limit || 30));
 const paginationMode = essayCfg.pagination_mode === 'loadmore' ? 'loadmore' : 'pagination';
+// 音乐 API 基地址取后台配置 music.api.base_url（后台已填 https://api.dao.js.cn）。
+const musicBase = String(cfg?.music?.api?.base_url || 'https://api.dao.js.cn').replace(/\/+$/, '');
 const pageParam = Number(Astro.url.searchParams.get('page') || 1);
 const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
 ---
@@ -31,7 +33,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       </div>
     </section>
 
-    <div id="essay-app" data-page={page} data-limit={limit} data-mode={paginationMode}>
+    <div id="essay-app" data-page={page} data-limit={limit} data-mode={paginationMode} data-music-base={musicBase}>
       <div data-essay-loading class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">正在加载即刻…</div>
       <ul data-essay-list class="space-y-5"></ul>
       <div data-essay-empty class="hidden rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">暂无即刻内容</div>
@@ -102,45 +104,96 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       if (sec < 2592000) return `${Math.floor(sec / 86400)}天前`;
       return d.toLocaleDateString('zh-CN');
     }
-    // 统一音乐接口：/api/public/music/playlist 返回 data.songs（id/name/artist/url/pic/lrc/neteaseId）。
-    // 按 aplayer.id 匹配 neteaseId 或 id，展示真实歌名/歌手，而不是「音乐 · ID」占位。
-    interface Song { id: string; neteaseId: string; name: string; artist: string; url: string; pic: string }
-    let songs: Song[] = [];
-    function loadSongs() {
-      fetch('/api/public/music/playlist')
-        .then((r) => { if (!r.ok) throw new Error('music'); return r.json(); })
+    // 说说内嵌音乐：按真实前端行为，拿 aplayer.id 调后台配置的音乐 API Song_V1
+    // （base_url 取 music.api.base_url，后台已填 https://api.dao.js.cn），取 name/ar_name/pic/url/lyric
+    // 渲染成带封面、歌名、歌词、进度、audio 的真实播放器，播放时与 dock 互斥。
+    const MUSIC_BASE = String(app.dataset.musicBase || 'https://api.dao.js.cn').replace(/\/+$/, '');
+    interface Song { id: string; name: string; artist: string; pic: string; url: string; lyric: string }
+    const songCache = new Map<string, Song>();
+    function fetchSong(id: string): Promise<Song> {
+      const cached = songCache.get(id);
+      if (cached) return Promise.resolve(cached);
+      const q = new URLSearchParams({ url: id, level: 'exhigh', type: 'json' });
+      return fetch(`${MUSIC_BASE}/Song_V1?${q.toString()}`)
+        .then((r) => { if (!r.ok) throw new Error('song http'); return r.json(); })
         .then((j) => {
-          const raw = j?.data?.songs ?? j?.songs ?? [];
-          songs = (Array.isArray(raw) ? raw : []).map((s: any) => ({
-            id: String(s.id ?? ''),
-            neteaseId: String(s.neteaseId ?? ''),
-            name: String(s.name ?? ''),
-            artist: String(s.artist ?? ''),
-            url: String(s.url ?? ''),
-            pic: String(s.pic ?? ''),
-          }));
-          // 歌单到达后刷新已渲染卡片的音乐块
-          app.querySelectorAll<HTMLElement>('[data-essay-music]').forEach((el) => {
-            const s = findSong(el.dataset.essayMusic || '');
-            const label = el.querySelector<HTMLElement>('[data-music-label]');
-            if (label && s) label.textContent = `${s.name}${s.artist ? ' · ' + s.artist : ''}`;
-          });
-        })
-        .catch(() => {});
+          const d = j?.data ?? {};
+          if (j?.status !== 200 || !d.url) throw new Error('no source');
+          const s: Song = {
+            id: String(d.id ?? id), name: String(d.name || '未知歌曲'), artist: String(d.ar_name || '未知艺术家'),
+            pic: String(d.pic || ''), url: String(d.url || ''), lyric: String(d.lyric || ''),
+          };
+          songCache.set(id, s);
+          return s;
+        });
     }
-    function findSong(musicId: string): Song | undefined {
-      if (!musicId || !songs.length) return undefined;
-      return songs.find((s) => s.neteaseId === musicId || s.id === musicId);
-    }
+    function escAttr(s: string): string { return esc(s); }
     function musicHtml(e: Essay): string {
       if (!e.musicId) return '';
-      const s = findSong(e.musicId);
-      const label = s ? `${s.name}${s.artist ? ' · ' + s.artist : ''}` : `音乐 · ${e.musicId}`;
-      const pic = s?.pic ? `<img src="${esc(s.pic)}" alt="" loading="lazy" class="h-9 w-9 shrink-0 rounded-base object-cover" />` : `<span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast">♫</span>`;
-      return `<div class="mt-4 flex items-center gap-3 rounded-base border border-border bg-hover/40 p-3 text-step--1" data-essay-music="${esc(e.musicId)}">
-        ${pic}
-        <span class="min-w-0 truncate text-fg-muted" data-music-label>${esc(label)}</span>
+      return `<div class="essay-music-player mt-4 rounded-base border border-border bg-hover/40 p-3 text-step--1" data-essay-music="${escAttr(e.musicId)}">
+        <span data-music-loading class="inline-flex items-center gap-2 text-fg-muted">加载音乐中…</span>
       </div>`;
+    }
+    // 逐条填充播放器： Song_V1 -> 封面/歌名-歌手/歌词/进度/audio，播放时发 essay-music-play 让 dock 暂停。
+    function fillMusicBlock(el: HTMLElement) {
+      const id = el.dataset.essayMusic || '';
+      if (!id || el.dataset.musicFilled === '1') return;
+      fetchSong(id).then((s) => {
+        if (el.dataset.musicFilled === '1') return;
+        el.dataset.musicFilled = '1';
+        const lyricLines = s.lyric.split('\n').filter(Boolean).map((line) => {
+          const m = line.match(/^\[(\d{2}):(\d{2}(?:\.\d+)?)\](.*)$/);
+          return m ? { t: Number(m[1]) * 60 + Number(m[2]), text: m[3].trim() } : null;
+        }).filter(Boolean) as { t: number; text: string }[];
+        const cover = s.pic
+          ? `<img src="${esc(s.pic)}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-base object-cover" />`
+          : `<span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast">♫</span>`;
+        el.innerHTML = `<div class="flex items-center gap-3">
+          <button type="button" data-music-toggle class="shrink-0" aria-label="播放/暂停">${cover}</button>
+          <div class="min-w-0 flex-1">
+            <div class="truncate font-medium">${esc(s.name)} <span class="text-fg-muted">- ${esc(s.artist)}</span></div>
+            <div class="music-progress mt-1 flex items-center gap-2 text-fg-muted"><span data-music-cur>0:00</span><span class="music-bar flex-1 rounded-full bg-muted"><span data-music-bar class="block h-0.5 rounded-full bg-accent" style="width:0%"></span></span><span data-music-dur>0:00</span></div>
+            ${lyricLines.length ? `<div data-music-lyric class="music-lyric mt-1 truncate text-fg-muted">${esc(lyricLines[0].text)}</div>` : ''}
+          </div>
+        </div>
+        <audio data-music-audio preload="metadata" src="${esc(s.url)}"></audio>`;
+        const audio = el.querySelector<HTMLAudioElement>('[data-music-audio]')!;
+        const toggle = el.querySelector<HTMLButtonElement>('[data-music-toggle]')!;
+        const cur = el.querySelector<HTMLElement>('[data-music-cur]')!;
+        const dur = el.querySelector<HTMLElement>('[data-music-dur]')!;
+        const bar = el.querySelector<HTMLElement>('[data-music-bar]')!;
+        const lyricEl = el.querySelector<HTMLElement>('[data-music-lyric]');
+        const fmt = (sec: number) => Number.isFinite(sec) ? `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}` : '0:00';
+        toggle.onclick = () => {
+          if (audio.paused) {
+            window.dispatchEvent(new CustomEvent('essay-music-play'));
+            audio.play().catch(() => {});
+          } else audio.pause();
+        };
+        audio.addEventListener('loadedmetadata', () => { dur.textContent = fmt(audio.duration); });
+        audio.addEventListener('timeupdate', () => {
+          cur.textContent = fmt(audio.currentTime);
+          bar.style.width = `${audio.duration ? (audio.currentTime / audio.duration) * 100 : 0}%`;
+          if (lyricEl && lyricLines.length) {
+            const t = audio.currentTime;
+            let active = lyricLines[0];
+            for (const line of lyricLines) { if (line.t <= t) active = line; else break; }
+            if (lyricEl.textContent !== active.text) lyricEl.textContent = active.text;
+          }
+        });
+        audio.addEventListener('play', () => { window.dispatchEvent(new CustomEvent('essay-music-play')); });
+        // dock 开始播放时暂停本播放器。
+        const pauseSelf = () => { if (!audio.paused) audio.pause(); };
+        window.addEventListener('music-player-toggle-play', pauseSelf);
+        window.addEventListener('music-player-play', pauseSelf);
+        window.addEventListener('ai-podcast-play', pauseSelf);
+      }).catch(() => {
+        el.dataset.musicFilled = '1';
+        el.textContent = '该歌曲暂无可用音源';
+      });
+    }
+    function fillAllMusic() {
+      app.querySelectorAll<HTMLElement>('[data-essay-music]').forEach((el) => fillMusicBlock(el));
     }
     function cardHtml(e: Essay): string {
       // content 是后端渲染好的 HTML，按真实前端直接注入。
@@ -187,6 +240,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
           if (target) window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
         };
       });
+      fillAllMusic();
     }
     function renderPagination(totalPages: number) {
       pagination.innerHTML = '';
@@ -234,6 +288,5 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       }
     }
     load();
-    loadSongs();
   }
 </script>
