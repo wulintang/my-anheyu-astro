@@ -1,5 +1,6 @@
 ---
 import '../../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import { defaultLocale, getLocalePath, localeMeta, type Locale } from '../../config/i18n';
 import { siteConfig } from '../../config/site';
 import { defaultScheme, defaultTheme } from '../../config/theme';
@@ -195,6 +196,7 @@ const themeInit = `
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
     <link rel="icon" href={iconUrl} type={faviconMime} sizes="any" />
     <title>{pageTitle}</title>
+    <ClientRouter />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(webSiteJsonLd)} />
     {articleJsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />}
     <script is:inline set:html={themeInit} />

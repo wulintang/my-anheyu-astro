@@ -174,17 +174,27 @@ const { targetPath, loginRequired } = Astro.props;
     return ua;
   }
 
-  function parseOS(ua: string): string {
-    if (!ua) return '';
-    const pv = ua.match(/\|PV:([\d.]+)/);
-    const v = pv ? parseFloat(pv[1]) : 0;
-    if (/Windows NT 11\.0/.test(ua) || (v >= 13 && /Windows/.test(ua))) return 'Windows 11';
-    if (/Windows NT 10\.0/.test(ua)) return 'Windows 10';
-    if (/Android/.test(ua)) return 'Android';
-    if (/iPhone|iPad|iPod/.test(ua)) return 'iOS';
-    if (/Mac OS X/.test(ua)) return 'macOS';
-    if (/Linux/.test(ua)) return 'Linux';
-    return '';
+  function parseUA(raw: string): { os: string; browser: string } {
+    if (!raw) return { os: '', browser: '' };
+    let ua = raw;
+    const pv = ua.match(/\|PV:([^|]+)/);
+    const platformVersion = pv ? parseFloat(pv[1].replace(/"/g, '')) : 0;
+    if (pv) ua = ua.replace(/\|PV:[^|]+/, '');
+    let os = '';
+    if (/Windows NT 11\.0/.test(ua) || (/Windows/.test(ua) && platformVersion >= 13)) os = 'Windows 11';
+    else if (/Windows NT 10\.0/.test(ua) || (/Windows/.test(ua) && platformVersion >= 10)) os = 'Windows 10';
+    else if (/Windows/.test(ua)) os = 'Windows';
+    else if (/Android/.test(ua)) os = 'Android';
+    else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS';
+    else if (/Mac OS X/.test(ua)) os = 'macOS';
+    else if (/Linux/.test(ua)) os = 'Linux';
+    let browser = '';
+    if (/Edg\//.test(ua)) browser = 'Edge';
+    else if (/OPR\/|Opera\//.test(ua)) browser = 'Opera';
+    else if (/Firefox\//.test(ua)) browser = 'Firefox';
+    else if (/Chrome\//.test(ua)) browser = 'Chrome';
+    else if (/Safari\//.test(ua)) browser = 'Safari';
+    return { os, browser };
   }
 
   const PRAISES = ['写得真好，受益匪浅！', '感谢分享，收获满满～', '博主太用心了，支持！', '这篇文章质量真高！', '学到了，感谢博主！'];
@@ -209,6 +219,7 @@ const { targetPath, loginRequired } = Astro.props;
       registrationEnabled: true, placeholder: '说点什么…', limitLength: 10000,
       pageSize: 10, masterTag: '博主', showRegion: false, showUa: false, allowImageUpload: false,
       emojiCdn: '', barrageEnable: false, randomPraise: false, gravatarUrl: '', gravatarDefault: 'mp',
+      adminAvatarUrl: '',
     };
     let page = 1;
     let hasMore = false;
@@ -218,9 +229,13 @@ const { targetPath, loginRequired } = Astro.props;
     let sort: 'new' | 'hot' = 'new';
 
     function avatarURL(c: any): string {
-      if (c.avatar) return c.avatar;
-      if (c.emailMd5 && cfg.gravatarUrl) {
-        return `${String(cfg.gravatarUrl).replace(/\/$/, '')}/${c.emailMd5}?s=40&d=${encodeURIComponent(cfg.gravatarDefault || 'mp')}`;
+      const base = String(cfg.gravatarUrl || '').replace(/\/$/, '');
+      if (c.avatar_url) return c.avatar_url;
+      if (c.is_admin_comment && cfg.adminAvatarUrl) return cfg.adminAvatarUrl;
+      if (c.is_anonymous) return base ? `${base}/avatar/anonymous?s=140&d=mp&f=y` : '';
+      if (c.qq_number) return `https://thirdqq.qlogo.cn/g?b=sdk&nk=${c.qq_number}&s=140`;
+      if (c.email_md5 && base) {
+        return `${base}/avatar/${c.email_md5}?s=140&d=${encodeURIComponent(cfg.gravatarDefault || 'mp')}`;
       }
       return '';
     }
@@ -233,21 +248,22 @@ const { targetPath, loginRequired } = Astro.props;
     }
 
     function renderItem(c: any, isChild = false): string {
-      const nick = c.isAnonymous ? '匿名' : (c.nickname || '匿名');
-      const os = cfg.showUa ? parseOS(c.ua || '') : '';
-      const body = c.contentHtml || esc(c.content || '');
+      const nick = c.is_anonymous ? '匿名' : (c.nickname || '匿名');
+      const ua = cfg.showUa ? parseUA(c.user_agent || '') : { os: '', browser: '' };
+      const body = c.content_html || '';
       const avatar = avatarURL(c);
-      const adminTag = c.is_admin ? `<span class="pill master">${esc(cfg.masterTag)}</span>` : '';
-      const region = cfg.showRegion && c.region ? `<span class="pill">${esc(c.region)}</span>` : '';
-      const osPill = os ? `<span class="pill os">${esc(os)}</span>` : '';
-      const replyTo = c.replyToNick ? `<span>回复 <strong>${esc(c.replyToNick)}</strong></span>` : '';
+      const adminTag = c.is_admin_comment ? `<span class="pill master">${esc(cfg.masterTag)}</span>` : '';
+      const pinnedTag = c.pinned_at ? `<span class="pill">置顶</span>` : '';
+      const region = cfg.showRegion && c.ip_location ? `<span class="pill">${esc(c.ip_location)}</span>` : '';
+      const uaPills = [ua.os, ua.browser].filter(Boolean).map((v) => `<span class="pill os">${esc(v)}</span>`).join('');
+      const replyTo = c.reply_to_nick ? `<span>回复 <strong>${esc(c.reply_to_nick)}</strong></span>` : '';
       const children = (c.children || []).map((ch: any) => renderItem(ch, true)).join('');
       return `<div class="comment-card${isChild ? '' : ''}">
         <div class="comment-item">
           <span class="avatar">${avatar ? `<img src="${avatar.replace(/"/g, '')}" alt="" loading="lazy" />` : esc(nick.slice(0, 1))}</span>
           <div class="comment-main">
             <div class="meta">
-              <span class="nick">${esc(nick)}</span>${adminTag}${region}${osPill}${replyTo}
+              <span class="nick">${esc(nick)}</span>${adminTag}${pinnedTag}${region}${uaPills}${replyTo}
               <time datetime="${esc(c.created_at || '')}">${esc(formatTime(c))}</time>
             </div>
             <div class="body">${body}</div>
@@ -256,7 +272,7 @@ const { targetPath, loginRequired } = Astro.props;
               <button type="button" data-reply="${esc(c.id)}" data-reply-nick="${esc(c.nickname || '')}">回复</button>
             </div>
             ${children ? `<div class="children">${children}</div>` : ''}
-            ${!isChild && (c.totalChildren || 0) > (c.children || []).length ? `<button type="button" class="load-more" data-more="${esc(c.id)}">查看全部 ${c.totalChildren} 条回复</button>` : ''}
+            ${!isChild && (c.total_children || 0) > (c.children || []).length ? `<button type="button" class="load-more" data-more="${esc(c.id)}">展开 ${(c.total_children || 0) - (c.children || []).length} 条回复</button>` : ''}
           </div>
         </div>
       </div>`;
@@ -336,6 +352,7 @@ const { targetPath, loginRequired } = Astro.props;
         cfg.randomPraise = c.random_praise === true || c.random_praise === 'true';
         cfg.gravatarUrl = typeof raw.GRAVATAR_URL === 'string' ? raw.GRAVATAR_URL : '';
         cfg.gravatarDefault = typeof raw.DEFAULT_GRAVATAR_TYPE === 'string' ? raw.DEFAULT_GRAVATAR_TYPE : 'mp';
+        cfg.adminAvatarUrl = typeof raw.USER_AVATAR === 'string' ? raw.USER_AVATAR : '';
       } catch {}
       input.placeholder = cfg.placeholder;
       input.maxLength = cfg.limitLength;

@@ -122,7 +122,7 @@ const minimumContentWidth = Math.max(32, Math.floor(defaultContentWidth - 16));
 const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
 ---
 
-<div class="dock-shell" data-dock data-placement="bottom" aria-orientation="horizontal">
+<div class="dock-shell" data-dock data-placement="bottom" aria-orientation="horizontal" transition:persist="dock-shell">
   <UserMenu
     registrationEnabled={registrationEnabled}
     panel={userPanel}
@@ -303,16 +303,16 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           aria-label="音乐"
           title="音乐"
         >
-          <span class="disc-cover" data-disc-cover><span class="disc-hole"></span><span class="disc-bars" data-disc-bars><i></i><i></i></span></span>
+          <span class="disc-cover" data-disc-cover><span class="disc-hole"></span><canvas class="disc-wave" data-disc-wave aria-hidden="true"></canvas></span>
         </button>
         <div data-player-panel class="dock-popover glass hidden text-sm" aria-label="音乐播放器">
           <div class="player-head">
-            <span class="disc-cover disc-lg" data-player-cover><span class="disc-hole"></span></span>
+            <span class="disc-cover disc-lg" data-player-cover><span class="disc-hole"></span><canvas class="disc-wave" data-disc-wave aria-hidden="true"></canvas></span>
             <span class="min-w-0 flex-1">
               <strong class="block truncate" data-song-title>未播放</strong>
               <span class="block truncate text-step--1 text-fg-muted" data-song-artist>点击列表播放</span>
             </span>
-            <span class="play-bars" data-play-bars><i></i><i></i><i></i><i></i></span>
+            <canvas class="play-wave" data-play-wave aria-hidden="true"></canvas>
           </div>
           <div class="mt-3 flex items-center justify-center gap-2">
             <button type="button" data-song-prev class="grid h-8 w-8 place-items-center rounded-full border border-border" aria-label="上一首"><Icon name="lucide:skip-back" class="h-3.5 w-3.5" /></button>
@@ -572,7 +572,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
   </button>
 </div>
 
-<div data-shortcut-guide class="shortcut-guide" aria-label="博客快捷键">
+<div data-shortcut-guide class="shortcut-guide" aria-label="博客快捷键" transition:persist="shortcut-guide">
   <div class="shortcut-head">
     <div class="shortcut-title"><Icon name="lucide:keyboard" class="h-5 w-5" />博客快捷键</div>
     <div class="shortcut-subtitle">按住 Shift 键查看可用快捷键</div>
@@ -598,5 +598,5 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
   <div class="shortcut-foot">松开 Shift 键或点击外部区域关闭</div>
 </div>
 
-<div data-barrage class="barrage" data-hidden="true" hidden></div>
-<audio data-music-audio preload="metadata"></audio>
+<div data-barrage class="barrage" data-hidden="true" hidden transition:persist="barrage"></div>
+<audio data-music-audio preload="metadata" crossorigin="anonymous" transition:persist="music-audio"></audio>

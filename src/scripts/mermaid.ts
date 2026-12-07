@@ -36,35 +36,44 @@ EventTarget.prototype.addEventListener = function (
   return nativeAddEventListener.call(this, type, listener, options);
 };
 
-// 1) code.language-mermaid（后端主用）
-document.querySelectorAll<HTMLElement>('code.language-mermaid').forEach((code) => {
-  // 若已经在某个 mermaid 容器里渲染过，跳过
-  if (code.closest('.mermaid-rendered')) return;
-  const block = code.querySelector<HTMLElement>('.md-editor-code-block') ?? code;
-  const source = (block.textContent ?? '').trim();
-  if (!source) return;
-  // 挂载点：优先 details，其次 pre 的父节点，最后 code 本身
-  const mount = code.closest('details') ?? code.parentElement ?? code;
-  diagrams.push({ code: source, mount });
-});
+let modeListenerBound = false;
+let rerender: ((mode: ColorMode) => void) | null = null;
 
-// 2) div[data-mermaid-code]（源码在属性里）
-document.querySelectorAll<HTMLElement>('div[data-mermaid-code]').forEach((div) => {
-  if (div.closest('.mermaid-rendered')) return;
-  const source = (div.getAttribute('data-mermaid-code') ?? '').trim();
-  if (!source) return;
-  diagrams.push({ code: source, mount: div });
-});
+function scanDiagrams() {
+  // 1) code.language-mermaid（后端主用）
+  document.querySelectorAll<HTMLElement>('code.language-mermaid').forEach((code) => {
+    if (code.closest('.mermaid-rendered')) return;
+    const block = code.querySelector<HTMLElement>('.md-editor-code-block') ?? code;
+    const source = (block.textContent ?? '').trim();
+    if (!source) return;
+    const mount = code.closest('details') ?? code.parentElement ?? code;
+    diagrams.push({ code: source, mount });
+  });
 
-// 3) 兜底：主题原生 [data-mermaid="true"]
-document.querySelectorAll<HTMLElement>('[data-mermaid="true"]').forEach((div) => {
-  if (div.closest('.mermaid-rendered')) return;
-  const source = (div.textContent ?? '').trim();
-  if (!source) return;
-  diagrams.push({ code: source, mount: div });
-});
+  // 2) div[data-mermaid-code]（源码在属性里）
+  document.querySelectorAll<HTMLElement>('div[data-mermaid-code]').forEach((div) => {
+    if (div.closest('.mermaid-rendered')) return;
+    const source = (div.getAttribute('data-mermaid-code') ?? '').trim();
+    if (!source) return;
+    diagrams.push({ code: source, mount: div });
+  });
 
-if (diagrams.length > 0) {
+  // 3) 兜底：主题原生 [data-mermaid="true"]
+  document.querySelectorAll<HTMLElement>('[data-mermaid="true"]').forEach((div) => {
+    if (div.closest('.mermaid-rendered')) return;
+    const source = (div.textContent ?? '').trim();
+    if (!source) return;
+    diagrams.push({ code: source, mount: div });
+  });
+}
+
+function boot() {
+  scanDiagrams();
+  if (diagrams.length === 0) return;
+  if (rerender) {
+    rerender(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    return;
+  }
   import('mermaid').then(({ default: mermaid }) => {
     const createSvgHost = (d: Diagram): HTMLElement => {
       const existing = d.mount.querySelector<HTMLElement>(':scope > .mermaid-rendered');
@@ -130,11 +139,20 @@ if (diagrams.length > 0) {
     const currentMode = (): ColorMode =>
       document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
-    document.addEventListener('astro-narrow:color-mode-change', (event) => {
-      const mode = (event as CustomEvent<{ mode?: ColorMode }>).detail?.mode;
-      void renderDiagrams(mode === 'dark' || mode === 'light' ? mode : currentMode());
-    });
+    rerender = (mode: ColorMode) => { void renderDiagrams(mode); };
+
+    if (!modeListenerBound) {
+      modeListenerBound = true;
+      document.addEventListener('astro-narrow:color-mode-change', (event) => {
+        const mode = (event as CustomEvent<{ mode?: ColorMode }>).detail?.mode;
+        void renderDiagrams(mode === 'dark' || mode === 'light' ? mode : currentMode());
+      });
+    }
 
     void renderDiagrams(currentMode());
   });
 }
+
+boot();
+// SPA 切页后重新扫描新文章的 mermaid 代码块（模块级事件监听只绑定一次，re-render 用 rerender 钩子）
+document.addEventListener('astro:page-load', boot);

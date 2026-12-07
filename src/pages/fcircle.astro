@@ -11,9 +11,11 @@ const tips = momentsCfg.tips || '友链';
 const buttonText = momentsCfg.button_text || '友情链接';
 const buttonLink = momentsCfg.button_link || '/link';
 
-// 后台 display_limit：每页展示多少条动态（卡片级分页）
-const perPage = Math.max(1, Number(momentsCfg.display_limit || 24));
-const page = Math.max(1, Number(Astro.url.searchParams.get('page') || 1));
+// 后台 display_limit：每页展示多少张友链卡片（不是动态条数）。
+// 每个友链始终只有 1 张卡片，卡内只展示该友链最新 10 条，卡片按该友链最新更新时间排序。
+const perPage = Math.max(1, Number(momentsCfg.display_limit || 12));
+const pageParam = Number(Astro.url.searchParams.get('page') || 1);
+const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
 const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
 ---
 
@@ -56,8 +58,10 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
     const loading = app.querySelector<HTMLElement>('[data-moments-loading]');
     const grid = app.querySelector<HTMLElement>('[data-moments-grid]');
     const pagination = app.querySelector<HTMLElement>('[data-moments-pagination]');
-    const CACHE_KEY = `anheyu-moments:${page}:${perPage}:${sort}`;
+    const CACHE_KEY = `anheyu-moments:${sort}`;
     const CACHE_TTL = 10 * 60 * 1000;
+    // 一次性拉取足够多的动态用于按友链分组（每个友链最多取最新 10 条）。
+    const FETCH_SIZE = 1000;
 
     interface Moment {
       link_id: number; link_name: string; link_logo: string; link_url: string;
@@ -83,6 +87,7 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
         }
         g.items.push(m);
       }
+      // 一个友链始终一张卡；卡内只取该友链最新 10 条；卡片按该友链最新一条时间排序
       return [...map.values()].map((g) => {
         g.items.sort((a, b) => new Date(b.published_at || b.created_at).getTime() - new Date(a.published_at || a.created_at).getTime());
         g.items = g.items.slice(0, 10);
@@ -90,10 +95,13 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
         return g;
       }).sort((a, b) => b.latest - a.latest);
     }
-    function render(list: Moment[], total: number) {
+    function render(groupsAll: Group[]) {
       if (loading) loading.hidden = true;
       if (!grid) return;
-      const groups = buildGroups(list);
+      // 卡片级分页：一页 perPage 张友链卡片，卡片数量由友链数决定
+      const totalPages = Math.max(1, Math.ceil(groupsAll.length / perPage));
+      const current = Math.min(page, totalPages);
+      const groups = groupsAll.slice((current - 1) * perPage, current * perPage);
       if (groups.length === 0) {
         grid.innerHTML = '<section class="rounded-base border border-border bg-canvas p-10 text-center text-fg-muted">暂无好友动态。</section>';
       } else {
@@ -105,15 +113,14 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
             const d = m.published_at || m.created_at;
             return `<li class="flex items-center gap-3 py-2.5"><a href="${esc(m.post_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg hover:text-accent-text" title="${esc(m.post_title)}">${esc(m.post_title)}</a><time datetime="${esc(d)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(d)}</time></li>`;
           }).join('');
-          return `<article class="moment-card overflow-hidden rounded-base border border-border bg-canvas"><div class="flex items-center gap-3 border-b border-border px-5 py-4">${avatar}<a href="${esc(g.url)}" target="_blank" rel="external nofollow" class="min-w-0 block truncate font-semibold text-fg hover:text-accent-text">${esc(g.name)}</a></div><ul class="divide-y divide-border px-5">${items}</ul></article>`;
+          return `<article class="moment-card overflow-hidden rounded-base border border-border bg-canvas"><div class="flex items-center gap-3 border-b border-border px-5 py-4">${avatar}<a href="${esc(g.url)}" target="_blank" rel="external nofollow" class="min-w-0 block truncate font-semibold text-fg hover:text-accent-text">${esc(g.name)}</a><span class="ml-auto shrink-0 text-step--1 text-fg-muted">最新 ${g.items.length} 篇</span></div><ul class="divide-y divide-border px-5">${items}</ul></article>`;
         }).join('');
       }
       if (pagination) {
-        const totalPages = Math.max(1, Math.ceil(total / perPage));
         if (totalPages > 1) {
           const links: string[] = [];
           for (let p = 1; p <= totalPages; p++) {
-            const active = p === page;
+            const active = p === current;
             links.push(`<a href="/fcircle?page=${p}" aria-current="${active ? 'page' : 'none'}" class="${active ? 'rounded-base border border-accent bg-accent px-3 py-1.5 text-accent-contrast' : 'rounded-base border border-border px-3 py-1.5 hover:bg-hover'}">${p}</a>`);
           }
           pagination.innerHTML = links.join('');
@@ -136,15 +143,14 @@ const sort = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
     }
     async function load() {
       const cached = readCache();
-      if (cached) { render(cached.list, cached.total); return; }
+      if (cached) { render(buildGroups(cached.list)); return; }
       try {
-        const r = await fetch(`/api/pro/moments?page=${page}&pageSize=${perPage}&sort=${encodeURIComponent(sort)}`);
+        const r = await fetch(`/api/pro/moments?page=1&pageSize=${FETCH_SIZE}&sort=${encodeURIComponent(sort)}`);
         const j = await r.json();
         const data = j?.data || {};
         const list: Moment[] = Array.isArray(data.list) ? data.list : [];
-        const total = Number(data.total || 0);
-        writeCache(list, total);
-        render(list, total);
+        writeCache(list, 0);
+        render(buildGroups(list));
       } catch {
         if (loading) loading.textContent = '动态加载失败，请稍后重试。';
       }

@@ -689,10 +689,10 @@ export async function getLatestComments(page = 1, pageSize = 20): Promise<Commen
     return list.map((c: any) => ({
       id: String(c.id),
       nickname: c.nickname || c.author || "匿名",
-      content: c.content || "",
+      content: typeof c.content_html === "string" ? c.content_html : (c.content || ""),
       created_at: c.created_at || "",
-      avatar: absUrl(c.avatar),
-      is_admin: Boolean(c.is_admin || c.is_author),
+      avatar: absUrl(c.avatar || c.avatar_url),
+      is_admin: Boolean(c.is_admin || c.is_author || c.is_admin_comment),
       reply_to: c.reply_to,
       children: c.children || [],
       like_count: c.like_count || 0,

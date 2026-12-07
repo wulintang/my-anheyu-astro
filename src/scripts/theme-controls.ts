@@ -243,13 +243,16 @@ document.addEventListener('click', (event) => {
 
   const displayButton = target.closest<HTMLElement>('[data-display-menu]');
   const menuButton = target.closest<HTMLElement>('[data-menu-toggle]');
+  const musicButton = target.closest<HTMLElement>('[data-music-btn]');
   const displayPanel = document.querySelector<HTMLElement>('[data-display-panel]');
   const menuPanel = document.querySelector<HTMLElement>('[data-menu-panel]');
+  const playerPanel = document.querySelector<HTMLElement>('[data-player-panel]');
 
   if (displayButton) {
     const willOpen = displayPanel?.classList.contains('hidden') ?? false;
     setPanel(displayPanel, displayButton, willOpen);
     setPanel(menuPanel, document.querySelector('[data-menu-toggle]'), false);
+    setPanel(playerPanel, document.querySelector('[data-music-btn]'), false);
     return;
   }
 
@@ -261,6 +264,15 @@ document.addEventListener('click', (event) => {
   if (menuButton) {
     const willOpen = menuPanel?.classList.contains('hidden') ?? false;
     setPanel(menuPanel, menuButton, willOpen);
+    setPanel(displayPanel, document.querySelector('[data-display-menu]'), false);
+    setPanel(playerPanel, document.querySelector('[data-music-btn]'), false);
+    return;
+  }
+
+  if (musicButton) {
+    const willOpen = playerPanel?.classList.contains('hidden') ?? false;
+    setPanel(playerPanel, musicButton, willOpen);
+    setPanel(menuPanel, document.querySelector('[data-menu-toggle]'), false);
     setPanel(displayPanel, document.querySelector('[data-display-menu]'), false);
     return;
   }
@@ -295,6 +307,8 @@ document.addEventListener('click', (event) => {
     setPanel(displayPanel, document.querySelector('[data-display-menu]'), false);
   if (!target.closest('[data-menu-panel]'))
     setPanel(menuPanel, document.querySelector('[data-menu-toggle]'), false);
+  if (!target.closest('[data-player-panel]'))
+    setPanel(playerPanel, document.querySelector('[data-music-btn]'), false);
 });
 
 document.addEventListener('keydown', (event) => {
@@ -327,3 +341,8 @@ document.addEventListener('keydown', (event) => {
 
 syncCodeTheme();
 syncDisplayState();
+// SPA 切页后重新同步新页面的代码块主题与显示设置（事件均为 document 委托，只绑定一次）
+document.addEventListener('astro:page-load', () => {
+  syncCodeTheme();
+  syncDisplayState();
+});

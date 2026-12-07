@@ -1,6 +1,5 @@
-const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
-
 function updateProgress() {
+  const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
   if (!progress) return;
   const max = document.documentElement.scrollHeight - window.innerHeight;
   // A unitless 0..1 ratio: CSS scales the hairline on either axis from it.

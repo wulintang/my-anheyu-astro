@@ -996,19 +996,11 @@ html[data-toc-pin] .toc-pin-off {
   position: absolute; inset: 0; margin: auto; width: .34rem; height: .34rem; border-radius: 50%;
   background: var(--canvas); border: 1px solid var(--border-strong);
 }
-.disc-bars { position: absolute; right: 1px; bottom: 1px; display: flex; align-items: flex-end; gap: 1px; height: .6rem; }
-.disc-bars i, .play-bars i { width: 2px; background: var(--fg); border-radius: 1px; }
-.disc-bars i { height: .3rem; }
-.disc-bars.playing i, .play-bars.playing i { animation: disc-pulse 1.5s ease-in-out infinite alternate; }
-.disc-bars.playing i:nth-child(2), .play-bars.playing i:nth-child(2) { animation-delay: .3s; }
 @keyframes disc-spin { to { transform: rotate(360deg); } }
-@keyframes disc-pulse { from { height: .18rem; } to { height: .6rem; } }
+/* 真实频谱音浪：canvas 覆盖封面外圈（环形）与播放面板（波形），由 AnalyserNode 实时驱动 */
+.disc-wave { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); pointer-events: none; }
+.play-wave { display: block; width: 4.5rem; height: 1.5rem; flex: none; }
 .player-head { display: flex; align-items: center; gap: .6rem; }
-.play-bars { display: flex; align-items: flex-end; gap: 2px; height: .9rem; flex: none; }
-.play-bars i:nth-child(1) { height: 4px; animation-delay: 0s; }
-.play-bars i:nth-child(2) { height: 8px; animation-delay: .2s; }
-.play-bars i:nth-child(3) { height: 6px; animation-delay: .4s; }
-.play-bars i:nth-child(4) { height: 10px; animation-delay: .6s; }
 .song-list { list-style: none; margin: 0; padding: 0; }
 .song-list button {
   display: flex; align-items: center; gap: .5rem; width: 100%; padding: .4rem .25rem; border: 0;
@@ -1055,7 +1047,8 @@ html[data-toc-pin] .toc-pin-off {
 @keyframes barrage-pop { from { opacity: 0; transform: translateY(50px) scale(.8); } to { opacity: 1; transform: none; } }
 .barrage-close { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border: 0; border-radius: 4px; background: var(--muted); color: var(--fg); display: grid; place-items: center; cursor: pointer; }
 .barrage-user { display: flex; align-items: center; gap: 8px; padding-right: 30px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-.barrage-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--muted); border: 1px solid var(--border); object-fit: cover; }
+.barrage-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--muted); border: 1px solid var(--border); object-fit: cover; overflow: hidden; flex: none; }
+.barrage-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .barrage-nick { font-size: .78rem; font-weight: 600; }
 .barrage-master { font-size: .7rem; padding: 1px 5px; border-radius: 4px; background: var(--accent-bg); color: var(--accent-text); }
 .barrage-body { padding: 6px 0 0; font-size: .85rem; overflow-wrap: anywhere; }
@@ -1065,4 +1058,15 @@ html[data-toc-pin] .toc-pin-off {
 @media (max-width: 768px) {
   .shortcut-guide { display: none; }
   .barrage { display: none !important; }
+}
+
+/* 窄屏：收缩 Dock 按钮与间距，保证整条导航完整可见（不横向滚动） */
+@media (max-width: 30rem) {
+  .dock-shell { gap: .125rem; padding: .25rem; max-width: calc(100vw - 1rem); }
+  .dock-control { width: 2rem; height: 2rem; }
+  .dock-divider { height: 1rem; }
+  .dock-music-btn { padding: .1rem; }
+  .disc-cover { width: 1.45rem; height: 1.45rem; }
+  .disc-hole { width: .26rem; height: .26rem; }
+  .user-menu .user-menu-avatar { width: 1.3rem; height: 1.3rem; }
 }

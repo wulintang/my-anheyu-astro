@@ -14,15 +14,16 @@ type SearchItem = {
 /* The index stores tags as one string; MiniSearch tokenizes each field. */
 type SearchDocument = Omit<SearchItem, 'tags'> & { tags: string };
 
-const modal = document.getElementById('search-modal');
-const overlay = document.getElementById('search-overlay');
-const input = document.getElementById('search-input') as HTMLInputElement | null;
-const closeButton = document.getElementById('search-close');
-const empty = document.getElementById('search-empty');
-const loading = document.getElementById('search-loading');
-const noResults = document.getElementById('search-no-results');
-const results = document.getElementById('search-results');
-const locale = modal?.dataset.locale || defaultLocale;
+// SPA 切页后 SearchModal 会被替换，元素引用改为实时查询
+const getModal = () => document.getElementById('search-modal');
+const getOverlay = () => document.getElementById('search-overlay');
+const getInput = () => document.getElementById('search-input') as HTMLInputElement | null;
+const getCloseButton = () => document.getElementById('search-close');
+const getEmpty = () => document.getElementById('search-empty');
+const getLoading = () => document.getElementById('search-loading');
+const getNoResults = () => document.getElementById('search-no-results');
+const getResults = () => document.getElementById('search-results');
+const locale = getModal()?.dataset.locale || defaultLocale;
 const base = import.meta.env.BASE_URL || '/';
 let engine: MiniSearch<SearchDocument> | null = null;
 let indexPromise: Promise<SearchItem[]> | null = null;
@@ -59,17 +60,21 @@ function hide(element: HTMLElement | null) {
 }
 
 function openSearch() {
+  const modal = getModal();
+  const overlay = getOverlay();
   modal?.classList.remove('pointer-events-none', 'opacity-0', 'scale-95');
   modal?.classList.add('opacity-100', 'scale-100');
   modal?.setAttribute('aria-hidden', 'false');
   overlay?.classList.remove('pointer-events-none', 'opacity-0');
   overlay?.classList.add('opacity-100');
   document.body.style.overflow = 'hidden';
-  window.setTimeout(() => input?.focus(), 30);
+  window.setTimeout(() => getInput()?.focus(), 30);
   ensureIndex();
 }
 
 function closeSearch() {
+  const modal = getModal();
+  const overlay = getOverlay();
   modal?.classList.add('pointer-events-none', 'opacity-0', 'scale-95');
   modal?.classList.remove('opacity-100', 'scale-100');
   modal?.setAttribute('aria-hidden', 'true');
@@ -99,30 +104,31 @@ function buildIndex(items: SearchItem[]) {
 
 async function ensureIndex() {
   if (!indexPromise) {
-    hide(empty);
-    show(loading);
+    hide(getEmpty());
+    show(getLoading());
     indexPromise = fetch(`${base}api/search.json`).then((response) => response.json());
   }
   const data = await indexPromise;
   if (!engine) buildIndex(data);
-  hide(loading);
-  show(empty);
+  hide(getLoading());
+  show(getEmpty());
 }
 
 function renderSearch(query: string) {
+  const results = getResults();
   if (!results) return;
   results.replaceChildren();
-  hide(empty);
-  hide(noResults);
+  hide(getEmpty());
+  hide(getNoResults());
 
   if (!query.trim()) {
-    show(empty);
+    show(getEmpty());
     return;
   }
 
   const hits = engine?.search(query).slice(0, 12) ?? [];
   if (hits.length === 0) {
-    show(noResults);
+    show(getNoResults());
     return;
   }
 
@@ -146,12 +152,13 @@ function renderSearch(query: string) {
 
 async function handleInput() {
   await ensureIndex();
-  renderSearch(input?.value ?? '');
+  renderSearch(getInput()?.value ?? '');
 }
 
 document.addEventListener('click', (event) => {
   const target = event.target as HTMLElement;
   if (target.closest('[data-search-open]')) openSearch();
+  if (target.closest('#search-close, #search-overlay')) closeSearch();
 });
 
 document.addEventListener('keydown', (event) => {
@@ -162,19 +169,17 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeSearch();
 });
 
-closeButton?.addEventListener('click', closeSearch);
-overlay?.addEventListener('click', closeSearch);
-
-// Wait for the IME to commit before searching, or a Chinese query would run
-// against half-typed pinyin.
+// 输入事件用 document 委托，SPA 切页后 SearchModal 被替换仍有效
 let composing = false;
-input?.addEventListener('compositionstart', () => {
-  composing = true;
+document.addEventListener('compositionstart', (event) => {
+  if ((event.target as HTMLElement)?.id === 'search-input') composing = true;
 });
-input?.addEventListener('compositionend', () => {
-  composing = false;
-  handleInput();
+document.addEventListener('compositionend', (event) => {
+  if ((event.target as HTMLElement)?.id === 'search-input') {
+    composing = false;
+    void handleInput();
+  }
 });
-input?.addEventListener('input', () => {
-  if (!composing) handleInput();
+document.addEventListener('input', (event) => {
+  if ((event.target as HTMLElement)?.id === 'search-input' && !composing) void handleInput();
 });

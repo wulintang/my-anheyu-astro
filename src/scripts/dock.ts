@@ -124,7 +124,7 @@ if (dock) {
   const panelOpen = () =>
     Boolean(
       document.querySelector(
-        '[data-menu-panel]:not(.hidden), [data-toc-panel]:not(.hidden), [data-display-panel]:not(.hidden)'
+        '[data-menu-panel]:not(.hidden), [data-toc-panel]:not(.hidden), [data-display-panel]:not(.hidden), [data-player-panel]:not(.hidden)'
       )
     );
 
@@ -210,7 +210,8 @@ if (dock) {
   const songList = document.querySelector<HTMLElement>('[data-song-list]');
   const songTitle = document.querySelector<HTMLElement>('[data-song-title]');
   const songArtist = document.querySelector<HTMLElement>('[data-song-artist]');
-  const playBars = document.querySelectorAll<HTMLElement>('[data-play-bars], [data-disc-bars]');
+  const discWaves = document.querySelectorAll<HTMLCanvasElement>('[data-disc-wave]');
+  const playWave = document.querySelector<HTMLCanvasElement>('[data-play-wave]');
   const discCovers = document.querySelectorAll<HTMLElement>('[data-disc-cover], [data-player-cover]');
   const toggleIcon = document.querySelector<HTMLElement>('[data-song-toggle]');
   const PLAYLIST_CACHE_KEY = 'anheyu-capsule-playlist-cache';
@@ -224,9 +225,141 @@ if (dock) {
   function setCover(el: HTMLElement, url: string) {
     if (url) el.style.backgroundImage = `url("${url.replace(/"/g, '%22')}")`;
   }
+
+  /* ---- 真实频谱音浪：AudioContext + AnalyserNode 驱动两处 canvas ---- */
+  let audioCtx: AudioContext | null = null;
+  let analyser: AnalyserNode | null = null;
+  let freqData: Uint8Array | null = null;
+  let waveRaf = 0;
+  function ensureAnalyser(): AnalyserNode | null {
+    if (!audio) return null;
+    if (analyser) return analyser;
+    try {
+      const Ctor = window.AudioContext || (window as any).webkitAudioContext;
+      if (!Ctor) return null;
+      audioCtx = new Ctor();
+      const source = audioCtx.createMediaElementSource(audio);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      analyser.smoothingTimeConstant = 0.75;
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    } catch { analyser = null; }
+    return analyser;
+  }
+  function cssColor(name: string, fallback: string): string {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+  function sizeCanvas(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number } | null {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+  // 环形频谱：围绕封面外圈一圈放射状短线，长度取实时频段能量
+  function drawRing(canvas: HTMLCanvasElement, data: Uint8Array | null, accent: string) {
+    const s = sizeCanvas(canvas);
+    if (!s) return;
+    const { ctx, w, h } = s;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+    const radius = Math.min(w, h) / 2 - 3;
+    const bars = 36;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < bars; i++) {
+      const v = data ? data[Math.floor((i / bars) * data.length)] / 255 : 0;
+      const len = 1 + v * Math.min(w, h) * 0.16;
+      const angle = (i / bars) * Math.PI * 2 - Math.PI / 2;
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      ctx.globalAlpha = 0.35 + v * 0.65;
+      ctx.beginPath();
+      ctx.moveTo(cx + cos * radius, cy + sin * radius);
+      ctx.lineTo(cx + cos * (radius + len), cy + sin * (radius + len));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  // SiriWave 风格波形：三条正弦叠加，振幅由实时频段能量驱动（classic 风格）
+  let wavePhase = 0;
+  function drawWave(canvas: HTMLCanvasElement, data: Uint8Array | null, accent: string) {
+    const s = sizeCanvas(canvas);
+    if (!s) return;
+    const { ctx, w, h } = s;
+    ctx.clearRect(0, 0, w, h);
+    wavePhase = (wavePhase + 0.12) % (Math.PI * 2);
+    const mid = h / 2;
+    const layers = [
+      { color: accent, alpha: 0.9, width: 1.6, freq: 1.6, scale: 1 },
+      { color: '#38bdf8', alpha: 0.55, width: 1.2, freq: 2.2, scale: 0.7 },
+      { color: '#f472b6', alpha: 0.45, width: 1.0, freq: 2.8, scale: 0.5 },
+    ];
+    for (const layer of layers) {
+      ctx.beginPath();
+      ctx.globalAlpha = layer.alpha;
+      ctx.strokeStyle = layer.color;
+      ctx.lineWidth = layer.width;
+      for (let x = 0; x <= w; x += 2) {
+        const t = x / w;
+        const env = Math.sin(Math.PI * t); // 两端收窄、中间最大
+        const bin = data ? data[Math.floor(Math.min(t, 0.999) * data.length)] / 255 : 0;
+        const amp = env * (1 + bin * h * 0.42) * layer.scale;
+        const y = mid + Math.sin(t * Math.PI * 2 * layer.freq + wavePhase) * amp;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function stopWaves() {
+    if (waveRaf) { cancelAnimationFrame(waveRaf); waveRaf = 0; }
+  }
+  function renderWaves() {
+    stopWaves();
+    if (!playing) {
+      discWaves.forEach((c) => sizeCanvas(c)?.ctx.clearRect(0, 0, c.width, c.height));
+      if (playWave) sizeCanvas(playWave)?.ctx.clearRect(0, 0, playWave.width, playWave.height);
+      return;
+    }
+    if (audioCtx?.state === 'suspended') void audioCtx.resume();
+    const accent = cssColor('--accent-text', '#888');
+    const fallback = new Uint8Array(64);
+    const loop = () => {
+      if (!playing) { stopWaves(); return; }
+      let data: Uint8Array | null = null;
+      if (analyser && freqData) analyser.getByteFrequencyData(freqData);
+      if (analyser && freqData) {
+        data = freqData;
+      } else {
+        // 无法建立频谱（CORS 受限的兜底）：随时间平滑起伏，保证音浪仍在流动
+        const now = performance.now() / 1000;
+        for (let i = 0; i < fallback.length; i++) {
+          fallback[i] = Math.max(0, Math.min(255,
+            (0.35 + 0.3 * Math.sin(now * 2.2 + i * 0.5) + 0.2 * Math.sin(now * 3.7 + i * 0.9)) * 160));
+        }
+        data = fallback;
+      }
+      discWaves.forEach((c) => drawRing(c, data, accent));
+      if (playWave) drawWave(playWave, data, accent);
+      waveRaf = requestAnimationFrame(loop);
+    };
+    waveRaf = requestAnimationFrame(loop);
+  }
+
   function renderPlaying() {
-    playBars.forEach((b) => b.classList.toggle('playing', playing));
     discCovers.forEach((c) => c.classList.toggle('playing', playing));
+    renderWaves();
     if (toggleIcon) toggleIcon.innerHTML = playing
       ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
       : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
@@ -262,7 +395,7 @@ if (dock) {
       return url;
     } catch { return ''; }
   }
-  async function applySong(i: number, autoplay: boolean) {
+  async function applySong(i: number, autoplay: boolean, isAuto = false) {
     if (!songs.length) return;
     songIndex = (i + songs.length) % songs.length;
     const s = songs[songIndex];
@@ -272,24 +405,65 @@ if (dock) {
     discCovers.forEach((c) => setCover(c, s.pic || ''));
     markCurrent();
     const url = await resolveAudioUrl(s);
-    if (audio && url && audio.getAttribute('src') !== url) audio.src = url;
-    playing = autoplay && Boolean(url);
-    renderPlaying();
-    if (audio && url) {
-      if (playing) { try { await audio.play(); } catch {} }
-      else audio.pause();
-    } else if (!url) {
+    if (!url) {
+      // 音源暂不可用：等首次交互重试，避免自动播放永久失效
+      if (autoplay) { wantPlaying = true; saveWantPlaying(); armUnlock(); }
       playing = false;
       renderPlaying();
+      return;
     }
+    if (audio && audio.getAttribute('src') !== url) audio.src = url;
+    playing = autoplay;
+    renderPlaying();
+    if (playing && audio) {
+      try {
+        await audio.play();
+        // 带 CORS 播放成功：此刻建立 analyser 才不会让音频被静音，音浪拿到真实频谱
+        if (!analyser && audio.crossOrigin !== null) ensureAnalyser();
+      } catch {
+        // CORS 资源被拒或浏览器阻止自动播放：去掉 crossorigin 走原生播放（保证出声），
+        // 此时不建立 analyser，音浪降级为播放进度驱动的确定性波形。
+        try {
+          if (audio.crossOrigin !== null) {
+            audio.crossOrigin = null;
+            audio.load();
+            await audio.play();
+          }
+        } catch {
+          playing = false;
+          renderPlaying();
+          if (isAuto) armUnlock();
+        }
+      }
+    } else if (audio) audio.pause();
+  }
+  // 自动播放入口：有歌就从第一首（或已选曲目）开始播
+  function playCurrent() {
+    const i = songIndex >= 0 ? songIndex : 0;
+    return applySong(i, true, true);
   }
   function togglePlay() {
     if (!songs.length) return;
-    if (songIndex < 0) { void applySong(Math.floor(Math.random() * songs.length), true); return; }
-    playing = !playing;
-    renderPlaying();
-    if (audio) { if (playing) { try { void audio.play(); } catch {} } else audio.pause(); }
+    if (songIndex < 0) { wantPlaying = true; saveWantPlaying(); void applySong(0, true); return; }
+    if (playing) {
+      playing = false;
+      wantPlaying = false;
+      saveWantPlaying();
+      renderPlaying();
+      if (audio) audio.pause();
+    } else {
+      playing = true;
+      wantPlaying = true;
+      saveWantPlaying();
+      renderPlaying();
+      if (audio) {
+        if (audioCtx?.state === 'suspended') void audioCtx.resume();
+        try { void audio.play(); } catch { armUnlock(); }
+      }
+    }
   }
+  // ended：按自动播放意愿续播下一首；用户暂停过则停在当前
+  // （原 ended 监听在下方，改为读 wantPlaying）
   function readCachedPlaylist(): Song[] | null {
     try {
       const raw = localStorage.getItem(PLAYLIST_CACHE_KEY);
@@ -302,41 +476,65 @@ if (dock) {
   function writeCachedPlaylist(list: Song[]) {
     try { localStorage.setItem(PLAYLIST_CACHE_KEY, JSON.stringify({ data: list, timestamp: Date.now() })); } catch {}
   }
+  // 自动播放意愿：默认 true（对齐 honglonglong 的 wantPlaying），用户手动暂停后置 false
+  let wantPlaying = true;
+  try { if (localStorage.getItem('anheyu-music-wantplaying') === '0') wantPlaying = false; } catch {}
+  function saveWantPlaying() { try { localStorage.setItem('anheyu-music-wantplaying', wantPlaying ? '1' : '0'); } catch {} }
+  // 首次用户交互解锁：自动播放被浏览器拦截时挂一次，交互后重试播放
+  let unlockBound = false;
+  function armUnlock() {
+    if (unlockBound) return;
+    unlockBound = true;
+    const once = () => {
+      document.removeEventListener('pointerdown', once, true);
+      document.removeEventListener('keydown', once, true);
+      unlockBound = false;
+      if (wantPlaying && !playing && songs.length) {
+        if (audioCtx?.state === 'suspended') void audioCtx.resume();
+        void playCurrent();
+      }
+    };
+    document.addEventListener('pointerdown', once, true);
+    document.addEventListener('keydown', once, true);
+  }
+  // 展示第一顺位封面/曲目（不自动播放），供首次交互解锁前显示
+  function showFirstSong() {
+    if (!songs.length || songIndex >= 0) return;
+    const s = songs[0];
+    songIndex = 0;
+    if (songTitle) songTitle.textContent = s.name || '未命名';
+    if (songArtist) songArtist.textContent = s.artist || '';
+    discCovers.forEach((c) => setCover(c, s.pic || ''));
+    markCurrent();
+  }
   async function loadPlaylist() {
     const cached = readCachedPlaylist();
-    if (cached) { songs = cached; renderList(); return; }
-    try {
-      const r = await fetch('/api/public/music/playlist');
-      const j = await r.json();
-      const list: Song[] = j?.data?.songs || j?.data?.list || [];
-      if (!list.length) return;
-      songs = list.map((s) => ({
-        id: s.id || s.neteaseId || '', neteaseId: s.neteaseId || s.id || '',
-        name: s.name || '未知歌曲', artist: s.artist || '未知歌手',
-        url: s.url || '', pic: s.pic || '', lrc: s.lrc || '',
-      }));
-      writeCachedPlaylist(songs);
-      renderList();
-    } catch {}
+    if (cached) songs = cached;
+    else {
+      try {
+        const r = await fetch('/api/public/music/playlist');
+        const j = await r.json();
+        const list: Song[] = j?.data?.songs || j?.data?.list || [];
+        if (!list.length) return;
+        songs = list.map((s) => ({
+          id: s.id || s.neteaseId || '', neteaseId: s.neteaseId || s.id || '',
+          name: s.name || '未知歌曲', artist: s.artist || '未知歌手',
+          url: s.url || '', pic: s.pic || '', lrc: s.lrc || '',
+        }));
+        writeCachedPlaylist(songs);
+      } catch { return; }
+    }
+    if (!songs.length) return;
+    renderList();
+    // 加载后展示第一首封面；有自动播放意愿则直接播放，被拦截则首次交互解锁
+    if (wantPlaying) void playCurrent();
+    else showFirstSong();
   }
   void loadPlaylist();
   document.querySelector('[data-song-toggle]')?.addEventListener('click', togglePlay);
-  document.querySelector('[data-song-next]')?.addEventListener('click', () => { if (songs.length) void applySong(songIndex + 1, playing); });
-  document.querySelector('[data-song-prev]')?.addEventListener('click', () => { if (songs.length) void applySong(songIndex - 1, playing); });
-  audio?.addEventListener('ended', () => { if (songs.length) void applySong(songIndex + 1, true); });
-  // 顶级封面按钮点击 → 弹出播放列表；是否播放由用户点播放键决定，不自动播放
-  document.querySelectorAll<HTMLElement>('[data-music-btn]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const dock = btn.closest<HTMLElement>('[data-dock]');
-      const panel = dock?.querySelector<HTMLElement>('[data-player-panel]');
-      if (!panel) return;
-      dock?.querySelectorAll<HTMLElement>('[data-menu-panel], [data-display-panel], [data-toc-panel]').forEach((p) => p.classList.add('hidden'));
-      const willOpen = panel.classList.contains('hidden');
-      panel.classList.toggle('hidden', !willOpen);
-      btn.setAttribute('aria-expanded', String(willOpen));
-    });
-  });
+  document.querySelector('[data-song-next]')?.addEventListener('click', () => { if (songs.length) { wantPlaying = true; saveWantPlaying(); void applySong(songIndex + 1, true); } });
+  document.querySelector('[data-song-prev]')?.addEventListener('click', () => { if (songs.length) { wantPlaying = true; saveWantPlaying(); void applySong(songIndex - 1, true); } });
+  audio?.addEventListener('ended', () => { if (songs.length && wantPlaying) void applySong(songIndex + 1, true, true); });
 
   /* ---------- 快捷键：按住 Shift 显示面板，松开关闭，Shift+K 切换总开关 ---------- */
   const kbdGuide = document.querySelector<HTMLElement>('[data-shortcut-guide]');
@@ -399,20 +597,32 @@ if (dock) {
     barrage.hidden = false;
     let comments: any[] = [];
     let ci = 0;
+    const barrageConfig = { gravatarUrl: '', gravatarDefault: 'mp' };
     const targetPath = commentAnchor.getAttribute('data-target-path') || location.pathname.replace(/\/$/, '');
     fetch(`/api/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=20`)
       .then((r) => r.json())
       .then((j) => { comments = j?.data?.list || []; })
       .catch(() => {});
+    fetch('/api/public/site-config')
+      .then((r) => r.json())
+      .then((j) => {
+        const raw = j?.data || {};
+        if (typeof raw.GRAVATAR_URL === 'string') barrageConfig.gravatarUrl = raw.GRAVATAR_URL;
+        if (typeof raw.DEFAULT_GRAVATAR_TYPE === 'string') barrageConfig.gravatarDefault = raw.DEFAULT_GRAVATAR_TYPE;
+      })
+      .catch(() => {});
     function fly() {
       if (!state.isCommentBarrageVisible || !comments.length) return;
       const c = comments[ci++ % comments.length];
       const nick = c.is_anonymous ? '匿名' : (c.nickname || '匿名');
+      const avatar = c.avatar_url || (c.email_md5 && barrageConfig.gravatarUrl
+        ? `${barrageConfig.gravatarUrl.replace(/\/$/, '')}/avatar/${c.email_md5}?s=40&d=${encodeURIComponent(barrageConfig.gravatarDefault || 'mp')}`
+        : '');
       barrage!.innerHTML =
         '<div class="barrage-item">' +
         '<button type="button" class="barrage-close" aria-label="关闭热评"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
-        '<div class="barrage-user"><span class="barrage-avatar"></span><span class="barrage-nick">' + String(nick).replace(/</g, '&lt;') + '</span>' + (c.is_admin ? '<span class="barrage-master">博主</span>' : '') + '</div>' +
-        '<div class="barrage-body">' + String(c.content || '').replace(/<[^>]+>/g, '').slice(0, 80).replace(/</g, '&lt;') + '</div>' +
+        '<div class="barrage-user"><span class="barrage-avatar">' + (avatar ? `<img src="${avatar.replace(/"/g, '')}" alt="" />` : '') + '</span><span class="barrage-nick">' + String(nick).replace(/</g, '&lt;') + '</span>' + (c.is_admin_comment ? '<span class="barrage-master">博主</span>' : '') + '</div>' +
+        '<div class="barrage-body">' + (() => { const t = String(c.content_html || '').replace(/<[^>]+>/g, '').replace(/</g, '&lt;'); return t.length > 80 ? t.slice(0, 80) + '…' : t; })() + '</div>' +
         '<div class="barrage-op"><button type="button" data-barrage-jump>查看评论 →</button></div>' +
         '</div>';
       barrage!.querySelector('.barrage-close')?.addEventListener('click', () => {
