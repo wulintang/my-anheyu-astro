@@ -11,6 +11,9 @@ function backendOrigin(): string {
 }
 
 // 透传浏览器请求头：referer 是后端图片/附件接口可能校验的来源；user-agent 等保持原样。
+// IP 头原样透传：本站部署在 EO CDN 后，EO 会把真实客户端 IP 写进这些头；后端按自己的
+// 可信代理配置（TrustedProxyCIDRs）解析出真实 IP，用于评论属地、访问统计、验证码风控等。
+// 前端不解析、不伪造，只做穿透，把判断权交给后端。
 // Host 由 fetch 按目标 URL 自动设置，不在这里手写，避免代理到错误主机。
 const PASS_HEADERS = [
   'content-type',
@@ -20,6 +23,12 @@ const PASS_HEADERS = [
   'origin',
   'user-agent',
   'accept-language',
+  'x-forwarded-for',
+  'x-real-ip',
+  'eo-connecting-ip',
+  'cf-connecting-ip',
+  'ali-cdn-real-ip',
+  'true-client-ip',
 ];
 
 /** 只允许跟随后端自己域名及其子域名的 302，避免把代理变成任意 URL 跳转器。 */

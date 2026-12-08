@@ -14,6 +14,12 @@ const posts = recentPosts.enabled
   : [];
 ---
 
-<BaseLayout title={site.title} description={site.description} locale={locale} showContextBar={false}>
+<BaseLayout
+  title={site.description ? `${site.title} - ${site.description}` : site.title}
+  description={site.description}
+  locale={locale}
+  absoluteTitle={true}
+  showContextBar={false}
+>
   <HomePage locale={locale} recentPosts={posts} />
 </BaseLayout>

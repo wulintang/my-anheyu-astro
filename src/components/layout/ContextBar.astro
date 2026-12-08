@@ -20,7 +20,8 @@ interface Props {
 
 const { locale, items, title, subposts } = Astro.props;
 const t = useTranslations(locale);
-const crumbs = [...items, { label: title }];
+// 当前页标题由这里追加；若上级路径最后一项已经是当前页（如 CMS 动态页），不再重复追加。
+const crumbs = items.length && items[items.length - 1].label === title ? [...items] : [...items, { label: title }];
 const currentIndex = subposts ? subposts.items.findIndex((item) => item.current) : -1;
 const previous = subposts && currentIndex > 0 ? subposts.items[currentIndex - 1] : undefined;
 const next =

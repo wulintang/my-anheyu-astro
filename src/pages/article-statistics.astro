@@ -1,15 +1,14 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
-import { articleImage, getArticleStatistics, getSiteSettings } from '../lib/anheyu';
+import { articleImage, getArticleStatistics } from '../lib/anheyu';
 
 // 对齐后端 article-statistics 页：GET /public/articles/statistics
-const site = await getSiteSettings();
 const stat = await getArticleStatistics();
 const maxTrend = stat?.publish_trend?.length ? Math.max(...stat.publish_trend.map((t) => t.count), 1) : 1;
 const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.map((c) => c.count), 1) : 1;
 ---
 
-<BaseLayout title={`文章统计 · ${site.title}`} description="文章统计" toc={false}>
+<BaseLayout title="文章统计" description="文章统计" toc={false}>
   <h1 class="mb-[var(--space-xl)] text-3xl font-bold md:text-4xl">文章统计</h1>
 
   {!stat ? (

@@ -1,15 +1,14 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
-import { getLatestComments, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
+import { getLatestComments, getSiteConfigRaw } from '../lib/anheyu';
 
 // 对齐后端 recentcomments 页：GET /public/comments/latest
-const site = await getSiteSettings();
 const cfg = await getSiteConfigRaw();
 const comments = await getLatestComments(1, 30);
 const banner = cfg?.recent_comments?.banner;
 ---
 
-<BaseLayout title={`最近评论 · ${site.title}`} description="最近评论" toc={false}>
+<BaseLayout title="最近评论" description="最近评论" toc={false}>
   {banner?.title && <h1 class="mb-[var(--space-xs)] text-3xl font-bold md:text-4xl">{banner.title}</h1>}
   {!banner?.title && <h1 class="mb-[var(--space-m)] text-3xl font-bold md:text-4xl">最近评论</h1>}
   {banner?.description && <p class="mb-[var(--space-xl)] text-fg-muted">{banner.description}</p>}

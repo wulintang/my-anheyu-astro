@@ -11,7 +11,7 @@ const albumCommentOn = cfg?.album?.enable_comment ?? cfg?.['album.enable_comment
 const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true' || albumCommentOn === '1';
 ---
 
-<BaseLayout title={`相册 · ${site.title}`} description="相册">
+<BaseLayout title="相册" description="相册">
   <h1 class="text-3xl md:text-4xl font-bold mb-[var(--space-xs)] text-fg">相册</h1>
   <p class="text-sm text-fg-muted mb-[var(--space-xl)]">共 {total} 张照片</p>
 

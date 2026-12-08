@@ -86,6 +86,8 @@ const contentHtml = toMusicPlaceholders(entry?.contentHtml ?? '');
   toc={true}
   comments={false}
   breadcrumbs={breadcrumbs}
+  keywords={entry.data.tags}
+  absoluteTitle={true}
   image={entry.data.cover}
   article={{
     headline: entry.data.title,

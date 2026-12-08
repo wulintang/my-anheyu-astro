@@ -32,6 +32,7 @@ export interface ArticleSeo {
 }
 
 interface Props {
+  /** 页面标题（纯页面名，不含站点名；面包屑与 <title> 共用，站点名只在 <title> 里拼）。 */
   title?: string;
   description?: string;
   locale?: Locale;
@@ -42,10 +43,14 @@ interface Props {
   breadcrumbs?: Crumb[];
   /** 文章页结构化数据（可选） */
   article?: ArticleSeo;
+  /** 页面独立 keywords（文章页用文章关键词+标签）；缺省用全站 SITE_KEYWORDS */
+  keywords?: string[];
   /** og:image（可选，缺省用 logo） */
   image?: string;
   /** 404 等页面禁止索引 */
   noindex?: boolean;
+  /** absoluteTitle：标题已完整（如首页「站点名 - 描述」），不再追加 | 站点名。对齐官方 isAbsolute。 */
+  absoluteTitle?: boolean;
   /** 是否渲染可见头部条 #context-bar；默认渲染，首页显式传 false。 */
   showContextBar?: boolean;
 }
@@ -77,20 +82,22 @@ const faviconMime =
   : 'image/x-icon';
 
 const t = useTranslations(locale);
-// 所有页面都必须有真实头部（#context-bar），不再由各页面是否传 breadcrumbs 决定。
-// 页面未显式提供面包屑时，用「首页 + 当前页标题」补一条，ContextBar 自身还会追加当前标题。
+// 面包屑只放「首页 + 显式传入的上级路径」；当前页标题由 ContextBar 自己追加，
+// 这里不能重复放 title，否则会显示「首页 > 页面名 > 页面名」。
 const contextCrumbs: Crumb[] = [
   { label: t('nav.home'), href: getLocalePath(locale, '/'), icon: 'lucide:home' },
-  ...(breadcrumbs?.length ? breadcrumbs : [{ label: title, href: Astro.url.pathname, icon: 'lucide:file' }])
+  ...(breadcrumbs ?? [])
 ];
-const pageTitle = title === siteName ? title : `${title} | ${siteName}`;
+// 面包屑用纯 title（页面名）；<title> 才拼站点名。absoluteTitle 时标题已完整不再拼。
+const pageTitle = props.absoluteTitle || title === siteName ? title : `${title} | ${siteName}`;
 const htmlLang = localeMeta[locale].htmlLang;
 
 /* SEO：对齐后端 lib/seo.ts（SITE_URL canonical / SITE_KEYWORDS keywords / og / twitter / robots / JSON-LD） */
 const siteUrl = site.siteUrl.replace(/\/$/, '');
 const canonicalPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonicalUrl = siteUrl ? `${siteUrl}${canonicalPath === '/' ? '/' : canonicalPath}` : canonicalPath;
-const keywords = site.keywords.join(', ');
+const keywordList = props.keywords?.length ? props.keywords : site.keywords;
+const keywords = keywordList.join(', ');
 const ogTitle = pageTitle;
 const ogImage = props.image || props.article?.image || site.logoUrl || '';
 const ogImageUrl = ogImage && /^https?:\/\//.test(ogImage) ? ogImage : (siteUrl && ogImage ? `${siteUrl}${ogImage.startsWith('/') ? '' : '/'}${ogImage}` : ogImage);
@@ -212,7 +219,7 @@ const themeInit = `
   <body class="min-h-screen bg-canvas text-fg antialiased">
     <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
     {showContextBar && <ContextBar locale={locale} items={contextCrumbs} title={title} subposts={subposts} />}
-    <main class:list={['mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-[var(--space-s)]', showContextBar ? '' : 'pt-[var(--space-l)] sm:pt-[var(--space-xl)]']}>
+    <main class:list={['mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-[var(--space-s)]', showContextBar ? '' : 'pt-[var(--space-m)]']}>
       <slot />
       {comments && <Comments />}
       <Footer locale={locale} />

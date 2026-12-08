@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
-import { getPlaylist, getSiteSettings } from '../lib/anheyu';
+import { getPlaylist } from '../lib/anheyu';
 
 // 对齐后端 (music)/music 音乐馆：播放列表来自 GET /public/music/playlist
-const site = await getSiteSettings();
 const { songs, total } = await getPlaylist();
 ---
 
-<BaseLayout title={`音乐馆 · ${site.title}`} description="音乐馆" toc={false}>
+<BaseLayout title="音乐馆" description="音乐馆" toc={false}>
   <h1 class="mb-[var(--space-xs)] text-3xl font-bold md:text-4xl">音乐馆</h1>
   <p class="mb-[var(--space-xl)] text-sm text-fg-muted">共 {total} 首</p>
 
