@@ -142,7 +142,7 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
           <span class="block truncate font-medium">${esc(s.name)} <span class="text-fg-muted">- ${esc(s.artist)}</span></span>
           <span class="essay-music-lyric block truncate text-step--1 text-fg-muted" data-essay-lyric></span>
         </span>
-        <button type="button" data-essay-music-toggle class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border text-fg-muted transition-colors hover:bg-hover hover:text-fg" aria-label="播放/暂停">${playIcon}</button>
+        <button type="button" data-essay-music-toggle class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border text-fg-muted transition-colors " aria-label="播放/暂停">${playIcon}</button>
       </div>
       <canvas class="essay-wave" data-essay-wave aria-hidden="true"></canvas>
       <div class="mt-[var(--space-2xs)] flex items-center gap-[var(--space-xs)] text-step--1 text-fg-muted">

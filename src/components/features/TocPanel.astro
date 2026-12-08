@@ -35,7 +35,7 @@ const indent = (depth: number) => `padding-left: ${(depth - 2) * 0.85 + 0.5}rem`
     <div>
       <a
         href={subposts.href}
-        class="flex items-center justify-between gap-[var(--space-xs)] rounded-xs px-[var(--space-xs)] py-1.5 text-step--1 font-semibold text-fg transition-colors hover:bg-hover"
+        class="flex items-center justify-between gap-[var(--space-xs)] rounded-xs px-[var(--space-xs)] py-1.5 text-step--1 font-semibold text-fg transition-colors "
       >
         <span class="truncate">{subposts.title}</span>
         <span class="shrink-0 text-xs text-fg-muted tabular-nums">
@@ -63,7 +63,7 @@ const indent = (depth: number) => `padding-left: ${(depth - 2) * 0.85 + 0.5}rem`
                         href={`#${heading.slug}`}
                         data-toc-link
                         data-depth={heading.depth}
-                        class="block truncate rounded-xs px-[var(--space-xs)] py-1.5 text-step--1 text-fg-muted transition-colors hover:bg-hover hover:text-fg"
+                        class="block truncate rounded-xs px-[var(--space-xs)] py-1.5 text-step--1 text-fg-muted transition-colors "
                         style={indent(heading.depth)}
                       >
                         {heading.text}
@@ -75,7 +75,7 @@ const indent = (depth: number) => `padding-left: ${(depth - 2) * 0.85 + 0.5}rem`
             ) : (
               <a
                 href={item.href}
-                class="flex items-baseline gap-[var(--space-xs)] rounded-xs px-[var(--space-xs)] py-1.5 text-step--1 text-fg-muted transition-colors hover:bg-hover hover:text-fg"
+                class="flex items-baseline gap-[var(--space-xs)] rounded-xs px-[var(--space-xs)] py-1.5 text-step--1 text-fg-muted transition-colors "
               >
                 <span class="w-4 shrink-0 text-right text-xs tabular-nums">
                   {item.position}
@@ -94,7 +94,7 @@ const indent = (depth: number) => `padding-left: ${(depth - 2) * 0.85 + 0.5}rem`
           href={`#${heading.slug}`}
           data-toc-link
           data-depth={heading.depth}
-          class="block truncate rounded-xs px-[var(--space-xs)] py-1.5 text-step--1 text-fg-muted transition-colors hover:bg-hover hover:text-fg"
+          class="block truncate rounded-xs px-[var(--space-xs)] py-1.5 text-step--1 text-fg-muted transition-colors "
           style={indent(heading.depth)}
         >
           {heading.text}

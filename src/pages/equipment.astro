@@ -28,7 +28,7 @@ try {
   <h1 class="mb-[var(--space-xl)] text-3xl font-bold md:text-4xl">我的装备</h1>
 
   {cfg?.equipment?.banner?.title && (
-    <div class="mb-[var(--space-xl)] rounded-xl border border-border p-[var(--space-m)]">
+    <div class="mb-[var(--space-m)] card">
       <h2 class="text-2xl font-semibold">{cfg.equipment.banner.title}</h2>
       {cfg.equipment.banner.description && <p class="mt-[var(--space-xs)] text-fg-muted">{cfg.equipment.banner.description}</p>}
     </div>
@@ -44,10 +44,10 @@ try {
           {cat.description && <p class="mb-[var(--space-s)] text-sm text-fg-muted">{cat.description}</p>}
           <div class="grid grid-cols-1 gap-[var(--space-s)] sm:grid-cols-2 lg:grid-cols-3">
             {cat.items.map((item: any) => (
-              <div class="flex gap-[var(--space-xs)] rounded-xl border border-border bg-canvas p-[var(--space-s)]">
+              <div class="flex gap-[var(--space-xs)] card">
                 {item.image ? <img src={item.image} alt={item.name || ''} class="h-16 w-16 shrink-0 rounded-lg object-cover" /> : null}
                 <div class="min-w-0">
-                  {item.link ? <a href={item.link} target="_blank" rel="noopener noreferrer" class="font-medium hover:underline">{item.name}</a> : <p class="font-medium">{item.name}</p>}
+                  {item.link ? <a href={item.link} target="_blank" rel="noopener noreferrer" class="font-medium ">{item.name}</a> : <p class="font-medium">{item.name}</p>}
                   {item.specification && <p class="text-xs text-fg-muted">{item.specification}</p>}
                   {item.description && <p class="mt-1 text-xs text-fg-muted">{item.description}</p>}
                 </div>

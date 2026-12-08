@@ -19,7 +19,7 @@ const banner = cfg?.recent_comments?.banner;
   ) : (
     <div class="space-y-[var(--space-s)]">
       {comments.map((c) => (
-        <article class="rounded-xl border border-border bg-canvas p-[var(--space-s)]">
+        <article class="card">
           <div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)]">
             {c.avatar ? <img src={c.avatar} alt="" class="h-9 w-9 rounded-full object-cover" /> : <span class="flex h-9 w-9 items-center justify-center rounded-full bg-muted">🙂</span>}
             <span class="font-medium">{c.nickname}</span>

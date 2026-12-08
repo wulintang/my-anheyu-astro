@@ -14,19 +14,19 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
 
 <BaseLayout title={title} description={subtitle}>
   <div class="py-[var(--space-xl)]">
-    <section class="mb-[var(--space-xl)] overflow-hidden rounded-base border border-border bg-canvas" style={momentsCfg.top_background ? `background:${momentsCfg.top_background}` : undefined}>
+    <section class="mb-[var(--space-m)] overflow-hidden card" style={momentsCfg.top_background ? `background:${momentsCfg.top_background}` : undefined}>
       <div class="p-[var(--space-m)] sm:p-[var(--space-l)]">
         <p class="text-step--1 text-fg-muted">{tips}</p>
         <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
         <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{subtitle}</p>
-        <a href={buttonLink} class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast transition-colors hover:opacity-90">
+        <a href={buttonLink} class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast transition-colors ">
           {buttonText}
         </a>
       </div>
     </section>
 
     {!enabled ? (
-      <section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">朋友圈功能已在后台关闭。</section>
+      <section class="card text-center text-fg-muted">朋友圈功能已在后台关闭。</section>
     ) : (
       <div id="moments-app">
         <div data-moments-status class="mb-[var(--space-m)] inline-flex items-center gap-[var(--space-xs)] rounded-full border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-step--1 text-fg-muted">
@@ -120,9 +120,9 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
           : `<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-fg-muted">${esc(name.slice(0, 1))}</span>`;
         const items = (Array.isArray(g.items) ? g.items : []).map((m) => {
           const d = m.published_at || m.created_at || m.fetched_at;
-          return `<li class="flex items-center gap-[var(--space-xs)] py-[var(--space-xs)]"><a href="${esc(m.post_url || g.link_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg hover:text-accent-text" title="${esc(m.post_title)}">${esc(m.post_title)}</a><time datetime="${esc(d)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(d)}</time></li>`;
+          return `<li class="flex items-center gap-[var(--space-xs)] py-[var(--space-xs)]"><a href="${esc(m.post_url || g.link_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg " title="${esc(m.post_title)}">${esc(m.post_title)}</a><time datetime="${esc(d)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(d)}</time></li>`;
         }).join('');
-        return `<article class="moment-card overflow-hidden rounded-base border border-border bg-canvas">
+        return `<article class="overflow-hidden card">
           <div class="flex items-center gap-[var(--space-xs)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)]">${avatar}<span class="min-w-0 block truncate font-semibold text-fg">${esc(name)}</span><span class="ml-auto shrink-0 text-step--1 text-fg-muted">最新 ${(g.items || []).length} 篇</span></div>
           <ul class="divide-y divide-border px-[var(--space-s)]">${items}</ul>
         </article>`;
@@ -134,7 +134,7 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
       const btn = (p: number, label: string, active = false, disabled = false) =>
         disabled
           ? `<span class="cursor-not-allowed rounded-base border border-border px-[var(--space-xs)] py-[var(--space-2xs)] text-step--1 text-fg-muted opacity-50">${label}</span>`
-          : `<button type="button" data-page="${p}" class="rounded-base border px-[var(--space-xs)] py-[var(--space-2xs)] text-step--1 transition-colors ${active ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas text-fg hover:bg-hover'}"${active ? ' aria-current="page"' : ''}>${label}</button>`;
+          : `<button type="button" data-page="${p}" class="rounded-base border px-[var(--space-xs)] py-[var(--space-2xs)] text-step--1 transition-colors ${active ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas text-fg '}"${active ? ' aria-current="page"' : ''}>${label}</button>`;
       const pages: string[] = [btn(currentPage - 1, '上一页', false, currentPage <= 1)];
       for (let i = 1; i <= totalPages; i++) pages.push(btn(i, String(i), i === currentPage));
       pages.push(btn(currentPage + 1, '下一页', false, currentPage >= totalPages));
@@ -169,7 +169,7 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
         if (gen !== loadGeneration) return;
         const groups: FeedGroup[] = Array.isArray(data) ? data : [];
         if (!groups.length) {
-          grid!.innerHTML = '<section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">暂无好友动态。</section>';
+          grid!.innerHTML = '<section class="card text-center text-fg-muted">暂无好友动态。</section>';
           setStatus('暂无好友动态', false);
           return;
         }
@@ -178,7 +178,7 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
         setStatus(`共 ${groups.length} 位友链 · 最新在前`, false);
       } catch {
         if (gen !== loadGeneration) return;
-        grid!.innerHTML = '<section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">动态加载失败，请稍后重试。</section>';
+        grid!.innerHTML = '<section class="card text-center text-fg-muted">动态加载失败，请稍后重试。</section>';
         setStatus('动态加载失败，请稍后重试', false);
       }
     }
@@ -188,6 +188,5 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
 </script>
 
 <style is:global>
-  #moments-app .moment-card { transition: box-shadow 180ms ease; }
-  #moments-app .moment-card:hover { box-shadow: 0 4px 20px rgb(0 0 0 / 8%); }
+  #moments-app .card { transition: box-shadow 180ms ease; }
 </style>

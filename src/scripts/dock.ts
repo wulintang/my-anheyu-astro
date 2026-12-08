@@ -1,10 +1,11 @@
 import { navigate } from 'astro:transitions/client';
+import { apiUrl } from '../lib/auth';
 
 /* 「宝藏博主」：后端真实行为是取一条随机友链并新窗口打开，
    见 anheyu-app Header/index.tsx 的 navigateToRandomLink。不是「开往」外链。 */
 async function openRandomFriendLink() {
   try {
-    const response = await fetch('/api/public/links/random?num=1');
+    const response = await fetch(apiUrl('/public/links/random?num=1'));
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const json = await response.json();
     const links = json?.data;
@@ -458,7 +459,7 @@ if (dock) {
     if (!key) return '';
     if (audioUrlCache.has(key)) return audioUrlCache.get(key)!;
     try {
-      const r = await fetch('/api/public/music/song-resources', {
+      const r = await fetch(apiUrl('/public/music/song-resources'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ neteaseId: key }),
@@ -702,7 +703,7 @@ if (dock) {
     if (cached) songs = cached;
     else {
       try {
-        const r = await fetch('/api/public/music/playlist');
+        const r = await fetch(apiUrl('/public/music/playlist'));
         const j = await r.json();
         const list: Song[] = j?.data?.songs || j?.data?.list || [];
         if (!list.length) return;
@@ -815,7 +816,7 @@ if (dock) {
     let currentAnchor: HTMLElement | null = null;
     const barrageConfig = { gravatarUrl: '', gravatarDefault: '' };
 
-    fetch('/api/public/site-config')
+    fetch(apiUrl('/public/site-config'))
       .then((r) => r.json())
       .then((j) => {
         const raw = j?.data || {};
@@ -846,7 +847,7 @@ if (dock) {
         return;
       }
       barrage!.hidden = !state.isCommentBarrageVisible;
-      fetch(`/api/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=20`)
+      fetch(apiUrl(`/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=20`))
         .then((r) => r.json())
         .then((j) => { comments = j?.data?.list || []; })
         .catch(() => {});

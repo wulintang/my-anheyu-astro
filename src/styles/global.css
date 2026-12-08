@@ -87,6 +87,20 @@ select {
   }
 }
 
+/*
+ * Unified card surface.
+ * Every bordered content container site-wide uses this one class, so border,
+ * radius, background and padding are identical everywhere. Defined unlayered
+ * (outside @layer) on purpose: unlayered rules beat Tailwind's layered
+ * utilities, so the old per-page one-off p-*/rounded-* values can't win.
+ */
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas);
+  padding: var(--space-m);
+}
+
 ::selection {
   background: var(--accent-bg-hover);
 }
@@ -116,10 +130,6 @@ html {
   border-radius: 9999px;
   background-color: var(--border-strong);
   background-clip: content-box;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: var(--fg-muted);
 }
 
 /* Film grain: a fixed noise overlay, dialed from the Dock (0 = off). */
@@ -236,11 +246,6 @@ body::after {
     color 180ms ease;
 }
 
-.project-github:hover {
-  background: var(--hover);
-  color: var(--fg);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .project-github {
     transition: none;
@@ -296,11 +301,6 @@ body::after {
   transition:
     background-color 180ms ease,
     color 180ms ease;
-}
-
-.tabs-trigger:hover {
-  background: var(--hover);
-  color: var(--fg);
 }
 
 .tabs-trigger[aria-selected='true'] {

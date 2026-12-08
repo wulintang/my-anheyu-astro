@@ -39,7 +39,7 @@ const orderedYears = Object.keys(groups).sort((a, b) => Number(b) - Number(a));
                   href={localizedEntryPath('posts', entry)}
                   data-archive-entry
                   data-tags={JSON.stringify(entry.data.tags || [])}
-                  class="grid gap-1 p-[var(--space-s)] transition-colors duration-200 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:grid-cols-[9rem_1fr] sm:items-center"
+                  class="grid gap-1 p-[var(--space-s)] transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:grid-cols-[9rem_1fr] sm:items-center"
                 >
                   <time class="text-step--1 text-fg-muted" datetime={date.toISOString()}>
                     {formatDate(date, locale)}

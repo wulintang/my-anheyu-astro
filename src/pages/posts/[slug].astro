@@ -97,7 +97,8 @@ const contentHtml = toMusicPlaceholders(entry?.contentHtml ?? '');
       : undefined,
   }}
 >
-  <div class="rounded-base border border-border bg-canvas p-[var(--space-l)]">
+  <div class="py-[var(--space-xl)]">
+  <div class="card">
     {
       entry.data.cover && (
         <div class="mb-[var(--space-xl)] overflow-hidden rounded-base">
@@ -138,6 +139,7 @@ const contentHtml = toMusicPlaceholders(entry?.contentHtml ?? '');
       </section>
     )
   }
+  </div>
 </BaseLayout>
 
 <script>

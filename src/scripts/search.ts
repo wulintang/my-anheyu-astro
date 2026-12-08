@@ -135,7 +135,7 @@ function renderSearch(query: string) {
   for (const hit of hits) {
     const link = document.createElement('a');
     link.href = hit.url;
-    link.className = 'block rounded-base px-3 py-2 hover:bg-hover';
+    link.className = 'block rounded-base px-3 py-2 ';
 
     const title = document.createElement('div');
     title.className = 'font-medium';

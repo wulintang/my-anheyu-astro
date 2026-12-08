@@ -34,13 +34,13 @@ const t = useTranslations(locale);
             <li>
               <a
                 href={localizedEntryPath('posts', subpost)}
-                class="group grid gap-[var(--space-xs)] p-[var(--space-s)] transition-colors duration-200 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:p-[var(--space-s)]"
+                class="group grid gap-[var(--space-xs)] p-[var(--space-s)] transition-colors duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:items-center sm:p-[var(--space-s)]"
               >
-                <span class="text-step--1 font-semibold text-fg-muted tabular-nums group-hover:text-accent-text">
+                <span class="text-step--1 font-semibold text-fg-muted tabular-nums ">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span class="min-w-0">
-                  <strong class="block font-medium text-fg group-hover:text-accent-text">
+                  <strong class="block font-medium text-fg ">
                     {subpost.data.title}
                   </strong>
                   {subpost.data.description && (
@@ -53,7 +53,7 @@ const t = useTranslations(locale);
                   <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
                   <Icon
                     name="lucide:arrow-right"
-                    class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+                    class="h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none"
                   />
                 </span>
               </a>

@@ -14,7 +14,7 @@ const { songs, total } = await getPlaylist();
   {songs.length === 0 ? (
     <p class="text-fg-muted">后端暂无播放列表，请先在管理后台配置音乐。</p>
   ) : (
-    <div class="overflow-hidden rounded-xl border border-border bg-canvas">
+    <div class="overflow-hidden card">
       {songs.map((song, i) => (
         <div class="flex items-center gap-[var(--space-s)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)] last:border-0" data-song
           data-src={song.url || ''} data-pic={song.pic || ''} data-name={song.name} data-artist={song.artist}>
@@ -28,7 +28,7 @@ const { songs, total } = await getPlaylist();
             <span class="block truncate font-medium">{song.name}</span>
             <span class="block truncate text-xs text-fg-muted">{song.artist}</span>
           </span>
-          <button type="button" data-play class="rounded-full border border-border px-[var(--space-xs)] py-1 text-sm transition-colors hover:bg-hover">播放</button>
+          <button type="button" data-play class="rounded-full border border-border px-[var(--space-xs)] py-1 text-sm transition-colors ">播放</button>
         </div>
       ))}
     </div>

@@ -88,7 +88,7 @@ body {
     color 180ms ease;
 }
 
-.dock-control:hover,
+
 .dock-control[aria-expanded='true'] {
   background: var(--hover);
   color: var(--fg);
@@ -155,21 +155,10 @@ body {
     color 180ms ease;
 }
 
-.dock-link:hover {
-  background: var(--hover);
-  color: var(--fg);
-}
-
 .dock-link[aria-current='page'] {
   background: var(--accent-bg);
   color: var(--accent-text);
   font-weight: 500;
-}
-
-.dock-link-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25rem;
 }
 
 /* 菜单树：dropdown 顶级可展开，子项缩进 */
@@ -199,7 +188,6 @@ body {
 }
 
 .dock-menu-summary::-webkit-details-marker { display: none; }
-.dock-menu-summary:hover { background: var(--hover); }
 .dock-menu-summary .dock-menu-chevron { margin-left: auto; transition: transform 180ms ease; }
 .dock-menu-group[open] > .dock-menu-summary .dock-menu-chevron { transform: rotate(180deg); }
 
@@ -255,11 +243,6 @@ body {
   transition:
     background-color 180ms ease,
     color 180ms ease;
-}
-
-.dock-toc-pin:hover {
-  background: var(--hover);
-  color: var(--fg);
 }
 
 .dock-toc-pin:focus-visible {
@@ -552,11 +535,6 @@ html[data-toc-pin] .toc-pin-off {
     color 180ms ease;
 }
 
-.crumb:hover {
-  background: var(--hover);
-  color: var(--fg);
-}
-
 .crumb-current {
   display: inline-flex;
   min-height: 2rem;
@@ -726,10 +704,6 @@ html[data-toc-pin] .toc-pin-off {
   transition: background-color 180ms ease;
 }
 
-.subpost-trigger:hover {
-  background: var(--hover);
-}
-
 .subpost-trigger-title {
   overflow: hidden;
   color: var(--fg);
@@ -814,11 +788,6 @@ html[data-toc-pin] .toc-pin-off {
     color 180ms ease;
 }
 
-.subpost-dot:hover {
-  border-color: var(--accent);
-  color: var(--fg);
-}
-
 .subpost-dot-past {
   border-color: var(--accent);
   background: var(--accent-bg);
@@ -828,10 +797,6 @@ html[data-toc-pin] .toc-pin-off {
 .subpost-dot-current {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--accent-contrast);
-}
-
-.subpost-dot-current:hover {
   color: var(--accent-contrast);
 }
 
@@ -854,11 +819,6 @@ html[data-toc-pin] .toc-pin-off {
   transition:
     background-color 180ms ease,
     color 180ms ease;
-}
-
-.subpost-step:hover {
-  background: var(--hover);
-  color: var(--fg);
 }
 
 .subpost-step[aria-disabled='true'] {
@@ -912,11 +872,6 @@ html[data-toc-pin] .toc-pin-off {
   transition:
     background-color 180ms ease,
     color 180ms ease;
-}
-
-.subpost-popover-item:hover {
-  background: var(--hover);
-  color: var(--fg);
 }
 
 .subpost-popover-item[aria-current='page'] {
@@ -1013,7 +968,6 @@ html[data-toc-pin] .toc-pin-off {
   border-bottom: 1px solid var(--border); background: transparent; color: var(--fg);
   font-size: .85rem; text-align: left; cursor: pointer;
 }
-.song-list button:hover { background: var(--hover); }
 .song-list button.current { color: var(--accent-text); background: var(--accent-bg); }
 .song-list button.is-new { animation: song-row-in .36s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes song-row-in { from { opacity: 0; translate: 0 -.5rem; } to { opacity: 1; translate: 0 0; } }

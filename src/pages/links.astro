@@ -17,18 +17,18 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
 
 <BaseLayout title={`友链 · ${site.title}`} description="友情链接">
   <div class="py-[var(--space-xl)]">
-    <section class="link-banner rounded-base border border-border bg-canvas" aria-label="友情链接横幅">
-      <div class="banner-top flex flex-wrap items-end justify-between gap-[var(--space-s)] p-[var(--space-m)] sm:p-[var(--space-l)]">
+    <section class="card" aria-label="友情链接横幅">
+      <div class="flex flex-wrap items-end justify-between gap-[var(--space-s)] p-[var(--space-m)] sm:p-[var(--space-l)]">
         <div>
           <p class="text-step--1 text-fg-muted">友情链接</p>
           <h1 class="mt-1 text-step-3 font-bold tracking-tight text-fg">与数百名博主无限进步</h1>
         </div>
         <div class="flex flex-wrap gap-[var(--space-xs)]">
-          <button type="button" data-random-visit class="inline-flex items-center gap-1.5 rounded-base border border-border bg-canvas px-[var(--space-xs)] py-[var(--space-xs)] text-sm font-medium text-fg transition-colors hover:bg-hover">
+          <button type="button" data-random-visit class="inline-flex items-center gap-1.5 rounded-base border border-border bg-canvas px-[var(--space-xs)] py-[var(--space-xs)] text-sm font-medium text-fg transition-colors ">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8-8-2z"/></svg>
             随机访问
           </button>
-          <a href="#apply" class="inline-flex items-center gap-1.5 rounded-base bg-accent px-[var(--space-xs)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast transition-opacity hover:opacity-90">
+          <a href="#apply" class="inline-flex items-center gap-1.5 rounded-base bg-accent px-[var(--space-xs)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast transition-opacity ">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
             申请友链
           </a>
@@ -55,10 +55,10 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
     ) : (
       <div class="space-y-[var(--space-xl)]">
         {groups.map((group) => (
-          <section class="link-group" data-category-id={group.category.id}>
+          <section data-category-id={group.category.id}>
             <div class="mb-[var(--space-s)] border-b border-border pb-[var(--space-xs)]">
               <h2 id={group.category.name} class="text-xl font-semibold text-fg">
-                <a href={`#${encodeURIComponent(group.category.name)}`} class="headerlink">{group.category.name} ({group.total})</a>
+                <a href={`#${encodeURIComponent(group.category.name)}`}>{group.category.name} ({group.total})</a>
               </h2>
               {group.category.description && (
                 <p class="mt-1 text-sm text-fg-muted">{group.category.description}</p>
@@ -68,50 +68,50 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
             {group.links.length === 0 ? (
               <p class="text-sm text-fg-muted">该分类暂无友链</p>
             ) : group.category.style === 'list' ? (
-              <div class="flink-list grid grid-cols-2 gap-[var(--space-xs)] sm:grid-cols-3 lg:grid-cols-4">
+              <div class="grid grid-cols-2 gap-[var(--space-xs)] sm:grid-cols-3 lg:grid-cols-4">
                 {group.links.map((l) => (
-                  <div class="flink-list-item relative flex h-[5.6rem] items-center gap-[var(--space-xs)] overflow-hidden rounded-base border border-border bg-canvas p-[var(--space-xs)] shadow-sm">
+                  <div class="relative flex h-[5.6rem] items-center gap-[var(--space-xs)] overflow-hidden card shadow-sm">
                     {l.tag && (
-                      <span class="link-tag absolute left-0 top-0 z-10 rounded-br px-1.5 py-0.5 text-[10px] text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
+                      <span class="absolute left-0 top-0 z-10 rounded-br px-1.5 py-0.5 text-[10px] text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
                     )}
-                    <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="cf-friends-link flex min-w-0 flex-1 items-center gap-[var(--space-xs)]">
+                    <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="flex min-w-0 flex-1 items-center gap-[var(--space-xs)]">
                       {l.logo ? (
-                        <img src={l.logo} alt={l.name} class="flink-avatar h-10 w-10 shrink-0 rounded-full object-cover" />
+                        <img src={l.logo} alt={l.name} class="h-10 w-10 shrink-0 rounded-full object-cover" />
                       ) : (
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
                       )}
-                      <span class="flink-item-info min-w-0">
-                        <span class="flink-item-name block truncate font-medium text-fg">{l.name}</span>
-                        {l.description && <span class="flink-item-desc block truncate text-xs text-fg-muted" title={l.description}>{l.description}</span>}
+                      <span class="min-w-0">
+                        <span class="block truncate font-medium text-fg">{l.name}</span>
+                        {l.description && <span class="block truncate text-xs text-fg-muted" title={l.description}>{l.description}</span>}
                       </span>
                     </a>
                   </div>
                 ))}
               </div>
             ) : (
-              <div class="site-card-group grid grid-cols-1 gap-[var(--space-s)] sm:grid-cols-2 lg:grid-cols-3">
+              <div class="grid grid-cols-1 gap-[var(--space-s)] sm:grid-cols-2 lg:grid-cols-3">
                 {group.links.map((l) => (
-                  <div class="site-card relative overflow-hidden rounded-base border border-border bg-canvas">
+                  <div class="relative overflow-hidden card">
                     {l.tag && (
-                      <span class="link-tag absolute right-2 top-2 z-10 rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
+                      <span class="absolute right-2 top-2 z-10 rounded px-1.5 py-0.5 text-xs text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
                     )}
                     <a class="img block aspect-[16/9] overflow-hidden" target="_blank" title={l.name} href={l.url} rel="external nofollow">
                       <img
-                        class="flink-avatar h-full w-full object-cover"
+                        class="h-full w-full object-cover"
                         src={l.siteshot || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}
                         alt={l.name}
                        
                       />
                     </a>
-                    <a class="info flex items-center gap-[var(--space-xs)] p-[var(--space-xs)]" target="_blank" title={l.name} href={l.url} rel="external nofollow">
-                      <span class="site-card-avatar shrink-0">
+                    <a class="flex items-center gap-[var(--space-xs)] p-[var(--space-xs)]" target="_blank" title={l.name} href={l.url} rel="external nofollow">
+                      <span class="shrink-0">
                         {l.logo ? (
-                          <img class="flink-avatar h-10 w-10 rounded-full object-cover" src={l.logo} alt={l.name} />
+                          <img class="h-10 w-10 rounded-full object-cover" src={l.logo} alt={l.name} />
                         ) : (
                           <span class="flex h-10 w-10 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
                         )}
                       </span>
-                      <span class="site-card-text min-w-0">
+                      <span class="min-w-0">
                         <span class="title block truncate font-medium text-fg">{l.name}</span>
                         {l.description && <span class="desc block truncate text-xs text-fg-muted" title={l.description}>{l.description}</span>}
                       </span>
@@ -125,11 +125,11 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
       </div>
     )}
 
-    <section id="apply" class="mt-[var(--space-xl)] rounded-base border border-border bg-muted p-[var(--space-m)] scroll-mt-24">
+    <section id="apply" class="mt-[var(--space-m)] card scroll-mt-24">
       <h2 class="mb-[var(--space-s)] text-xl font-bold text-fg">申请友链</h2>
       {fl.customCodeHtml && <div class="apply-custom mb-[var(--space-s)] text-step--1 text-fg-muted" set:html={fl.customCodeHtml} />}
       {fl.conditions.length > 0 && (
-        <ul class="apply-conditions mb-[var(--space-s)] space-y-[var(--space-xs)]">
+        <ul class="mb-[var(--space-s)] space-y-[var(--space-xs)]">
           {fl.conditions.map((c) => (
             <li>
               <label class="flex items-start gap-[var(--space-xs)] text-sm text-fg">
@@ -155,15 +155,15 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
         </div>
         <label class="field"><span>RSS 地址（可选）</span><input name="rss_url" placeholder="https://example.com/feed.xml" class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-sm text-fg" /></label>
         <p class="text-xs leading-relaxed text-fg-muted">如果你的 RSS 不在常见路径，可填写完整 RSS/Atom 地址；未填写时系统自动发现。</p>
-        <div class="update-fields grid grid-cols-1 gap-[var(--space-s)] sm:grid-cols-2" data-update-fields hidden>
+        <div class="grid grid-cols-1 gap-[var(--space-s)] sm:grid-cols-2" data-update-fields hidden>
           <label class="field"><span>原友链 URL（可选）</span><input name="original_url" placeholder="原友链 URL" class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-sm text-fg" /></label>
           <label class="field"><span>修改原因</span><input name="update_reason" placeholder="请说明修改原因" class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-sm text-fg" /></label>
         </div>
         <Captcha id="link-captcha" />
-        <button type="submit" class="self-start rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast hover:opacity-90">提交申请</button>
+        <button type="submit" class="self-start rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast ">提交申请</button>
         <p data-apply-msg class="text-sm text-fg-muted" role="status"></p>
       </form>
-      <div class="apply-list mt-[var(--space-xl)]" data-apply-list hidden>
+      <div class="mt-[var(--space-xl)]" data-apply-list hidden>
         <h3 class="mb-[var(--space-xs)] text-lg font-semibold text-fg">我的申请</h3>
         <div data-apply-list-body></div>
       </div>
@@ -180,7 +180,6 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
 <style>
   .avatar-marquee { overflow: hidden; border-top: 1px solid var(--border); padding: .9rem 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .avatar-track { display: flex; width: max-content; gap: .75rem; animation: marquee 60s linear infinite; }
-  .avatar-marquee:hover .avatar-track { animation-play-state: paused; }
   .avatar-chip { display: flex; flex-direction: column; align-items: center; gap: .3rem; width: 4.5rem; flex: none; text-decoration: none; color: var(--fg-muted); }
   .avatar-chip img, .avatar-chip > span { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--border); border-radius: 999px; object-fit: cover; background: var(--muted); font-weight: 600; }
   .avatar-chip small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .7rem; }
@@ -196,6 +195,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
 </style>
 
 <script>
+  import { apiUrl } from '../lib/auth';
   document.addEventListener('astro:page-load', () => {
   const form = document.querySelector<HTMLFormElement>('[data-link-apply]')!;
   const msg = document.querySelector<HTMLElement>('[data-apply-msg]')!;
@@ -215,7 +215,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
 
   document.querySelector<HTMLButtonElement>('[data-random-visit]')?.addEventListener('click', async () => {
     try {
-      const r = await fetch('/api/public/links/random?num=1');
+      const r = await fetch(apiUrl('/public/links/random?num=1'));
       const j = await r.json();
       const link = j?.data?.[0];
       if (link?.url) window.open(link.url, '_blank', 'noopener,noreferrer');
@@ -253,7 +253,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
     };
     msg.textContent = '提交中…';
     try {
-      const r = await fetch('/api/public/links', {
+      const r = await fetch(apiUrl('/public/links'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
       const j = await r.json();

@@ -28,7 +28,7 @@ const oauthData = JSON.stringify(oauthProviders);
 <BaseLayout title="用户中心" description="管理个人资料、密码、通知设置等">
   <div class="py-[var(--space-xl)]">
     <section data-user-center data-multi-author={multiAuthorEnabled ? '1' : '0'} data-oauth={oauthData}>
-      <div data-uc-guest class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center">
+      <div data-uc-guest class="card text-center">
         <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-muted text-fg-muted">
           <iconify-icon icon="lucide:user" width="28" height="28"></iconify-icon>
         </span>
@@ -41,7 +41,7 @@ const oauthData = JSON.stringify(oauthProviders);
       </div>
 
       <div data-uc-panel class="hidden space-y-[var(--space-m)]">
-        <div class="rounded-base border border-border bg-canvas p-[var(--space-m)]">
+        <div class="card">
           <div class="flex flex-wrap items-center gap-[var(--space-m)]">
             <label class="relative block h-24 w-24 cursor-pointer" title="点击更换头像">
               <span data-uc-avatar-slot class="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-muted text-fg-muted">
@@ -65,42 +65,42 @@ const oauthData = JSON.stringify(oauthProviders);
         </div>
 
         <div class="grid gap-[var(--space-xs)] sm:grid-cols-2">
-          <a href="#" data-backend-path="/orders" class="flex items-center gap-[var(--space-xs)] rounded-base border border-border bg-canvas p-[var(--space-s)] text-left transition-colors hover:bg-hover">
+          <a href="#" data-backend-path="/orders" class="flex items-center gap-[var(--space-xs)] card text-left transition-colors ">
             <iconify-icon icon="lucide:shopping-bag" width="20" height="20"></iconify-icon>
             <span class="flex-1"><strong class="block font-medium">我的订单</strong><span class="text-step--1 text-fg-muted">查看购买内容与认领历史订单</span></span>
             <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
           </a>
-          <a href="#" data-backend-path="/admin/post-management" data-uc-write class="hidden flex items-center gap-[var(--space-xs)] rounded-base border border-border bg-canvas p-[var(--space-s)] text-left transition-colors hover:bg-hover">
+          <a href="#" data-backend-path="/admin/post-management" data-uc-write class="hidden flex items-center gap-[var(--space-xs)] card text-left transition-colors ">
             <iconify-icon icon="lucide:file-text" width="20" height="20"></iconify-icon>
             <span class="flex-1"><strong class="block font-medium">写文章</strong><span class="text-step--1 text-fg-muted">创建和管理文章</span></span>
             <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
           </a>
-          <button type="button" data-uc-action="profile" class="flex items-center gap-[var(--space-xs)] rounded-base border border-border bg-canvas p-[var(--space-s)] text-left transition-colors hover:bg-hover">
+          <button type="button" data-uc-action="profile" class="flex items-center gap-[var(--space-xs)] card text-left transition-colors ">
             <iconify-icon icon="lucide:pencil" width="20" height="20"></iconify-icon>
             <span class="flex-1"><strong class="block font-medium">编辑资料</strong><span class="text-step--1 text-fg-muted">修改个人信息</span></span>
             <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
           </button>
-          <button type="button" data-uc-action="password" class="flex items-center gap-[var(--space-xs)] rounded-base border border-border bg-canvas p-[var(--space-s)] text-left transition-colors hover:bg-hover">
+          <button type="button" data-uc-action="password" class="flex items-center gap-[var(--space-xs)] card text-left transition-colors ">
             <iconify-icon icon="lucide:lock" width="20" height="20"></iconify-icon>
             <span class="flex-1"><strong class="block font-medium">修改密码</strong><span class="text-step--1 text-fg-muted">更改登录密码</span></span>
             <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
           </button>
-          <button type="button" data-uc-action="notify" class="flex items-center gap-[var(--space-xs)] rounded-base border border-border bg-canvas p-[var(--space-s)] text-left transition-colors hover:bg-hover">
+          <button type="button" data-uc-action="notify" class="flex items-center gap-[var(--space-xs)] card text-left transition-colors ">
             <iconify-icon icon="lucide:bell" width="20" height="20"></iconify-icon>
             <span class="flex-1"><strong class="block font-medium">通知设置</strong><span class="text-step--1 text-fg-muted">管理通知偏好</span></span>
             <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
           </button>
-          <button type="button" data-uc-action="tickets" class="flex items-center gap-[var(--space-xs)] rounded-base border border-border bg-canvas p-[var(--space-s)] text-left transition-colors hover:bg-hover">
+          <button type="button" data-uc-action="tickets" class="flex items-center gap-[var(--space-xs)] card text-left transition-colors ">
             <iconify-icon icon="lucide:headset" width="20" height="20"></iconify-icon>
             <span class="flex-1"><strong class="block font-medium">我的工单</strong><span class="text-step--1 text-fg-muted">查看售后咨询记录</span></span>
             <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
           </button>
-          <button type="button" data-uc-action="oauth" class="flex items-center gap-[var(--space-xs)] rounded-base border border-border bg-canvas p-[var(--space-s)] text-left transition-colors hover:bg-hover">
+          <button type="button" data-uc-action="oauth" class="flex items-center gap-[var(--space-xs)] card text-left transition-colors ">
             <iconify-icon icon="lucide:link" width="20" height="20"></iconify-icon>
             <span class="flex-1"><strong class="block font-medium">第三方账号</strong><span class="text-step--1 text-fg-muted">绑定/解绑第三方账号</span></span>
             <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
           </button>
-          <button type="button" data-uc-action="logout" class="flex items-center gap-[var(--space-xs)] rounded-base border border-border bg-canvas p-[var(--space-s)] text-left transition-colors hover:bg-hover">
+          <button type="button" data-uc-action="logout" class="flex items-center gap-[var(--space-xs)] card text-left transition-colors ">
             <iconify-icon icon="lucide:log-out" width="20" height="20"></iconify-icon>
             <span class="flex-1"><strong class="block font-medium">退出登录</strong><span class="text-step--1 text-fg-muted">安全退出当前账号</span></span>
             <iconify-icon icon="lucide:chevron-right" width="18" height="18"></iconify-icon>
@@ -111,10 +111,10 @@ const oauthData = JSON.stringify(oauthProviders);
   </div>
 
   <div data-uc-dialog="profile" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md rounded-base border border-border bg-canvas p-[var(--space-m)] shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">编辑资料</h2>
-        <button type="button" data-uc-close class="text-fg-muted hover:text-fg" aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
+        <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
       </div>
       <div class="mt-[var(--space-s)] space-y-[var(--space-s)]">
         <label class="block"><span class="mb-1 block text-step--1">昵称</span><input data-uc-nickname-input maxlength="50" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-sm" placeholder="请设置一个个性化的昵称" /></label>
@@ -130,10 +130,10 @@ const oauthData = JSON.stringify(oauthProviders);
   </div>
 
   <div data-uc-dialog="password" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md rounded-base border border-border bg-canvas p-[var(--space-m)] shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">修改密码</h2>
-        <button type="button" data-uc-close class="text-fg-muted hover:text-fg" aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
+        <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
       </div>
       <div class="mt-[var(--space-s)] space-y-[var(--space-s)]">
         <label class="block"><span class="mb-1 block text-step--1">当前密码</span><input data-uc-old-password type="password" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-sm" /></label>
@@ -150,10 +150,10 @@ const oauthData = JSON.stringify(oauthProviders);
   </div>
 
   <div data-uc-dialog="notify" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md rounded-base border border-border bg-canvas p-[var(--space-m)] shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">通知设置</h2>
-        <button type="button" data-uc-close class="text-fg-muted hover:text-fg" aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
+        <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
       </div>
       <p class="mt-[var(--space-s)] text-step--1 text-fg-muted">这些设置控制您接收各类通知的方式。您可以随时修改这些偏好。</p>
       <label class="mt-[var(--space-s)] flex items-center justify-between gap-[var(--space-s)] rounded-base border border-border p-[var(--space-s)]">
@@ -168,10 +168,10 @@ const oauthData = JSON.stringify(oauthProviders);
   </div>
 
   <div data-uc-dialog="tickets" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md rounded-base border border-border bg-canvas p-[var(--space-m)] shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">我的工单</h2>
-        <button type="button" data-uc-close class="text-fg-muted hover:text-fg" aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
+        <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
       </div>
       <div data-uc-tickets-body class="mt-[var(--space-s)] space-y-[var(--space-xs)]">
         <p class="text-step--1 text-fg-muted">加载中…</p>
@@ -180,10 +180,10 @@ const oauthData = JSON.stringify(oauthProviders);
   </div>
 
   <div data-uc-dialog="oauth" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md rounded-base border border-border bg-canvas p-[var(--space-m)] shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">第三方账号绑定</h2>
-        <button type="button" data-uc-close class="text-fg-muted hover:text-fg" aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
+        <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
       </div>
       <div data-uc-oauth-body class="mt-[var(--space-s)] space-y-[var(--space-xs)]">
         <p class="text-step--1 text-fg-muted">加载中…</p>
@@ -193,7 +193,7 @@ const oauthData = JSON.stringify(oauthProviders);
 </BaseLayout>
 
 <script>
-  import { getAuth, setAuth, clearAuth, authHeaders } from '../lib/auth';
+  import { getAuth, setAuth, clearAuth, authHeaders, apiUrl } from '../lib/auth';
 
   type AnyRecord = Record<string, any>;
 
@@ -231,7 +231,7 @@ const oauthData = JSON.stringify(oauthProviders);
   async function request(path: string, options: { method?: string; body?: BodyInit; json?: boolean } = {}) {
     const headers: Record<string, string> = { ...authHeaders() };
     if (options.json) headers['Content-Type'] = 'application/json';
-    const response = await fetch(`/api${path}`, {
+    const response = await fetch(apiUrl(path), {
       method: options.method || 'GET',
       headers,
       body: options.body,

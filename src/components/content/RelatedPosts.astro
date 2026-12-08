@@ -29,7 +29,7 @@ const t = useTranslations(locale);
                 class="group flex items-center justify-between gap-[var(--space-s)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <div class="min-w-0">
-                  <h3 class="truncate font-medium transition-colors group-hover:text-accent-text">
+                  <h3 class="truncate font-medium transition-colors ">
                     {entry.data.title}
                   </h3>
                   <time datetime={date.toISOString()} class="mt-1 block text-xs text-fg-muted">
@@ -38,7 +38,7 @@ const t = useTranslations(locale);
                 </div>
                 <Icon
                   name="lucide:arrow-right"
-                  class="h-4 w-4 shrink-0 text-fg-muted transition-transform duration-200 group-hover:translate-x-1 group-hover:text-accent-text motion-reduce:transition-none"
+                  class="h-4 w-4 shrink-0 text-fg-muted transition-transform duration-200 motion-reduce:transition-none"
                 />
               </a>
             </article>

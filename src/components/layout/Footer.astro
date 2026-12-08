@@ -43,7 +43,7 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
 ---
 
 <footer class="site-footer">
-  <div class="footer-inner w-full">
+  <div class="w-full">
     <div class="footer-project" aria-label="站点导航">
       {groups.map((g) => (
         <nav class="footer-group">
@@ -152,11 +152,9 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
   .site-footer .group-head { display: flex; align-items: center; justify-content: center; gap: .375rem; margin-bottom: 10px; }
   .site-footer .group-head h3 { margin: 0; }
   .site-footer .refresh { flex: none; width: 16px; height: 16px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--fg-muted); cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
-  .site-footer .refresh:hover { background: var(--hover); color: var(--accent-text); }
   .site-footer .footer-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .site-footer .footer-group li { margin: 0; min-width: 0; }
   .site-footer .footer-group li a { display: block; padding: 0; color: var(--fg-muted); font-size: 12px; line-height: var(--footer-item-h); min-height: var(--footer-item-h); text-decoration: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 180ms ease; }
-  .site-footer .footer-group li a:hover { color: var(--accent-text); text-decoration: underline; }
   /* 导航网格下方只保留一条横线 */
   .site-footer .footer-divider { border: 0; border-top: 1px solid var(--border); margin: 26px 0 0; }
   /* 运行状态：最底部、三行全居中；容器不画边框/底色；下面各 span 保持前端原始样式不变 */
@@ -170,7 +168,6 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
   .site-footer .runtime-clock { font-variant-numeric: tabular-nums; color: var(--fg); }
   .site-footer .heartbeat { color: var(--accent-text); font-size: 1rem; line-height: 1; }
   .site-footer .status-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border: 1px solid var(--border); border-radius: 99px; color: var(--fg-muted); font-size: .75rem; text-decoration: none; }
-  .site-footer .status-pill:hover { color: var(--accent-text); }
   .site-footer .status-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .site-footer .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--border-strong); }
   .site-footer .status-pill.ok .dot { background: #16a34a; }
@@ -185,7 +182,6 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
   .site-footer .bottom-left > div, .site-footer .bottom-right > * { font-size: var(--step--1); line-height: var(--footer-item-h); min-height: var(--footer-item-h); color: var(--fg-muted); }
   .site-footer .records { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; }
   .site-footer .records a, .site-footer .cc a { color: var(--fg-muted); text-decoration: none; }
-  .site-footer .records a:hover, .site-footer .cc a:hover { color: var(--accent-text); }
   .site-footer .police-icon { display: inline-block; height: 14px; width: 14px; vertical-align: text-bottom; }
   @media (max-width: 900px) {
     .site-footer .footer-project { grid-template-columns: repeat(3, minmax(0, 1fr)); }

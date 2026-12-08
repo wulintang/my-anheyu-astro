@@ -39,11 +39,11 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 ---
 
 <BaseLayout title={`关于 · ${site.title}`} description={about.description || '关于本站'} toc={false}>
-  <div class="about-page mx-auto max-w-5xl space-y-[var(--space-xl)]">
+  <div class="mx-auto max-w-5xl space-y-[var(--space-xl)]">
 
     {/* 1. 作者头像框 AuthorBox */}
     {isOn(enable.author_box) && about.avatar_img && (
-      <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-l)]">
+      <section class="card">
         <div class="flex flex-col items-center gap-[var(--space-s)]">
           <img src={articleImage(about.avatar_img)} alt={about.name || ''} class="h-24 w-24 rounded-full object-cover" />
           <div class="flex flex-wrap justify-center gap-[var(--space-xs)]">
@@ -56,7 +56,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 
     {/* 2. 基础介绍 AuthorPageContent + AboutSiteTips */}
     {isOn(enable.page_content) && (
-      <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-l)] text-center">
+      <section class="card text-center">
         <h1 class="text-step-3 font-bold">{about.name || ''}</h1>
         {about.subtitle && <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{about.subtitle}</p>}
         {about.description && <p class="mt-1 text-step-0 text-fg-muted">{about.description}</p>}
@@ -72,13 +72,13 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
     {(isOn(enable.skills) || isOn(enable.careers)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.skills) && (skillsTips.title || skillsTips.tips) && (
-          <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <section class="card">
             <p class="text-step--1 text-fg-muted">{skillsTips.tips}</p>
             <h2 class="text-step-1 font-semibold">{skillsTips.title}</h2>
           </section>
         )}
         {isOn(enable.careers) && careerList.length > 0 && (
-          <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <section class="card">
             <p class="text-step--1 text-fg-muted">{careers.tips}</p>
             <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">{careers.title}</h2>
             <ul class="space-y-[var(--space-xs)]">
@@ -99,7 +99,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
     {(isOn(enable.statistic) || isOn(enable.map_and_info)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.statistic) && about.statistics_background && (
-          <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <section class="relative overflow-hidden card">
             <img src={articleImage(about.statistics_background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />
             <div class="relative">
               <p class="text-step--1 text-fg-muted">数据</p>
@@ -117,7 +117,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
           </section>
         )}
         {isOn(enable.map_and_info) && (mapCfg.title || selfInfo.tips1) && (
-          <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <section class="card">
             {mapCfg.background && <img src={articleImage(mapCfg.background)} alt="" class="mb-[var(--space-s)] h-28 w-full rounded-base object-cover" />}
             <p class="text-step--1 text-fg-muted">{mapCfg.strengthenTitle || mapCfg.title}</p>
             <ul class="mt-[var(--space-xs)] space-y-[var(--space-xs)] text-step--1">
@@ -132,7 +132,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 
     {/* 5. 性格 PersonalityCard + 照片 PhotoCard */}
     {(isOn(enable.personality) || isOn(enable.photo)) && personalities.name && (
-      <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+      <section class="card">
         <p class="text-step--1 text-fg-muted">{personalities.tips}</p>
         <h2 class="text-step-1 font-semibold">
           {personalities.authorName}
@@ -151,13 +151,13 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
     {(isOn(enable.maxim) || isOn(enable.buff)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.maxim) && (maxim.top || maxim.bottom) && (
-          <blockquote class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <blockquote class="card">
             <p class="text-step--1 text-fg-muted">{maxim.tips}</p>
             <p class="mt-[var(--space-xs)] text-step-1 font-semibold">{maxim.top}{maxim.bottom}</p>
           </blockquote>
         )}
         {isOn(enable.buff) && (about.buff?.top || about.buff?.bottom) && (
-          <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <section class="card">
             <p class="text-step--1 text-fg-muted">{about.buff.tips}</p>
             <p class="mt-[var(--space-xs)] text-step-1 font-semibold">{about.buff.top}</p>
             <p class="mt-1 text-step--1 text-fg-muted">{about.buff.bottom}</p>
@@ -170,7 +170,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
     {(isOn(enable.game) || isOn(enable.comic)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.game) && about.game?.title && (
-          <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <section class="relative overflow-hidden card">
             {about.game.background && <img src={articleImage(about.game.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
             <div class="relative">
               <p class="text-step--1 text-fg-muted">{about.game.tips}</p>
@@ -180,7 +180,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
           </section>
         )}
         {isOn(enable.comic) && comicList.length > 0 && (
-          <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <section class="card">
             <p class="text-step--1 text-fg-muted">{about.comic?.tips}</p>
             <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">追番</h2>
             <div class="grid grid-cols-3 gap-[var(--space-xs)]">
@@ -199,7 +199,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
     {(isOn(enable.like_tech) || isOn(enable.music)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.like_tech) && about.like?.title && (
-          <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <section class="relative overflow-hidden card">
             {about.like.background && <img src={articleImage(about.like.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
             <div class="relative">
               <p class="text-step--1 text-fg-muted">{about.like.tips}</p>
@@ -209,7 +209,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
           </section>
         )}
         {isOn(enable.music) && about.music?.title && (
-          <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+          <section class="relative overflow-hidden card">
             {about.music.background && <img src={articleImage(about.music.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
             <div class="relative">
               <p class="text-step--1 text-fg-muted">{about.music.tips}</p>
@@ -223,12 +223,12 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 
     {/* 9. 自定义内容块 */}
     {isOn(enable.custom_code) && about.custom_code_html && (
-      <div class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]" set:html={about.custom_code_html} />
+      <div class="card" set:html={about.custom_code_html} />
     )}
 
     {/* 10. 赞赏名单 RewardCard */}
     {isOn(enable.reward) && (
-      <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]">
+      <section class="card">
         <p class="text-step--1 text-fg-muted">致谢</p>
         <h2 class="text-step-1 font-semibold">赞赏名单</h2>
         <p class="mt-[var(--space-xs)] text-step--1 text-fg-muted">感谢因为有你们，让我更加有创作的动力。</p>

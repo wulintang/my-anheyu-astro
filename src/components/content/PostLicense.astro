@@ -15,13 +15,13 @@ const t = useTranslations(locale);
 
 {
   license.enabled && (
-    <section class="mt-[var(--space-xl)] rounded-base border border-border bg-muted/40 p-[var(--space-s)] text-sm text-fg-muted">
+    <section class="mt-[var(--space-m)] card text-sm text-fg-muted">
       <div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)] font-medium text-fg">
         <Icon name="lucide:badge-check" class="h-4 w-4" />
         <span>{t('license.label')}</span>
       </div>
       <p>
-        <a href={license.url} class="text-accent-text hover:underline">
+        <a href={license.url} class="text-accent-text ">
           {license.name}
         </a>{' '}
         {locale === 'zh-cn' ? '许可协议。' : license.description}

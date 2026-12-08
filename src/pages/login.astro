@@ -20,10 +20,10 @@ const site = await getSiteSettings();
         <input type="email" data-email placeholder="电子邮箱" autocomplete="email"
           class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
         <button type="button" data-next
-          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity hover:opacity-90">下一步</button>
+          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">下一步</button>
         {site.registrationEnabled && (
           <p class="text-center text-step--1 text-fg-muted">还没有账号？
-            <button type="button" data-goto="register" class="cursor-pointer text-accent-text hover:underline">立即注册</button>
+            <button type="button" data-goto="register" class="cursor-pointer text-accent-text ">立即注册</button>
           </p>
         )}
       </div>
@@ -33,10 +33,10 @@ const site = await getSiteSettings();
         <input type="password" data-password placeholder="密码" autocomplete="current-password"
           class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
         <button type="button" data-do-login
-          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity hover:opacity-90">登录</button>
+          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">登录</button>
         <div class="flex justify-between text-step--1">
-          <button type="button" data-goto="email" class="cursor-pointer text-fg-muted hover:text-fg">← 上一步</button>
-          <button type="button" data-goto="forgot" class="cursor-pointer text-accent-text hover:underline">忘记密码？</button>
+          <button type="button" data-goto="email" class="cursor-pointer text-fg-muted ">← 上一步</button>
+          <button type="button" data-goto="forgot" class="cursor-pointer text-accent-text ">忘记密码？</button>
         </div>
       </div>
 
@@ -50,9 +50,9 @@ const site = await getSiteSettings();
         <input type="password" data-reg-repeat placeholder="重复密码" autocomplete="new-password"
           class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
         <button type="button" data-do-register
-          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity hover:opacity-90">注册</button>
+          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">注册</button>
         <p class="text-center text-step--1 text-fg-muted">已有账号？
-          <button type="button" data-goto="email" class="cursor-pointer text-accent-text hover:underline">立即登录</button>
+          <button type="button" data-goto="email" class="cursor-pointer text-accent-text ">立即登录</button>
         </p>
       </div>
 
@@ -61,8 +61,8 @@ const site = await getSiteSettings();
         <input type="email" data-forgot-email placeholder="电子邮箱"
           class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
         <button type="button" data-do-forgot
-          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity hover:opacity-90">发送重置邮件</button>
-        <button type="button" data-goto="email" class="cursor-pointer text-step--1 text-fg-muted hover:text-fg">← 返回登录</button>
+          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">发送重置邮件</button>
+        <button type="button" data-goto="email" class="cursor-pointer text-step--1 text-fg-muted ">← 返回登录</button>
       </div>
 
       <p class="mt-[var(--space-s)] min-h-5 text-center text-step--1 text-fg-muted" data-auth-msg role="status"></p>
@@ -71,7 +71,7 @@ const site = await getSiteSettings();
 </BaseLayout>
 
 <script>
-  import { setAuth } from '../lib/auth';
+  import { setAuth, apiUrl } from '../lib/auth';
 
   function init(root: HTMLElement) {
     if ((root as any)._loginBooted) return;
@@ -119,7 +119,7 @@ const site = await getSiteSettings();
     }
 
     async function post(path: string, body: any) {
-      const r = await fetch('/api' + path, {
+      const r = await fetch(apiUrl(path), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
