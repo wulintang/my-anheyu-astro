@@ -16,7 +16,7 @@ const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.ma
     <p class="text-fg-muted">后端统计接口暂不可用。</p>
   ) : (
     <>
-      <div class="mb-[var(--space-xl)] grid grid-cols-2 gap-[var(--space-s)] sm:grid-cols-4">
+      <div class="mb-[var(--space-m)] grid grid-cols-2 gap-[var(--space-m)] sm:grid-cols-4">
         <div class="card"><p class="text-sm text-fg-muted">文章总数</p><p class="mt-1 text-2xl font-bold">{stat.total_posts}</p></div>
         <div class="card"><p class="text-sm text-fg-muted">总字数</p><p class="mt-1 text-2xl font-bold">{stat.total_words}</p></div>
         <div class="card"><p class="text-sm text-fg-muted">平均字数</p><p class="mt-1 text-2xl font-bold">{stat.avg_words}</p></div>

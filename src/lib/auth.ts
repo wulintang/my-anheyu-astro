@@ -23,15 +23,13 @@ export interface AuthState {
 const KEY = 'anheyu_auth';
 
 /**
- * 交互 API 一律走完整后端 URL（不是本站 /api 反代）。
- * 后端源站由服务端注入到 <html data-backend-origin>，来自部署环境变量；
- * 前端不硬编码域名，也不写假兜底。缺失时给出明确错误，避免悄悄打错域名。
+ * 交互 API 一律走本站同源 /api/*，由服务端反代到 anheyu 后端（见 pages/api/[...path].ts）。
+ * 浏览器只打本站域名，不直连后端源站，避免跨域 CORS（后端预检不放开 Authorization）。
+ * 所有带 token 的读写请求都经此函数，反代会透传 Authorization 等请求头。
  */
 export function apiUrl(path: string): string {
-  const origin = (document.documentElement.getAttribute('data-backend-origin') || '').replace(/\/$/, '');
-  if (!origin) throw new Error('后端地址未配置：请在部署环境设置 PUBLIC_ANHEYU_ORIGIN');
   const p = path.startsWith('/') ? path : `/${path}`;
-  return `${origin}/api${p}`;
+  return `/api${p}`;
 }
 
 export function getAuth(): AuthState | null {

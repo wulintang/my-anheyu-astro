@@ -23,7 +23,7 @@ const orderedYears = Object.keys(groups).sort((a, b) => Number(b) - Number(a));
 
 <div id="archive-results" class="relative mt-[var(--space-xl)]">
   <div class="absolute top-2 bottom-0 left-4 w-px bg-border"></div>
-  <div class="space-y-[var(--space-xl)]">
+  <div class="space-y-[var(--space-m)]">
     {
       orderedYears.map((year) => (
         <section data-archive-year={year} class="relative pl-12">

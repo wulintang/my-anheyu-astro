@@ -53,7 +53,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
     {groups.length === 0 ? (
       <p class="text-fg-muted">暂无友链分类</p>
     ) : (
-      <div class="space-y-[var(--space-xl)]">
+      <div class="space-y-[var(--space-m)]">
         {groups.map((group) => (
           <section data-category-id={group.category.id}>
             <div class="mb-[var(--space-s)] border-b border-border pb-[var(--space-xs)]">
@@ -89,7 +89,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
                 ))}
               </div>
             ) : (
-              <div class="grid grid-cols-1 gap-[var(--space-s)] sm:grid-cols-2 lg:grid-cols-3">
+              <div class="grid grid-cols-1 gap-[var(--space-m)] sm:grid-cols-2 lg:grid-cols-3">
                 {group.links.map((l) => (
                   <div class="relative overflow-hidden card">
                     {l.tag && (
@@ -145,7 +145,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
           <button type="button" data-apply-type="NEW" class="apply-tab active rounded-base border border-border bg-accent px-[var(--space-xs)] py-1.5 text-sm text-accent-contrast">新增友链</button>
           <button type="button" data-apply-type="UPDATE" class="apply-tab rounded-base border border-border bg-canvas px-[var(--space-xs)] py-1.5 text-sm text-fg">修改友链</button>
         </div>
-        <div class="grid grid-cols-1 gap-[var(--space-s)] sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-[var(--space-m)] sm:grid-cols-2">
           <label class="field"><span>网站名称</span><input name="name" placeholder={fl.placeholders.name || '例如：安知鱼'} required class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-sm text-fg" /></label>
           <label class="field"><span>网站链接</span><input name="url" type="url" placeholder={fl.placeholders.url || 'https://blog.anheyu.com/'} required class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-sm text-fg" /></label>
           <label class="field"><span>Logo 链接</span><input name="logo" placeholder={fl.placeholders.logo || 'https://example.com/logo.png'} class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-sm text-fg" /></label>
@@ -155,7 +155,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
         </div>
         <label class="field"><span>RSS 地址（可选）</span><input name="rss_url" placeholder="https://example.com/feed.xml" class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-sm text-fg" /></label>
         <p class="text-xs leading-relaxed text-fg-muted">如果你的 RSS 不在常见路径，可填写完整 RSS/Atom 地址；未填写时系统自动发现。</p>
-        <div class="grid grid-cols-1 gap-[var(--space-s)] sm:grid-cols-2" data-update-fields hidden>
+        <div class="grid grid-cols-1 gap-[var(--space-m)] sm:grid-cols-2" data-update-fields hidden>
           <label class="field"><span>原友链 URL（可选）</span><input name="original_url" placeholder="原友链 URL" class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-sm text-fg" /></label>
           <label class="field"><span>修改原因</span><input name="update_reason" placeholder="请说明修改原因" class="rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-sm text-fg" /></label>
         </div>
@@ -197,8 +197,9 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
 <script>
   import { apiUrl } from '../lib/auth';
   document.addEventListener('astro:page-load', () => {
-  const form = document.querySelector<HTMLFormElement>('[data-link-apply]')!;
-  const msg = document.querySelector<HTMLElement>('[data-apply-msg]')!;
+  const form = document.querySelector<HTMLFormElement>('[data-link-apply]');
+  const msg = document.querySelector<HTMLElement>('[data-apply-msg]');
+  if (!form || !msg) return;
   const conditions = Array.from(document.querySelectorAll<HTMLInputElement>('[data-condition]'));
   let applyType = 'NEW';
 

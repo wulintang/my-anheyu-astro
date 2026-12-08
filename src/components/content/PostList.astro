@@ -12,6 +12,6 @@ interface Props {
 const { posts, locale } = Astro.props;
 ---
 
-<div class="space-y-[var(--space-s)]">
+<div class="space-y-[var(--space-m)]">
   {posts.map((entry) => <PostCard entry={entry} locale={locale} />)}
 </div>

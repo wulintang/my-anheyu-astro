@@ -39,7 +39,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 ---
 
 <BaseLayout title={`关于 · ${site.title}`} description={about.description || '关于本站'} toc={false}>
-  <div class="mx-auto max-w-5xl space-y-[var(--space-xl)]">
+  <div class="mx-auto max-w-5xl space-y-[var(--space-m)]">
 
     {/* 1. 作者头像框 AuthorBox */}
     {isOn(enable.author_box) && about.avatar_img && (

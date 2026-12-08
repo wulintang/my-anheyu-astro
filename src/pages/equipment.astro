@@ -37,12 +37,12 @@ try {
   {categories.length === 0 ? (
     <p class="text-fg-muted">后端暂未配置装备清单。</p>
   ) : (
-    <div class="space-y-[var(--space-xl)]">
+    <div class="space-y-[var(--space-m)]">
       {categories.map((cat) => (
         <section>
           {cat.title && <h2 class="mb-1 text-xl font-semibold">{cat.title}</h2>}
           {cat.description && <p class="mb-[var(--space-s)] text-sm text-fg-muted">{cat.description}</p>}
-          <div class="grid grid-cols-1 gap-[var(--space-s)] sm:grid-cols-2 lg:grid-cols-3">
+          <div class="grid grid-cols-1 gap-[var(--space-m)] sm:grid-cols-2 lg:grid-cols-3">
             {cat.items.map((item: any) => (
               <div class="flex gap-[var(--space-xs)] card">
                 {item.image ? <img src={item.image} alt={item.name || ''} class="h-16 w-16 shrink-0 rounded-lg object-cover" /> : null}

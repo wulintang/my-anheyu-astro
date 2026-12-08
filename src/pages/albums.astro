@@ -16,7 +16,7 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
   <p class="text-sm text-fg-muted mb-[var(--space-xl)]">共 {total} 张照片</p>
 
   {list.length ? (
-    <div class="columns-2 md:columns-3 gap-[var(--space-s)] space-y-[var(--space-s)]">
+    <div class="columns-2 md:columns-3 gap-[var(--space-m)] space-y-[var(--space-m)]">
       {list.map((a) => (
         <figure class="break-inside-avoid">
           <img src={a.thumb || a.url} alt={a.title || ''}
@@ -44,8 +44,9 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
 
 <script>
   document.addEventListener('astro:page-load', () => {
-  const box = document.querySelector<HTMLElement>('[data-lightbox]')!;
-  const boxImg = document.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
+  const box = document.querySelector<HTMLElement>('[data-lightbox]');
+  const boxImg = document.querySelector<HTMLImageElement>('[data-lightbox-img]');
+  if (!box || !boxImg) return;
   document.querySelectorAll<HTMLImageElement>('[data-album-img]').forEach((img) => {
     img.addEventListener('click', () => {
       boxImg.src = img.dataset.albumImg || img.src;

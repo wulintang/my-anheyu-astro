@@ -198,7 +198,8 @@ const oauthData = JSON.stringify(oauthProviders);
   type AnyRecord = Record<string, any>;
 
   document.addEventListener('astro:page-load', () => {
-  const root = document.querySelector<HTMLElement>('[data-user-center]')!;
+  const root = document.querySelector<HTMLElement>('[data-user-center]');
+  if (!root) return;
   const guest = root.querySelector<HTMLElement>('[data-uc-guest]')!;
   const panel = root.querySelector<HTMLElement>('[data-uc-panel]')!;
   const avatarSlot = root.querySelector<HTMLElement>('[data-uc-avatar-slot]')!;

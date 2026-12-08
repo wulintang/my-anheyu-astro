@@ -17,7 +17,8 @@ const site = await getSiteSettings();
 <script>
   import { setAuth, apiUrl } from '../lib/auth';
   document.addEventListener('astro:page-load', () => {
-  const msg = document.querySelector<HTMLElement>('[data-activate-msg]')!;
+  const msg = document.querySelector<HTMLElement>('[data-activate-msg]');
+  if (!msg) return;
   const p = new URLSearchParams(location.search);
   const id = p.get('id');
   const sign = p.get('sign');
