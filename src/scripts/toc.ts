@@ -5,20 +5,27 @@ export {};
  * control, positioned by the dock's own placement (above the bottom capsule,
  * left of the side capsule). This script owns its open state, the active
  * heading, and the pin toggle.
+ *
+ * ClientRouter swaps the page DOM without re-running bundled scripts, and the
+ * Dock is persisted, so top-level node references go stale. Re-resolve the
+ * panel/toggle on every astro:page-load and tear down the previous listeners
+ * with an AbortController so they never stack up.
  */
 
-const dock = document.querySelector<HTMLElement>('[data-dock]');
-const panel = document.querySelector<HTMLElement>('[data-toc-panel]');
-const toggle = document.querySelector<HTMLElement>('[data-toc-toggle]');
-const closeButton = document.querySelector<HTMLElement>('[data-toc-close]');
-const pinButton = document.querySelector<HTMLButtonElement>('[data-toc-pin-toggle]');
-
-if (panel && toggle) setupToc(panel, toggle);
+let teardown: (() => void) | undefined;
 
 function setupToc(panel: HTMLElement, toggle: HTMLElement) {
   const root = document.documentElement;
+  const dock = document.querySelector<HTMLElement>('[data-dock]');
+  // close/pin buttons live inside the panel; query from it so a persisted
+  // Dock can never leave us holding a detached node.
+  const closeButton = panel.querySelector<HTMLElement>('[data-toc-close]');
+  const pinButton = panel.querySelector<HTMLButtonElement>('[data-toc-pin-toggle]');
   const links = [...panel.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
   const scroller = panel.querySelector<HTMLElement>('[data-toc-scroll]');
+
+  const ctl = new AbortController();
+  const signal = ctl.signal;
 
   const isPinned = () => root.dataset.tocPin === 'true';
   const isSideDock = () => dock?.dataset.placement === 'side';
@@ -49,26 +56,38 @@ function setupToc(panel: HTMLElement, toggle: HTMLElement) {
     toggle.setAttribute('aria-expanded', 'false');
   }
 
-  toggle.addEventListener('click', () => (isOpen() ? close() : open()));
-  closeButton?.addEventListener('click', close);
+  toggle.addEventListener('click', () => (isOpen() ? close() : open()), { signal });
+  closeButton?.addEventListener('click', close, { signal });
 
   // Clicking anywhere outside the panel dismisses it, unless it is pinned.
-  document.addEventListener('click', (event) => {
-    const target = event.target as Node;
-    if (!isOpen() || staysOpen() || panel.contains(target) || toggle.contains(target)) return;
-    close();
-  });
+  document.addEventListener(
+    'click',
+    (event) => {
+      const target = event.target as Node;
+      if (!isOpen() || staysOpen() || panel.contains(target) || toggle.contains(target)) return;
+      close();
+    },
+    { signal }
+  );
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isOpen()) close();
-  });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && isOpen()) close();
+    },
+    { signal }
+  );
 
   // Following a heading keeps the panel open only when pinned; otherwise the
   // reader is done with it.
   for (const link of links) {
-    link.addEventListener('click', () => {
-      if (!staysOpen()) close();
-    });
+    link.addEventListener(
+      'click',
+      () => {
+        if (!staysOpen()) close();
+      },
+      { signal }
+    );
   }
 
   // Pin: a page-wide preference (the theme script restores it before paint).
@@ -81,18 +100,22 @@ function setupToc(panel: HTMLElement, toggle: HTMLElement) {
     pinButton.title = label;
   }
 
-  pinButton?.addEventListener('click', () => {
-    if (isPinned()) {
-      delete root.dataset.tocPin;
-      // Written, not removed: with a pinned site default, an absent key would
-      // read as "pinned" again on the next page.
-      localStorage.setItem('toc-pin', 'false');
-    } else {
-      root.dataset.tocPin = 'true';
-      localStorage.setItem('toc-pin', 'true');
-    }
-    syncPin();
-  });
+  pinButton?.addEventListener(
+    'click',
+    () => {
+      if (isPinned()) {
+        delete root.dataset.tocPin;
+        // Written, not removed: with a pinned site default, an absent key would
+        // read as "pinned" again on the next page.
+        localStorage.setItem('toc-pin', 'false');
+      } else {
+        root.dataset.tocPin = 'true';
+        localStorage.setItem('toc-pin', 'true');
+      }
+      syncPin();
+    },
+    { signal }
+  );
 
   syncPin();
 
@@ -103,7 +126,7 @@ function setupToc(panel: HTMLElement, toggle: HTMLElement) {
     else if (!isSideDock()) close();
   };
   syncPinnedPanel();
-  document.addEventListener('dock:placement', syncPinnedPanel);
+  document.addEventListener('dock:placement', syncPinnedPanel, { signal });
 
   // Active heading: the last one to pass the upper third of the viewport.
   // A scroll comparison rather than an IntersectionObserver band, because short
@@ -149,6 +172,23 @@ function setupToc(panel: HTMLElement, toggle: HTMLElement) {
   }
 
   updateActive();
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
+  window.addEventListener('resize', onScroll, { signal });
+
+  return () => ctl.abort();
 }
+
+function mountToc() {
+  teardown?.();
+  teardown = undefined;
+  const panel = document.querySelector<HTMLElement>('[data-toc-panel]');
+  const toggle = document.querySelector<HTMLElement>('[data-toc-toggle]');
+  if (panel && toggle) teardown = setupToc(panel, toggle);
+}
+
+document.addEventListener('astro:before-swap', () => {
+  teardown?.();
+  teardown = undefined;
+});
+document.addEventListener('astro:page-load', mountToc);
+mountToc();

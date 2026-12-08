@@ -87,7 +87,6 @@
 
 .prose :is(del, s) {
   color: var(--fg-muted);
-  opacity: 0.82;
 }
 
 .prose mark {

@@ -68,7 +68,7 @@ const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.ma
           <h2 class="mb-[var(--space-s)] text-xl font-semibold">热门文章</h2>
           <div class="space-y-[var(--space-xs)]">
             {stat.top_viewed_posts.map((p, i) => (
-              <a href={`/posts/${encodeURIComponent(p.id)}/`} class="flex items-center gap-[var(--space-xs)] rounded-lg border border-border p-[var(--space-xs)] ">
+              <a href={`/posts/${encodeURIComponent(p.id)}/`} class="flex items-center gap-[var(--space-xs)] rounded-base border border-border p-[var(--space-xs)] ">
                 <span class="w-6 text-fg-muted">{i + 1}</span>
                 {p.cover_url ? <img src={articleImage(p.cover_url)} alt="" class="h-10 w-10 rounded object-cover" /> : null}
                 <span class="min-w-0 flex-1 truncate">{p.title}</span>

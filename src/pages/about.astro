@@ -84,7 +84,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
             <ul class="space-y-[var(--space-xs)]">
               {careerList.map((c) => (
                 <li class="flex items-start gap-[var(--space-xs)] text-step--1 text-fg-muted">
-                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={`background:${c.color || 'var(--accent)'}`}></span>
+                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent"></span>
                   <span>{c.desc}</span>
                 </li>
               ))}

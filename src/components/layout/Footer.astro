@@ -148,36 +148,37 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
   .site-footer { --footer-item-h: 20px; margin-top: 2rem; border-top: 1px solid var(--border); padding-top: var(--space-m, 1.5rem); padding-bottom: 2.5rem; }
   .site-footer .footer-project { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 12px; width: 100%; }
   .site-footer .footer-group { min-width: 0; padding: 0; text-align: center; }
-  .site-footer .footer-group h3 { margin: 0 0 10px; font-size: 12px; line-height: var(--footer-item-h); font-weight: 600; color: var(--fg-muted); text-align: center; }
+  .site-footer .footer-group h3 { margin: 0 0 10px; font-size: var(--step--1); line-height: var(--footer-item-h); font-weight: 600; color: var(--fg-muted); text-align: center; }
   .site-footer .group-head { display: flex; align-items: center; justify-content: center; gap: .375rem; margin-bottom: 10px; }
   .site-footer .group-head h3 { margin: 0; }
-  .site-footer .refresh { flex: none; width: 16px; height: 16px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--fg-muted); cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
+  .site-footer .refresh { flex: none; width: 16px; height: 16px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); cursor: pointer; transition: background-color 180ms ease, color 180ms ease; }
   .site-footer .footer-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .site-footer .footer-group li { margin: 0; min-width: 0; }
-  .site-footer .footer-group li a { display: block; padding: 0; color: var(--fg-muted); font-size: 12px; line-height: var(--footer-item-h); min-height: var(--footer-item-h); text-decoration: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 180ms ease; }
+  .site-footer .footer-group li a { display: block; padding: 0; color: var(--fg-muted); font-size: var(--step--1); line-height: var(--footer-item-h); min-height: var(--footer-item-h); text-decoration: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 180ms ease; }
   /* 导航网格下方只保留一条横线 */
   .site-footer .footer-divider { border: 0; border-top: 1px solid var(--border); margin: 26px 0 0; }
   /* 运行状态：最底部、三行全居中；容器不画边框/底色；下面各 span 保持前端原始样式不变 */
   .site-footer .footer-runtime { display: flex; flex-direction: column; align-items: center; gap: .35rem; margin: 1rem auto 0; font-size: var(--step--1); color: var(--fg-muted); }
   .site-footer .runtime-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem .5rem; }
   /* ↓ 以下逐字沿用前端 Footer.astro 原始定义，未改样式 */
-  .site-footer .runtime-img { display: inline-flex; align-items: center; gap: .4rem; font-size: .75rem; }
+  .site-footer .runtime-img { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--step--1); }
   .site-footer .runtime-img img { height: 18px; width: auto; }
   .site-footer .runtime-img img[src=''] { display: none; }
   .site-footer .runtime-days { color: var(--fg); font-weight: 600; }
   .site-footer .runtime-clock { font-variant-numeric: tabular-nums; color: var(--fg); }
   .site-footer .heartbeat { color: var(--accent-text); font-size: 1rem; line-height: 1; }
-  .site-footer .status-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border: 1px solid var(--border); border-radius: 99px; color: var(--fg-muted); font-size: .75rem; text-decoration: none; }
+  .site-footer .status-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg-muted); font-size: var(--step--1); text-decoration: none; }
   .site-footer .status-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .site-footer .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--border-strong); }
-  .site-footer .status-pill.ok .dot { background: #16a34a; }
-  .site-footer .status-pill.bad .dot { background: #dc2626; }
-  .site-footer .status-pill.warn .dot { background: #d97706; }
+  /* 状态点只用主题色系，靠深浅区分正常/异常/失败，不引入第二套颜色 */
+  .site-footer .status-pill.ok .dot { background: var(--accent-text); }
+  .site-footer .status-pill.warn .dot { background: color-mix(in oklch, var(--accent-text), var(--canvas) 40%); }
+  .site-footer .status-pill.bad .dot { background: color-mix(in oklch, var(--accent-text), var(--canvas) 70%); }
   .site-footer .badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 20px 0 0; padding: 0; }
   .site-footer .badge { display: inline-flex; align-items: center; }
   .site-footer .badge img { height: 20px; max-width: 100%; vertical-align: middle; }
   .site-footer .footer-custom { margin-bottom: 1rem; }
-  .site-footer .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin-top: 14px; font-size: 12px; color: var(--fg-muted); }
+  .site-footer .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin-top: 14px; font-size: var(--step--1); color: var(--fg-muted); }
   .site-footer .bottom-left, .site-footer .bottom-right { display: contents; }
   .site-footer .bottom-left > div, .site-footer .bottom-right > * { font-size: var(--step--1); line-height: var(--footer-item-h); min-height: var(--footer-item-h); color: var(--fg-muted); }
   .site-footer .records { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; }

@@ -119,6 +119,12 @@
   --border: color-mix(in oklch, var(--canvas), var(--fg) 15%);
   --border-strong: color-mix(in oklch, var(--canvas), var(--fg) 30%);
 
+  /* Shadows: fg diluted into canvas — no hardcoded black/white, follows the theme. */
+  --shadow-sm: color-mix(in oklch, var(--fg), var(--canvas) 88%);
+  --shadow-md: color-mix(in oklch, var(--fg), var(--canvas) 86%);
+  --shadow-lg: color-mix(in oklch, var(--fg), var(--canvas) 84%);
+  --shadow-glow: color-mix(in oklch, var(--canvas), var(--fg) 35%);
+
   /* Text */
   --fg: color-mix(in oklch, var(--ink), var(--seed) 6%);
   --fg-muted: color-mix(in oklch, var(--fg), var(--canvas) 36%);
@@ -131,12 +137,13 @@
     transparent calc(var(--scheme-accent-veil) - 8%)
   );
 
-  /* Alerts: five fixed seeds run through the same recipe. */
-  --note-seed: oklch(60% 0.14 245);
-  --tip-seed: oklch(58% 0.13 150);
-  --important-seed: oklch(58% 0.14 295);
-  --warning-seed: oklch(66% 0.13 75);
-  --caution-seed: oklch(60% 0.16 25);
+  /* Alerts: every type derives from the single theme accent — no second palette.
+     Types stay distinguishable by icon and title text, not by a fixed hue. */
+  --note-seed: var(--accent);
+  --tip-seed: var(--accent);
+  --important-seed: var(--accent);
+  --warning-seed: var(--accent);
+  --caution-seed: var(--accent);
 
   --alert-note: var(--note-seed);
   --alert-note-text: color-mix(in oklch, var(--note-seed), var(--fg) 30%);

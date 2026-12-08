@@ -221,6 +221,26 @@ if (dock) {
   // 初始应用音乐开关
   document.querySelectorAll<HTMLElement>('[data-music-btn]').forEach((b) => { b.hidden = !state.isMusicPlayerVisible; });
 
+  // 文章侧边栏开关：真实控制 Dock 内目录入口的显示/隐藏。
+  // 目录节点在 SPA 切页后会被替换，用 document 委托 + 每次 page-load 重取，避免作用在旧节点上。
+  const applySidebar = () => {
+    const collapsed = state.sidebarCollapsed;
+    // 用持久化状态回填 checkbox（切页后新 Dock 会回到 SSR 默认值，需重新同步）
+    document.querySelectorAll<HTMLInputElement>('[data-feature="sidebar"]').forEach((input) => {
+      input.checked = !collapsed;
+    });
+    const toggles = document.querySelectorAll<HTMLElement>('[data-toc-toggle]');
+    toggles.forEach((btn) => { btn.hidden = collapsed; });
+    // 收起侧栏时若目录面板正开着，同步关掉它。
+    if (collapsed) {
+      document.querySelectorAll<HTMLElement>('[data-toc-panel]:not(.hidden)').forEach((p) => p.classList.add('hidden'));
+      toggles.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
+    }
+  };
+  document.addEventListener('dock:sidebar', applySidebar);
+  applySidebar();
+  document.addEventListener('astro:page-load', applySidebar);
+
   /* ---------- 音乐播放器：歌单缓存 + 音源解析 + 封面旋转 + 音浪 ---------- */
   const audio = document.querySelector<HTMLAudioElement>('[data-music-audio]');
   const songList = document.querySelector<HTMLElement>('[data-song-list]');
@@ -407,7 +427,7 @@ if (dock) {
       return;
     }
     if (audioCtx?.state === 'suspended') void audioCtx.resume();
-    const accent = cssColor('--accent-text', '#888');
+    const accent = cssColor('--accent-text', getComputedStyle(document.body).color);
     const loop = () => {
       if (!playing) { stopWaves(); return; }
       // 只使用真实频谱；拿不到就传 null，绘制函数会清空画布，绝不用正弦假数据冒充。

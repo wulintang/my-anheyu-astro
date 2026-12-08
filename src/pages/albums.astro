@@ -20,7 +20,7 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
       {list.map((a) => (
         <figure class="break-inside-avoid">
           <img src={a.thumb || a.url} alt={a.title || ''}
-            class="w-full rounded-xl shadow-sm transition-shadow cursor-zoom-in"
+            class="w-full rounded-base shadow-sm transition-shadow cursor-zoom-in"
             data-album-img={a.url} />
           {a.title && <figcaption class="text-xs text-fg-muted mt-1 text-center">{a.title}</figcaption>}
         </figure>
