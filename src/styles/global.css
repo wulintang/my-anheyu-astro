@@ -92,7 +92,7 @@ select {
  * Every bordered content container site-wide uses this one class, so border,
  * radius, background and padding are identical everywhere. Defined unlayered
  * (outside @layer) on purpose: unlayered rules beat Tailwind's layered
- * utilities, so the old per-page one-off p-*/rounded-* values can't win.
+ * utilities, so old per-page one-off padding and radius values cannot win.
  */
 .card {
   border: 1px solid var(--border);
