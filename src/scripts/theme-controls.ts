@@ -192,13 +192,9 @@ function closeDockPanels() {
   setExpanded(document.querySelector<HTMLElement>('[data-music-btn]'), false);
 }
 
-// 卡片点击展开播放器后，同一次点击继续冒泡到 document 会被当成「点外部」而关掉面板。
-// 记录一个短时窗，让本次点击走完，不再把刚打开的播放器关掉。
-let suppressOutsideCloseUntil = 0;
-
 // 即刻卡片投稿后由 Dock 主动展开播放器；沿用同一套面板互斥，不新增第二套开关逻辑。
+// 不做时间窗抑制：是否关闭面板一律由 click 处理器按点击目标确定性判定。
 document.addEventListener('dock:open-player', () => {
-  suppressOutsideCloseUntil = Date.now() + 400;
   const playerPanel = document.querySelector<HTMLElement>('[data-player-panel]');
   if (!playerPanel) return;
   setPanel(playerPanel, document.querySelector<HTMLElement>('[data-music-btn]'), true);
@@ -348,8 +344,11 @@ document.addEventListener('click', (event) => {
   // 不能当成点外部而把面板关掉。否则点击播放键时一旦 closest 判定落空，面板就被误关。
   const insideDock = !!target.closest('[data-dock]');
   if (insideDock) return;
-  // 卡片刚触发面板展开：忽略这一次冒泡，避免刚打开就被当作点外部关闭。
-  if (Date.now() < suppressOutsideCloseUntil) return;
+  // 音乐卡片是 Dock 播放器的远程控制端，点它们的播放/进度/音量不算「点外部」。
+  // 否则卡片刚触发 dock:open-player 展开面板，同一次点击冒泡到这里又会被关掉。
+  // 用目标归属直接判定，不依赖时间窗，音乐按钮本身的开合也不受影响。
+  const insideMusicCard = !!target.closest('[data-essay-music], .essay-music-player, .markdown-music-player');
+  if (insideMusicCard) return;
   if (!target.closest('[data-display-panel]'))
     setPanel(displayPanel, document.querySelector('[data-display-menu]'), false);
   if (!target.closest('[data-menu-panel]'))

@@ -10,13 +10,6 @@ const subtitle = momentsCfg.subtitle || '订阅友链最新文章';
 const tips = momentsCfg.tips || '友链';
 const buttonText = momentsCfg.button_text || '友情链接';
 const buttonLink = momentsCfg.button_link || '/link';
-const sortType = momentsCfg.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
-
-// 后台 display_limit：每页展示多少张友链卡片（不是动态条数）。
-// 每个友链始终只有 1 张卡片，卡内展示该友链最新 10 条，卡片按 feed 数据更新时间线自然顺序排列。
-const perPage = Math.max(1, Number(momentsCfg.display_limit || 12));
-const pageParam = Number(Astro.url.searchParams.get('page') || 1);
-const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
 ---
 
 <BaseLayout title={title} description={subtitle}>
@@ -35,15 +28,12 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
     {!enabled ? (
       <section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">朋友圈功能已在后台关闭。</section>
     ) : (
-      <div
-        id="moments-app"
-        data-page={page}
-        data-perpage={perPage}
-        data-sort={sortType}
-      >
-        <div data-moments-loading class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">动态加载中…</div>
+      <div id="moments-app">
+        <div data-moments-status class="mb-[var(--space-m)] inline-flex items-center gap-[var(--space-xs)] rounded-full border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-step--1 text-fg-muted">
+          <span data-moments-status-dot class="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+          <span data-moments-status-text>动态加载中…</span>
+        </div>
         <div data-moments-grid class="grid gap-[var(--space-m)] sm:grid-cols-2"></div>
-        <nav data-moments-pagination class="mt-[var(--space-xl)] flex flex-wrap items-center justify-center gap-[var(--space-xs)] text-step--1" aria-label="朋友圈分页"></nav>
       </div>
     )}
   </div>
@@ -51,42 +41,41 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
 
 <script>
   document.addEventListener('astro:page-load', () => {
-  const app = document.getElementById('moments-app') as HTMLElement | null;
-  if (app) {
-    const sortType = app.dataset.sort === 'fetched_at' ? 'fetched_at' : 'published_at';
-    const perPage = Math.max(1, Number(app.dataset.perpage || 12));
-    const page = Math.max(1, Number(app.dataset.page || 1));
-    const loading = app.querySelector<HTMLElement>('[data-moments-loading]');
+    const app = document.getElementById('moments-app') as HTMLElement | null;
+    if (!app) return;
     const grid = app.querySelector<HTMLElement>('[data-moments-grid]');
-    const pagination = app.querySelector<HTMLElement>('[data-moments-pagination]');
-    const CACHE_KEY = `anheyu-moments:${sortType}`;
-    const CACHE_TTL = 10 * 60 * 1000;
-    // 朋友圈数据源：先从友链列表筛出有 feed(rss_url) 且已通过审核的友链，
-    // 再逐链取该友链最新 10 条动态。用并发分批避免串行几十个请求等几分钟。
-    const FEED_PAGE_SIZE = 10;      // 每条友链取最新十条
-    const CONCURRENCY = 8;          // 每批并发数，兼顾速度与不过载
+    const statusEl = app.querySelector<HTMLElement>('[data-moments-status]');
+    const statusText = app.querySelector<HTMLElement>('[data-moments-status-text]');
+    if (!grid) return;
 
-    interface Moment {
-      link_id: number; link_name: string; link_logo: string; link_url: string;
-      post_title: string; post_summary: string; post_url: string; published_at: string; created_at: string;
-    }
-    interface Group { linkId: number; name: string; logo: string; url: string; items: Moment[] }
+    // 计划任务生成的整份静态 JSON：一个友链一个卡片，卡内最新 10 条，已排好序。
+    const FEED_JSON = 'https://dao.js.cn/api/moments.json';
+    const CACHE_KEY = 'anheyu-moments-json';
+    const TTL = 10 * 60 * 1000; // 10 分钟内不再请求 JSON
 
-    function normalize(raw: any): Moment {
-      const linkId = raw.link_id ?? raw.linkId ?? raw.linkID ?? raw.source_id ?? 0;
-      const published = raw.published_at || raw.created_at || raw.created || raw.updated || raw.date || '';
-      return {
-        link_id: Number(linkId) || 0,
-        link_name: String(raw.link_name || raw.linkName || raw.author || raw.link || raw.source_name || ''),
-        link_logo: String(raw.link_logo || raw.linkLogo || raw.avatar || raw.logo || ''),
-        link_url: String(raw.link_url || raw.linkUrl || raw.source_url || raw.link || '#'),
-        post_title: String(raw.post_title || raw.title || raw.article_title || ''),
-        post_summary: String(raw.post_summary || raw.summary || ''),
-        post_url: String(raw.post_url || raw.url || raw.article_url || '#'),
-        published_at: String(published),
-        created_at: String(raw.created_at || raw.created || ''),
-      };
+    interface FeedItem {
+      id: number | null;
+      post_title: string;
+      post_summary: string;
+      post_url: string;
+      published_at: string;
+      fetched_at: string;
+      created_at: string;
     }
+    interface FeedGroup {
+      link_id: number;
+      link_name: string;
+      link_url: string;
+      link_logo: string;
+      description: string;
+      category: { name?: string; color?: string } | null;
+      tag: { name?: string; color?: string } | null;
+      items: FeedItem[];
+    }
+
+    let loadGeneration = 0;
+    document.addEventListener('astro:before-swap', () => { loadGeneration++; });
+
     function esc(s: string): string {
       return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
     }
@@ -95,117 +84,74 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       const dt = new Date(d);
       return Number.isNaN(dt.getTime()) ? '' : dt.toLocaleDateString('zh-CN');
     }
-    // 一友链一卡：接口数据已按 feed 更新时间线最新往后自然排序，顺着遍历即可；
-    // 按 link_id 分组，一个友链始终一张卡，卡内取该友链最新 10 条，卡片按首次出现顺序（即自然排序）排列，不做前端二次排序。
-    function buildGroups(list: Moment[]): Group[] {
-      const order: number[] = [];
-      const map = new Map<number, Group>();
-      for (const m of list) {
-        let g = map.get(m.link_id);
-        if (!g) {
-          g = { linkId: m.link_id, name: m.link_name || '', logo: m.link_logo || '', url: m.link_url || '#', items: [] };
-          map.set(m.link_id, g);
-          order.push(m.link_id);
-        }
-        if (g.items.length < 10) g.items.push(m);
-      }
-      return order.map((id) => map.get(id)!);
+    function setStatus(text: string, active: boolean) {
+      if (statusText) statusText.textContent = text;
+      statusEl?.classList.toggle('border-accent', active);
+      statusEl?.classList.toggle('text-accent', active);
     }
-    function render(groupsAll: Group[]) {
-      if (loading) loading.hidden = true;
-      if (!grid) return;
-      const totalPages = Math.max(1, Math.ceil(groupsAll.length / perPage));
-      const current = Math.min(page, totalPages);
-      const groups = groupsAll.slice((current - 1) * perPage, current * perPage);
-      if (!groups.length) {
-        grid.innerHTML = '<section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">暂无好友动态。</section>';
-      } else {
-        grid.innerHTML = groups.map((g) => {
-          const avatar = g.logo
-            ? `<img src="${esc(g.logo)}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />`
-            : `<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-fg-muted">${esc((g.name || '?').slice(0, 1))}</span>`;
-          const items = g.items.map((m) => {
-            const d = m.published_at || m.created_at;
-            return `<li class="flex items-center gap-[var(--space-xs)] py-[var(--space-xs)]"><a href="${esc(m.post_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg hover:text-accent-text" title="${esc(m.post_title)}">${esc(m.post_title)}</a><time datetime="${esc(d)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(d)}</time></li>`;
-          }).join('');
-          return `<article class="moment-card overflow-hidden rounded-base border border-border bg-canvas"><div class="flex items-center gap-[var(--space-xs)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)]">${avatar}<a href="${esc(g.url)}" target="_blank" rel="external nofollow" class="min-w-0 block truncate font-semibold text-fg hover:text-accent-text">${esc(g.name)}</a><span class="ml-auto shrink-0 text-step--1 text-fg-muted">最新十条</span></div><ul class="divide-y divide-border px-[var(--space-s)]">${items}</ul></article>`;
-        }).join('');
-      }
-      if (pagination) {
-        pagination.innerHTML = totalPages > 1
-          ? Array.from({ length: totalPages }, (_, i) => {
-              const p = i + 1;
-              const active = p === current;
-              return `<a href="/fcircle?page=${p}" aria-current="${active ? 'page' : 'none'}" class="${active ? 'rounded-base border border-accent bg-accent px-[var(--space-xs)] py-1.5 text-accent-contrast' : 'rounded-base border border-border px-[var(--space-xs)] py-1.5 hover:bg-hover'}">${p}</a>`;
-            }).join('')
-          : '';
-      }
-    }
-    function readCache(): Moment[] | null {
+
+    function readCache(): FeedGroup[] | null {
       try {
-        const raw = sessionStorage.getItem(CACHE_KEY);
+        const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return null;
-        const c = JSON.parse(raw);
-        if (Date.now() - c.timestamp > CACHE_TTL || !Array.isArray(c.list)) return null;
-        return c.list;
+        const c = JSON.parse(raw) as { timestamp: number; data: FeedGroup[] };
+        if (!Array.isArray(c.data) || Date.now() - c.timestamp > TTL) return null;
+        return c.data;
       } catch { return null; }
     }
-    function writeCache(list: Moment[]) {
-      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ list, timestamp: Date.now() })); } catch {}
+    function writeCache(data: FeedGroup[]) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data })); } catch {}
     }
-    // 取友链列表里所有有 feed(rss_url) 且已通过审核的友链 id。
-    async function fetchFeedLinkIds(): Promise<number[]> {
-      const ids: number[] = [];
-      let pageNo = 1;
-      while (true) {
-        const r = await fetch(`/api/public/links?page=${pageNo}&pageSize=100`);
-        if (!r.ok) throw new Error(`links http ${r.status}`);
-        const j = await r.json();
-        const d = j?.data ?? {};
-        const list = Array.isArray(d) ? d : (d.list ?? []);
-        for (const l of list) {
-          if (l?.rss_url && String(l.status || '').toUpperCase() === 'APPROVED') ids.push(Number(l.id));
-        }
-        const total = Number(d.total ?? 0);
-        if (!Array.isArray(list) || list.length === 0 || pageNo * 100 >= total) break;
-        pageNo++;
-      }
-      return ids.filter((n) => Number.isFinite(n) && n > 0);
+
+    function render(groups: FeedGroup[]) {
+      grid!.innerHTML = groups.map((g) => {
+        const name = String(g.link_name || '友链');
+        const avatar = g.link_logo
+          ? `<img src="${esc(g.link_logo)}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />`
+          : `<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-fg-muted">${esc(name.slice(0, 1))}</span>`;
+        const items = (Array.isArray(g.items) ? g.items : []).map((m) => {
+          const d = m.published_at || m.created_at || m.fetched_at;
+          return `<li class="flex items-center gap-[var(--space-xs)] py-[var(--space-xs)]"><a href="${esc(m.post_url || g.link_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg hover:text-accent-text" title="${esc(m.post_title)}">${esc(m.post_title)}</a><time datetime="${esc(d)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(d)}</time></li>`;
+        }).join('');
+        return `<article class="moment-card overflow-hidden rounded-base border border-border bg-canvas">
+          <div class="flex items-center gap-[var(--space-xs)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)]">${avatar}<span class="min-w-0 block truncate font-semibold text-fg">${esc(name)}</span><span class="ml-auto shrink-0 text-step--1 text-fg-muted">最新 ${(g.items || []).length} 篇</span></div>
+          <ul class="divide-y divide-border px-[var(--space-s)]">${items}</ul>
+        </article>`;
+      }).join('');
     }
-    // 并发分批取每条友链最新十条动态；单条失败不影响其它友链。
-    async function fetchMomentsByLink(ids: number[]): Promise<Moment[]> {
-      const out: Moment[] = [];
-      for (let i = 0; i < ids.length; i += CONCURRENCY) {
-        const batch = ids.slice(i, i + CONCURRENCY);
-        const results = await Promise.all(batch.map(async (id) => {
-          try {
-            const q = new URLSearchParams({ page: '1', page_size: String(FEED_PAGE_SIZE), sort_type: sortType });
-            const r = await fetch(`/api/pro/moments/link/${id}?${q.toString()}`);
-            if (!r.ok) return [] as Moment[];
-            const j = await r.json();
-            const d = j?.data ?? {};
-            const list = Array.isArray(d) ? d : (d.list ?? []);
-            return list.filter((x: any) => x && typeof x === 'object').map(normalize) as Moment[];
-          } catch { return [] as Moment[]; }
-        }));
-        results.forEach((arr) => out.push(...arr));
-      }
-      return out;
-    }
+
     async function load() {
+      const gen = ++loadGeneration;
+      // 缓存命中：直接渲染，10 分钟内不再请求 JSON
       const cached = readCache();
-      if (cached) { render(buildGroups(cached)); return; }
+      if (cached) {
+        render(cached);
+        setStatus('已按最新动态排序：最新在前', false);
+        return;
+      }
+      setStatus('正在加载动态…', true);
       try {
-        const ids = await fetchFeedLinkIds();
-        const list = await fetchMomentsByLink(ids);
-        writeCache(list);
-        render(buildGroups(list));
+        const r = await fetch(FEED_JSON);
+        if (!r.ok) throw new Error('http ' + r.status);
+        const data = await r.json();
+        if (gen !== loadGeneration) return;
+        const groups: FeedGroup[] = Array.isArray(data) ? data : [];
+        if (!groups.length) {
+          grid!.innerHTML = '<section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">暂无好友动态。</section>';
+          setStatus('暂无好友动态', false);
+          return;
+        }
+        render(groups);
+        writeCache(groups);
+        setStatus('已按最新动态排序：最新在前', false);
       } catch {
-        if (loading) loading.textContent = '动态加载失败，请稍后重试。';
+        if (gen !== loadGeneration) return;
+        grid!.innerHTML = '<section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">动态加载失败，请稍后重试。</section>';
+        setStatus('动态加载失败，请稍后重试', false);
       }
     }
+
     void load();
-  }
   });
 </script>
 
