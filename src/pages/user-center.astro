@@ -26,7 +26,7 @@ const oauthData = JSON.stringify(oauthProviders);
 ---
 
 <BaseLayout title="用户中心" description="管理个人资料、密码、通知设置等">
-  <div class="py-[var(--space-xl)]">
+  <div class="pb-[var(--space-m)]">
     <section data-user-center data-multi-author={multiAuthorEnabled ? '1' : '0'} data-oauth={oauthData}>
       <div data-uc-guest class="card text-center">
         <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-muted text-fg-muted">
@@ -193,7 +193,7 @@ const oauthData = JSON.stringify(oauthProviders);
 </BaseLayout>
 
 <script>
-  import { getAuth, setAuth, clearAuth, authHeaders, apiUrl } from '../lib/auth';
+  import { getAuth, setAuth, clearAuth, authHeaders, apiUrl, clearExpiredAuth } from '../lib/auth';
 
   type AnyRecord = Record<string, any>;
 
@@ -238,6 +238,10 @@ const oauthData = JSON.stringify(oauthProviders);
       body: options.body,
     });
     const data = await response.json().catch(() => ({} as AnyRecord));
+    if (response.status === 401) {
+      clearExpiredAuth();
+      throw new Error('登录已失效，请重新登录');
+    }
     if (!response.ok || (data.code !== undefined && data.code !== 200)) {
       throw new Error(data.message || '请求失败');
     }

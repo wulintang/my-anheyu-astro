@@ -60,3 +60,34 @@ export function authHeaders(): Record<string, string> {
   const a = getAuth();
   return a ? { Authorization: `Bearer ${a.accessToken}` } : {};
 }
+
+/**
+ * 公开读接口：一律不带 Authorization。
+ * 后端对公开接口也会校验 Bearer token，localStorage 里只要留着失效 token，
+ * 带上它就会让本该公开的读取返回 401。读评论/站点配置/资料这类请求统一走这里。
+ */
+export function publicFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(apiUrl(path), init);
+}
+
+/** token 失效（401）时统一清除，避免用户带着死 token 反复失败。 */
+export function clearExpiredAuth(): void {
+  clearAuth();
+  window.dispatchEvent(new CustomEvent('anheyu:auth-expired'));
+}
+
+/**
+ * 需要登录的写接口：带 Authorization；收到 401 自动清除失效 token 并抛出可读错误。
+ * 调用方据此提示用户重新登录，而不是静默失败。
+ */
+export async function authFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  const a = getAuth();
+  if (a) headers.set('Authorization', `Bearer ${a.accessToken}`);
+  const response = await fetch(apiUrl(path), { ...init, headers });
+  if (response.status === 401) {
+    clearExpiredAuth();
+    throw new Error('登录已失效，请重新登录');
+  }
+  return response;
+}

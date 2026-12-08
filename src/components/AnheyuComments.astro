@@ -168,7 +168,7 @@ const { targetPath, loginRequired } = Astro.props;
 </style>
 
 <script>
-  import { getAuth, authHeaders, apiUrl } from '../lib/auth';
+  import { getAuth, publicFetch, authFetch, apiUrl } from '../lib/auth';
 
   function esc(s: string): string {
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -341,9 +341,7 @@ const { targetPath, loginRequired } = Astro.props;
     async function load(reset = false) {
       if (reset) { page = 1; items = []; }
       try {
-        const r = await fetch(apiUrl(`/public/comments?target_path=${encodeURIComponent(targetPath)}&page=${page}&pageSize=${cfg.pageSize}`), {
-          headers: { ...authHeaders() },
-        });
+        const r = await publicFetch(`/public/comments?target_path=${encodeURIComponent(targetPath)}&page=${page}&pageSize=${cfg.pageSize}`);
         const j = await r.json();
         if (j.code !== 200) throw new Error(j.message || '加载失败');
         const d = j.data || {};
@@ -384,7 +382,7 @@ const { targetPath, loginRequired } = Astro.props;
 
     async function loadConfig() {
       try {
-        const r = await fetch(apiUrl('/public/site-config'));
+        const r = await publicFetch('/public/site-config');
         const j = await r.json();
         const raw = j.data || {};
         const c = raw.comment || {};
@@ -547,7 +545,7 @@ const { targetPath, loginRequired } = Astro.props;
       const moreBtn = e.target.closest('[data-more]');
       if (likeBtn) {
         try {
-          const r = await fetch(apiUrl(`/public/comments/${likeBtn.dataset.like}/like`), { method: 'POST', headers: { ...authHeaders() } });
+          const r = await authFetch(`/public/comments/${likeBtn.dataset.like}/like`, { method: 'POST' });
           const j = await r.json();
           if (j.code === 200) {
             const span = root.querySelector(`[data-like-count="${likeBtn.dataset.like}"]`);
@@ -564,7 +562,7 @@ const { targetPath, loginRequired } = Astro.props;
       }
       if (moreBtn) {
         try {
-          const r = await fetch(apiUrl(`/public/comments/${moreBtn.dataset.more}/children?page=1&pageSize=50`), { headers: { ...authHeaders() } });
+          const r = await publicFetch(`/public/comments/${moreBtn.dataset.more}/children?page=1&pageSize=50`);
           const j = await r.json();
           if (j.code === 200) {
             const kids: any[] = j.data?.list || [];
@@ -596,9 +594,9 @@ const { targetPath, loginRequired } = Astro.props;
         const finalContent = quote ? `> ${quote}  ${content}` : content;
         const body: any = { target_path: targetPath, target_title: document.title, content: finalContent, user_agent: ua };
         if (replyToID) { body.parent_id = parentID; body.reply_to_id = replyToID; }
-        const r = await fetch(apiUrl('/public/comments'), {
+        const r = await authFetch('/public/comments', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...authHeaders() },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         });
         const j = await r.json();
