@@ -11,9 +11,7 @@ function backendOrigin(): string {
 }
 
 // 透传浏览器请求头：referer 是后端图片/附件接口可能校验的来源；user-agent 等保持原样。
-// IP 头原样透传：本站部署在 EO CDN 后，EO 会把真实客户端 IP 写进这些头；后端按自己的
-// 可信代理配置（TrustedProxyCIDRs）解析出真实 IP，用于评论属地、访问统计、验证码风控等。
-// 前端不解析、不伪造，只做穿透，把判断权交给后端。
+// IP 头在下方按 EO 注入的访客真实 IP 显式重写（见 realClientIp），不用 SSR 边缘节点出口 IP。
 // Host 由 fetch 按目标 URL 自动设置，不在这里手写，避免代理到错误主机。
 const PASS_HEADERS = [
   'content-type',
@@ -58,6 +56,27 @@ function jsonResponse(code: number, message: string, status: number): Response {
   });
 }
 
+/**
+ * 取访客真实 IP：本站是 EO Pages SSR，浏览器请求先到 EO 边缘节点，EO 把访客 IP 写进
+ * EO-Connecting-IP（单值、最可信）。SSR 再从边缘节点 fetch 到后端，若原样透传，
+ * 后端拿到的 XFF 是 SSR 出口节点 IP，属地就成了节点城市。这里按后端 GetRealClientIP
+ * 的优先级把访客 IP 显式写进 XFF/X-Real-IP/EO-Connecting-IP，让后端第一个就读到真值。
+ * 只取 EO 明确注入的头，不解析用户可控的 XFF（避免伪造）。
+ */
+function realClientIp(request: Request): string {
+  const clean = (v: string | null): string => {
+    if (!v) return '';
+    const first = v.split(',')[0]?.trim() || '';
+    return /^(\d{1,3}\.){3}\d{1,3}$/.test(first) || first.includes(':') ? first : '';
+  };
+  return (
+    clean(request.headers.get('eo-connecting-ip')) ||
+    clean(request.headers.get('cf-connecting-ip')) ||
+    clean(request.headers.get('ali-cdn-real-ip')) ||
+    clean(request.headers.get('true-client-ip'))
+  );
+}
+
 export const ALL: APIRoute = async ({ request, params }) => {
   const origin = backendOrigin();
   if (!origin) {
@@ -78,6 +97,15 @@ export const ALL: APIRoute = async ({ request, params }) => {
   for (const h of PASS_HEADERS) {
     const v = request.headers.get(h);
     if (v) headers.set(h, v);
+  }
+  // 用 EO 注入的访客 IP 覆盖 SSR 出口节点 IP，后端 GetRealClientIP 从 XFF 起第一个就读到真值。
+  const clientIp = realClientIp(request);
+  if (clientIp) {
+    headers.set('x-forwarded-for', clientIp);
+    headers.set('x-real-ip', clientIp);
+    headers.set('eo-connecting-ip', clientIp);
+    // EO 不识别自定义头，不会在 SSR→后端这一跳重写它；供反代层取值兜底。
+    headers.set('x-visitor-ip', clientIp);
   }
   // 后端图片接口可能按来源校验；浏览器没带 referer 时用后端源站兜底，不硬编码域名。
   if (!headers.has('referer')) headers.set('referer', `${origin}/`);

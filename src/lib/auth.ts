@@ -77,17 +77,52 @@ export function clearExpiredAuth(): void {
 }
 
 /**
- * 需要登录的写接口：带 Authorization；收到 401 自动清除失效 token 并抛出可读错误。
- * 调用方据此提示用户重新登录，而不是静默失败。
+ * 需要登录的写接口：带 Authorization。
+ * 收到 401 时按后端设计（JWTAuthOptional 返回 401 触发刷新）先用 refreshToken 换新
+ * accessToken 并重放原请求；只有刷新也失败才清除本地登录态。避免"登录着点评论就掉登录"。
  */
 export async function authFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  const headers = new Headers(init.headers);
-  const a = getAuth();
-  if (a) headers.set('Authorization', `Bearer ${a.accessToken}`);
-  const response = await fetch(apiUrl(path), { ...init, headers });
-  if (response.status === 401) {
-    clearExpiredAuth();
-    throw new Error('登录已失效，请重新登录');
+  const send = (token: string) => {
+    const headers = new Headers(init.headers);
+    headers.set('Authorization', `Bearer ${token}`);
+    return fetch(apiUrl(path), { ...init, headers });
+  };
+
+  const current = getAuth();
+  if (!current) {
+    // 未登录：不主动带 Authorization，交由后端按游客处理（对齐 JWTAuthOptional）。
+    return fetch(apiUrl(path), init);
   }
-  return response;
+
+  let response = await send(current.accessToken);
+  if (response.status !== 401) return response;
+
+  // 401：用 refreshToken 换取新 accessToken，再重放一次原请求。
+  if (current.refreshToken) {
+    try {
+      const rr = await fetch(apiUrl('/auth/refresh-token'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: current.refreshToken }),
+      });
+      if (rr.ok) {
+        const j: any = await rr.json();
+        if (j?.code === 200 && j?.data?.accessToken) {
+          const next: AuthState = {
+            ...current,
+            accessToken: j.data.accessToken,
+            expires: j.data.expires || current.expires,
+          };
+          setAuth(next);
+          response = await send(next.accessToken);
+          if (response.status !== 401) return response;
+        }
+      }
+    } catch {
+      // 刷新请求失败按失效处理。
+    }
+  }
+
+  clearExpiredAuth();
+  throw new Error('登录已失效，请重新登录');
 }
