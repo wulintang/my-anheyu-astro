@@ -232,7 +232,8 @@ if (dock) {
   let mode: MusicMode = 'once';
   let seekingPanel = false;
   const listeners = new Set<(state: MusicState) => void>();
-  const waveCanvases = new Set<{ canvas: HTMLCanvasElement; kind: 'ring' | 'wave' }>();
+  // songId 限定：只有当前正在播放这首时才绘制对应 canvas，未播放的卡片保持静止。
+  const waveCanvases = new Set<{ canvas: HTMLCanvasElement; kind: 'ring' | 'wave'; songId?: string }>();
   const audioUrlCache = new Map<string, string>();
 
   // https 页面不能加载 http 资源（Mixed Content）：网易 CDN 均支持 https，统一升级协议
@@ -344,16 +345,17 @@ if (dock) {
   }
   // SiriWave ios9 风格（示例第二个音浪）：getDefinition 的 4 色曲线
   //   白 255,255,255（supportLine）/ 深蓝 15,82,169 / 红 173,57,76 / 绿 48,220,155
-  // 振幅由 AnalyserNode 实时频段能量驱动，保留真实频谱；作为播放器与列表之间的分隔横线。
+  // 振幅严格由 AnalyserNode 实时频段能量驱动：没有真实频谱就清空，绝不画假波形。
   let wavePhase = 0;
-  function drawWave(canvas: HTMLCanvasElement, _data: Uint8Array | null, _accent: string) {
+  function drawWave(canvas: HTMLCanvasElement, data: Uint8Array | null, _accent: string) {
     const s = sizeCanvas(canvas);
     if (!s) return;
     const { ctx, w, h } = s;
     ctx.clearRect(0, 0, w, h);
+    // 无频谱数据（未播放 / CORS 无法建立 analyser）：画布保持空白，不造数据。
+    if (!data || !data.some((v) => v > 0)) return;
     wavePhase = (wavePhase + 0.12) % (Math.PI * 2);
     const mid = h / 2;
-    const data = _data;
     const layers = [
       { color: '255,255,255', alpha: 0.5,  width: 1.4, freq: 1.3, scale: 1.15 }, // supportLine 白
       { color: '15,82,169',   alpha: 0.9,  width: 1.6, freq: 1.9, scale: 0.85 }, // 深蓝
@@ -368,8 +370,8 @@ if (dock) {
       for (let x = 0; x <= w; x += 2) {
         const t = x / w;
         const env = Math.sin(Math.PI * t); // 两端收窄、中间最大
-        const bin = data ? data[Math.floor(Math.min(t, 0.999) * data.length)] / 255 : 0;
-        const amp = env * (1 + bin * h * 0.42) * layer.scale;
+        const bin = data[Math.floor(Math.min(t, 0.999) * data.length)] / 255;
+        const amp = Math.min(h * 0.46, env * bin * h * 0.5 * layer.scale);
         const y = mid + Math.sin(t * Math.PI * 2 * layer.freq + wavePhase) * amp;
         if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
@@ -390,25 +392,24 @@ if (dock) {
     }
     if (audioCtx?.state === 'suspended') void audioCtx.resume();
     const accent = cssColor('--accent-text', '#888');
-    const fallback = new Uint8Array(64);
     const loop = () => {
       if (!playing) { stopWaves(); return; }
+      // 只使用真实频谱；拿不到就传 null，绘制函数会清空画布，绝不用正弦假数据冒充。
       let data: Uint8Array | null = null;
-      if (analyser && freqData) analyser.getByteFrequencyData(freqData);
       if (analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
         data = freqData;
-      } else {
-        // 无法建立频谱（CORS 受限的兜底）：随时间平滑起伏，保证音浪仍在流动
-        const now = performance.now() / 1000;
-        for (let i = 0; i < fallback.length; i++) {
-          fallback[i] = Math.max(0, Math.min(255,
-            (0.35 + 0.3 * Math.sin(now * 2.2 + i * 0.5) + 0.2 * Math.sin(now * 3.7 + i * 0.9)) * 160));
-        }
-        data = fallback;
       }
+      const currentId = songs[songIndex]?.id || '';
       discWaves.forEach((c) => drawRing(c, data, accent));
       if (playWave) drawWave(playWave, data, accent);
-      waveCanvases.forEach(({ canvas, kind }) => {
+      waveCanvases.forEach(({ canvas, kind, songId }) => {
+        // 卡片画布绑定了 songId：只有当前正在播放这首歌才画，其余保持静止。
+        if (songId && songId !== currentId) {
+          const sz = sizeCanvas(canvas);
+          sz?.ctx.clearRect(0, 0, sz.w, sz.h);
+          return;
+        }
         if (kind === 'ring') drawRing(canvas, data, accent);
         else drawWave(canvas, data, accent);
       });
@@ -550,7 +551,8 @@ if (dock) {
   function registerTemporary(song: Song, idOverride = song.id): number {
     const id = idOverride || song.id || '';
     const existing = songs.findIndex((s) => s.id && s.id === id);
-    if (existing >= 0) return existing;
+    // 命中已存在曲目也要把播放指针切过去，否则点击卡片后 applySong 播的还是旧的当前曲目。
+    if (existing >= 0) { songIndex = existing; return existing; }
     const normalized: Song = {
       id,
       neteaseId: song.neteaseId || song.id || '',
@@ -590,21 +592,21 @@ if (dock) {
     const id = cmd.songId || song?.id || '';
     const current = songs[songIndex];
     const matches = Boolean(current && current.id === id);
-    if (cmd.type === 'play' || cmd.type === 'toggle' || (cmd.type === 'seek' && !matches)) {
+    // 顺序：先把歌曲加入歌单 → 展开播放器 → 再开始播放。面板展开后列表里立刻能看到这首。
+    if ((cmd.type === 'play' || cmd.type === 'toggle' || cmd.type === 'seek') && !matches && song) {
+      mode = 'once';
+      registerTemporary(song, id);
       document.dispatchEvent(new CustomEvent('dock:open-player'));
-    }
-    if (cmd.type === 'seek') {
-      if (!matches && song) {
-        mode = 'once';
-        if (registerTemporary(song, id) >= 0) void applySong(songIndex, true).then(() => seekAudio(Number(cmd.value ?? 0)));
-      } else seekAudio(Number(cmd.value ?? 0));
+      if (cmd.type === 'seek') void applySong(songIndex, true).then(() => seekAudio(Number(cmd.value ?? 0)));
+      else void applySong(songIndex, true);
+      wantPlaying = true;
+      saveWantPlaying();
       return;
     }
+    if (cmd.type === 'seek') { seekAudio(Number(cmd.value ?? 0)); return; }
     if (cmd.type === 'play') {
-      if (!matches && song) {
-        mode = 'once';
-        if (registerTemporary(song, id) >= 0) void applySong(songIndex, true);
-      } else void applySong(songIndex, true);
+      document.dispatchEvent(new CustomEvent('dock:open-player'));
+      void applySong(songIndex, true);
       wantPlaying = true;
       saveWantPlaying();
       return;
@@ -614,13 +616,8 @@ if (dock) {
       return;
     }
     if (cmd.type === 'toggle') {
-      if (!matches && song) {
-        mode = 'once';
-        if (registerTemporary(song, id) >= 0) void applySong(songIndex, true);
-        wantPlaying = true;
-        saveWantPlaying();
-        return;
-      }
+      if (matches) { togglePlay(); return; }
+      // 没有携带歌曲信息时（面板主按钮复用），直接切换当前曲目。
       togglePlay();
     }
   }
@@ -643,8 +640,8 @@ if (dock) {
     fn(stateSnapshot());
     return () => { listeners.delete(fn); };
   }
-  function registerWave(canvas: HTMLCanvasElement, kind: 'ring' | 'wave' = 'wave') {
-    const entry = { canvas, kind };
+  function registerWave(canvas: HTMLCanvasElement, kind: 'ring' | 'wave' = 'wave', songId?: string) {
+    const entry = { canvas, kind, songId };
     waveCanvases.add(entry);
     if (playing) renderWaves();
     return () => { waveCanvases.delete(entry); };

@@ -14,12 +14,14 @@ import {
   relatedPosts
 } from '../../lib/content/entries';
 import { useTranslations } from '../../i18n/utils';
-import { getSiteSettings } from '../../lib/anheyu';
+import { getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
 
 const locale = defaultLocale;
 const slug = Astro.params.slug || '';
 const entry = await getEntryBySlug(slug);
 const site = await getSiteSettings();
+// 音乐 API 基地址与即刻一致：后台 music.api.base_url。
+const musicBase = String((await getSiteConfigRaw())?.music?.api?.base_url || 'https://api.dao.js.cn').replace(/\/+$/, '');
 
 // 文章不存在时渲染站内提示，不做 302 跳转（避免看起来像整站 404）
 if (!entry) {
@@ -81,7 +83,9 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
     tags={entry.data.tags}
   />
   {site.customPostTopHtml && <Fragment set:html={site.customPostTopHtml} />}
-  <article class="prose mb-[var(--space-xl)]" set:html={entry.contentHtml} />
+  <div data-post-music data-music-base={musicBase}>
+    <article class="prose mb-[var(--space-xl)]" set:html={entry.contentHtml} />
+  </div>
   {site.customPostBottomHtml && <Fragment set:html={site.customPostBottomHtml} />}
   <PostNavigation previous={adjacent.previous} next={adjacent.next} locale={locale} kind="post" />
   <RelatedPosts posts={related} locale={locale} />
@@ -98,3 +102,17 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
     )
   }
 </BaseLayout>
+
+<script>
+  import { mountMusicCards } from '../../scripts/music-cards';
+  let cleanupPostMusic: (() => void) | undefined;
+  document.addEventListener('astro:before-swap', () => { cleanupPostMusic?.(); cleanupPostMusic = undefined; });
+  document.addEventListener('astro:page-load', () => {
+    cleanupPostMusic?.();
+    cleanupPostMusic = undefined;
+    const root = document.querySelector<HTMLElement>('[data-post-music]');
+    if (!root) return;
+    const cards = mountMusicCards({ root, musicBase: root.dataset.musicBase || 'https://api.dao.js.cn' });
+    cleanupPostMusic = () => cards.destroy();
+  });
+</script>
