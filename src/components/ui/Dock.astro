@@ -387,7 +387,11 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
             colorSchemes.map((scheme) => (
               <button
                 type="button"
-                data-color-mode={scheme.value} class="h-3.5 w-3.5" />
+                data-color-mode={scheme.value}
+                aria-pressed="false"
+                class="flex cursor-pointer items-center justify-center gap-1.5 rounded-xs px-[var(--space-xs)] py-1.5 text-xs font-medium text-fg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast"
+              >
+                <Icon name={scheme.icon} class="h-3.5 w-3.5" />
                 <span>{scheme.label}</span>
               </button>
             ))
@@ -477,6 +481,9 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                   type="button"
                   data-scheme-preset={scheme.id}
                   aria-pressed={scheme.id === defaultScheme ? 'true' : 'false'}
+                  class="flex cursor-pointer items-center justify-center rounded-xs px-[var(--space-xs)] py-1.5 text-xs font-medium text-fg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast"
+                >
+                  {scheme.name}
                 </button>
               ))
             }
@@ -558,7 +565,15 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
         />
         <div class="flex items-center justify-between gap-[var(--space-xs)] text-xs text-fg-muted">
           <span>{minimumContentWidth}rem</span>
-          <span>{maximumContentWidth}</span>
+          <span>{maximumContentWidth}rem</span>
+        </div>
+        <button
+          type="button"
+          data-layout-width-reset
+          class="flex w-full cursor-pointer items-center justify-center gap-[var(--space-xs)] rounded-base border border-border bg-muted px-[var(--space-xs)] py-[var(--space-xs)] font-medium text-fg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50"
+        >
+          <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
+          <span>{labels.displayReset}</span>
           <span class="rounded-xs bg-canvas/70 px-1.5 py-0.5 text-xs font-normal text-fg-muted"
             >{siteConfig.contentWidth}</span
           >
