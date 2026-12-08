@@ -113,7 +113,9 @@ if (contentWidthInput) {
  * Dock placement and side-collapse. Keep SIDE_DOCK_QUERY in sync with the
  * media query in src/styles/chrome.css.
  */
-const dock = document.querySelector<HTMLElement>('[data-dock]');
+// SPA 切页后 Dock 节点会被替换（transition:persist 在某些页面不生效），
+// 必须每次 page-load 重新取当前节点，否则折叠状态与事件都作用在已被移除的旧节点上。
+let dock = document.querySelector<HTMLElement>('[data-dock]');
 
 if (dock) {
   const sideQuery = window.matchMedia(
@@ -130,13 +132,16 @@ if (dock) {
     );
 
   const setCollapsed = (value: boolean) => {
+    if (!dock) return;
     const next = sideQuery.matches ? value : false;
-    if (next === collapsed) return;
+    // 同时比对节点上的实际值：切页后节点换了、内部 collapsed 未变时也要写回新节点。
+    if (next === collapsed && dock.dataset.collapsed === String(next)) return;
     collapsed = next;
     dock.dataset.collapsed = String(next);
   };
 
   const syncPlacement = () => {
+    if (!dock) return;
     const placement = sideQuery.matches ? 'side' : 'bottom';
     dock.dataset.placement = placement;
     dock.setAttribute('aria-orientation', placement === 'side' ? 'vertical' : 'horizontal');
@@ -146,6 +151,7 @@ if (dock) {
   };
 
   const onDockScroll = () => {
+    if (!dock) return;
     const y = window.scrollY;
     if (!sideQuery.matches) {
       lastY = y;
@@ -169,8 +175,17 @@ if (dock) {
   syncPlacement();
   sideQuery.addEventListener('change', syncPlacement);
   window.addEventListener('scroll', onDockScroll, { passive: true });
-  dock.addEventListener('pointerenter', () => setCollapsed(false));
-  dock.addEventListener('focusin', () => setCollapsed(false));
+  // 委托到 document：切页后 dock 节点被替换，绑在旧节点上的监听会失效。
+  document.addEventListener('pointerover', (event) => {
+    if ((event.target as HTMLElement)?.closest?.('[data-dock]')) setCollapsed(false);
+  });
+  document.addEventListener('focusin', (event) => {
+    if ((event.target as HTMLElement)?.closest?.('[data-dock]')) setCollapsed(false);
+  });
+  document.addEventListener('astro:page-load', () => {
+    dock = document.querySelector<HTMLElement>('[data-dock]');
+    if (dock) syncPlacement();
+  });
 }
 
 /* ============================================================
