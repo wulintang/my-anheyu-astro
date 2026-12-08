@@ -19,7 +19,7 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
     <div class="columns-2 md:columns-3 gap-[var(--space-s)] space-y-[var(--space-s)]">
       {list.map((a) => (
         <figure class="break-inside-avoid">
-          <img src={a.thumb || a.url} alt={a.title || ''} loading="lazy"
+          <img src={a.thumb || a.url} alt={a.title || ''}
             class="w-full rounded-xl shadow-sm hover:shadow-lg transition-shadow cursor-zoom-in"
             data-album-img={a.url} />
           {a.title && <figcaption class="text-xs text-fg-muted mt-1 text-center">{a.title}</figcaption>}

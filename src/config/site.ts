@@ -1,9 +1,9 @@
 export const siteConfig = {
-  name: '我的博客',
-  shortName: '我的博客',
-  description: '好奇心化作代码的地方',
+  name: '',
+  shortName: '',
+  description: '',
   author: {
-    name: '博主',
+    name: '',
     title: '',
     description: '',
     avatar: '',

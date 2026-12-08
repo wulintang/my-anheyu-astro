@@ -345,7 +345,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     placeholder: typeof c.placeholder === "string" ? c.placeholder : "",
     limitLength: Number(c.limit_length ?? cfg["comment.limit_length"]) || 10000,
     pageSize: Number(c.page_size ?? cfg["comment.page_size"]) || 10,
-    masterTag: typeof c.master_tag === "string" ? c.master_tag : "博主",
+    masterTag: typeof c.master_tag === "string" ? c.master_tag : "",
     showRegion: asBool(c.show_region ?? cfg["comment.show_region"], false),
     showUa: asBool(c.show_ua ?? cfg["comment.show_ua"], false),
     allowImageUpload: asBool(c.allow_image_upload ?? cfg["comment.allow_image_upload"], false),
@@ -371,20 +371,20 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   };
 
   cachedSite = {
-    title: cfg.APP_NAME || "我的博客",
+    title: typeof cfg.APP_NAME === "string" ? cfg.APP_NAME : "",
     subtitle: cfg.SUB_TITLE || "",
     description: cfg.SITE_DESCRIPTION || cfg.SUB_TITLE || "",
     siteUrl: typeof cfg.SITE_URL === "string" ? cfg.SITE_URL : "",
     keywords: typeof cfg.SITE_KEYWORDS === "string"
       ? cfg.SITE_KEYWORDS.split(/[,，]/).map((s: string) => s.trim()).filter(Boolean)
       : Array.isArray(cfg.SITE_KEYWORDS) ? cfg.SITE_KEYWORDS.map(String) : [],
-    author: cfg.frontDesk?.siteOwner?.name || cfg.footer?.owner?.name || "博主",
+    author: String(cfg.frontDesk?.siteOwner?.name || cfg.footer?.owner?.name || ""),
     authorTitle: cfg.SUB_TITLE || "",
     authorDescription: cfg.SITE_DESCRIPTION || cfg.SUB_TITLE || "",
     email: cfg.frontDesk?.siteOwner?.email || "",
     avatar: absUrl(cfg.USER_AVATAR) || "",
     gravatarUrl: typeof cfg.GRAVATAR_URL === "string" ? cfg.GRAVATAR_URL : "",
-    gravatarDefault: typeof cfg.DEFAULT_GRAVATAR_TYPE === "string" ? cfg.DEFAULT_GRAVATAR_TYPE : "mp",
+    gravatarDefault: typeof cfg.DEFAULT_GRAVATAR_TYPE === "string" ? cfg.DEFAULT_GRAVATAR_TYPE : "",
     socials,
     registrationEnabled: asBool(cfg.ENABLE_REGISTRATION, true),
     // 后端 site-config 的 comment 是嵌套对象（不是扁平 key），优先读嵌套、兼容扁平旧值。

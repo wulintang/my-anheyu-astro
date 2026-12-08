@@ -6,16 +6,16 @@ import { getSiteConfigRaw } from '../lib/anheyu';
 // 即刻（essay）为 PRO 功能：配置来自 site-config.essay，列表来自 PRO 接口 /api/pro/essays。
 const cfg = await getSiteConfigRaw();
 const essayCfg = cfg?.essay ?? {};
-const title = essayCfg.title || '即刻短文';
-const subtitle = essayCfg.subtitle || '咸鱼的日常生活。';
-const tips = essayCfg.tips || '随时随地，分享生活';
-const buttonText = essayCfg.button_text || '关于我';
-const buttonLink = essayCfg.button_link || '/about';
+const title = typeof essayCfg.title === 'string' ? essayCfg.title : '';
+const subtitle = typeof essayCfg.subtitle === 'string' ? essayCfg.subtitle : '';
+const tips = typeof essayCfg.tips === 'string' ? essayCfg.tips : '';
+const buttonText = typeof essayCfg.button_text === 'string' ? essayCfg.button_text : '';
+const buttonLink = typeof essayCfg.button_link === 'string' ? essayCfg.button_link : '';
 const topBackground = essayCfg.top_background || '';
 const limit = Math.max(1, Number(essayCfg.limit || 30));
 const paginationMode = essayCfg.pagination_mode === 'loadmore' ? 'loadmore' : 'pagination';
-// 音乐 API 基地址取后台配置 music.api.base_url（后台已填 https://api.dao.js.cn）。
-const musicBase = String(cfg?.music?.api?.base_url || 'https://api.dao.js.cn').replace(/\/+$/, '');
+// 音乐 API 基地址取后台配置 music.api.base_url。
+const musicBase = String(cfg?.music?.api?.base_url || '').replace(/\/+$/, '');
 const pageParam = Number(Astro.url.searchParams.get('page') || 1);
 const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam) : 1;
 ---
@@ -111,13 +111,13 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       return d.toLocaleDateString('zh-CN');
     }
     // 音乐卡片统一走共享模块（与文章页播放器同一套控件），音频由 Dock 的单一 audio 持有。
-    const musicCards = mountMusicCards({ root: app, musicBase: app.dataset.musicBase || 'https://api.dao.js.cn' });
+    const musicCards = mountMusicCards({ root: app, musicBase: app.dataset.musicBase || '' });
     cleanupEssayMusic = () => musicCards.destroy();
     function cardHtml(e: Essay): string {
       // content 是后端渲染好的 HTML，按真实前端直接注入。
       const body = e.content;
       const imgs = e.images.length
-        ? `<div class="mt-[var(--space-s)] grid grid-cols-3 gap-[var(--space-xs)]">${e.images.map((u) => `<a href="${esc(u)}" target="_blank" rel="external nofollow noreferrer" class="block overflow-hidden rounded-base"><img src="${esc(u)}" alt="图片" loading="lazy" class="h-32 w-full object-cover" /></a>`).join('')}${Array.from({ length: Math.max(0, 3 - e.images.length) }).map(() => '<div class="h-32"></div>').join('')}</div>`
+        ? `<div class="mt-[var(--space-s)] grid grid-cols-3 gap-[var(--space-xs)]">${e.images.map((u) => `<a href="${esc(u)}" target="_blank" rel="external nofollow noreferrer" class="block overflow-hidden rounded-base"><img src="${esc(u)}" alt="图片" class="h-32 w-full object-cover" /></a>`).join('')}${Array.from({ length: Math.max(0, 3 - e.images.length) }).map(() => '<div class="h-32"></div>').join('')}</div>`
         : '';
       const meta = [
         `<span class="inline-flex items-center gap-1"><span>◷</span><time datetime="${esc(e.createdAt)}">${esc(relativeTime(e.createdAt))}</time></span>`,
@@ -125,7 +125,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
         e.from ? `<span class="inline-flex items-center gap-1"><span>♨</span>${esc(e.from)}</span>` : '',
         e.address ? `<span class="inline-flex items-center gap-1"><span>⌖</span>${esc(e.address)}</span>` : '',
       ].filter(Boolean).join('');
-      const avatar = e.avatar ? `<img src="${esc(e.avatar)}" alt="" loading="lazy" class="h-8 w-8 rounded-full object-cover" />` : '';
+      const avatar = e.avatar ? `<img src="${esc(e.avatar)}" alt="" class="h-8 w-8 rounded-full object-cover" />` : '';
       const author = e.author ? `<span class="font-medium">${esc(e.author)}</span>` : '';
       return `<li data-essay-id="${esc(e.id)}" class="rounded-base border border-border bg-canvas p-[var(--space-s)]">
         ${avatar || author ? `<div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)] text-step--1 text-fg-muted">${avatar}${author}</div>` : ''}

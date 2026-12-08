@@ -89,7 +89,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
                 </li>
               ))}
             </ul>
-            {careers.img && <img src={articleImage(careers.img)} alt="" class="mt-[var(--space-s)] w-full rounded-base object-cover" loading="lazy" />}
+            {careers.img && <img src={articleImage(careers.img)} alt="" class="mt-[var(--space-s)] w-full rounded-base object-cover" />}
           </section>
         )}
       </div>
@@ -100,7 +100,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.statistic) && about.statistics_background && (
           <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-[var(--space-m)]">
-            <img src={articleImage(about.statistics_background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" loading="lazy" />
+            <img src={articleImage(about.statistics_background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />
             <div class="relative">
               <p class="text-step--1 text-fg-muted">数据</p>
               <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">访问统计</h2>
@@ -118,7 +118,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
         )}
         {isOn(enable.map_and_info) && (mapCfg.title || selfInfo.tips1) && (
           <section class="about-card rounded-xl border border-border bg-canvas p-[var(--space-m)]">
-            {mapCfg.background && <img src={articleImage(mapCfg.background)} alt="" class="mb-[var(--space-s)] h-28 w-full rounded-base object-cover" loading="lazy" />}
+            {mapCfg.background && <img src={articleImage(mapCfg.background)} alt="" class="mb-[var(--space-s)] h-28 w-full rounded-base object-cover" />}
             <p class="text-step--1 text-fg-muted">{mapCfg.strengthenTitle || mapCfg.title}</p>
             <ul class="mt-[var(--space-xs)] space-y-[var(--space-xs)] text-step--1">
               {selfInfo.tips1 && <li><span class="text-fg-muted">{selfInfo.tips1}</span> — {selfInfo.contentYear}</li>}
@@ -139,10 +139,10 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
           {personalities.nameUrl && <a href={personalities.nameUrl} target="_blank" rel="noopener noreferrer" class="ml-2 text-step--1 text-accent-text">{personalities.personalityType}</a>}
         </h2>
         {isOn(enable.photo) && personalities.photoUrl && (
-          <img src={articleImage(personalities.photoUrl)} alt="照片" class="mt-[var(--space-s)] w-full rounded-base object-cover" loading="lazy" />
+          <img src={articleImage(personalities.photoUrl)} alt="照片" class="mt-[var(--space-s)] w-full rounded-base object-cover" />
         )}
         {isOn(enable.personality) && personalities.personalityImg && (
-          <img src={articleImage(personalities.personalityImg)} alt="性格" class="mt-[var(--space-s)] w-full rounded-base object-cover" loading="lazy" />
+          <img src={articleImage(personalities.personalityImg)} alt="性格" class="mt-[var(--space-s)] w-full rounded-base object-cover" />
         )}
       </section>
     )}
@@ -171,7 +171,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.game) && about.game?.title && (
           <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-[var(--space-m)]">
-            {about.game.background && <img src={articleImage(about.game.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" loading="lazy" />}
+            {about.game.background && <img src={articleImage(about.game.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
             <div class="relative">
               <p class="text-step--1 text-fg-muted">{about.game.tips}</p>
               <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{about.game.title}</h2>
@@ -186,7 +186,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
             <div class="grid grid-cols-3 gap-[var(--space-xs)]">
               {comicList.map((c) => (
                 <a href={c.href} target="_blank" rel="noopener noreferrer" title={c.name}>
-                  <img src={c.cover} alt={c.name} class="aspect-[3/4] w-full rounded-base object-cover" loading="lazy" />
+                  <img src={c.cover} alt={c.name} class="aspect-[3/4] w-full rounded-base object-cover" />
                 </a>
               ))}
             </div>
@@ -200,7 +200,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.like_tech) && about.like?.title && (
           <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-[var(--space-m)]">
-            {about.like.background && <img src={articleImage(about.like.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" loading="lazy" />}
+            {about.like.background && <img src={articleImage(about.like.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
             <div class="relative">
               <p class="text-step--1 text-fg-muted">{about.like.tips}</p>
               <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{about.like.title}</h2>
@@ -210,7 +210,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
         )}
         {isOn(enable.music) && about.music?.title && (
           <section class="about-card relative overflow-hidden rounded-xl border border-border bg-canvas p-[var(--space-m)]">
-            {about.music.background && <img src={articleImage(about.music.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" loading="lazy" />}
+            {about.music.background && <img src={articleImage(about.music.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
             <div class="relative">
               <p class="text-step--1 text-fg-muted">{about.music.tips}</p>
               <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{about.music.title}</h2>

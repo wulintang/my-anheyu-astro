@@ -82,7 +82,7 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
       <div class="badges" aria-label="徽章">
         {badges.map((b) => (
           <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" title={b.message} class="badge">
-            <img src={b.shields} alt={b.message} loading="lazy" />
+            <img src={b.shields} alt={b.message} />
           </a>
         ))}
       </div>
@@ -127,7 +127,7 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
         </span>
         <span class="runtime-row">
           <span class="runtime-img" data-runtime-img title={runtime.work_description || ''}>
-            <img data-runtime-img-el src={runtime.work_img || ''} alt="" loading="lazy" />
+            <img data-runtime-img-el src={runtime.work_img || ''} alt="" />
           </span>
         </span>
         <span class="runtime-row">

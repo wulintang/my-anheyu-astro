@@ -813,7 +813,7 @@ if (dock) {
     let comments: any[] = [];
     let ci = 0;
     let currentAnchor: HTMLElement | null = null;
-    const barrageConfig = { gravatarUrl: '', gravatarDefault: 'mp' };
+    const barrageConfig = { gravatarUrl: '', gravatarDefault: '' };
 
     fetch('/api/public/site-config')
       .then((r) => r.json())
@@ -857,7 +857,7 @@ if (dock) {
       const c = comments[ci++ % comments.length];
       const nick = c.is_anonymous ? '匿名' : (c.nickname || '匿名');
       const avatar = c.avatar_url || (c.email_md5 && barrageConfig.gravatarUrl
-        ? `${barrageConfig.gravatarUrl.replace(/\/$/, '')}/avatar/${c.email_md5}?s=40&d=${encodeURIComponent(barrageConfig.gravatarDefault || 'mp')}`
+        ? `${barrageConfig.gravatarUrl.replace(/\/$/, '')}/avatar/${c.email_md5}?s=40&d=${encodeURIComponent(barrageConfig.gravatarDefault || '')}`
         : '');
       // 正文：后端公开接口的字段是 content_html；兜底 content/text/body，避免个别返回命名差异导致空正文
       const rawBody = c.content_html || c.content || c.text || c.body || '';

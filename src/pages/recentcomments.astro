@@ -21,7 +21,7 @@ const banner = cfg?.recent_comments?.banner;
       {comments.map((c) => (
         <article class="rounded-xl border border-border bg-canvas p-[var(--space-s)]">
           <div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)]">
-            {c.avatar ? <img src={c.avatar} alt="" loading="lazy" class="h-9 w-9 rounded-full object-cover" /> : <span class="flex h-9 w-9 items-center justify-center rounded-full bg-muted">🙂</span>}
+            {c.avatar ? <img src={c.avatar} alt="" class="h-9 w-9 rounded-full object-cover" /> : <span class="flex h-9 w-9 items-center justify-center rounded-full bg-muted">🙂</span>}
             <span class="font-medium">{c.nickname}</span>
             {c.is_admin && <span class="rounded bg-accent px-1.5 py-0.5 text-xs text-accent-contrast">博主</span>}
             <time class="ml-auto text-xs text-fg-muted">{c.created_at}</time>

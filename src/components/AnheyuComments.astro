@@ -112,8 +112,8 @@ const { targetPath, loginRequired } = Astro.props;
   .anheyu-comments .editor-count { font-size: .75rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
   .anheyu-comments .emoji-wrap { position: static; }
   .anheyu-comments .emoji-wrap[hidden] { display: none; }
-  /* 相对 .editor 定位、左右贴齐：面板宽度自动等于评论框宽度，不硬编码。 */
-  .anheyu-comments .emoji-panel { position: absolute; left: 0; right: 0; bottom: calc(100% + .4rem); max-height: 16rem; overflow-y: auto; padding: .55rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); box-shadow: 0 8px 24px rgba(0,0,0,.12); z-index: 5; }
+  /* 相对 .editor 左右贴齐：宽度自动等于评论框；贴在工具条下方（编辑器底部）向下展开。 */
+  .anheyu-comments .emoji-panel { position: absolute; left: 0; right: 0; top: calc(100% + .4rem); max-height: 16rem; overflow-y: auto; padding: .55rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); box-shadow: 0 8px 24px rgba(0,0,0,.12); z-index: 5; }
   .anheyu-comments .emoji-panel[hidden] { display: none; }
   .anheyu-comments .emoji-tabs { display: flex; gap: .35rem; margin-bottom: .5rem; flex-wrap: wrap; }
   .anheyu-comments .emoji-tabs button { padding: .15rem .5rem; border: 1px solid var(--border); border-radius: 99px; background: var(--canvas); color: var(--fg-muted); font-size: .75rem; cursor: pointer; }
@@ -258,8 +258,8 @@ const { targetPath, loginRequired } = Astro.props;
     let cfg: any = {
       loginRequired: initialLoginRequired === 'true' ? true : initialLoginRequired === 'false' ? false : true,
       registrationEnabled: true, placeholder: '说点什么…', limitLength: 10000,
-      pageSize: 10, masterTag: '博主', showRegion: false, showUa: false, allowImageUpload: false,
-      emojiCdn: '', barrageEnable: false, randomPraise: false, gravatarUrl: '', gravatarDefault: 'mp',
+      pageSize: 10, masterTag: '', showRegion: false, showUa: false, allowImageUpload: false,
+      emojiCdn: '', barrageEnable: false, randomPraise: false, gravatarUrl: '', gravatarDefault: '',
       adminAvatarUrl: '',
     };
     let page = 1;
@@ -276,7 +276,7 @@ const { targetPath, loginRequired } = Astro.props;
       if (c.is_anonymous) return base ? `${base}/avatar/anonymous?s=140&d=mp&f=y` : '';
       if (c.qq_number) return `https://thirdqq.qlogo.cn/g?b=sdk&nk=${c.qq_number}&s=140`;
       if (c.email_md5 && base) {
-        return `${base}/avatar/${c.email_md5}?s=140&d=${encodeURIComponent(cfg.gravatarDefault || 'mp')}`;
+        return `${base}/avatar/${c.email_md5}?s=140&d=${encodeURIComponent(cfg.gravatarDefault || '')}`;
       }
       return '';
     }
@@ -311,7 +311,7 @@ const { targetPath, loginRequired } = Astro.props;
       const body = c.content_html || '';
       const meta = `<span class="nick">${esc(nick)}</span>${adminTag}${pinnedTag}${region}${uaPills}<time datetime="${esc(c.created_at || '')}">${esc(formatTime(c))}</time>`;
       return `<div class="msg ${mine ? 'mine' : 'other'}" id="comment-${esc(c.id || '')}">
-        <span class="avatar">${avatar ? `<img src="${avatar.replace(/"/g, '')}" alt="" loading="lazy" />` : esc(nick.slice(0, 1))}</span>
+        <span class="avatar">${avatar ? `<img src="${avatar.replace(/"/g, '')}" alt="" />` : esc(nick.slice(0, 1))}</span>
         <div class="stack">
           <div class="meta">${meta}</div>
           ${replyTo}
@@ -402,14 +402,14 @@ const { targetPath, loginRequired } = Astro.props;
         cfg.placeholder = typeof c.placeholder === 'string' ? c.placeholder : cfg.placeholder;
         cfg.limitLength = Number(c.limit_length) || 10000;
         cfg.pageSize = Number(c.page_size) || 10;
-        cfg.masterTag = c.master_tag || '博主';
+        cfg.masterTag = typeof c.master_tag === 'string' ? c.master_tag : '';
         cfg.showRegion = c.show_region === true || c.show_region === 'true';
         cfg.showUa = c.show_ua === true || c.show_ua === 'true';
         cfg.allowImageUpload = c.allow_image_upload === true || c.allow_image_upload === 'true';
         cfg.emojiCdn = typeof c.emoji_cdn === 'string' ? c.emoji_cdn : '';
         cfg.randomPraise = c.random_praise === true || c.random_praise === 'true';
         cfg.gravatarUrl = typeof raw.GRAVATAR_URL === 'string' ? raw.GRAVATAR_URL : '';
-        cfg.gravatarDefault = typeof raw.DEFAULT_GRAVATAR_TYPE === 'string' ? raw.DEFAULT_GRAVATAR_TYPE : 'mp';
+        cfg.gravatarDefault = typeof raw.DEFAULT_GRAVATAR_TYPE === 'string' ? raw.DEFAULT_GRAVATAR_TYPE : '';
         cfg.adminAvatarUrl = typeof raw.USER_AVATAR === 'string' ? raw.USER_AVATAR : '';
       } catch {}
       input.placeholder = cfg.placeholder;
@@ -451,12 +451,12 @@ const { targetPath, loginRequired } = Astro.props;
       // 按钮常驻：不再因空数据隐藏 wrap。
       if (!emojiPackages.length) return;
       tabs.innerHTML = emojiPackages.map((p, i) =>
-        `<button type="button" data-emoji-tab="${i}" class="${i === 0 ? 'active' : ''}">${esc(p.name || 'Emojis')}</button>`
+        `<button type="button" data-emoji-tab="${i}" class="${i === 0 ? 'active' : ''}">${esc(p.name || '')}</button>`
       ).join('');
       const paint = (idx: number) => {
         const list = emojiPackages[idx]?.items || [];
         grid.innerHTML = list.map((e, i) =>
-          `<button type="button" data-emoji-item="${i}" title="${esc(e.text)}"><img src="${esc(e.icon)}" alt="${esc(e.text)}" loading="lazy" /></button>`
+          `<button type="button" data-emoji-item="${i}" title="${esc(e.text)}"><img src="${esc(e.icon)}" alt="${esc(e.text)}" /></button>`
         ).join('');
       };
       paint(0);
@@ -493,7 +493,7 @@ const { targetPath, loginRequired } = Astro.props;
           text: `:${item.text || ''}:`,
         })).filter((it: any) => it.icon);
         return {
-          name: String(key).match(/title="([^"]+)"/)?.[1] || 'Emojis',
+          name: String(key).match(/title="([^"]+)"/)?.[1] || '',
           items,
         };
       }).filter((p: any) => p.items.length);
@@ -505,13 +505,15 @@ const { targetPath, loginRequired } = Astro.props;
       .catch(() => renderEmojiPanel());
 
     const emojiBtn = root.querySelector<HTMLButtonElement>('[data-emoji]');
+    const emojiWrap = root.querySelector<HTMLElement>('[data-emoji-wrap]')!;
     const emojiPanel = root.querySelector<HTMLElement>('[data-emoji-panel]')!;
     emojiBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
       emojiPanel.hidden = !emojiPanel.hidden;
     });
+    // 打开后点表情已关闭；点工具条其它操作或任意别处也关闭。
     document.addEventListener('click', (e) => {
-      if (!root.contains(e.target as Node)) emojiPanel.hidden = true;
+      if (!emojiWrap.contains(e.target as Node)) emojiPanel.hidden = true;
     });
 
     root.querySelector<HTMLButtonElement>('[data-praise]')!.addEventListener('click', () => {

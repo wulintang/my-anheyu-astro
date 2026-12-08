@@ -39,7 +39,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
           <div class="avatar-track">
             {[...bannerLinks, ...bannerLinks].map((l, i) => (
               <a href={l.url} target="_blank" rel="external nofollow" title={l.name} class="avatar-chip">
-                {l.logo ? <img src={l.logo} alt="" loading="lazy" /> : <span>{(l.name || '?').slice(0, 1)}</span>}
+                {l.logo ? <img src={l.logo} alt="" /> : <span>{(l.name || '?').slice(0, 1)}</span>}
                 <small>{l.name}</small>
               </a>
             ))}
@@ -76,7 +76,7 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
                     )}
                     <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="cf-friends-link flex min-w-0 flex-1 items-center gap-[var(--space-xs)]">
                       {l.logo ? (
-                        <img src={l.logo} alt={l.name} loading="lazy" class="flink-avatar h-10 w-10 shrink-0 rounded-full object-cover" />
+                        <img src={l.logo} alt={l.name} class="flink-avatar h-10 w-10 shrink-0 rounded-full object-cover" />
                       ) : (
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
                       )}
@@ -100,13 +100,13 @@ const bg = fl.conditions.map((c) => c.replace(/<[^>]+>/g, '')).join(' / ');
                         class="flink-avatar h-full w-full object-cover"
                         src={l.siteshot || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}
                         alt={l.name}
-                        loading="lazy"
+                       
                       />
                     </a>
                     <a class="info flex items-center gap-[var(--space-xs)] p-[var(--space-xs)]" target="_blank" title={l.name} href={l.url} rel="external nofollow">
                       <span class="site-card-avatar shrink-0">
                         {l.logo ? (
-                          <img class="flink-avatar h-10 w-10 rounded-full object-cover" src={l.logo} alt={l.name} loading="lazy" />
+                          <img class="flink-avatar h-10 w-10 rounded-full object-cover" src={l.logo} alt={l.name} />
                         ) : (
                           <span class="flex h-10 w-10 items-center justify-center rounded-full bg-muted font-bold text-fg-muted">{(l.name || '?').slice(0, 1)}</span>
                         )}

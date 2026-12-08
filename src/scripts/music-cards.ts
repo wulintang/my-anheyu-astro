@@ -81,7 +81,7 @@ export interface MusicCardsHandle {
  */
 export function mountMusicCards(options: { root: HTMLElement; musicBase: string }): MusicCardsHandle {
   const { root } = options;
-  const base = String(options.musicBase || 'https://api.dao.js.cn').replace(/\/+$/, '');
+  const base = String(options.musicBase || '').replace(/\/+$/, '');
   const bus = (window as any).anheyuMusic as MusicBus | undefined;
   if (!bus) return { fillAll() {}, destroy() {} };
 
@@ -137,7 +137,7 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
     fetchSong(id).then((s) => {
       if (!el.isConnected) return;
       el.innerHTML = `<div class="flex items-center gap-[var(--space-xs)]">
-        ${s.pic ? `<img src="${esc(s.pic)}" alt="" loading="lazy" class="h-10 w-10 shrink-0 rounded-base object-cover" />` : `<span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast">${discIcon}</span>`}
+        ${s.pic ? `<img src="${esc(s.pic)}" alt="" class="h-10 w-10 shrink-0 rounded-base object-cover" />` : `<span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-contrast">${discIcon}</span>`}
         <span class="min-w-0 flex-1">
           <span class="block truncate font-medium">${esc(s.name)} <span class="text-fg-muted">- ${esc(s.artist)}</span></span>
           <span class="essay-music-lyric block truncate text-step--1 text-fg-muted" data-essay-lyric></span>

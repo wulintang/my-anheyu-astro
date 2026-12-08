@@ -23,8 +23,8 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
 ---
 
 <div class="user-menu" data-user-menu
-  data-gravatar={gravatarUrl || 'https://cravatar.cn'}
-  data-gravatar-default={defaultGravatarType || 'mp'}
+  data-gravatar={gravatarUrl || ''}
+  data-gravatar-default={defaultGravatarType || ''}
   data-registration={registrationEnabled ? '1' : '0'}
   data-panel={JSON.stringify(panel)}>
 

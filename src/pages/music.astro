@@ -20,7 +20,7 @@ const { songs, total } = await getPlaylist();
           data-src={song.url || ''} data-pic={song.pic || ''} data-name={song.name} data-artist={song.artist}>
           <span class="w-6 shrink-0 text-center text-sm text-fg-muted">{i + 1}</span>
           {song.pic ? (
-            <img src={song.pic} alt="" loading="lazy" class="h-11 w-11 shrink-0 rounded-md object-cover" />
+            <img src={song.pic} alt="" class="h-11 w-11 shrink-0 rounded-md object-cover" />
           ) : (
             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted">♪</span>
           )}

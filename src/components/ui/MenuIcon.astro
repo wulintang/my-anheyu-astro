@@ -21,7 +21,7 @@ const px = typeof size === 'number' ? `${size}px` : size;
 ---
 
 {isImageUrl && (
-  <img src={icon} alt="" width={size} height={size} class:list={['inline-block shrink-0', className]} loading="lazy" />
+  <img src={icon} alt="" width={size} height={size} class:list={['inline-block shrink-0', className]} />
 )}
 {isIconify && (
   <iconify-icon icon={icon} width={px} height={px} class:list={['inline-block shrink-0 align-middle', className]}></iconify-icon>

@@ -5,11 +5,11 @@ import { getSiteConfigRaw } from '../lib/anheyu';
 const cfg = await getSiteConfigRaw();
 const momentsCfg = cfg?.moments ?? {};
 const enabled = momentsCfg.enable !== false && momentsCfg.enable !== 'false';
-const title = momentsCfg.title || '朋友圈';
-const subtitle = momentsCfg.subtitle || '订阅友链最新文章';
-const tips = momentsCfg.tips || '友链';
-const buttonText = momentsCfg.button_text || '友情链接';
-const buttonLink = momentsCfg.button_link || '/link';
+const title = typeof momentsCfg.title === 'string' ? momentsCfg.title : '';
+const subtitle = typeof momentsCfg.subtitle === 'string' ? momentsCfg.subtitle : '';
+const tips = typeof momentsCfg.tips === 'string' ? momentsCfg.tips : '';
+const buttonText = typeof momentsCfg.button_text === 'string' ? momentsCfg.button_text : '';
+const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.button_link : '';
 ---
 
 <BaseLayout title={title} description={subtitle}>
@@ -34,6 +34,7 @@ const buttonLink = momentsCfg.button_link || '/link';
           <span data-moments-status-text>动态加载中…</span>
         </div>
         <div data-moments-grid class="grid gap-[var(--space-m)] sm:grid-cols-2"></div>
+        <nav data-moments-pagination class="mt-[var(--space-l)] flex flex-wrap items-center justify-center gap-[var(--space-xs)]" aria-label="朋友圈分页"></nav>
       </div>
     )}
   </div>
@@ -46,7 +47,12 @@ const buttonLink = momentsCfg.button_link || '/link';
     const grid = app.querySelector<HTMLElement>('[data-moments-grid]');
     const statusEl = app.querySelector<HTMLElement>('[data-moments-status]');
     const statusText = app.querySelector<HTMLElement>('[data-moments-status-text]');
+    const pagination = app.querySelector<HTMLElement>('[data-moments-pagination]');
     if (!grid) return;
+
+    const PAGE_SIZE = 10; // 每页 10 个友链卡片
+    let allGroups: FeedGroup[] = [];
+    let currentPage = 1;
 
     // 计划任务生成的整份静态 JSON：一个友链一个卡片，卡内最新 10 条，已排好序。
     const FEED_JSON = 'https://dao.js.cn/api/moments.json';
@@ -103,11 +109,14 @@ const buttonLink = momentsCfg.button_link || '/link';
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data })); } catch {}
     }
 
-    function render(groups: FeedGroup[]) {
-      grid!.innerHTML = groups.map((g) => {
-        const name = String(g.link_name || '友链');
+    function renderPage(page: number) {
+      const totalPages = Math.max(1, Math.ceil(allGroups.length / PAGE_SIZE));
+      currentPage = Math.min(Math.max(1, page), totalPages);
+      const slice = allGroups.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+      grid!.innerHTML = slice.map((g) => {
+        const name = String(g.link_name || g.link_url || '');
         const avatar = g.link_logo
-          ? `<img src="${esc(g.link_logo)}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover" loading="lazy" />`
+          ? `<img src="${esc(g.link_logo)}" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover" />`
           : `<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-fg-muted">${esc(name.slice(0, 1))}</span>`;
         const items = (Array.isArray(g.items) ? g.items : []).map((m) => {
           const d = m.published_at || m.created_at || m.fetched_at;
@@ -118,6 +127,29 @@ const buttonLink = momentsCfg.button_link || '/link';
           <ul class="divide-y divide-border px-[var(--space-s)]">${items}</ul>
         </article>`;
       }).join('');
+
+      // 分页控件：上一页 / 页码 / 下一页，翻页只切当前数据，不重新请求 JSON
+      if (!pagination) return;
+      if (totalPages <= 1) { pagination.innerHTML = ''; return; }
+      const btn = (p: number, label: string, active = false, disabled = false) =>
+        disabled
+          ? `<span class="cursor-not-allowed rounded-base border border-border px-[var(--space-xs)] py-[var(--space-2xs)] text-step--1 text-fg-muted opacity-50">${label}</span>`
+          : `<button type="button" data-page="${p}" class="rounded-base border px-[var(--space-xs)] py-[var(--space-2xs)] text-step--1 transition-colors ${active ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas text-fg hover:bg-hover'}"${active ? ' aria-current="page"' : ''}>${label}</button>`;
+      const pages: string[] = [btn(currentPage - 1, '上一页', false, currentPage <= 1)];
+      for (let i = 1; i <= totalPages; i++) pages.push(btn(i, String(i), i === currentPage));
+      pages.push(btn(currentPage + 1, '下一页', false, currentPage >= totalPages));
+      pagination.innerHTML = pages.join('');
+      pagination.querySelectorAll<HTMLButtonElement>('[data-page]').forEach((b) => {
+        b.onclick = () => {
+          renderPage(Number(b.dataset.page));
+          grid!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+      });
+    }
+
+    function renderAll(groups: FeedGroup[]) {
+      allGroups = groups;
+      renderPage(1);
     }
 
     async function load() {
@@ -125,8 +157,8 @@ const buttonLink = momentsCfg.button_link || '/link';
       // 缓存命中：直接渲染，10 分钟内不再请求 JSON
       const cached = readCache();
       if (cached) {
-        render(cached);
-        setStatus('已按最新动态排序：最新在前', false);
+        renderAll(cached);
+        setStatus(`共 ${cached.length} 位友链 · 最新在前`, false);
         return;
       }
       setStatus('正在加载动态…', true);
@@ -141,9 +173,9 @@ const buttonLink = momentsCfg.button_link || '/link';
           setStatus('暂无好友动态', false);
           return;
         }
-        render(groups);
+        renderAll(groups);
         writeCache(groups);
-        setStatus('已按最新动态排序：最新在前', false);
+        setStatus(`共 ${groups.length} 位友链 · 最新在前`, false);
       } catch {
         if (gen !== loadGeneration) return;
         grid!.innerHTML = '<section class="rounded-base border border-border bg-canvas p-[var(--space-xl)] text-center text-fg-muted">动态加载失败，请稍后重试。</section>';

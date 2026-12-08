@@ -21,7 +21,7 @@ const slug = Astro.params.slug || '';
 const entry = await getEntryBySlug(slug);
 const site = await getSiteSettings();
 // 音乐 API 基地址与即刻一致：后台 music.api.base_url。
-const musicBase = String((await getSiteConfigRaw())?.music?.api?.base_url || 'https://api.dao.js.cn').replace(/\/+$/, '');
+const musicBase = String((await getSiteConfigRaw())?.music?.api?.base_url ?? '').replace(/\/+$/, '');
 
 // 文章不存在时渲染站内提示，不做 302 跳转（避免看起来像整站 404）
 if (!entry) {
@@ -41,6 +41,41 @@ const breadcrumbs = [
 const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g)].map(
   (m) => ({ depth: Number(m[1]), slug: m[2], text: m[3].replace(/<[^>]+>/g, '').trim() })
 );
+
+// 与即刻页共用同一套音乐卡片：正文里的后端播放器在服务端就换成即刻同款占位，
+// 客户端只走 mountMusicCards → fillAll 一条链路，不再运行时转换后端播放器。
+function toMusicPlaceholders(html: string): string {
+  const marker = '<div class="markdown-music-player"';
+  const placeholder = (id: string) =>
+    `<div class="essay-music-player mt-[var(--space-s)] rounded-base border border-border bg-hover/40 p-[var(--space-xs)] text-step--1" data-essay-music="${id.replace(/"/g, '')}"><span data-music-loading class="inline-flex items-center gap-[var(--space-xs)] text-fg-muted">加载音乐中…</span></div>`;
+  let out = '';
+  let pos = 0;
+  while (true) {
+    const start = html.indexOf(marker, pos);
+    if (start < 0) { out += html.slice(pos); break; }
+    out += html.slice(pos, start);
+    const tagEnd = html.indexOf('>', start);
+    const openTag = html.slice(start, tagEnd + 1);
+    const idMatch = openTag.match(/data-music-id="([^"]*)"/);
+    const id = idMatch ? idMatch[1] : '';
+    // 通过 div 深度找到播放器块对应的结束 </div>
+    let depth = 0;
+    let i = start;
+    let end = -1;
+    while (i < html.length) {
+      const nextOpen = html.indexOf('<div', i);
+      const nextClose = html.indexOf('</div>', i);
+      if (nextClose < 0) break;
+      if (nextOpen >= 0 && nextOpen < nextClose) { depth++; i = nextOpen + 4; }
+      else { depth--; i = nextClose + 6; if (depth === 0) { end = i; break; } }
+    }
+    if (!id || end < 0) out += html.slice(start, end < 0 ? html.length : end);
+    else out += placeholder(id);
+    pos = end < 0 ? html.length : end;
+  }
+  return out;
+}
+const contentHtml = toMusicPlaceholders(entry?.contentHtml ?? '');
 ---
 
 <BaseLayout
@@ -62,32 +97,34 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
       : undefined,
   }}
 >
-  {
-    entry.data.cover && (
-      <div class="mb-[var(--space-xl)] overflow-hidden rounded-base">
-        <img
-          src={entry.data.cover}
-          alt={entry.data.title}
-          class="aspect-video max-h-[60vh] w-full object-cover"
-          loading="eager"
-        />
-      </div>
-    )
-  }
-  <PostMeta
-    title={entry.data.title}
-    description={entry.data.description}
-    date={entry.data.date}
-    updatedDate={entry.data.updatedDate}
-    locale={locale}
-    tags={entry.data.tags}
-  />
-  {site.customPostTopHtml && <Fragment set:html={site.customPostTopHtml} />}
-  <div data-post-music data-music-base={musicBase}>
-    <article class="prose mb-[var(--space-xl)]" set:html={entry.contentHtml} />
+  <div class="rounded-base border border-border bg-canvas p-[var(--space-l)]">
+    {
+      entry.data.cover && (
+        <div class="mb-[var(--space-xl)] overflow-hidden rounded-base">
+          <img
+            src={entry.data.cover}
+            alt={entry.data.title}
+            class="aspect-video max-h-[60vh] w-full object-cover"
+            loading="eager"
+          />
+        </div>
+      )
+    }
+    <PostMeta
+      title={entry.data.title}
+      description={entry.data.description}
+      date={entry.data.date}
+      updatedDate={entry.data.updatedDate}
+      locale={locale}
+      tags={entry.data.tags}
+    />
+    {site.customPostTopHtml && <Fragment set:html={site.customPostTopHtml} />}
+    <div data-post-music data-music-base={musicBase}>
+      <article class="prose mb-[var(--space-xl)]" set:html={contentHtml} />
+    </div>
+    {site.customPostBottomHtml && <Fragment set:html={site.customPostBottomHtml} />}
+    <PostNavigation previous={adjacent.previous} next={adjacent.next} locale={locale} kind="post" />
   </div>
-  {site.customPostBottomHtml && <Fragment set:html={site.customPostBottomHtml} />}
-  <PostNavigation previous={adjacent.previous} next={adjacent.next} locale={locale} kind="post" />
   <RelatedPosts posts={related} locale={locale} />
 
   {
@@ -112,7 +149,7 @@ const headings = [...entry.contentHtml.matchAll(/<h([23])[^>]*id="([^"]+)"[^>]*>
     cleanupPostMusic = undefined;
     const root = document.querySelector<HTMLElement>('[data-post-music]');
     if (!root) return;
-    const cards = mountMusicCards({ root, musicBase: root.dataset.musicBase || 'https://api.dao.js.cn' });
+    const cards = mountMusicCards({ root, musicBase: root.dataset.musicBase || '' });
     cleanupPostMusic = () => cards.destroy();
   });
 </script>
