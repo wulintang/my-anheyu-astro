@@ -592,7 +592,21 @@ const { targetPath, loginRequired } = Astro.props;
         const ua = await correctedUA();
         // 线上真实逻辑：有引用时把引用拼进 content（> 引用  正文），target_path 保持不变。
         const finalContent = quote ? `> ${quote}  ${content}` : content;
-        const body: any = { target_path: targetPath, target_title: document.title, content: finalContent, user_agent: ua };
+        // 对齐后端 CreateRequest：nickname 必填（min=2,max=50），email 可选。
+        // 本站评论强制登录，昵称/邮箱取登录后 userInfo；后端不再因缺 nickname 返回 400。
+        const u: any = a?.userInfo || {};
+        const nickname = String(u.nickname || u.username || '').trim();
+        const email = String(u.email || '').trim();
+        if (nickname.length < 2) { msg.textContent = '账号缺少昵称，无法发表评论'; return; }
+        const body: any = {
+          target_path: targetPath,
+          target_title: document.title,
+          content: finalContent,
+          user_agent: ua,
+          nickname,
+          is_anonymous: false,
+        };
+        if (email) body.email = email;
         if (replyToID) { body.parent_id = parentID; body.reply_to_id = replyToID; }
         const r = await authFetch('/public/comments', {
           method: 'POST',

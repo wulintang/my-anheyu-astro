@@ -60,12 +60,12 @@ export function collectTagTerms(posts: PostEntry[], locale: Locale): ArchiveTerm
 }
 
 export function adjacentEntries(entries: PostEntry[], current: PostEntry) {
-  if (current.prev) return { previous: current.prev, next: undefined };
-  if (current.next) return { previous: undefined, next: current.next };
   const index = entries.findIndex((e) => e.id === current.id);
+  // 上一篇 / 下一篇是两个独立方向，不能二选一：后端给了就用后端的，
+  // 否则按列表位置兜底，保证有上有下的文章同时显示两个导航。
   return {
-    previous: index >= 0 ? entries[index + 1] : undefined,
-    next: index > 0 ? entries[index - 1] : undefined
+    previous: current.prev || (index >= 0 ? entries[index + 1] : undefined),
+    next: current.next || (index > 0 ? entries[index - 1] : undefined)
   };
 }
 

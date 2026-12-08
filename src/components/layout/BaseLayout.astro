@@ -212,7 +212,7 @@ const themeInit = `
   <body class="min-h-screen bg-canvas text-fg antialiased">
     <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
     {showContextBar && <ContextBar locale={locale} items={contextCrumbs} title={title} subposts={subposts} />}
-    <main class:list={['mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-[var(--space-s)]', showContextBar ? 'pt-[var(--space-m)]' : 'pt-[var(--space-l)] sm:pt-[var(--space-xl)]']}>
+    <main class:list={['mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-[var(--space-s)]', showContextBar ? '' : 'pt-[var(--space-l)] sm:pt-[var(--space-xl)]']}>
       <slot />
       {comments && <Comments />}
       <Footer locale={locale} />
