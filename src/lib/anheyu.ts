@@ -52,10 +52,30 @@ async function api<T>(path: string): Promise<T> {
   throw new Error(`API ${path} 取数失败：${msg}`);
 }
 
+// 会 302 到图床的后端媒体路径，必须由浏览器走本站同源 /api 反代：
+// 浏览器跨站直连后端域名（如 api.blog.dao.js.cn）会被 EO 反爬 JS 挑战拦截，
+// 返回 text/html 而不是图片，导致封面/头像整片裂图；同源相对路径实测返回 200 webp。
+// 只覆盖本站 /api/* 反代端点能代理的路径，避免把 /static/ 等无反代的路径压成相对后 404。
+const SAME_ORIGIN_MEDIA = /^\/api\/(?:f|pro\/f|pro\/images)\//;
+
 function absUrl(url: string | undefined): string | undefined {
   if (!url) return undefined;
-  if (/^https?:\/\//.test(url)) return url;
+  if (/^https?:\/\//.test(url)) {
+    // 后端域名下的媒体绝对地址压回同源相对，避免跨站反爬裂图；外部 CDN 原样保留
+    try {
+      const parsed = new URL(url);
+      const backendHost = BACKEND_ORIGIN ? new URL(BACKEND_ORIGIN).host : "";
+      if (backendHost && parsed.host === backendHost && SAME_ORIGIN_MEDIA.test(parsed.pathname)) {
+        return parsed.pathname + parsed.search;
+      }
+    } catch {
+      // 无法解析则原样返回
+    }
+    return url;
+  }
   if (url.startsWith("/")) {
+    // 媒体路径保持同源相对；其它相对路径仍拼后端绝对地址
+    if (SAME_ORIGIN_MEDIA.test(url)) return url;
     return BACKEND_ORIGIN ? new URL(url, BACKEND_ORIGIN).toString() : url;
   }
   return url;
@@ -147,7 +167,9 @@ async function getArticles(page = 1, pageSize = 100) {
 let cachedPosts: PostEntry[] | null = null;
 
 export async function getAllPosts(): Promise<PostEntry[]> {
-  if (cachedPosts) return cachedPosts;
+  // 空数组也是 truthy：旧代码 catch 里 cachedPosts=[] 会让一次抖动永久固化成空列表，
+  // 首页文章整片消失且再也不重试。只有非空结果才算缓存命中。
+  if (cachedPosts && cachedPosts.length > 0) return cachedPosts;
   try {
     const first = await getArticles(1, 100);
     const all = [...first.list];
@@ -156,11 +178,13 @@ export async function getAllPosts(): Promise<PostEntry[]> {
       const r = await getArticles(p, 100);
       all.push(...r.list);
     }
-    cachedPosts = all.map(toEntry);
+    const entries = all.map(toEntry);
+    if (entries.length > 0) cachedPosts = entries; // 空结果不缓存，下次请求重试
+    return entries;
   } catch {
-    cachedPosts = [];
+    // 失败回退上次成功值；没有历史值才返回空，且不固化，等待下次重试
+    return cachedPosts ?? [];
   }
-  return cachedPosts;
 }
 
 export async function getPost(slug: string): Promise<PostEntry | null> {
