@@ -367,7 +367,7 @@
 
 /* Chevron drawn with borders so it matches the text color and weight; the
    flex gap above is the distance between it and the title. */
-.prose summary::before {
+.prose summary:not(.md-editor-code-head)::before {
   content: '';
   flex: none;
   width: 0.45rem;
@@ -378,12 +378,12 @@
   transition: transform 180ms ease;
 }
 
-.prose details[open] summary::before {
+.prose details[open] summary:not(.md-editor-code-head)::before {
   transform: rotate(45deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .prose summary::before {
+  .prose summary:not(.md-editor-code-head)::before {
     transition: none;
   }
 }
@@ -524,7 +524,7 @@
   font-size: var(--step-0);
 }
 .prose details.folding-tag:not(.custom-color)[open] {
-  border: 1px solid var(--accent);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
 }
 .prose details.folding-tag.custom-color[open] {
@@ -539,6 +539,7 @@
   position: relative;
   padding: var(--space-s);
   margin: calc(-1 * var(--space-s));
+  color: var(--fg);
   font-size: var(--step--1);
   font-weight: 700;
   line-height: normal;
@@ -549,7 +550,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-  transition: background 150ms ease, color 150ms ease;
+  transition: border-color 150ms ease;
 }
 .prose details.folding-tag > summary:not(.md-editor-code-head)::-webkit-details-marker {
   display: none;
@@ -564,30 +565,13 @@
 .prose details.folding-tag[open] > summary:not(.md-editor-code-head)::before {
   transform: rotate(90deg);
 }
-.prose details.folding-tag > summary:not(.md-editor-code-head):hover::after {
-  position: absolute;
-  top: 50%;
-  right: var(--space-s);
-  content: "+";
-  transform: translateY(-50%);
-}
 .prose details.folding-tag:not(.custom-color) > summary:not(.md-editor-code-head):hover {
-  color: var(--accent-contrast);
-  background: var(--accent);
-}
-.prose details.folding-tag.custom-color > summary:not(.md-editor-code-head):hover {
-  color: var(--accent-contrast);
+  border-color: var(--accent);
 }
 .prose details.folding-tag[open] > summary:not(.md-editor-code-head) {
   margin-bottom: 0;
-  color: var(--accent-contrast);
-  background: var(--accent);
-  border-color: transparent;
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
-}
-.prose details.folding-tag[open] > summary:not(.md-editor-code-head):hover::after {
-  content: "−";
 }
 .prose details.folding-tag[open] > div.content {
   padding: var(--space-s);
