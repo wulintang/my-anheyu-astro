@@ -71,7 +71,7 @@
 
 /* Inline ----------------------------------------------------------------- */
 
-.prose a:not(.heading-anchor) {
+.prose a:not(.heading-anchor):not(.btn-anzhiyu):not(.btn-item):not(.anzhiyu-tag-link):not(.tag-Link) {
   color: var(--accent-text);
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
@@ -516,26 +516,137 @@
   height: auto;
 }
 
-/* 折叠标签 / 隐藏块 */
-.prose .folding-tag,
-.prose .hide-block {
+/* 折叠标签 / 隐藏块 ------------------------------------------------------ */
+.prose details.folding-tag {
+  display: block;
+  padding: var(--space-s);
   margin-block: var(--space-s);
-  border: 1px solid var(--border);
+  font-size: var(--step-0);
+}
+.prose details.folding-tag:not(.custom-color)[open] {
+  border: 1px solid var(--accent);
   border-radius: var(--radius);
 }
-
-.prose .folding-tag > summary,
-.prose .hide-button {
-  padding: var(--space-2xs) var(--space-s);
-  cursor: pointer;
-  color: var(--accent-text);
-  font-weight: 600;
-  list-style: none;
+.prose details.folding-tag.custom-color[open] {
+  border: 1px solid;
+  border-radius: var(--radius);
+}
+.prose details.folding-tag > div.content > :first-child {
+  margin-top: 0 !important;
 }
 
-.prose .hide-content,
-.prose .folding-tag > :not(summary) {
+.prose details.folding-tag > summary:not(.md-editor-code-head) {
+  position: relative;
   padding: var(--space-s);
+  margin: calc(-1 * var(--space-s));
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: normal;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: background 150ms ease, color 150ms ease;
+}
+.prose details.folding-tag > summary:not(.md-editor-code-head)::-webkit-details-marker {
+  display: none;
+}
+.prose details.folding-tag > summary:not(.md-editor-code-head)::before {
+  display: inline-block;
+  margin-right: 0.5rem;
+  content: "▶";
+  font-size: var(--step--1);
+  transition: transform 200ms ease;
+}
+.prose details.folding-tag[open] > summary:not(.md-editor-code-head)::before {
+  transform: rotate(90deg);
+}
+.prose details.folding-tag > summary:not(.md-editor-code-head):hover::after {
+  position: absolute;
+  top: 50%;
+  right: var(--space-s);
+  content: "+";
+  transform: translateY(-50%);
+}
+.prose details.folding-tag:not(.custom-color) > summary:not(.md-editor-code-head):hover {
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+.prose details.folding-tag.custom-color > summary:not(.md-editor-code-head):hover {
+  color: var(--accent-contrast);
+}
+.prose details.folding-tag[open] > summary:not(.md-editor-code-head) {
+  margin-bottom: 0;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: transparent;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.prose details.folding-tag[open] > summary:not(.md-editor-code-head):hover::after {
+  content: "−";
+}
+.prose details.folding-tag[open] > div.content {
+  padding: var(--space-s);
+  margin: calc(-1 * var(--space-s));
+  margin-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.prose .hide-block {
+  margin-block: var(--space-s);
+}
+.prose .hide-block .hide-button {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--step--1);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 150ms ease, box-shadow 150ms ease;
+}
+.prose .hide-block .hide-button:hover {
+  opacity: 0.9;
+  box-shadow: var(--shadow-glow);
+}
+.prose .hide-block .hide-content {
+  margin-top: var(--space-s);
+}
+.prose .hide-block .hide-content > :first-child {
+  margin-top: 0 !important;
+}
+.prose .hide-block .hide-content > :last-child {
+  margin-bottom: 0 !important;
+}
+.prose .hide-inline {
+  display: inline;
+}
+.prose .hide-inline .hide-button {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: var(--step--1);
+  font-weight: 500;
+  vertical-align: baseline;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 150ms ease;
+}
+.prose .hide-inline .hide-button:hover {
+  opacity: 0.9;
+}
+.prose .hide-inline .hide-content {
+  display: inline;
 }
 
 /* 提示气泡 */
@@ -738,25 +849,6 @@
 }
 .prose .tabs .tab-contents .tab-item-content.active {
   display: block;
-}
-
-/* 折叠框 / 隐藏块 --------------------------------------------------------- */
-.prose details.folding-tag > summary {
-  color: var(--fg);
-}
-.prose .hide-block .hide-button {
-  display: inline-block;
-  padding: var(--space-3xs) var(--space-s);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--muted);
-  color: var(--accent-text);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 150ms ease;
-}
-.prose .hide-block .hide-button:hover {
-  background: var(--accent-bg-hover, var(--muted));
 }
 
 /* 文本装饰标记（{u}/{emp}/{wavy}/{del}/{kbd}/{psw}）------------------------ */

@@ -149,17 +149,22 @@ function mount(): void {
   });
 
   /* ---------------------------------------------------- 隐藏块 ------------- */
-  root.querySelectorAll<HTMLElement>('.hide-block').forEach((block) => {
-    const button = block.querySelector<HTMLElement>('.hide-button');
-    const content = block.querySelector<HTMLElement>('.hide-content');
-    if (!button || !content) return;
-    const original = button.getAttribute('data-display') || button.textContent?.trim() || '查看';
-    content.style.display = 'none';
+  root.querySelectorAll<HTMLElement>('.hide-button').forEach((button) => {
+    const parent = button.closest<HTMLElement>('.hide-block, .hide-inline');
+    if (!parent) return;
+    const content = parent.querySelector<HTMLElement>('.hide-content');
+    if (!content) return;
+    const inline = parent.classList.contains('hide-inline');
+    if (!button.getAttribute('data-display')) {
+      button.setAttribute('data-display', button.textContent?.trim() || '查看');
+    }
+    const original = button.getAttribute('data-display') || '查看';
+    if (!content.hasAttribute('style')) content.style.display = 'none';
     button.addEventListener(
       'click',
       () => {
-        const hidden = content.style.display === 'none';
-        content.style.display = hidden ? 'block' : 'none';
+        const hidden = content.style.display === 'none' || !content.style.display;
+        content.style.display = hidden ? (inline ? 'inline' : 'block') : 'none';
         button.textContent = hidden ? '收起' : original;
       },
       { signal }
@@ -210,21 +215,80 @@ function mount(): void {
   });
 
   /* ---------------------------------------------------- LinkCard 图标 ------ */
-  const faIcon = (name: string, className = '') => {
-    const el = document.createElement('iconify-icon');
-    el.setAttribute('icon', name);
-    if (className) el.className = className;
-    return el;
+  // 后端生成 content_html 时把作者写的 icon= 丢了，并把默认图标写成冒号格式
+  // （api.iconify.design/rivet-icons:link.svg，404）。源码块紧跟在卡片组后面，
+  // 这里按 url 把作者声明的 icon 回填：http(s) 直接用，prefix:name 转正确格式。
+  const attr = (source: string, name: string): string | null => {
+    const match = source.match(new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|([^\\s}]+))`, 'i'));
+    return match ? (match[1] ?? match[2] ?? match[3]) : null;
   };
+  const normUrl = (value: string) =>
+    value.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').toLowerCase();
+  const iconSrc = (icon: string | null): string => {
+    if (icon && /^https?:\/\//i.test(icon)) return icon;
+    const [prefix, ...rest] = (icon || 'rivet-icons:link').split(':');
+    return prefix && rest.length
+      ? `https://api.iconify.design/${prefix}/${rest.join(':')}.svg?color=currentColor`
+      : '';
+  };
+  const makeIconImg = (src: string, className = ''): HTMLImageElement => {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    img.loading = 'eager';
+    if (className) img.className = className;
+    return img;
+  };
+
+  const linkNodes = [
+    ...root.querySelectorAll<HTMLElement>('.anzhiyu-tag-link, .md-editor-code .md-editor-code-block'),
+  ];
+  let pendingCards: HTMLElement[] = [];
+  for (const node of linkNodes) {
+    if (node.classList.contains('anzhiyu-tag-link')) {
+      pendingCards.push(node);
+      continue;
+    }
+    const declarations = [...(node.textContent || '').matchAll(/\{linkcard\s+([^}]*)\}/gi)]
+      .map((match) => ({ url: attr(match[1], 'url') || '', icon: attr(match[1], 'icon') }))
+      .filter((decl) => decl.url);
+    if (!declarations.length) continue;
+
+    pendingCards.forEach((card, index) => {
+      const href = card.querySelector<HTMLAnchorElement>('.tag-Link')?.getAttribute('href') || '';
+      // 同一源码块里既有渲染后的声明（icon 已被后端换成默认），也有围栏内作者原始写法。
+      // 优先级：http(s) 自定义图标 > 非默认的 prefix:name > 无 icon（用默认）> 被替换的默认值。
+      const matched = declarations.filter((decl) => normUrl(decl.url) === normUrl(href));
+      const score = (icon: string | null) =>
+        icon && /^https?:\/\//i.test(icon) ? 3 : icon && icon !== 'rivet-icons:link' ? 2 : icon ? 0 : 1;
+      const declared = matched.sort((a, b) => score(b.icon) - score(a.icon))[0] || declarations[index];
+      const left = card.querySelector<HTMLElement>('.tag-link-left');
+      if (!left) return;
+      const src = iconSrc(declared?.icon ?? null);
+      if (!src) return;
+      const img = left.querySelector<HTMLImageElement>('img');
+      if (img) {
+        if (img.getAttribute('src') !== src) img.src = src;
+      } else if (!left.querySelector('i, iconify-icon')) {
+        left.appendChild(makeIconImg(src));
+      }
+    });
+    pendingCards = [];
+  }
+  // 没有源码块可对照的卡片（或组尾多余卡片）用默认图标
+  pendingCards.forEach((card) => {
+    const left = card.querySelector<HTMLElement>('.tag-link-left');
+    if (!left) return;
+    const src = iconSrc(null);
+    const img = left.querySelector<HTMLImageElement>('img');
+    if (img && img.getAttribute('src') !== src) img.src = src;
+    else if (!img && !left.querySelector('i, iconify-icon')) left.appendChild(makeIconImg(src));
+  });
+
   root.querySelectorAll<HTMLElement>('.anzhiyu-tag-link .tag-Link').forEach((card) => {
     const bottom = card.querySelector<HTMLElement>('.tag-link-bottom');
     if (!bottom) return;
-    const left = bottom.querySelector<HTMLElement>('.tag-link-left');
     const right = bottom.querySelector<HTMLElement>('.tag-link-right');
-
-    if (left && !left.querySelector('img, i, iconify-icon')) {
-      left.appendChild(faIcon('rivet-icons:link'));
-    }
     if (right) {
       const sitename = right.querySelector<HTMLElement>('.tag-link-sitename');
       if (sitename && !(sitename.textContent || '').trim()) {
@@ -235,7 +299,7 @@ function mount(): void {
     const tips = card.querySelector<HTMLElement>('.tag-link-tips');
     if (tips && !(tips.textContent || '').trim()) tips.textContent = '引用站外地址';
     if (!bottom.querySelector('.tag-link-arrow-icon')) {
-      bottom.appendChild(faIcon('fa6-solid:angle-right', 'tag-link-arrow-icon'));
+      bottom.appendChild(makeIconImg(iconSrc('fa6-solid:angle-right'), 'tag-link-arrow-icon'));
     }
   });
 
