@@ -8,14 +8,26 @@ interface Props {
   title: string;
   description?: string;
   date?: Date;
-  updatedDate?: Date;
   locale: Locale;
   tags?: string[];
+  wordCount?: number;
+  readingTime?: number;
+  viewCount?: number;
+  ipLocation?: string;
 }
 
-const { title, description, date, updatedDate, locale, tags = [] } = Astro.props;
+const {
+  title,
+  description,
+  date,
+  locale,
+  tags = [],
+  wordCount = 0,
+  readingTime = 0,
+  viewCount = 0,
+  ipLocation
+} = Astro.props;
 
-const showUpdated = updatedDate && (!date || updatedDate.getTime() > date.getTime());
 // 标签链接走 slug，与标签列表页内页 /tags/<slug> 握手；无尾斜杠，SPA 安全。
 const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
 ---
@@ -26,6 +38,22 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
 
   <div class="mt-[var(--space-s)] flex flex-wrap items-center gap-x-4 gap-y-2 text-step--1 text-fg-muted">
     {
+      wordCount > 0 && (
+        <span class="inline-flex items-center gap-1.5">
+          <Icon name="lucide:file-text" class="h-4 w-4" />
+          <span class="tabular-nums">{wordCount}</span>
+        </span>
+      )
+    }
+    {
+      readingTime > 0 && (
+        <span class="inline-flex items-center gap-1.5">
+          <Icon name="lucide:clock" class="h-4 w-4" />
+          <span class="tabular-nums">{readingTime} 分钟</span>
+        </span>
+      )
+    }
+    {
       date && date.getTime() > 0 && (
         <span class="inline-flex items-center gap-1.5">
           <Icon name="lucide:calendar" class="h-4 w-4" />
@@ -34,10 +62,18 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
       )
     }
     {
-      showUpdated && (
+      viewCount > 0 && (
         <span class="inline-flex items-center gap-1.5">
-          <Icon name="lucide:refresh-cw" class="h-3.5 w-3.5" />
-          <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, locale)}</time>
+          <Icon name="lucide:eye" class="h-4 w-4" />
+          <span class="tabular-nums">{viewCount}</span>
+        </span>
+      )
+    }
+    {
+      ipLocation && (
+        <span class="inline-flex items-center gap-1.5">
+          <Icon name="lucide:map-pin" class="h-4 w-4" />
+          <span>{ipLocation}</span>
         </span>
       )
     }
@@ -49,7 +85,7 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
               href={tagLink(tag, tagMap)}
               class="rounded-full bg-muted px-[var(--space-xs)] py-1 text-xs transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
             >
-              #{tag}
+              {tag}
             </a>
           ))}
         </span>

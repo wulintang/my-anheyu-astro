@@ -202,9 +202,12 @@ const finalHtml = withInlineDecorations(contentHtml);
       title={entry.data.title}
       description={entry.data.description}
       date={entry.data.date}
-      updatedDate={entry.data.updatedDate}
       locale={locale}
       tags={entry.data.tags}
+      wordCount={entry.wordCount}
+      readingTime={entry.readingTime}
+      viewCount={entry.viewCount}
+      ipLocation={entry.ipLocation}
     />
     {site.customPostTopHtml && <Fragment set:html={site.customPostTopHtml} />}
     <div data-post-music data-music-base={musicBase}>

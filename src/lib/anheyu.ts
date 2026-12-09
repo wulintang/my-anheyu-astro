@@ -102,8 +102,10 @@ export interface PostEntry {
     showSubscribeButton?: boolean;
   };
   contentHtml: string;
-  viewCount: number;
+  wordCount: number;
   readingTime: number;
+  viewCount: number;
+  ipLocation?: string;
   prev?: PostEntry | null;
   next?: PostEntry | null;
 }
@@ -122,6 +124,7 @@ interface AnheyuArticle {
   reading_time?: number;
   view_count?: number;
   comment_count?: number;
+  ip_location?: string;
   owner_nickname?: string;
   copyright?: boolean;
   show_reward_button?: boolean;
@@ -153,8 +156,10 @@ function toEntry(a: AnheyuArticle): PostEntry {
       showSubscribeButton: a.show_subscribe_button,
     },
     contentHtml: a.content_html || "",
-    viewCount: a.view_count || 0,
+    wordCount: a.word_count || 0,
     readingTime: a.reading_time || 0,
+    viewCount: a.view_count || 0,
+    ipLocation: a.ip_location,
   };
 }
 

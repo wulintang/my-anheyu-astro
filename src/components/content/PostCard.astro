@@ -53,7 +53,7 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
                   <a
                     href={tagLink(tag, tagMap)}
                     class="rounded-full bg-muted px-[var(--space-xs)] py-0.5 text-xs transition-colors duration-200 hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-                  >#{tag}</a>
+                  >{tag}</a>
                 ))}
               </span>
             )
