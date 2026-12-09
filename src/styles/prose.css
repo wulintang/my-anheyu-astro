@@ -454,6 +454,7 @@
 
 /* 代码块容器：后端把裸 pre 包成 details.md-editor-code */
 .prose details.md-editor-code {
+  counter-reset: linenumber;
   margin-block: var(--space-m);
   overflow: hidden;
   border: 1px solid var(--border);
@@ -488,8 +489,41 @@
   font-size: var(--step--1);
 }
 
+/* 代码内容按容器宽度自动折行，保留缩进与换行；超长 token 也能断行 */
 .prose details.md-editor-code pre code {
-  white-space: pre;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: var(--space-s);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prose details.md-editor-code pre code .md-editor-code-block {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 行号列：后端输出空 span，靠 counter 生成数字，作用域仅限代码块 */
+.prose details.md-editor-code span[rn-wrapper] {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-right: var(--space-s);
+  border-right: 1px solid var(--border);
+  color: var(--fg-muted);
+  user-select: none;
+}
+
+.prose details.md-editor-code span[rn-wrapper] span {
+  display: block;
+  line-height: inherit;
+  white-space: nowrap;
+  counter-increment: linenumber;
+}
+
+.prose details.md-editor-code span[rn-wrapper] span::before {
+  content: counter(linenumber);
 }
 
 /* Mermaid：渲染前后端输出 .mermaid-block > pre > code.language-mermaid，
@@ -516,70 +550,11 @@
   height: auto;
 }
 
-/* 折叠标签 / 隐藏块 ------------------------------------------------------ */
-.prose details.folding-tag {
-  display: block;
-  padding: var(--space-s);
-  margin-block: var(--space-s);
-  font-size: var(--step-0);
-}
-.prose details.folding-tag:not(.custom-color)[open] {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.prose details.folding-tag.custom-color[open] {
-  border: 1px solid;
-  border-radius: var(--radius);
-}
-.prose details.folding-tag > div.content > :first-child {
-  margin-top: 0 !important;
-}
-
-.prose details.folding-tag > summary:not(.md-editor-code-head) {
-  position: relative;
-  padding: var(--space-s);
-  margin: calc(-1 * var(--space-s));
-  color: var(--fg);
-  font-size: var(--step--1);
-  font-weight: 700;
-  line-height: normal;
-  cursor: pointer;
-  user-select: none;
-  list-style: none;
-  background: var(--canvas);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 150ms ease;
-}
-.prose details.folding-tag > summary:not(.md-editor-code-head)::-webkit-details-marker {
-  display: none;
-}
-.prose details.folding-tag > summary:not(.md-editor-code-head)::before {
-  display: inline-block;
-  margin-right: 0.5rem;
-  content: "▶";
-  font-size: var(--step--1);
-  transition: transform 200ms ease;
-}
-.prose details.folding-tag[open] > summary:not(.md-editor-code-head)::before {
-  transform: rotate(90deg);
-}
-.prose details.folding-tag:not(.custom-color) > summary:not(.md-editor-code-head):hover {
-  border-color: var(--accent);
-}
-.prose details.folding-tag[open] > summary:not(.md-editor-code-head) {
-  margin-bottom: 0;
-  border-bottom-right-radius: 0;
-  border-bottom-left-radius: 0;
-}
-.prose details.folding-tag[open] > div.content {
-  padding: var(--space-s);
-  margin: calc(-1 * var(--space-s));
-  margin-top: 0;
-  border-radius: 0 0 var(--radius) var(--radius);
-}
-
+/* 隐藏块 ---------------------------------------------------------------- */
+/* 折叠框（details.folding-tag）不写专属视觉样式：
+   与代码块一样都是 <details>，统一继承上面 .prose details / .prose summary
+   的通用样式（边框、圆角、muted 头、chevron 箭头、展开分隔线），避免同页
+   出现多套折叠样式。作者行内 style="color:#…" 靠行内优先级自然保留。 */
 .prose .hide-block {
   margin-block: var(--space-s);
 }

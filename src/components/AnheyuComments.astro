@@ -78,64 +78,68 @@ const { targetPath, loginRequired } = Astro.props;
 </section>
 
 <style is:global>
-  .anheyu-comments { margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--border); scroll-margin-top: 5.5rem; }
-  .anheyu-comments .comments-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+  /* 外层 section 已有 mt-[var(--space-xl)] + h2 的 mb，此处不再叠 margin-top */
+  .anheyu-comments { padding-top: var(--space-m); border-top: 1px solid var(--border); scroll-margin-top: 5.5rem; }
+  .anheyu-comments .comments-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); margin-bottom: var(--space-s); }
   .anheyu-comments .comments-head h2 { margin: 0; font-size: var(--step-2); font-weight: 600; color: var(--fg); }
-  .anheyu-comments .count { margin-left: .35rem; padding: .1rem .5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); color: var(--fg-muted); font-size: var(--step--1); font-weight: 400; vertical-align: middle; }
+  .anheyu-comments .count { margin-left: var(--space-3xs); padding: .1rem var(--space-2xs); border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); color: var(--fg-muted); font-size: var(--step--1); font-weight: 400; vertical-align: middle; }
   /* 排序标签：文字式，选中加下划线，无边框方框，随页面明暗自然过渡 */
-  .anheyu-comments .tabs { display: inline-flex; align-items: center; gap: 1.1rem; }
+  .anheyu-comments .tabs { display: inline-flex; align-items: center; gap: var(--space-s); }
   .anheyu-comments .tabs button { padding: .15rem .05rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; transition: color .18s ease, border-color .18s ease; }
   .anheyu-comments .tabs button.active { color: var(--fg); font-weight: 600; border-bottom-color: var(--accent-text); }
-  .anheyu-comments .login-required { margin-bottom: 1.5rem; padding: 2rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); text-align: center; }
+  .anheyu-comments .login-required { margin-bottom: var(--space-m); padding: var(--space-l) var(--space-s); border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); text-align: center; }
   .anheyu-comments .login-required[hidden] { display: none; }
-  .anheyu-comments .login-required .ico { margin: 0 auto .75rem; width: 3rem; height: 3rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); }
-  .anheyu-comments .login-required h3 { margin: 0 0 1rem; font-size: var(--step-1); color: var(--fg); }
-  .anheyu-comments .login-required .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
-  .anheyu-comments .comment-form { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
+  .anheyu-comments .login-required .ico { margin: 0 auto var(--space-xs); width: 3rem; height: 3rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); }
+  .anheyu-comments .login-required h3 { margin: 0 0 var(--space-s); font-size: var(--step-1); color: var(--fg); }
+  .anheyu-comments .login-required .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2xs); }
+  .anheyu-comments .comment-form { display: flex; flex-direction: column; gap: var(--space-xs); margin-bottom: var(--space-m); padding: var(--space-s); border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
   .anheyu-comments .comment-form[hidden] { display: none; }
-  .anheyu-comments .form-head { display: flex; align-items: center; gap: .55rem; font-size: var(--step--1); color: var(--fg-muted); }
+  .anheyu-comments .form-head { display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--step--1); color: var(--fg-muted); }
   .anheyu-comments .avatar { flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); font-size: .8rem; overflow: hidden; }
   .anheyu-comments .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .anheyu-comments .editor { position: relative; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); }
   .anheyu-comments .editor:focus-within { outline: 2px solid var(--accent-text); outline-offset: 1px; }
-  .anheyu-comments .editor textarea { display: block; width: 100%; min-height: 6.5rem; padding: .6rem .75rem; border: 0; background: transparent; color: var(--fg); font-size: .9rem; resize: vertical; outline: 0; }
-  .anheyu-comments .quote-preview { margin: .5rem .6rem 0; padding: .5rem .7rem; border: 1px solid var(--accent-text); border-radius: var(--radius-xs); background: var(--hover); font-size: .85rem; }
+  .anheyu-comments .editor textarea { display: block; width: 100%; min-height: 6.5rem; padding: var(--space-2xs) var(--space-xs); border: 0; background: transparent; color: var(--fg); font-size: .9rem; resize: vertical; outline: 0; }
+  .anheyu-comments .quote-preview { margin: var(--space-2xs) var(--space-2xs) 0; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--accent-text); border-radius: var(--radius-xs); background: var(--hover); font-size: .85rem; }
   .anheyu-comments .quote-preview[hidden] { display: none; }
-  .anheyu-comments .quote-preview-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; color: var(--accent-text); font-size: .8rem; font-weight: 600; }
+  .anheyu-comments .quote-preview-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2xs); margin-bottom: .3rem; color: var(--accent-text); font-size: .8rem; font-weight: 600; }
   .anheyu-comments .quote-preview-close { border: 0; background: transparent; color: var(--fg-muted); cursor: pointer; }
-  .anheyu-comments .quote-preview-content { padding-left: .5rem; border-left: 2px solid var(--accent-text); color: var(--fg-muted); overflow-wrap: anywhere; }
-  .anheyu-comments .editor-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem; border-top: 1px solid var(--border); }
+  .anheyu-comments .quote-preview-content { padding-left: var(--space-2xs); border-left: 2px solid var(--accent-text); color: var(--fg-muted); overflow-wrap: anywhere; }
+  .anheyu-comments .editor-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2xs); padding: .35rem var(--space-2xs); border-top: 1px solid var(--border); }
   .anheyu-comments .editor-tools { display: flex; align-items: center; gap: .15rem; }
   .anheyu-comments .editor-tools button { display: inline-grid; place-items: center; min-width: 1.8rem; height: 1.8rem; padding: 0 .35rem; border: 1px solid transparent; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: .9rem; cursor: pointer; }
   .anheyu-comments .editor-count { font-size: .75rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
   .anheyu-comments .emoji-wrap { position: static; }
   .anheyu-comments .emoji-wrap[hidden] { display: none; }
   /* 相对 .editor 左右贴齐：宽度自动等于评论框；贴在工具条下方（编辑器底部）向下展开。 */
-  .anheyu-comments .emoji-panel { position: absolute; left: 0; right: 0; top: calc(100% + .4rem); max-height: 16rem; overflow-y: auto; padding: .55rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); box-shadow: 0 8px 24px var(--shadow-md); z-index: 5; }
+  .anheyu-comments .emoji-panel { position: absolute; left: 0; right: 0; top: calc(100% + .4rem); max-height: 16rem; overflow-y: auto; padding: var(--space-2xs); border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); box-shadow: 0 8px 24px var(--shadow-md); z-index: 5; }
   .anheyu-comments .emoji-panel[hidden] { display: none; }
-  .anheyu-comments .emoji-tabs { display: flex; gap: .35rem; margin-bottom: .5rem; flex-wrap: wrap; }
-  .anheyu-comments .emoji-tabs button { padding: .15rem .5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
+  .anheyu-comments .emoji-tabs { display: flex; gap: .35rem; margin-bottom: var(--space-2xs); flex-wrap: wrap; }
+  .anheyu-comments .emoji-tabs button { padding: .15rem var(--space-2xs); border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
   .anheyu-comments .emoji-tabs button.active { background: var(--accent-bg); color: var(--accent-text); }
-  .anheyu-comments .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr)); gap: .25rem; }
+  .anheyu-comments .emoji-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr)); gap: var(--space-3xs); }
   .anheyu-comments .emoji-grid button { height: 2rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--canvas); cursor: pointer; }
-  .anheyu-comments .preview-box { margin-top: .6rem; padding: .6rem .75rem; border: 1px dashed var(--border); border-radius: var(--radius-xs); color: var(--fg); font-size: .9rem; overflow-wrap: anywhere; }
+  .anheyu-comments .preview-box { margin-top: var(--space-2xs); padding: var(--space-2xs) var(--space-xs); border: 1px dashed var(--border); border-radius: var(--radius-xs); color: var(--fg); font-size: .9rem; overflow-wrap: anywhere; }
   .anheyu-comments .preview-box[hidden] { display: none; }
-  .anheyu-comments .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-  .anheyu-comments .btn { padding: .45rem 1.05rem; border-radius: var(--radius-xs); font-size: .875rem; font-weight: 500; cursor: pointer; text-decoration: none; }
+  .anheyu-comments .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .anheyu-comments .btn { padding: var(--space-2xs) var(--space-s); border-radius: var(--radius-xs); font-size: .875rem; font-weight: 500; cursor: pointer; text-decoration: none; }
   .anheyu-comments .btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-contrast); }
   .anheyu-comments .btn-ghost { border: 1px solid var(--border); background: var(--canvas); color: var(--fg); }
   .anheyu-comments .form-msg { margin: 0; color: var(--fg-muted); font-size: var(--step--1); }
   /* 聊天对话流：自己固定左侧、别人固定右侧，按当前登录身份归属 */
-  .anheyu-comments .comment-list { display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); }
-  .anheyu-comments .msg { display: flex; gap: .6rem; max-width: 88%; min-width: 0; }
+  .anheyu-comments .comment-list { display: flex; flex-direction: column; gap: var(--space-s); }
+  /* 一组评论（主楼 + 其回复）= 一个对话卡片，一组一条边线 */
+  .anheyu-comments .thread { display: flex; flex-direction: column; gap: var(--space-s); padding: var(--space-s); border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); transition: background 150ms ease; }
+  .anheyu-comments .thread:hover { background: var(--hover); }
+  .anheyu-comments .msg { display: flex; gap: var(--space-2xs); max-width: 88%; min-width: 0; }
   .anheyu-comments .msg.mine { align-self: flex-start; flex-direction: row; }
   .anheyu-comments .msg.other { align-self: flex-end; flex-direction: row-reverse; }
   .anheyu-comments .msg .avatar { flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); font-size: .8rem; overflow: hidden; }
   .anheyu-comments .msg .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .anheyu-comments .stack { min-width: 0; display: flex; flex-direction: column; gap: .25rem; }
+  .anheyu-comments .stack { min-width: 0; display: flex; flex-direction: column; gap: var(--space-3xs); }
   .anheyu-comments .msg.mine .stack { align-items: flex-start; }
   .anheyu-comments .msg.other .stack { align-items: flex-end; }
-  .anheyu-comments .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; font-size: .75rem; color: var(--fg-muted); }
+  .anheyu-comments .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-2xs); font-size: .75rem; color: var(--fg-muted); }
   .anheyu-comments .msg.other .meta { flex-direction: row-reverse; }
   .anheyu-comments .nick { color: var(--fg); font-weight: 600; }
   .anheyu-comments .pill { padding: .02rem .4rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); color: var(--fg-muted); }
@@ -143,26 +147,26 @@ const { targetPath, loginRequired } = Astro.props;
   .anheyu-comments .meta time { font-variant-numeric: tabular-nums; }
   .anheyu-comments .reply-to { font-size: .72rem; color: var(--fg-muted); }
   .anheyu-comments .reply-to strong { color: var(--accent-text); font-weight: 600; }
-  .anheyu-comments .bubble { position: relative; max-width: 100%; padding: .6rem .8rem; border: 1px solid var(--border); border-radius: var(--radius); font-size: var(--step-0); overflow-wrap: anywhere; text-align: left; }
+  .anheyu-comments .bubble { position: relative; max-width: 100%; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--border); border-radius: var(--radius); font-size: var(--step-0); overflow-wrap: anywhere; text-align: left; }
   .anheyu-comments .msg.mine .bubble { background: var(--muted); border-bottom-left-radius: .2rem; }
   .anheyu-comments .msg.other .bubble { background: var(--canvas); border-bottom-right-radius: .2rem; }
-  .anheyu-comments .bubble p { margin: .25rem 0; }
+  .anheyu-comments .bubble p { margin: var(--space-3xs) 0; }
   .anheyu-comments .bubble p:first-child { margin-top: 0; }
   .anheyu-comments .bubble p:last-child { margin-bottom: 0; }
   .anheyu-comments .bubble code { padding: .1rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--muted); font-size: .85em; }
   .anheyu-comments .bubble .emotion { display: inline; width: 2.6rem; height: auto; margin: 0; vertical-align: middle; }
   .anheyu-comments .bubble a { color: var(--accent-text); text-decoration: underline; }
-  .anheyu-comments .actions { display: flex; gap: .6rem; font-size: .72rem; }
+  .anheyu-comments .actions { display: flex; gap: var(--space-2xs); font-size: .72rem; }
   .anheyu-comments .actions button, .anheyu-comments .actions a { padding: 0; border: 0; background: transparent; color: var(--fg-muted); font-size: .72rem; cursor: pointer; }
   .anheyu-comments .divider { align-self: center; color: var(--fg-muted); font-size: .72rem; padding: .15rem .7rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); }
-  .anheyu-comments .load-more { display: block; margin: .25rem auto 0; padding: .35rem .9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
+  .anheyu-comments .load-more { display: block; margin: var(--space-s) auto; padding: .35rem .9rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; }
   .anheyu-comments .load-more[hidden] { display: none; }
-  .anheyu-comments .skeleton { padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg-muted); font-size: var(--step--1); }
+  .anheyu-comments .skeleton { padding: var(--space-s); border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg-muted); font-size: var(--step--1); }
   .anheyu-comments .spin { display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border: 2px solid var(--border); border-top-color: var(--accent-text); border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -1px; }
   @keyframes sp { to { transform: rotate(360deg); } }
   @media (max-width: 640px) {
     .anheyu-comments .msg { max-width: 95%; }
-    .anheyu-comments .comment-list { padding: 1rem .6rem; }
+    .anheyu-comments .thread { padding: var(--space-s) var(--space-2xs); }
     .anheyu-comments .emoji-panel { left: 0; right: 0; }
   }
 </style>
@@ -325,14 +329,9 @@ const { targetPath, loginRequired } = Astro.props;
       </div>`;
     }
 
-    // 把所有评论（主楼 + 展开的子回复）按时间平铺成一条对话流
-    function collect(all: any[]): any[] {
-      const out: any[] = [];
-      for (const c of all) {
-        out.push(c);
-        if (Array.isArray(c.children)) out.push(...c.children);
-      }
-      return out;
+    // 一组评论 = 顶层主楼 + 它的子回复，保持接口返回顺序（主楼在前、回复在后）
+    function groupThreads(all: any[]): any[][] {
+      return all.map((c) => [c, ...(Array.isArray(c.children) ? c.children : [])]);
     }
 
     function renderList() {
@@ -341,10 +340,13 @@ const { targetPath, loginRequired } = Astro.props;
         loadMore.hidden = true;
         return;
       }
-      let flat = collect(items);
-      if (sort === 'hot') flat = [...flat].sort((a, b) => (b.like_count || 0) - (a.like_count || 0));
-      else flat = [...flat].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-      list.innerHTML = flat.map((c) => renderMsg(c)).join('');
+      let groups = groupThreads(items);
+      // 组间沿用既有排序规则，按顶层主楼排序；组内顺序不动
+      if (sort === 'hot') groups = [...groups].sort((a, b) => (b[0].like_count || 0) - (a[0].like_count || 0));
+      else groups = [...groups].sort((a, b) => new Date(a[0].created_at).getTime() - new Date(b[0].created_at).getTime());
+      list.innerHTML = groups
+        .map((group) => `<div class="thread">${group.map((c) => renderMsg(c)).join('')}</div>`)
+        .join('');
       loadMore.hidden = !hasMore;
     }
 
