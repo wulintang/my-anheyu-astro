@@ -241,7 +241,7 @@ const avatarSrc = avatar || '';
   {
     hasShare && (
       <div class="pc-layer dialog-layer" data-share-dialog role="dialog" aria-modal="true" aria-label={zh ? '分享海报' : 'Share'} hidden>
-        <div class="pc-dialog share-dialog">
+        <div class="pc-dialog">
           <div class="pc-dialog-head">
             <h3>{zh ? '分享海报' : 'Share poster'}</h3>
             <button class="pc-close" type="button" data-share-close aria-label="关闭">
@@ -269,7 +269,7 @@ const avatarSrc = avatar || '';
               </div>
               <div class="share-section">
                 <div class="share-label">{zh ? '下载海报：' : 'Download poster:'}</div>
-                <button class="pc-btn pc-btn-primary" type="button" data-download-poster disabled>{zh ? '点击下载' : 'Download'}</button>
+                <button class="pc-btn pc-btn-primary pc-btn-block" type="button" data-download-poster disabled>{zh ? '点击下载' : 'Download'}</button>
               </div>
             </div>
           </div>
@@ -418,7 +418,7 @@ const avatarSrc = avatar || '';
     padding: var(--space-s);
   }
   .pc-dialog {
-    width: min(var(--layout-content-width), calc(100vw - 2rem));
+    width: min(32rem, calc(100vw - 2rem));
     max-height: calc(100vh - 2rem);
     overflow-y: auto;
     border: 1px solid var(--border);
@@ -511,7 +511,8 @@ const avatarSrc = avatar || '';
   .share-actions { display: flex; flex-direction: column; gap: var(--space-m); }
   .share-section { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-xs); }
   .share-label { font-size: var(--step--1); color: var(--fg-muted); }
-  .share-channels { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+  .share-channels { display: flex; flex-direction: column; gap: var(--space-xs); }
+  .share-channels .pc-btn { width: 100%; }
 
   @media (max-width: 30rem) {
     .reward-item img { width: 6.5rem; height: 6.5rem; }
