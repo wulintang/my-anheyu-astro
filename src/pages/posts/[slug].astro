@@ -125,6 +125,31 @@ function toMusicPlaceholders(html: string): string {
   return out;
 }
 const contentHtml = toMusicPlaceholders(contentWithIds.html);
+
+// 后端正文里 {u}{emp}{wavy}{del}{kbd}{psw} 这类行内装饰标记是字面量，
+// 由后端 marked-extensions.ts 渲染成 span.inline-*；本站 SSR 直接 set:html，
+// 这里做同样的替换。标记只出现在正文（代码块内的示例不会带），替换安全。
+const INLINE_DECO: Record<string, string> = {
+  u: 'inline-underline',
+  emp: 'inline-emphasis-mark',
+  wavy: 'inline-wavy',
+  del: 'inline-delete',
+  kbd: 'inline-kbd',
+  psw: 'inline-password'
+};
+function withInlineDecorations(html: string): string {
+  return html.replace(
+    /\{(u|emp|wavy|del|kbd|psw)\}([\s\S]*?)\{\/\1\}/g,
+    (_full: string, tag: string, inner: string) => {
+      const cls = INLINE_DECO[tag];
+      if (tag === 'psw') {
+        return `<span class="${cls}" data-inline-password role="button" tabindex="0">${inner}</span>`;
+      }
+      return `<span class="${cls}">${inner}</span>`;
+    }
+  );
+}
+const finalHtml = withInlineDecorations(contentHtml);
 ---
 
 <BaseLayout
@@ -172,7 +197,7 @@ const contentHtml = toMusicPlaceholders(contentWithIds.html);
     />
     {site.customPostTopHtml && <Fragment set:html={site.customPostTopHtml} />}
     <div data-post-music data-music-base={musicBase}>
-      <article class="prose mb-[var(--space-xl)]" set:html={contentHtml} />
+      <article class="prose mb-[var(--space-xl)]" set:html={finalHtml} />
     </div>
     {site.customPostBottomHtml && <Fragment set:html={site.customPostBottomHtml} />}
     <PostNavigation previous={adjacent.previous} next={adjacent.next} locale={locale} kind="post" />

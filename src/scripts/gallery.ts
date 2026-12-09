@@ -29,21 +29,24 @@ let currentGallery = '';
 let currentIndex = 0;
 let root: HTMLElement | null = null;
 let restoreOverflow = '';
+let lightboxBound = false;
 
 function createLightbox() {
-  if (root) return root;
-  root = document.querySelector<HTMLElement>('[data-lightbox-root]');
+  if (!root) root = document.querySelector<HTMLElement>('[data-lightbox-root]');
   if (!root) throw new Error('Gallery lightbox root is missing.');
-  root.querySelector('[data-lb-close]')?.addEventListener('click', closeLightbox);
-  root
-    .querySelector('[data-lb-prev]')
-    ?.addEventListener('click', () => showLightbox(currentIndex - 1));
-  root
-    .querySelector('[data-lb-next]')
-    ?.addEventListener('click', () => showLightbox(currentIndex + 1));
-  root.addEventListener('click', (event) => {
-    if (event.target === root) closeLightbox();
-  });
+  if (!lightboxBound) {
+    lightboxBound = true;
+    root.querySelector('[data-lb-close]')?.addEventListener('click', closeLightbox);
+    root
+      .querySelector('[data-lb-prev]')
+      ?.addEventListener('click', () => showLightbox(currentIndex - 1));
+    root
+      .querySelector('[data-lb-next]')
+      ?.addEventListener('click', () => showLightbox(currentIndex + 1));
+    root.addEventListener('click', (event) => {
+      if (event.target === root) closeLightbox();
+    });
+  }
   return root;
 }
 
@@ -93,12 +96,16 @@ function closeLightbox() {
   document.documentElement.style.overflow = restoreOverflow;
 }
 
-document.addEventListener('keydown', (event) => {
-  if (!root || !root.classList.contains('is-open')) return;
-  if (event.key === 'Escape') closeLightbox();
-  if (event.key === 'ArrowLeft') showLightbox(currentIndex - 1);
-  if (event.key === 'ArrowRight') showLightbox(currentIndex + 1);
-});
+let keydownBound = false;
+if (!keydownBound) {
+  keydownBound = true;
+  document.addEventListener('keydown', (event) => {
+    if (!root || !root.classList.contains('is-open')) return;
+    if (event.key === 'Escape') closeLightbox();
+    if (event.key === 'ArrowLeft') showLightbox(currentIndex - 1);
+    if (event.key === 'ArrowRight') showLightbox(currentIndex + 1);
+  });
+}
 
 // ----------------------------------------------------------------- Gallery ---
 function aspectRatioOf(img: HTMLImageElement | null, src: string): Promise<number> {
@@ -202,23 +209,62 @@ async function setupGallery(gallery: HTMLElement, groupIndex: number) {
   instance = createInstance(host, layout, items, galleryId);
 }
 
-document.querySelectorAll<HTMLElement>('.markdown-gallery').forEach((gallery, index) => {
-  void setupGallery(gallery, index);
-});
+/** 后端编辑器输出的图库：.gallery-container > .gallery-item > img。复用同一个 lightbox。 */
+function setupAnheyuGallery(container: HTMLElement, groupIndex: number) {
+  if (container.dataset.galleryBound === 'true') return;
+  container.dataset.galleryBound = 'true';
+  const imgs = [...container.querySelectorAll<HTMLImageElement>('.gallery-item img')];
+  if (!imgs.length) return;
+  const galleryId = `anheyu-gallery-${groupIndex}`;
+  const items: LightboxItem[] = imgs.map((img, index) => ({
+    id: `${galleryId}-${index}`,
+    src: img.currentSrc || img.src,
+    alt: img.alt || '',
+    caption: img.closest('.gallery-item')?.querySelector('.image-caption')?.textContent?.trim() || img.alt || ''
+  }));
+  galleries.set(galleryId, items);
+  imgs.forEach((img, index) => {
+    const item = img.closest('.gallery-item') as HTMLElement | null;
+    const trigger = item || img;
+    trigger.style.cursor = 'zoom-in';
+    trigger.addEventListener('click', () => openLightbox(galleryId, items[index].id));
+  });
+}
 
-document.querySelectorAll<HTMLElement>('.prose > .image-figure').forEach((figure, index) => {
-  const img = figure.querySelector<HTMLImageElement>('img');
-  if (!img) return;
-  const galleryId = `single-${index}`;
-  const itemId = `${galleryId}-0`;
-  galleries.set(galleryId, [
-    {
-      id: itemId,
-      src: img.currentSrc || img.src,
-      alt: img.alt || '',
-      caption: figure.querySelector('.image-caption')?.textContent?.trim() || ''
-    }
-  ]);
-  const trigger = figure.querySelector<HTMLElement>('.image-container') || figure;
-  trigger.addEventListener('click', () => openLightbox(galleryId, itemId));
+let pageBound = false;
+function mountPageGalleries() {
+  if (pageBound) return;
+  pageBound = true;
+  document.querySelectorAll<HTMLElement>('.markdown-gallery').forEach((gallery, index) => {
+    void setupGallery(gallery, index);
+  });
+  document.querySelectorAll<HTMLElement>('.prose > .image-figure').forEach((figure, index) => {
+    const img = figure.querySelector<HTMLImageElement>('img');
+    if (!img) return;
+    const galleryId = `single-${index}`;
+    const itemId = `${galleryId}-0`;
+    galleries.set(galleryId, [
+      {
+        id: itemId,
+        src: img.currentSrc || img.src,
+        alt: img.alt || '',
+        caption: figure.querySelector('.image-caption')?.textContent?.trim() || ''
+      }
+    ]);
+    const trigger = figure.querySelector<HTMLElement>('.image-container') || figure;
+    trigger.addEventListener('click', () => openLightbox(galleryId, itemId));
+  });
+  document.querySelectorAll<HTMLElement>('.gallery-container').forEach((container, index) => {
+    setupAnheyuGallery(container, index);
+  });
+}
+
+document.addEventListener('astro:page-load', () => {
+  pageBound = false;
+  galleries.clear();
+  mountPageGalleries();
+});
+document.addEventListener('astro:before-swap', () => {
+  pageBound = false;
+  closeLightbox();
 });
