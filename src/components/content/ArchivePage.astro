@@ -4,7 +4,7 @@ import PageHeader from '../../components/content/PageHeader.astro';
 import PostList from '../../components/content/PostList.astro';
 import Pagination from '../../components/ui/Pagination.astro';
 import { defaultLocale } from '../../config/i18n';
-import { getArchiveMonths, getArticleList } from '../../lib/anheyu';
+import { getArchiveYears, getArticleList } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
 interface Props {
@@ -18,13 +18,8 @@ const locale = defaultLocale;
 const t = useTranslations(locale);
 const pageSize = 12;
 const result = await getArticleList({ page, pageSize, year, month });
-const months = await getArchiveMonths();
+const years = await getArchiveYears();
 const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
-
-// 后端给的是年月分组，按年份聚合文章数，倒序（最新年在前）做年份 tab。
-const byYear = new Map<number, number>();
-for (const m of months) byYear.set(m.year, (byYear.get(m.year) ?? 0) + m.count);
-const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
 
 // 对齐后端 buildArchivePath，但全站统一无尾斜杠：避免 SPA 被带斜杠 URL 打断。
 function archiveHref(p: number): string {
@@ -56,7 +51,7 @@ const pageTitle = year
       >
         <span>{t('archive.filter.all')}</span>
       </a>
-      {years.map(([y, count]) => (
+      {years.map(({ year: y, count }) => (
         <a
           href={`/archives/${y}`}
           class:list={[

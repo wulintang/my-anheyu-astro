@@ -711,9 +711,8 @@ export interface TagTerm {
   count: number;
 }
 
-export interface ArchiveMonth {
+export interface ArchiveYear {
   year: number;
-  month: number;
   count: number;
 }
 
@@ -808,19 +807,22 @@ export function tagLink(name: string, map?: Map<string, string>): string {
   return `/tags/${encodeURIComponent(slug)}`;
 }
 
-/** 归档年月清单（后端 /public/articles/archives 的原始年月分组数据） */
-export async function getArchiveMonths(): Promise<ArchiveMonth[]> {
-  return cachedContent("archive-months", async () => {
-    try {
-      const data = await api<{ list: ArchiveMonth[] }>("/public/articles/archives");
-      const list = Array.isArray(data?.list) ? data.list : [];
-      return list
-        .map((m) => ({ year: Number(m.year), month: Number(m.month), count: Number(m.count ?? 0) }))
-        .filter((m) => Number.isFinite(m.year) && Number.isFinite(m.month) && m.month >= 1 && m.month <= 12);
-    } catch {
-      return [];
-    }
-  });
+/**
+ * 归档年份清单。
+ * 不要用 /public/articles/archives：该接口实测只返回最近一年（2026），
+ * 而文章主数据有 2011-2026 全部年份。直接从 getAllPosts 按 created_at 聚合，
+ * 与后端 ?year=YYYY 的筛选口径一致，tab 数字和点进去的文章数才能对上。
+ */
+export async function getArchiveYears(): Promise<ArchiveYear[]> {
+  const posts = await getAllPosts();
+  const counts = new Map<number, number>();
+  for (const post of posts) {
+    const y = post.data.date.getFullYear();
+    if (Number.isFinite(y)) counts.set(y, (counts.get(y) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([year, count]) => ({ year, count }))
+    .sort((a, b) => b.year - a.year);
 }
 
 /** 按分类 / 标签 / 年月分页拉文章列表，复用同一后端接口（对齐 FilteredArticleList + ArchiveList）。 */
