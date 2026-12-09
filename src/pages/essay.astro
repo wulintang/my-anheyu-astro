@@ -35,7 +35,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
 
     <div id="essay-app" data-page={page} data-limit={limit} data-mode={paginationMode} data-music-base={musicBase}>
       <div data-essay-loading class="card text-center text-fg-muted">正在加载即刻…</div>
-      <ul data-essay-list class="grid grid-cols-1 gap-[var(--space-m)] sm:grid-cols-2"></ul>
+      <ul data-essay-list class="columns-1 gap-[var(--space-m)] sm:columns-2"></ul>
       <div data-essay-empty class="hidden card text-center text-fg-muted">暂无即刻内容</div>
       <div data-essay-more-wrap class="mt-[var(--space-m)] text-center"></div>
       <nav data-essay-pagination class="mt-[var(--space-m)] flex flex-wrap items-center justify-center gap-[var(--space-xs)] text-step--1" aria-label="即刻分页"></nav>
@@ -127,7 +127,8 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       ].filter(Boolean).join('');
       const avatar = e.avatar ? `<img src="${esc(e.avatar)}" alt="" class="h-8 w-8 rounded-full object-cover" />` : '';
       const author = e.author ? `<span class="font-medium">${esc(e.author)}</span>` : '';
-      return `<li data-essay-id="${esc(e.id)}" class="card">
+      // 瀑布流：多列布局下卡片禁止内部断列，底部留列间距，高度随内容自适应。
+      return `<li data-essay-id="${esc(e.id)}" class="card mb-[var(--space-m)] break-inside-avoid">
         ${avatar || author ? `<div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)] text-step--1 text-fg-muted">${avatar}${author}</div>` : ''}
         <div class="prose prose-sm max-w-none">${body}</div>
         ${imgs}
