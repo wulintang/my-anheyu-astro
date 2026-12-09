@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import PostMeta from '../../components/content/PostMeta.astro';
+import AiSummary from '../../components/content/AiSummary.astro';
 import PostNavigation from '../../components/content/PostNavigation.astro';
 import PostCopyright from '../../components/content/PostCopyright.astro';
 import RelatedPosts from '../../components/content/RelatedPosts.astro';
@@ -200,7 +201,6 @@ const finalHtml = withInlineDecorations(contentHtml);
     }
     <PostMeta
       title={entry.data.title}
-      description={entry.data.description}
       date={entry.data.date}
       locale={locale}
       tags={entry.data.tags}
@@ -209,6 +209,8 @@ const finalHtml = withInlineDecorations(contentHtml);
       viewCount={entry.viewCount}
       ipLocation={entry.ipLocation}
     />
+    <!-- 智能摘要：正文区内、meta 与标签下方，内容取后端 summaries -->
+    <AiSummary text={entry.data.description ?? ''} />
     {site.customPostTopHtml && <Fragment set:html={site.customPostTopHtml} />}
     <div data-post-music data-music-base={musicBase}>
       <article class="prose mb-[var(--space-xl)]" set:html={finalHtml} />
