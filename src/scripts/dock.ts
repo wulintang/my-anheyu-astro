@@ -257,7 +257,7 @@ if (dock) {
 
   
   function toHttps(url: string): string {
-    return /^http:\/\
+    return /^http:\/\//i.test(url) ? 'https://' + url.slice(7) : url;
   }
   function setCover(el: HTMLElement, url: string) {
     const u = toHttps(url);
