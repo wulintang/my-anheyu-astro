@@ -21,7 +21,7 @@ const result = await getArticleList({ page, pageSize, year, month });
 const years = await getArchiveYears();
 const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
 
-// 对齐后端 buildArchivePath，但全站统一无尾斜杠：避免 SPA 被带斜杠 URL 打断。
+
 function archiveHref(p: number): string {
   if (year && month) return p > 1 ? `/archives/${year}/${month}/page/${p}` : `/archives/${year}/${month}`;
   if (year) return p > 1 ? `/archives/${year}/page/${p}` : `/archives/${year}`;

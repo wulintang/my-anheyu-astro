@@ -59,9 +59,9 @@ function figureForImage(img, index = 0) {
     });
   }
 
-  // `not-prose` opts the figure out of the typography plugin so the utility
-  // classes fully control its appearance. The semantic class names are kept as
-  // hooks for the gallery/lightbox client script.
+  
+  
+  
   return {
     type: 'element',
     tagName: 'figure',

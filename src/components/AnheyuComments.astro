@@ -1,7 +1,7 @@
 ---
 interface Props {
   targetPath: string;
-  /** 兼容旧调用；实际以 site-config.comment.login_required 为准 */
+   
   loginRequired?: boolean;
 }
 const { targetPath, loginRequired } = Astro.props;
@@ -78,12 +78,12 @@ const { targetPath, loginRequired } = Astro.props;
 </section>
 
 <style is:global>
-  /* 外层 section 已有 mt-[var(--space-xl)] + h2 的 mb，此处不再叠 margin-top */
+   
   .anheyu-comments { padding-top: var(--space-m); border-top: 1px solid var(--border); scroll-margin-top: 5.5rem; }
   .anheyu-comments .comments-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); margin-bottom: var(--space-s); }
   .anheyu-comments .comments-head h2 { margin: 0; font-size: var(--step-2); font-weight: 600; color: var(--fg); }
   .anheyu-comments .count { margin-left: var(--space-3xs); padding: .1rem var(--space-2xs); border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); color: var(--fg-muted); font-size: var(--step--1); font-weight: 400; vertical-align: middle; }
-  /* 排序标签：文字式，选中加下划线，无边框方框，随页面明暗自然过渡 */
+   
   .anheyu-comments .tabs { display: inline-flex; align-items: center; gap: var(--space-s); }
   .anheyu-comments .tabs button { padding: .15rem .05rem; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--fg-muted); font-size: var(--step--1); cursor: pointer; transition: color .18s ease, border-color .18s ease; }
   .anheyu-comments .tabs button.active { color: var(--fg); font-weight: 600; border-bottom-color: var(--accent-text); }
@@ -111,7 +111,7 @@ const { targetPath, loginRequired } = Astro.props;
   .anheyu-comments .editor-count { font-size: .75rem; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
   .anheyu-comments .emoji-wrap { position: static; }
   .anheyu-comments .emoji-wrap[hidden] { display: none; }
-  /* 相对 .editor 左右贴齐：宽度自动等于评论框；贴在工具条下方（编辑器底部）向下展开。 */
+   
   .anheyu-comments .emoji-panel { position: absolute; left: 0; right: 0; top: calc(100% + .4rem); max-height: 16rem; overflow-y: auto; padding: var(--space-2xs); border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); box-shadow: 0 8px 24px var(--shadow-md); z-index: 5; }
   .anheyu-comments .emoji-panel[hidden] { display: none; }
   .anheyu-comments .emoji-tabs { display: flex; gap: .35rem; margin-bottom: var(--space-2xs); flex-wrap: wrap; }
@@ -126,9 +126,9 @@ const { targetPath, loginRequired } = Astro.props;
   .anheyu-comments .btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-contrast); }
   .anheyu-comments .btn-ghost { border: 1px solid var(--border); background: var(--canvas); color: var(--fg); }
   .anheyu-comments .form-msg { margin: 0; color: var(--fg-muted); font-size: var(--step--1); }
-  /* 聊天对话流：别人（含未登录访客）靠左、自己靠右，按当前登录身份归属 */
+   
   .anheyu-comments .comment-list { display: flex; flex-direction: column; gap: var(--space-s); }
-  /* 一组评论（主楼 + 其回复）= 一个对话卡片，一组一条边线 */
+   
   .anheyu-comments .thread { display: flex; flex-direction: column; gap: var(--space-s); padding: var(--space-s); border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); transition: background 150ms ease; }
   .anheyu-comments .thread:hover { background: var(--hover); }
   .anheyu-comments .msg { display: flex; gap: var(--space-2xs); max-width: 88%; min-width: 0; }
@@ -196,7 +196,7 @@ const { targetPath, loginRequired } = Astro.props;
     const pv = ua.match(/\|PV:([^|]+)/);
     const platformVersion = pv ? parseFloat(pv[1].replace(/"/g, '')) : 0;
     if (pv) ua = ua.replace(/\|PV:[^|]+/, '');
-    // 与后端展示一致：系统、浏览器都带版本号
+    
     let os = '';
     const mac = ua.match(/Mac OS X (\d+)[_.](\d+)/);
     const android = ua.match(/Android (\d+\.?\d*)/);
@@ -223,9 +223,9 @@ const { targetPath, loginRequired } = Astro.props;
     return { os, browser };
   }
 
-  // 随机夸夸：后台 comment.random_praise 开关开启时展示（线上 site-config 快照为 true）。
-  // Apifox 文档 220 个接口无独立夸夸词库接口，pro 前端闭源；词库由前端内置，
-  // 与 anheyu 体系同源。若后续拿到 pro 自定义词库来源，可在 loadPraises 覆盖。
+  
+  
+  
   const PRAISES: string[] = [
     '写得真好，受益匪浅！', '感谢分享，收获满满～', '博主太用心了，支持！',
     '这篇文章质量真高！', '学到了，感谢博主！'
@@ -236,8 +236,8 @@ const { targetPath, loginRequired } = Astro.props;
     if ((root as any)._booted) return;
     (root as any)._booted = true;
 
-    // 评论区始终是同一个 targetPath；点单条说说的评论按钮是把该说说内容作为引用带进评论框
-    // （线上 comment-form-set-quote 机制），不切换 targetPath、不按 id 分离评论区。
+    
+    
     const targetPath = root.getAttribute('data-target-path') || '';
     const list = root.querySelector<HTMLElement>('[data-list]')!;
     const form = root.querySelector<HTMLFormElement>('[data-form]')!;
@@ -293,8 +293,8 @@ const { targetPath, loginRequired } = Astro.props;
       return Number.isNaN(d.getTime()) ? String(raw) : d.toLocaleString('zh-CN');
     }
 
-    // 当前登录身份：后端 VO 无 user_id/is_mine，只能用昵称比对（与 demo 的"切换视角"同理）。
-    // 游客没有身份，所有评论都归为"别人"（右侧）。
+    
+    
     function myNames(): string[] {
       const a = getAuth();
       if (!a) return [];
@@ -302,7 +302,7 @@ const { targetPath, loginRequired } = Astro.props;
       return [u.nickname, u.username].filter((v): v is string => typeof v === 'string' && v.length > 0);
     }
 
-    // 聊天对话单条：自己固定左侧、别人固定右侧；按登录身份归属
+    
     function renderMsg(c: any): string {
       const nick = c.is_anonymous ? '匿名' : (c.nickname || '匿名');
       const mine = myNames().includes(c.nickname || '');
@@ -329,7 +329,7 @@ const { targetPath, loginRequired } = Astro.props;
       </div>`;
     }
 
-    // 一组评论 = 顶层主楼 + 它的子回复，保持接口返回顺序（主楼在前、回复在后）
+    
     function groupThreads(all: any[]): any[][] {
       return all.map((c) => [c, ...(Array.isArray(c.children) ? c.children : [])]);
     }
@@ -341,7 +341,7 @@ const { targetPath, loginRequired } = Astro.props;
         return;
       }
       let groups = groupThreads(items);
-      // 组间沿用既有排序规则，按顶层主楼排序；组内顺序不动
+      
       if (sort === 'hot') groups = [...groups].sort((a, b) => (b[0].like_count || 0) - (a[0].like_count || 0));
       else groups = [...groups].sort((a, b) => new Date(a[0].created_at).getTime() - new Date(b[0].created_at).getTime());
       list.innerHTML = groups
@@ -439,17 +439,17 @@ const { targetPath, loginRequired } = Astro.props;
       });
     });
 
-    // 表情面板：严格按后端 CommentForm.tsx 对 emoji_cdn 的解析——
-    // JSON 结构 { "<img ... title=分类名>": { type, container: [{ icon:'<img src=...>', text }] } }。
-    // 后端把每个 item 解析为 { icon: src, text: `:${text}:` }，点击插入 :text:。
-    // 对齐线上真实前端：表情按钮常驻 DOM（面板 createPortal 到 body），
-    // CDN 拉取只负责填充面板数据；失败/未配置时按钮仍在，只是面板内容为空——绝不隐藏按钮。
+    
+    
+    
+    
+    
     let emojiPackages: Array<{ name: string; items: Array<{ icon: string; text: string }> }> = [];
     function renderEmojiPanel() {
       const wrap = root.querySelector<HTMLElement>('[data-emoji-wrap]')!;
       const tabs = root.querySelector<HTMLElement>('[data-emoji-tabs]')!;
       const grid = root.querySelector<HTMLElement>('[data-emoji-grid]')!;
-      // 按钮常驻：不再因空数据隐藏 wrap。
+      
       if (!emojiPackages.length) return;
       tabs.innerHTML = emojiPackages.map((p, i) =>
         `<button type="button" data-emoji-tab="${i}" class="${i === 0 ? 'active' : ''}">${esc(p.name || '')}</button>`
@@ -477,16 +477,16 @@ const { targetPath, loginRequired } = Astro.props;
         const at = input.selectionStart ?? input.value.length;
         input.value = input.value.slice(0, at) + text + input.value.slice(at);
         input.dispatchEvent(new Event('input'));
-        // 选中表情后自动关闭面板，无需再次点图标。
+        
         const panel = root.querySelector<HTMLElement>('[data-emoji-panel]');
         if (panel) panel.hidden = true;
       };
     }
-    // 表情数据优先走本站同源 /emoji.json（内容与官方 twikoo CDN 完全一致，一字未改），
-    // 彻底绕开浏览器直接 fetch 外域 npm.elemecdn.com 时的 CORS/网络失败导致面板空白。
-    // 同源文件始终存在，是可靠来源；后台 emojiCdn 只作为配置记录，不再作为唯一数据源。
+    
+    
+    
     function parseEmoji(data: any) {
-      // 与后端 CommentForm.tsx 一比一：key 里 title= 作分类名，container 里 icon 的 src= 作图地址，text 加冒号。
+      
       emojiPackages = Object.keys(data || {}).map((key: string) => {
         const pkg = data[key] || {};
         const items = (pkg.container || []).map((item: any) => ({
@@ -500,8 +500,8 @@ const { targetPath, loginRequired } = Astro.props;
       }).filter((p: any) => p.items.length);
       renderEmojiPanel();
     }
-    // 懒加载：只有点开表情面板才拉取数据并渲染首个分类；
-    // 未登录 / 未点开时零请求，不再让整包图片在页面加载时就全部进 DOM。
+    
+    
     let emojiRequested = false;
     function ensureEmoji() {
       if (emojiRequested) return;
@@ -520,7 +520,7 @@ const { targetPath, loginRequired } = Astro.props;
       emojiPanel.hidden = !emojiPanel.hidden;
       if (!emojiPanel.hidden) ensureEmoji();
     });
-    // 打开后点表情已关闭；点工具条其它操作或任意别处也关闭。
+    
     document.addEventListener('click', (e) => {
       if (!emojiWrap.contains(e.target as Node)) emojiPanel.hidden = true;
     });
@@ -586,7 +586,7 @@ const { targetPath, loginRequired } = Astro.props;
           const j = await r.json();
           if (j.code === 200) {
             const kids: any[] = j.data?.list || [];
-            // 展开的回复作为对话消息，按时间插到主楼之后
+            
             const frag = document.createDocumentFragment();
             const probe = document.createElement('div');
             probe.innerHTML = kids
@@ -610,10 +610,10 @@ const { targetPath, loginRequired } = Astro.props;
       msg.textContent = '提交中…';
       try {
         const ua = await correctedUA();
-        // 线上真实逻辑：有引用时把引用拼进 content（> 引用  正文），target_path 保持不变。
+        
         const finalContent = quote ? `> ${quote}  ${content}` : content;
-        // 对齐后端 CreateRequest：nickname 必填（min=2,max=50），email 可选。
-        // 本站评论强制登录，昵称/邮箱取登录后 userInfo；后端不再因缺 nickname 返回 400。
+        
+        
         const u: any = a?.userInfo || {};
         const nickname = String(u.nickname || u.username || '').trim();
         const email = String(u.email || '').trim();
@@ -649,8 +649,8 @@ const { targetPath, loginRequired } = Astro.props;
       }
     });
 
-    // 线上真实机制：点单条说说的评论按钮 → dispatch comment-form-set-quote{detail:{text,targetPath?}}。
-    // 把该说说内容作为引用带进底部统一评论区；target_path 不变（有传且不匹配时忽略）。
+    
+    
     window.addEventListener('comment-form-set-quote', (ev: any) => {
       if (!document.contains(root)) return;
       const detail = ev.detail || {};
@@ -667,7 +667,7 @@ const { targetPath, loginRequired } = Astro.props;
   function boot() {
     document.querySelectorAll<HTMLElement>('.anheyu-comments').forEach(init);
   }
-  // ClientRouter 下正文 DOM 每次切页被替换，脚本只执行一次；必须每次 page-load 重新初始化。
+  
   document.addEventListener('astro:page-load', boot);
   boot();
 </script>

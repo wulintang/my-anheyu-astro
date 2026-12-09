@@ -19,17 +19,17 @@ const GRAIN_KEY = 'grain';
 const SCHEME_KEY = 'scheme';
 const DEFAULT_GLASS = 16;
 
-// 皮肤/自定义色只保留在内存里：换肤面板点了当前页面生效，刷新即回到后台配置。
-// 不写 localStorage，避免旧的选择永久盖住后台皮肤。
+
+
 let sessionSeed: SeedRecipe | null = null;
 let sessionSkin: string | null = null;
-// 清掉旧版本持久化的残留键，防止以后再被读到。
+
 try {
   localStorage.removeItem('seed');
   localStorage.removeItem('appearance-skin');
-} catch { /* 无痕模式等场景忽略 */ }
+} catch {   }
 
-/* 后台定时深浅模式：默认模式与亮/暗开始时间由 BaseLayout 写在 <html> 上 */
+ 
 const AUTO_THEME_KEY = 'anheyu-theme-auto-managed';
 const backendDefaultMode: ColorMode = root.dataset.defaultThemeMode === 'dark' || root.dataset.defaultThemeMode === 'light'
   ? root.dataset.defaultThemeMode as ColorMode
@@ -42,7 +42,7 @@ function toMinutes(value: string): number | null {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 
-/** 与 BaseLayout 内联脚本同一套规则：按本地时钟判断当前该亮还是暗。 */
+ 
 function scheduledDark(): boolean {
   const lm = toMinutes(lightStart);
   const dm = toMinutes(darkStart);
@@ -72,7 +72,7 @@ function currentColorMode(): AppliedColorMode {
 
 function storedMode(): ColorMode {
   const value = localStorage.getItem('color-mode');
-  // 用户手动选过 light/dark 就一直优先；否则交给后台默认模式（含 auto 定时）。
+  
   return value === 'light' || value === 'dark' ? value : backendDefaultMode;
 }
 
@@ -87,7 +87,7 @@ function syncCodeTheme() {
   });
 }
 
-/* Seed color ------------------------------------------------------------- */
+ 
 
 function readStoredSeed(): SeedRecipe | null {
   return sessionSeed;
@@ -97,12 +97,12 @@ function writeStoredSeed(seed: SeedRecipe | null) {
   sessionSeed = seed;
 }
 
-/* 后台默认皮肤 id；无用户自定义 seed 时按当前深浅取该皮肤的 recipe。 */
+ 
 const backendSkin = root.dataset.appearanceSkin || 'brand_blue';
 
-/* 当前皮肤 id：后台默认 + 本次会话选中的覆盖。tokens 覆盖从 html data 带过来。 */
+ 
 let appearanceTokens: unknown = {};
-try { appearanceTokens = JSON.parse(root.dataset.appearanceTokens || '{}'); } catch { /* 保持空覆盖 */ }
+try { appearanceTokens = JSON.parse(root.dataset.appearanceTokens || '{}'); } catch {   }
 function activeSkin(): string {
   return sessionSkin || backendSkin;
 }
@@ -110,7 +110,7 @@ function skinRecipe(id: string, isDark: boolean): SeedRecipe {
   return skinSeed(id, appearanceTokens, isDark);
 }
 
-/* Apply a recipe inline. 空值表示回到当前皮肤（而不是硬编码的 ink）。 */
+ 
 function applySeed(seed: SeedRecipe | null) {
   const recipe = seed ?? skinRecipe(activeSkin(), currentColorMode() === 'dark');
   root.dataset.theme = seed ? 'custom' : 'skin';
@@ -124,8 +124,8 @@ function currentSeed(): SeedRecipe {
 }
 
 function syncSeedControls(seed: SeedRecipe) {
-  // Wheel thumb: hue is the clockwise angle from 3 o'clock (matching the
-  // conic-gradient in global.css), chroma the distance from center.
+  
+  
   const wheel = document.querySelector<HTMLElement>('[data-seed-wheel]');
   if (wheel) {
     const angle = (seed.h * Math.PI) / 180;
@@ -149,7 +149,7 @@ function syncSeedControls(seed: SeedRecipe) {
     if (output) output.textContent = text;
   }
 
-  // 皮肤预设按本次会话选中的 skin id 高亮；未选（跟随后台）时高亮后台皮肤。
+  
   const chosenSkin = sessionSkin || backendSkin;
   document.querySelectorAll<HTMLElement>('[data-skin-preset]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.skinPreset === chosenSkin));
@@ -192,7 +192,7 @@ function clearSchedule() {
   if (scheduleTimer) { window.clearTimeout(scheduleTimer); scheduleTimer = 0; }
 }
 
-/** 后台默认是 auto 且用户没手动选过时，到下一个亮/暗边界自动切换。 */
+ 
 function armSchedule() {
   clearSchedule();
   if (backendDefaultMode !== 'auto' || isAutoManaged()) return;
@@ -209,7 +209,7 @@ function applyMode(mode: ColorMode) {
   const dark = mode === 'dark' || (mode === 'auto' && (backendDefaultMode === 'dark' ? true : backendDefaultMode === 'light' ? false : scheduledDark()));
   const changed = root.classList.contains('dark') !== dark;
   root.classList.toggle('dark', dark);
-  // 皮肤模式下（无轮盘自定义 seed）深浅切换要换用该皮肤的 light/dark 两份色。
+  
   if (!readStoredSeed()) applySeed(null);
   syncDisplayState();
   if (changed) {
@@ -224,14 +224,14 @@ function setMode(mode: ColorMode) {
     localStorage.removeItem(AUTO_THEME_KEY);
   } else {
     localStorage.setItem('color-mode', mode);
-    // 用户明确手动选择后，后台 auto 定时不再接管。
+    
     localStorage.setItem(AUTO_THEME_KEY, 'true');
   }
   applyMode(mode);
   armSchedule();
 }
 
-// 后台 auto 按本地时钟定时，不再跟随系统偏好；手动模式也不受系统影响。
+
 
 function setExpanded(button: HTMLElement | null, expanded: boolean) {
   button?.setAttribute('aria-expanded', String(expanded));
@@ -242,14 +242,14 @@ function setPanel(panel: HTMLElement | null, button: HTMLElement | null, open: b
   setExpanded(button, open);
 }
 
-// 用户面板（登录/注册悬浮 + 已登录面板）与 dock 其他面板共用同一套互斥：
-// 打开任一面板前先关掉用户面板；用户面板自己打开时会关掉其余 dock 面板。
+
+
 function closeUserPanels() {
   document.querySelectorAll<HTMLElement>('[data-user-guest-panel], [data-user-auth-panel]')
     .forEach((p) => p.classList.add('hidden'));
   setExpanded(document.querySelector<HTMLElement>('[data-user-menu-trigger]'), false);
 }
-// 供 UserMenu.astro 打开自身时调用：关掉其余全部 dock 面板（点 A 只开 A）。
+
 function closeDockPanels() {
   document.querySelectorAll<HTMLElement>('[data-menu-panel], [data-toc-panel], [data-display-panel], [data-player-panel]')
     .forEach((p) => p.classList.add('hidden'));
@@ -258,8 +258,8 @@ function closeDockPanels() {
   setExpanded(document.querySelector<HTMLElement>('[data-music-btn]'), false);
 }
 
-// 即刻卡片投稿后由 Dock 主动展开播放器；沿用同一套面板互斥，不新增第二套开关逻辑。
-// 不做时间窗抑制：是否关闭面板一律由 click 处理器按点击目标确定性判定。
+
+
 document.addEventListener('dock:open-player', () => {
   const playerPanel = document.querySelector<HTMLElement>('[data-player-panel]');
   if (!playerPanel) return;
@@ -294,10 +294,10 @@ document.addEventListener('input', (event) => {
     root.style.setProperty('--grain', String(Number(grainInput.value) / 100));
   }
 });
-/* Seed wheel: angle = hue (clockwise from 3 o'clock), radius = chroma. */
+ 
 
 function setSeed(seed: SeedRecipe) {
-  // 轮盘自定义色优先于后台皮肤（仅本次会话）：清掉皮肤选中标记。
+  
   sessionSkin = null;
   writeStoredSeed(seed);
   applySeed(seed);
@@ -377,7 +377,7 @@ document.addEventListener('click', (event) => {
   }
 
   if (userTrigger) {
-    // 用户面板自身开关由 UserMenu.astro 处理（冒泡到这里），这里只负责关掉其余 dock 面板。
+    
     closeDockPanels();
     return;
   }
@@ -385,7 +385,7 @@ document.addEventListener('click', (event) => {
   const skinButton = target.closest<HTMLElement>('[data-skin-preset]');
   if (skinButton?.dataset.skinPreset) {
     const id = skinButton.dataset.skinPreset;
-    // 选中皮肤：清掉轮盘自定义 seed，按当前深浅应用该皮肤，仅本次会话有效。
+    
     writeStoredSeed(null);
     sessionSkin = id === backendSkin ? null : id;
     applySeed(null);
@@ -409,13 +409,13 @@ document.addEventListener('click', (event) => {
     return;
   }
 
-  // 整个 dock 内的交互（播放/上一首/下一首/列表项/iconify 图标等）都算「面板内部」，
-  // 不能当成点外部而把面板关掉。否则点击播放键时一旦 closest 判定落空，面板就被误关。
+  
+  
   const insideDock = !!target.closest('[data-dock]');
   if (insideDock) return;
-  // 音乐卡片是 Dock 播放器的远程控制端，点它们的播放/进度/音量不算「点外部」。
-  // 否则卡片刚触发 dock:open-player 展开面板，同一次点击冒泡到这里又会被关掉。
-  // 用目标归属直接判定，不依赖时间窗，音乐按钮本身的开合也不受影响。
+  
+  
+  
   const insideMusicCard = !!target.closest('[data-essay-music], .essay-music-player, .markdown-music-player');
   if (insideMusicCard) return;
   if (!target.closest('[data-display-panel]'))
@@ -424,12 +424,12 @@ document.addEventListener('click', (event) => {
     setPanel(menuPanel, document.querySelector('[data-menu-toggle]'), false);
   if (!target.closest('[data-player-panel]'))
     setPanel(playerPanel, document.querySelector('[data-music-btn]'), false);
-  // 点 dock 外部时一并关闭用户面板（点 A 只留 A，这里 A 都不在则全关）
+  
   if (!target.closest('[data-user-menu]')) closeUserPanels();
 });
 
 document.addEventListener('keydown', (event) => {
-  // Keyboard access for the seed wheel: ←/→ hue, ↑/↓ chroma.
+  
   const wheel = (event.target as HTMLElement | null)?.closest?.<HTMLElement>('[data-seed-wheel]');
   if (wheel && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
     event.preventDefault();
@@ -460,8 +460,8 @@ syncCodeTheme();
 syncDisplayState();
 applyMode(storedMode());
 armSchedule();
-// SPA 切页后：重新应用深浅（消除一会儿深一会儿浅）、同步代码块与显示设置、重排定时。
-// 事件均为 document 委托，只绑定一次，不会随切页重复叠加。
+
+
 document.addEventListener('astro:page-load', () => {
   applyMode(storedMode());
   syncCodeTheme();

@@ -22,7 +22,7 @@ interface Heading {
   text: string;
 }
 
-/** 文章页 SEO：有值时输出 BlogPosting JSON-LD + og:type=article */
+ 
 export interface ArticleSeo {
   headline: string;
   description?: string;
@@ -33,7 +33,7 @@ export interface ArticleSeo {
 }
 
 interface Props {
-  /** 页面标题（纯页面名，不含站点名；面包屑与 <title> 共用，站点名只在 <title> 里拼）。 */
+   
   title?: string;
   description?: string;
   locale?: Locale;
@@ -42,31 +42,31 @@ interface Props {
   subposts?: TocSubposts;
   comments?: boolean;
   breadcrumbs?: Crumb[];
-  /** 文章页结构化数据（可选） */
+   
   article?: ArticleSeo;
-  /** 页面独立 keywords（文章页用文章关键词+标签）；缺省用全站 SITE_KEYWORDS */
+   
   keywords?: string[];
-  /** og:image（可选，缺省用 logo） */
+   
   image?: string;
-  /** 404 等页面禁止索引 */
+   
   noindex?: boolean;
-  /** absoluteTitle：标题已完整（如首页「站点名 - 描述」），不再追加 | 站点名。对齐官方 isAbsolute。 */
+   
   absoluteTitle?: boolean;
-  /** 是否渲染可见头部条 #context-bar；默认渲染，首页显式传 false。 */
+   
   showContextBar?: boolean;
 }
 
 const site = await getSiteSettings();
 const rawCfg = await getSiteConfigRaw();
 const userPanelCfg = rawCfg?.userpanel ?? {};
-// 定时深浅模式：后台默认模式与亮/暗开始时间，交给内联脚本和 theme-controls 读取
+
 const defaultThemeMode = rawCfg?.DEFAULT_THEME_MODE === 'light' || rawCfg?.DEFAULT_THEME_MODE === 'dark' ? rawCfg.DEFAULT_THEME_MODE : 'auto';
 const themeLightStart = typeof rawCfg?.THEME_LIGHT_START_TIME === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(rawCfg.THEME_LIGHT_START_TIME) ? rawCfg.THEME_LIGHT_START_TIME : '08:00';
 const themeDarkStart = typeof rawCfg?.THEME_DARK_START_TIME === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(rawCfg.THEME_DARK_START_TIME) ? rawCfg.THEME_DARK_START_TIME : '20:00';
-// 外链出站提醒 / 禁右键开关：交给全局脚本读取（后台可能是布尔或字符串）
+
 const enableExternalWarning = rawCfg?.ENABLE_EXTERNAL_LINK_WARNING === true || rawCfg?.ENABLE_EXTERNAL_LINK_WARNING === 'true';
 const disableRightMenu = rawCfg?.DISABLE_RIGHT_MENU === true || rawCfg?.DISABLE_RIGHT_MENU === 'true';
-// 换肤：后台皮肤 + tokens 覆盖，按当前模式解析成前端 seed。首屏与切换都从这里取真值。
+
 const appearanceSkin = rawCfg?.APPEARANCE_SKIN || DEFAULT_APPEARANCE_SKIN;
 const appearanceTokens = rawCfg?.APPEARANCE_TOKENS ?? {};
 const skinSeedLight = skinSeed(appearanceSkin, appearanceTokens, false);
@@ -79,14 +79,14 @@ const description = props.description ?? site.description;
 const headings = props.headings ?? [];
 const toc = props.toc ?? true;
 const subposts = props.subposts;
-// 目录节点在 Dock（persist）里，SPA 切页不会重建；每页带一份当前页目录模板，
-// 由 toc.ts 在 page-load 时灌回 Dock，保证切到别的文章仍显示当前文章目录。
+
+
 const hasToc = toc && (headings.length > 0 || Boolean(subposts));
 const comments = props.comments ?? false;
 const breadcrumbs = props.breadcrumbs;
-// 首页不渲染可见头部条；其余页面默认强制渲染（对齐线上真实前端：首页无 head，其他页都有）。
+
 const showContextBar = props.showContextBar ?? true;
-// 站点图标全部来自后台配置，前端零硬编码；缺省时才回退到主题自带的 favicon。
+
 const iconUrl = site.iconUrl || `${import.meta.env.BASE_URL || '/'}favicon.svg`;
 const iconType = /\.(png|jpe?g|gif|webp|svg|ico)(\?|$)/i.exec(iconUrl)?.[1]?.toLowerCase();
 const faviconMime =
@@ -98,17 +98,17 @@ const faviconMime =
   : 'image/x-icon';
 
 const t = useTranslations(locale);
-// 面包屑只放「首页 + 显式传入的上级路径」；当前页标题由 ContextBar 自己追加，
-// 这里不能重复放 title，否则会显示「首页 > 页面名 > 页面名」。
+
+
 const contextCrumbs: Crumb[] = [
   { label: t('nav.home'), href: getLocalePath(locale, '/'), icon: 'lucide:home' },
   ...(breadcrumbs ?? [])
 ];
-// 面包屑用纯 title（页面名）；<title> 才拼站点名。absoluteTitle 时标题已完整不再拼。
+
 const pageTitle = props.absoluteTitle || title === siteName ? title : `${title} | ${siteName}`;
 const htmlLang = localeMeta[locale].htmlLang;
 
-/* SEO：对齐后端 lib/seo.ts（SITE_URL canonical / SITE_KEYWORDS keywords / og / twitter / robots / JSON-LD） */
+ 
 const siteUrl = site.siteUrl.replace(/\/$/, '');
 const canonicalPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonicalUrl = siteUrl ? `${siteUrl}${canonicalPath === '/' ? '/' : canonicalPath}` : canonicalPath;
@@ -159,10 +159,10 @@ const themeInit = `
     if (contentWidth && /^\\d+(?:\\.\\d+)?rem$/.test(contentWidth)) {
       root.style.setProperty('--layout-content-width', contentWidth);
     }
-    // 目录默认钉死由 <html data-toc-pin="true"> 在 SSR 输出，SPA 切页也会带回；
-    // 不再读取 localStorage：历史里存过的 false 不能让默认目录失效。
-    // 深浅：手动 light/dark 优先；auto 按后台亮/暗开始时间用本地时钟判定，
-    // 与 theme-controls 的定时调度用同一套规则，避免首屏与切页不一致。
+目录默认钉死由 <html data-toc-pin="true"> 在 SSR 输出，SPA 切页也会带回；
+不再读取 localStorage：历史里存过的 false 不能让默认目录失效。
+深浅：手动 light/dark 优先；auto 按后台亮/暗开始时间用本地时钟判定，
+与 theme-controls 的定时调度用同一套规则，避免首屏与切页不一致。
     const toMin = (t) => { const p = /^([01]\\d|2[0-3]):([0-5]\\d)$/.exec(t || ''); return p ? Number(p[1]) * 60 + Number(p[2]) : null; };
     const lightM = toMin('${themeLightStart}');
     const darkM = toMin('${themeDarkStart}');
@@ -175,8 +175,8 @@ const themeInit = `
     const dark = mode === 'dark' || ((!mode || mode === 'auto') && (root.dataset.defaultThemeMode === 'auto' ? scheduledDark() : root.dataset.defaultThemeMode === 'dark'));
     if (dark) root.classList.add('dark');
 
-    // 配色一律取后台皮肤按当前深浅解析出的 seed，不读本地 custom seed：
-    // 换肤面板的选择只在本次页面会话内存中有效，刷新即回到后台配置。
+配色一律取后台皮肤按当前深浅解析出的 seed，不读本地 custom seed：
+换肤面板的选择只在本次页面会话内存中有效，刷新即回到后台配置。
     const seed = dark ? JSON.parse(root.dataset.skinSeedDark || 'null') : JSON.parse(root.dataset.skinSeedLight || 'null');
     root.dataset.theme = 'skin';
     if (seed && typeof seed.l === 'number') {
@@ -237,7 +237,7 @@ const themeInit = `
     <script type="application/ld+json" is:inline set:html={JSON.stringify(webSiteJsonLd)} />
     {articleJsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />}
     <script is:inline set:html={themeInit} />
-    {/* 后台自定义代码注入：对齐后端 app/layout.tsx（CUSTOM_CSS/CUSTOM_JS/CUSTOM_HEADER_HTML） */}
+    { }
     {site.customCss && <style is:inline set:html={site.customCss} />}
     {site.customJs && <script is:inline set:html={site.customJs} />}
     {site.customHeaderHtml && <Fragment set:html={site.customHeaderHtml} />}
@@ -295,7 +295,7 @@ const themeInit = `
       import '../../scripts/gallery.ts';
       import '../../scripts/anheyu-content.ts';
     </script>
-    {/* 后台自定义底部 HTML：对齐后端 app/layout.tsx body 末尾注入 */}
+    
     {site.customFooterHtml && <Fragment set:html={site.customFooterHtml} />}
   </body>
 </html>

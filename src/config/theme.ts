@@ -1,8 +1,8 @@
-/*
- * 后台 APPEARANCE_SKIN 的 8 套内置皮肤（色值来自官方 appearance-presets.ts）。
- * 前端配色是从单一 seed 派生的 oklch 色阶，这里把每套皮肤的 primary 色保留为
- * light/dark 两份 hex，运行时转成 seed recipe，复用前端既有色阶而非另起一套变量。
- */
+
+
+
+
+
 export interface AppearanceSkin {
   id: string;
   name: string;
@@ -23,10 +23,10 @@ export const appearanceSkins: ReadonlyArray<AppearanceSkin> = [
 
 export const DEFAULT_APPEARANCE_SKIN = 'brand_blue';
 
-/** sRGB hex -> OKLCh，作为前端 seed 的 l/c/h 三分量。 */
+ 
 export function hexToSeed(hex: string): SeedRecipe {
   const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(hex.trim());
-  if (!m) return { l: 0.3, c: 0.01, h: 285 }; // 墨色兜底，避免前向引用 inkSeed
+  if (!m) return { l: 0.3, c: 0.01, h: 285 }; 
   const h = m[1];
   const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
   const srgb = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
@@ -47,10 +47,10 @@ export function hexToSeed(hex: string): SeedRecipe {
   return { l: L, c: C, h: hue };
 }
 
-/**
- * 解析后台 APPEARANCE_TOKENS 中当前模式的 primary 覆盖值。
- * 后台可能是对象或 JSON 字符串；无效输入一律忽略，回退到内置皮肤色。
- */
+
+
+
+
 export function tokenPrimary(tokens: unknown, isDark: boolean): string {
   if (!tokens) return '';
   let obj: unknown = tokens;
@@ -63,34 +63,34 @@ export function tokenPrimary(tokens: unknown, isDark: boolean): string {
   return typeof primary === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(primary.trim()) ? primary.trim() : '';
 }
 
-/** 按后台皮肤 + 当前模式 + tokens 覆盖，算出前端使用的 seed recipe。 */
+ 
 export function skinSeed(skinId: string | undefined, tokens: unknown, isDark: boolean): SeedRecipe {
   const skin = appearanceSkins.find((s) => s.id === skinId) ?? appearanceSkins.find((s) => s.id === DEFAULT_APPEARANCE_SKIN)!;
   const override = tokenPrimary(tokens, isDark);
   return hexToSeed(override || (isDark ? skin.dark : skin.light));
 }
 
-/*
- * The default theme id. Visitors pick any other color from the Dock — a row
- * of preset swatches plus hue / chroma / lightness sliders — which applies
- * `data-theme="custom"` and inline `--seed-recipe-*` channel values.
- */
+
+
+
+
+
 export const defaultTheme = 'ink';
 
-/*
- * A seed is `oklch(l c h)` — the single color every token is mixed from.
- * Presets carry per-family lightness and chroma: the same hue looks wrong at
- * one shared L/C (yellow needs to be bright, blue needs to stay deep), so
- * each preset is its own recipe.
- */
+
+
+
+
+
+
 export interface SeedRecipe {
   l: number;
   c: number;
   h: number;
 }
 
-/* Preset swatches shown in the Dock. `ink` is the monochrome default and the
-   only preset whose seed is tuned near-black. */
+
+
 export const seedPresets: ReadonlyArray<SeedRecipe & { id: string; name: string }> =
   [
     { id: 'ink', name: '墨', l: 0.3, c: 0.01, h: 285 },
@@ -103,26 +103,26 @@ export const seedPresets: ReadonlyArray<SeedRecipe & { id: string; name: string 
     { id: 'violet', name: '紫', l: 0.54, c: 0.18, h: 288 }
   ] as const;
 
-/* The monochrome recipe used when no custom seed is stored. */
+ 
 export const inkSeed: SeedRecipe = seedPresets[0];
 
-/*
- * Custom picker limits — mirrored as `--picker-*` in tokens.css so the
- * slider-track gradients match. Lightness is clamped to 30–70%: outside that
- * range a seed can no longer carry both readable accent fills and links.
- */
+
+
+
+
+
 export const seedLimits = {
   hue: { min: 0, max: 359 },
   chroma: { min: 0, max: 0.34 },
   lightness: { min: 0.3, max: 0.7 }
 } as const;
 
-/*
- * Color schemes: each re-tunes a few mix percentages of the one recipe
- * (`--scheme-*` knobs in tokens.css). `plain` is the shipped recipe. To add
- * your own, append an entry here and a matching `[data-scheme='<id>']` block
- * in tokens.css — the Dock picks it up automatically.
- */
+
+
+
+
+
+
 export const defaultScheme = 'plain';
 
 export const schemes: ReadonlyArray<{ id: string; name: string }> = [

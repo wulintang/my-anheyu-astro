@@ -1,8 +1,8 @@
 ---
-/**
- * 文章作者版权卡片：统一卡片（.card）+ demo 的居中头像/名字/简介/打赏/订阅/分享/版权行。
- * 三个按钮的交互由 scripts/post-copyright.ts 负责；配置由服务端注入 data-*。
- */
+
+
+
+
 import { Icon } from 'astro-icon/components';
 import Captcha from '../Captcha.astro';
 import type { Locale } from '../../config/i18n';
@@ -79,7 +79,7 @@ const {
 } = Astro.props;
 const zh = locale === 'zh-cn';
 
-// 系统级开关 && 文章级开关（对齐后端）
+
 const rewardEnabled = Boolean(reward.enable) && Boolean(reward.wechat_qr || reward.alipay_qr);
 const sysReward = copyrightCfg.show_reward_button !== false;
 const sysShare = copyrightCfg.show_share_button !== false;
@@ -96,7 +96,7 @@ const hasAnyButton = hasReward || hasShare || hasSubscribe;
 const rewardTitle = reward.title || '感谢你赐予我前进的力量';
 const rewardWxLabel = reward.wechat_label || '微信';
 const rewardAliLabel = reward.alipay_label || '支付宝';
-// 图片统一走文章图片同款方法：相对路径转后端绝对地址，浏览器直连图床 CDN（可缓存）
+
 const rewardWxQr = articleImage(reward.wechat_qr);
 const rewardAliQr = articleImage(reward.alipay_qr);
 const rewardListText = reward.list_button_text || '打赏者名单';
@@ -108,7 +108,7 @@ const subDesc = subscribe.dialog_desc || '输入您的邮箱，获取最新文�
 const rewardBtnText = reward.button_text || (zh ? '打赏作者' : 'Reward');
 const shareBtnText = zh ? '分享' : 'Share';
 
-// 版权声明：后台模板全文 + 占位符真值替换，无默认句子兜底
+
 const copyrightHtml = copyrightOriginalTemplate
   .replace(/{license}/g, license)
   .replace(/{licenseUrl}/g, licenseUrl)
@@ -176,7 +176,7 @@ const avatarSrc = articleImage(avatar);
 
   {articleCopyright && copyrightOriginalTemplate && <div class="copyright" set:html={copyrightHtml} />}
 
-  <!-- 打赏弹窗（与订阅/分享共用 dialog 结构） -->
+  
   {
     hasReward && (
       <div class="pc-layer dialog-layer" data-reward-panel role="dialog" aria-modal="true" aria-label={rewardTitle} hidden>
@@ -214,7 +214,7 @@ const avatarSrc = articleImage(avatar);
   }
   {hasReward && <div class="pc-mask" data-reward-mask hidden></div>}
 
-  <!-- 订阅弹窗 -->
+  
   {
     hasSubscribe && (
       <div class="pc-layer dialog-layer" data-sub-dialog role="dialog" aria-modal="true" aria-label={subTitle} hidden>
@@ -243,7 +243,7 @@ const avatarSrc = articleImage(avatar);
   }
   {hasSubscribe && <div class="pc-mask" data-sub-mask hidden></div>}
 
-  <!-- 分享弹窗 -->
+  
   {
     hasShare && (
       <div class="pc-layer dialog-layer" data-share-dialog role="dialog" aria-modal="true" aria-label={zh ? '分享海报' : 'Share'} hidden>
@@ -335,7 +335,7 @@ const avatarSrc = articleImage(avatar);
     gap: var(--space-xs);
     margin-top: var(--space-s);
   }
-  /* 统一紧凑尺寸与圆角，保留三个按钮各自的品牌色 */
+   
   .pc-trigger-btn {
     display: inline-flex;
     align-items: center;
@@ -354,7 +354,7 @@ const avatarSrc = articleImage(avatar);
   .pc-trigger-btn:hover { filter: brightness(1.08); }
   .pc-trigger-btn:disabled { opacity: .6; cursor: not-allowed; }
   .pc-trigger-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  /* 三个触发按钮各自的品牌色，与原来的红/绿/蓝一致，只是尺寸收敛了 */
+   
   [data-reward-btn] { background: #d80020; border-color: #d80020; color: #fff; }
   [data-sub-btn] { background: #57bd6a; border-color: #57bd6a; color: #fff; }
   [data-share-btn] { background: #3e86f6; border-color: #3e86f6; color: #fff; }
@@ -369,7 +369,7 @@ const avatarSrc = articleImage(avatar);
     text-underline-offset: 2px;
   }
 
-  /* ---------- 浮层（打赏/订阅/分享）---------- */
+   
   .pc-mask {
     position: fixed;
     inset: 0;
@@ -377,7 +377,7 @@ const avatarSrc = articleImage(avatar);
     background: rgba(0, 0, 0, .45);
   }
   .pc-layer[hidden], .pc-mask[hidden], .poster-preview img[hidden], .poster-loading[hidden] { display: none !important; }
-  /* 打赏：正文内边距收紧，标题 / 二维码 / 名单卡外沿齐平，组间距统一走 token */
+   
   [data-reward-panel] .pc-dialog-body { padding: var(--space-s); }
   .reward-title {
     margin: 0 0 var(--space-s);
@@ -445,7 +445,7 @@ const avatarSrc = articleImage(avatar);
     place-items: center;
     padding: var(--space-s);
   }
-  /* 与 demo 一致：弹窗内容全居中，标题栏单独左对齐 */
+   
   .pc-dialog {
     width: min(30rem, calc(100vw - 2rem));
     max-height: calc(100vh - 2rem);
@@ -481,7 +481,7 @@ const avatarSrc = articleImage(avatar);
   }
   .pc-close:hover { background: var(--hover); }
   .pc-dialog-body { padding: var(--space-m); }
-  /* 订阅：全部居中，对齐 demo */
+   
   .sub-desc { margin: 0 0 var(--space-m); font-size: var(--step-0); color: var(--fg-muted); text-align: center; }
   .sub-email { margin-bottom: var(--space-s); }
   .sub-code-row { display: flex; gap: var(--space-xs); align-items: center; }
@@ -499,7 +499,7 @@ const avatarSrc = articleImage(avatar);
     color: var(--fg);
     font-size: var(--step-0);
   }
-  /* 弹层内所有按钮共用一套紧凑样式，与站点 token 一致 */
+   
   .pc-btn {
     display: inline-flex;
     align-items: center;
@@ -524,7 +524,7 @@ const avatarSrc = articleImage(avatar);
   .pc-tip { min-height: 1em; margin: var(--space-xs) 0 0; font-size: var(--step--1); color: var(--fg-muted); }
   .pc-tip[data-ok='1'] { color: var(--accent-text); }
 
-  /* 分享：左右等宽等高；右栏组间动态分布，底边与海报齐平 */
+   
   .share-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -542,7 +542,7 @@ const avatarSrc = articleImage(avatar);
   }
   .poster-preview img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius-xs); }
   .poster-loading { font-size: var(--step--1); color: var(--fg-muted); }
-  /* 同宽同比例的占位撑出与海报一致的高度，三组操作在该高度内自然分布 */
+   
   .share-actions { display: grid; min-width: 0; }
   .share-actions::before {
     content: "";

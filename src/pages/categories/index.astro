@@ -6,12 +6,12 @@ import { defaultLocale } from '../../config/i18n';
 import { getCategories } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
-// 对齐后端 CategoryPageContent：分类云 = 文件夹图标 + 分类名按钮，点击进入该分类文章列表。
+
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const categories = await getCategories();
-// URL 用 slug（对齐官方 CategoryBar：href={`/categories/${category.slug || ...}`}），
-// 后端接口同时认 slug / name，slug 才是稳定标识；name 只是显示名。
+
+
 const catHref = (c: { name: string; slug?: string }) => `/categories/${encodeURIComponent(c.slug || c.name)}`;
 ---
 

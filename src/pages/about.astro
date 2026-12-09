@@ -3,8 +3,8 @@ import BaseLayout from '../components/layout/BaseLayout.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { articleImage, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
 
-// 对齐后端 about/_components/AboutPageContent：数据全部来自 site-config.about.page，
-// 按 enable.* 开关渲染全部卡片区块；样式沿用主题语义 class，只补必要布局。
+
+
 const site = await getSiteSettings();
 const cfg = await getSiteConfigRaw();
 const about = cfg?.about?.page || {};
@@ -20,7 +20,7 @@ const personalities = parseObj(about.personalities);
 const skillsTips = parseObj(about.skills_tips);
 const aboutSiteTips = parseObj(about.about_site_tips);
 
-// 统计数据由公开接口提供，SSR 阶段取；失败则显示加载中，不影响整页。
+
 let stats: any = null;
 try {
   const origin = import.meta.env.PUBLIC_ANHEYU_ORIGIN || import.meta.env.PUBLIC_ANHEYU_API_BASE || '';
@@ -41,7 +41,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 <BaseLayout title="关于" description={about.description || '关于本站'} toc={false}>
   <div class="w-full space-y-[var(--space-m)]">
 
-    {/* 1. 作者头像框 AuthorBox */}
+    
     {isOn(enable.author_box) && about.avatar_img && (
       <section class="card">
         <div class="flex flex-col items-center gap-[var(--space-s)]">
@@ -54,7 +54,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </section>
     )}
 
-    {/* 2. 基础介绍 AuthorPageContent + AboutSiteTips */}
+    
     {isOn(enable.page_content) && (
       <section class="card text-center">
         <h1 class="text-step-3 font-bold">{about.name || ''}</h1>
@@ -68,7 +68,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </section>
     )}
 
-    {/* 3. 技能 SkillsCard + 职业经历 CareersCard */}
+    
     {(isOn(enable.skills) || isOn(enable.careers)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.skills) && (skillsTips.title || skillsTips.tips) && (
@@ -95,7 +95,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    {/* 4. 统计 StatisticCard + 地图信息 MapAndInfoCard */}
+    
     {(isOn(enable.statistic) || isOn(enable.map_and_info)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.statistic) && about.statistics_background && (
@@ -130,7 +130,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    {/* 5. 性格 PersonalityCard + 照片 PhotoCard */}
+    
     {(isOn(enable.personality) || isOn(enable.photo)) && personalities.name && (
       <section class="card">
         <p class="text-step--1 text-fg-muted">{personalities.tips}</p>
@@ -147,7 +147,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </section>
     )}
 
-    {/* 6. 座右铭 MaximCard + BuffCard */}
+    
     {(isOn(enable.maxim) || isOn(enable.buff)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.maxim) && (maxim.top || maxim.bottom) && (
@@ -166,7 +166,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    {/* 7. 游戏 GameCard + 追番 ComicCard */}
+    
     {(isOn(enable.game) || isOn(enable.comic)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.game) && about.game?.title && (
@@ -195,7 +195,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    {/* 8. 技术偏好 LikeTechCard + 音乐 MusicCard */}
+    
     {(isOn(enable.like_tech) || isOn(enable.music)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.like_tech) && about.like?.title && (
@@ -221,12 +221,12 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    {/* 9. 自定义内容块 */}
+    
     {isOn(enable.custom_code) && about.custom_code_html && (
       <div class="card" set:html={about.custom_code_html} />
     )}
 
-    {/* 10. 赞赏名单 RewardCard */}
+    
     {isOn(enable.reward) && (
       <section class="card">
         <p class="text-step--1 text-fg-muted">致谢</p>
@@ -235,7 +235,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </section>
     )}
 
-    {/* 11. 评论区 */}
+    
     {isOn(enable.comment) && site.commentEnabled && <AnheyuComments targetPath="/about" />}
   </div>
 </BaseLayout>

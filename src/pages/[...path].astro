@@ -6,12 +6,12 @@ import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
 
 const raw = Astro.params.path || 'about';
-// 去掉尾斜杠，规范化为后端单页路径
+
 const path = raw.replace(/\/+$/, '') || 'about';
 
-// 后端内置页在菜单里的历史路径 -> 本站真实路由（这些不是后台单页，不能走 /public/pages）。
-// 注意：categories / tags / archives 是三套独立页面，各有自己的 .astro 路由，
-// 绝不能在这里 rewrite 到 archives，否则三个入口会变成同一个归档页。
+
+
+
 const routeAliases: Record<string, string> = {
   link: '/links/',
   album: '/albums/'
@@ -20,15 +20,15 @@ if (routeAliases[path]) {
   return Astro.rewrite(routeAliases[path]);
 }
 
-// 其余路径按后端 CustomPageRoute 处理：GET /public/pages/{path}
+
 const page = await getPage(path);
 const site = await getSiteSettings();
 const locale = defaultLocale;
 const breadcrumbs = [{ label: page?.title || path, href: `/${path}`, icon: 'lucide:file' }];
 const backend = apiOrigin();
 
-// 与后端 CustomPageContent 一致：custom_js 用 new Function 执行；
-// 用 application/json 承载并转义 < ，避免脚本里出现 </script> 时破坏页面。
+
+
 const customJsJson = page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
   : '';
@@ -45,7 +45,7 @@ const customJsJson = page?.custom_js
     page ? (
       <>
         <PageHeader title={page.title} description={page.description} locale={locale} />
-        {/* 后端 CustomPageContent 用 [data-post-content] 作为 custom_js 监听的内容区 */}
+        
         <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
         {
           page.show_comment && site.commentEnabled && (
@@ -94,7 +94,7 @@ const customJsJson = page?.custom_js
 
       var start = function () {
         exec();
-        // 与后端 CustomPageContent 一致：内容区 DOM 变化后防抖重复执行
+与后端 CustomPageContent 一致：内容区 DOM 变化后防抖重复执行
         var target = document.querySelector('[data-post-content]');
         if (!target || typeof MutationObserver === 'undefined') return;
         var debounceTimer = null;
@@ -114,7 +114,7 @@ const customJsJson = page?.custom_js
         }, 500);
       };
 
-      // SPA 切页后 DOMContentLoaded 不会重发，用 astro:page-load 重新取节点执行。
+SPA 切页后 DOMContentLoaded 不会重发，用 astro:page-load 重新取节点执行。
       document.addEventListener('astro:page-load', start);
     })();
   </script>

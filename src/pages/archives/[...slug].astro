@@ -1,7 +1,7 @@
 ---
 import ArchivePage from '../../components/content/ArchivePage.astro';
 
-// Astro 的 rest 参数是字符串（如 "2024/3/page/2"），需按 / 拆分，不能用数组 .filter。
+
 const slug = Astro.params.slug ?? '';
 const parts = slug.split('/').filter(Boolean);
 const year = parts.length && /^\d{4}$/.test(parts[0]) ? Number(parts[0]) : undefined;
@@ -17,7 +17,7 @@ function parsePage(slugs: string[]): number {
 }
 const page = parsePage(parts);
 
-// 非法路径或 month 越界交给 404，对齐后端 parseArchiveParams 的 isValid。
+
 if (parts.length > 0 && !year && !(parts[0] === 'page' && parts[1])) {
   return Astro.rewrite('/404');
 }

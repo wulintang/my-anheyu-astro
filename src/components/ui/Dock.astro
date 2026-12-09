@@ -25,7 +25,7 @@ interface Props {
   };
   gravatarUrl?: string;
   defaultGravatarType?: string;
-  /** 功能开关（后端 Header 中控台 / ui-store）：显示设置面板内使用 */
+   
   features?: {
     shortcuts: boolean;
     barrage: boolean;
@@ -52,8 +52,8 @@ const {
   features = { shortcuts: true, barrage: true, sidebar: false, music: true },
 } = Astro.props;
 const t = useTranslations(locale);
-// 完全以后端菜单为准，不再追加任何内置导航（用户明确要求：站点只有 /link，没有 /links）
-// 保留 dropdown 顶级 + 子项结构，不再拍平；/travelling 仍是随机友链入口。
+
+
 const navigation: MenuEntry[] = extraNav.map((m) => ({
   title: m.title,
   href: m.href,
@@ -62,7 +62,7 @@ const navigation: MenuEntry[] = extraNav.map((m) => ({
   type: m.type ?? 'link',
   items: m.items,
 }));
-// 固定把站点地图 / RSS 放进「关于」下拉（对齐后端前端：sitemap.xml、atom.xml 均本站同源端点）
+
 const aboutGroup = navigation.find((m) => m.type === 'dropdown' && (m.title === '关于' || m.href === '/about'));
 if (aboutGroup) {
   aboutGroup.items = [
@@ -113,7 +113,7 @@ const colorSchemes = [
   { value: 'dark', icon: 'lucide:moon', label: t('colorMode.dark') }
 ] as const;
 const homeHref = getLocalePath(locale, '/');
-// wheel 初始刻度用后台默认皮肤的浅色 seed；实际值由 theme-controls 在运行时按当前模式同步。
+
 const inkSeed = hexToSeed(appearanceSkins[0].light);
 const parsedContentWidth = /^\d+(?:\.\d+)?rem$/.test(siteConfig.contentWidth)
   ? Number.parseFloat(siteConfig.contentWidth)
@@ -166,7 +166,6 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
         {
           navigation.map((item) =>
             item.type === 'dropdown' && item.items && item.items.length > 0 ? (
-              /* dropdown：顶级标题可展开，子项逐条链接 */
               <details class="dock-menu-group">
                 <summary class="dock-menu-summary">
                   {item.icon && <MenuIcon icon={item.icon} size={16} class="h-4 w-4" />}
@@ -194,7 +193,6 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                 </div>
               </details>
             ) : (
-              /* link：单链接跳转 */
               <a
                 href={item.href === '/travelling' ? '#' : item.href}
                 class="dock-link"

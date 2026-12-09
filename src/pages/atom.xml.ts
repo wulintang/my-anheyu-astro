@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
-// RSS/Atom：后端 Go handler 在根路径 /atom.xml 生成（Next 侧同路径反代）。
-// 本站同源代理，浏览器只打本站域名；后端地址来自部署环境变量，零硬编码。
+
+
 function backendOrigin(): string {
   const origin = import.meta.env.PUBLIC_ANHEYU_ORIGIN;
   const apiBase = import.meta.env.PUBLIC_ANHEYU_API_BASE;

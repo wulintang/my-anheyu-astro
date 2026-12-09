@@ -1,15 +1,15 @@
-/*
- * Context bar: the breadcrumb trail collapses into a title capsule while
- * scrolling down, and expands again on scroll up, hover, focus, or click.
- * The trail and the capsule share one surface, so the change is a width/radius
- * morph rather than a content swap.
- */
+
+
+
+
+
+
 
 const COLLAPSE_AFTER = 96;
 const SCROLL_DELTA = 8;
 
-// ContextBar 在 <body> 里，SPA 切页会被 ClientRouter 换掉。模块只执行一次，
-// 所以每次 page-load 都重新取当前节点并重新绑定，旧监听用 AbortController 撤销。
+
+
 let cleanup: (() => void) | undefined;
 
 function mount(): void {
@@ -31,8 +31,8 @@ function mount(): void {
 
   const measure = () => {
     bar.dataset.measuring = 'true';
-    // The shell is the measured surface, so its own borders come on top of
-    // the capsule's outer width; without them the last characters ellipsize.
+    
+    
     const style = shell ? getComputedStyle(shell) : null;
     const border = style
       ? Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth)
@@ -57,12 +57,12 @@ function mount(): void {
       const y = window.scrollY;
       const height = document.documentElement.scrollHeight;
 
-      /*
-       * Collapsing changes the bar's own height, and the browser's scroll
-       * anchoring shifts scrollY to keep the content in place. That adjustment
-       * is not a user scroll — treating it as one would toggle the bar back
-       * and forth. Skip the frame and resync.
-       */
+      
+
+
+
+
+
       if (height !== lastHeight) {
         lastHeight = height;
         lastY = y;

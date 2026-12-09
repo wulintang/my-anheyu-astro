@@ -1,14 +1,14 @@
-/**
- * 后端编辑器（anheyu-app）content_html 的交互对齐层。
- *
- * 后端正文由 PostContent/index.tsx 在客户端补全大量交互（代码块折叠/复制、
- * tabs 切换、折叠框、隐藏块、Tip 气泡、LinkCard 图标、视频首帧）。本站 SSR
- * 直接 set:html 输出 content_html，这些交互不会自带。这里按后端同样的 class
- * 与行为逐项补齐，走 astro:page-load 重绑、astro:before-swap 清理，保证 SPA
- * 切篇后仍生效。
- *
- * 视觉配色一律沿用本站语义 token（见 prose.css），不引入后端 --anzhiyu-* 变量。
- */
+
+
+
+
+
+
+
+
+
+
+
 
 const COPY_ICON =
   '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -17,7 +17,7 @@ const CHECK_ICON =
 const CHEVRON_ICON =
   '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 
-const CODE_MAX_LINES = 12; // 超过此行数默认折叠（后端 codeMaxLines 语义）
+const CODE_MAX_LINES = 12; 
 const COLLAPSED_HEIGHT = 220;
 
 let cleanup: (() => void) | undefined;
@@ -30,13 +30,13 @@ function mount(): void {
   const { signal } = ac;
   const disposers: Array<() => void> = [];
 
-  /* ---------------------------------------------------- 代码块 ------------- */
+   
   root.querySelectorAll<HTMLElement>('details.md-editor-code').forEach((block) => {
     const head = block.querySelector<HTMLElement>('.md-editor-code-head');
     const pre = block.querySelector<HTMLPreElement>('pre');
     if (!head || !pre) return;
 
-    // 复制按钮（用真实 button，避免点 summary 内元素切换 details.open）
+    
     if (!head.querySelector('.copy-button')) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -64,7 +64,7 @@ function mount(): void {
       head.appendChild(btn);
     }
 
-    // 展开/收起箭头
+    
     if (!head.querySelector('.expand')) {
       const expand = document.createElement('span');
       expand.className = 'expand';
@@ -83,7 +83,7 @@ function mount(): void {
       head.insertBefore(expand, head.firstChild);
     }
 
-    // 按行数折叠（尊重后端写好的 data-collapsed）
+    
     const saved = block.getAttribute('data-collapsed');
     const content = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
     const lines = (content.match(/\n/g) || []).length + 1;
@@ -114,7 +114,7 @@ function mount(): void {
     }
   });
 
-  /* ---------------------------------------------------- tabs 分栏 ---------- */
+   
   root.querySelectorAll<HTMLElement>('.tabs').forEach((container) => {
     const tabs = [...container.querySelectorAll<HTMLElement>('.nav-tabs .tab')];
     const panels = [...container.querySelectorAll<HTMLElement>('.tab-contents .tab-item-content')];
@@ -133,22 +133,22 @@ function mount(): void {
     activate(activeIdx >= 0 ? activeIdx : 0);
   });
 
-  /* ---------------------------------------------------- 折叠框 ------------- */
+   
   root.querySelectorAll<HTMLElement>('details.folding-tag').forEach((details) => {
-    // 后端正文里这类块默认不带 open；若带了则尊重原文。这里只补交互，不改 open 状态。
+    
     const summary = details.querySelector('summary');
     if (!summary) return;
     summary.addEventListener(
       'click',
       (event) => {
-        // 浏览器原生已处理 details 开合，这里只阻止 summary 内链接误跳。
+        
         if ((event.target as Element)?.closest('a')) event.preventDefault();
       },
       { signal }
     );
   });
 
-  /* ---------------------------------------------------- 隐藏块 ------------- */
+   
   root.querySelectorAll<HTMLElement>('.hide-button').forEach((button) => {
     const parent = button.closest<HTMLElement>('.hide-block, .hide-inline');
     if (!parent) return;
@@ -171,7 +171,7 @@ function mount(): void {
     );
   });
 
-  /* ---------------------------------------------------- Tip 气泡 ----------- */
+   
   root.querySelectorAll<HTMLElement>('.anzhiyu-tip-wrapper').forEach((wrapper) => {
     const text = wrapper.querySelector<HTMLElement>('.anzhiyu-tip-text');
     const tip = wrapper.querySelector<HTMLElement>('.anzhiyu-tip');
@@ -214,10 +214,10 @@ function mount(): void {
     disposers.push(() => { window.clearTimeout(showTimer); window.clearTimeout(hideTimer); });
   });
 
-  /* ---------------------------------------------------- LinkCard 图标 ------ */
-  // 后端生成 content_html 时把作者写的 icon= 丢了，并把默认图标写成冒号格式
-  // （api.iconify.design/rivet-icons:link.svg，404）。源码块紧跟在卡片组后面，
-  // 这里按 url 把作者声明的 icon 回填：http(s) 直接用，prefix:name 转正确格式。
+   
+  
+  
+  
   const attr = (source: string, name: string): string | null => {
     const match = source.match(new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|([^\\s}]+))`, 'i'));
     return match ? (match[1] ?? match[2] ?? match[3]) : null;
@@ -256,8 +256,8 @@ function mount(): void {
 
     pendingCards.forEach((card, index) => {
       const href = card.querySelector<HTMLAnchorElement>('.tag-Link')?.getAttribute('href') || '';
-      // 同一源码块里既有渲染后的声明（icon 已被后端换成默认），也有围栏内作者原始写法。
-      // 优先级：http(s) 自定义图标 > 非默认的 prefix:name > 无 icon（用默认）> 被替换的默认值。
+      
+      
       const matched = declarations.filter((decl) => normUrl(decl.url) === normUrl(href));
       const score = (icon: string | null) =>
         icon && /^https?:\/\//i.test(icon) ? 3 : icon && icon !== 'rivet-icons:link' ? 2 : icon ? 0 : 1;
@@ -275,7 +275,7 @@ function mount(): void {
     });
     pendingCards = [];
   }
-  // 没有源码块可对照的卡片（或组尾多余卡片）用默认图标
+  
   pendingCards.forEach((card) => {
     const left = card.querySelector<HTMLElement>('.tag-link-left');
     if (!left) return;
@@ -303,7 +303,7 @@ function mount(): void {
     }
   });
 
-  /* ---------------------------------------------------- 行内密码显隐 ------- */
+   
   root.querySelectorAll<HTMLElement>('[data-inline-password]').forEach((pw) => {
     const toggle = () => pw.classList.toggle('revealed');
     pw.addEventListener('click', toggle, { signal });
@@ -312,7 +312,7 @@ function mount(): void {
     }, { signal });
   });
 
-  /* ---------------------------------------------------- 视频首帧 ----------- */
+   
   root.querySelectorAll<HTMLVideoElement>('.video-gallery-video').forEach((video) => {
     const seek = () => {
       try {
@@ -321,7 +321,7 @@ function mount(): void {
           ? Math.min(0.001, Math.max(0, duration - 0.001))
           : 0.001;
         if (video.currentTime < target) video.currentTime = target;
-      } catch { /* 移动端可能拒绝过早 seek */ }
+      } catch {   }
     };
     if (video.readyState >= 1) seek();
     else video.addEventListener('loadedmetadata', seek, { once: true, signal });

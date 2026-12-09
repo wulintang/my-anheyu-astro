@@ -1,0 +1,39 @@
+.post-meta-header {
+  margin-bottom: var(--space-xl);
+}
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3xs) 0;
+  margin-top: var(--space-xs);
+}
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  white-space: nowrap;
+}
+.meta-item + .meta-item::before {
+  content: '·';
+  color: var(--fg-muted);
+  margin: 0 var(--space-xs);
+  font-weight: 400;
+}
+.meta-ico {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+.tag-row a:hover {
+  color: var(--accent-text);
+}

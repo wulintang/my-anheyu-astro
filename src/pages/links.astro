@@ -4,8 +4,8 @@ import Captcha from '../components/Captcha.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { getLinkGroups, getSiteSettings } from '../lib/anheyu';
 
-// 与 anheyu 后端 FriendLinkPageClient 一致：
-// 横幅（随机访问 / 申请友链 / 头像滚动） + 分类列表（card/list 两种） + 申请区 + 评论。
+
+
 const site = await getSiteSettings();
 const groups = await getLinkGroups();
 const total = groups.reduce((sum, g) => sum + g.total, 0);

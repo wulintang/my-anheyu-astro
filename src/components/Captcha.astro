@@ -1,7 +1,7 @@
 ---
-// 人机验证组件：按后端 /public/captcha/config 动态渲染 none / image / turnstile / geetest。
-// 对齐 anheyu 后端 CaptchaWidget.tsx：geetest 用 product:"bind"，登录提交走 verify() Promise，
-// 点击提交时 showCaptcha() 弹出验证，onSuccess 拿到 validate 后才 resolve，绝不同步 return null 中断流程。
+
+
+
 interface Props { id?: string }
 const { id = 'captcha' } = Astro.props;
 ---
@@ -92,7 +92,7 @@ const { id = 'captcha' } = Astro.props;
     refreshBtn.addEventListener('click', fetchImage);
     img.addEventListener('click', fetchImage);
 
-    /** 极验 4.0：product="bind"，不内联按钮，onSuccess 收集 validate。 */
+     
     async function initGeetest() {
       try {
         await loadScript(GEETEST_URL);
@@ -173,17 +173,17 @@ const { id = 'captcha' } = Astro.props;
           await renderTurnstile();
           break;
         case 'geetest':
-          geetestEl.hidden = false; // bind 模式容器存在但不显示内联按钮；错误时才显示提示
+          geetestEl.hidden = false; 
           await initGeetest();
           break;
       }
       root.dispatchEvent(new CustomEvent('captcha:ready', { bubbles: true }));
     })();
 
-    /**
-     * 提交验证：geetest 返回 Promise，showCaptcha() 后等 onSuccess 才 resolve。
-     * 返回 null 表示用户取消/失败，调用方应中止提交。
-     */
+    
+
+
+
     async function verify(): Promise<CaptchaParams | null> {
       switch (config.provider) {
         case 'none':
@@ -211,7 +211,7 @@ const { id = 'captcha' } = Astro.props;
     }
 
     (root as any).verify = verify;
-    // 兼容旧调用：geetest 无现成结果时返回 null（调用方应改用 verify）
+    
     (root as any).getCaptchaParams = () => {
       if (config.provider === 'geetest') return Promise.resolve(gtResult);
       return verify();

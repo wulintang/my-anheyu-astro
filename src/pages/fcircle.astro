@@ -50,14 +50,14 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
     const pagination = app.querySelector<HTMLElement>('[data-moments-pagination]');
     if (!grid) return;
 
-    const PAGE_SIZE = 10; // 每页 10 个友链卡片
+    const PAGE_SIZE = 10; 
     let allGroups: FeedGroup[] = [];
     let currentPage = 1;
 
-    // 计划任务生成的整份静态 JSON：一个友链一个卡片，卡内最新 10 条，已排好序。
+    
     const FEED_JSON = 'https://dao.js.cn/api/moments.json';
     const CACHE_KEY = 'anheyu-moments-json';
-    const TTL = 10 * 60 * 1000; // 10 分钟内不再请求 JSON
+    const TTL = 10 * 60 * 1000; 
 
     interface FeedItem {
       id: number | null;
@@ -128,7 +128,7 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
         </article>`;
       }).join('');
 
-      // 分页控件：上一页 / 页码 / 下一页，翻页只切当前数据，不重新请求 JSON
+      
       if (!pagination) return;
       if (totalPages <= 1) { pagination.innerHTML = ''; return; }
       const btn = (p: number, label: string, active = false, disabled = false) =>
@@ -154,7 +154,7 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
 
     async function load() {
       const gen = ++loadGeneration;
-      // 缓存命中：直接渲染，10 分钟内不再请求 JSON
+      
       const cached = readCache();
       if (cached) {
         renderAll(cached);

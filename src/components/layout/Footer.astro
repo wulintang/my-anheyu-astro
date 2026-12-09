@@ -1,9 +1,9 @@
 ---
-/**
- * 页脚：数据全部来自后台 site-config.footer（对齐 anheyu 后端 Footer 组件）。
- * 布局用 Astro 模板语义 token；宽度与 header/main 同一个 max-width 容器。
- * footer.project.list 栏目 + 随机友链同处一个网格；无社交图标；运行状态与 Uptime 徽章同组。
- */
+
+
+
+
+
 import type { Locale } from '../../config/i18n';
 import { getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
 import MenuIcon from '../ui/MenuIcon.astro';
@@ -35,12 +35,12 @@ const customText = typeof footer?.custom_text === 'string' ? footer.custom_text 
 let yearRange = String(year);
 if (owner.since && Number(owner.since) !== year) yearRange = `${owner.since} - ${year}`;
 
-// uptime kuma：后端从 page_url 解析 api_url + slug，取 heartbeat 列表最后一条 status 判断
+
 const uptimeMatch = typeof uptime.page_url === 'string'
   ? uptime.page_url.replace(/\/$/, '').match(/^(https?:\/\/[^/]+)\/status\/(.+)$/)
   : null;
 const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Boolean(uptimeMatch);
-// 运行时图片在 SSR 时挂到 badges 末尾作为永久最后一项；无徽章时也要渲染容器承载它。
+
 const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
 ---
 
@@ -77,14 +77,13 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
       )}
     </div>
 
-    {/* 导航网格下方一条横线（替代原来状态区的大边框框） */}
+    
     <hr class="footer-divider" />
 
-    {/* cert-badges.js 挂载锚点：脚本按 [class*="barContent"] 查找并把徽章详情块插入其首位。
-        放在 divider 之后、badges 之前；脚本自带 MutationObserver，SPA 换页后会重新挂载。 */}
+    
     <div class="barContent cert-badges-anchor" aria-label="资质徽章"></div>
 
-    {/* 备案版权信息：移到 badges 上方 */}
+    
     <div class="footer-bottom">
       <div class="bottom-left">
         <div>© {yearRange} By <a href={authorLink}>{owner.name || site.author}</a></div>
@@ -127,7 +126,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
 
     {customText && <div class="footer-custom" set:html={customText} />}
 
-    {/* 运行状态：最底部，三行全居中；各 span 保持原始样式不变 */}
+    
     {runtime?.enable && runtime?.launch_time && (
       <div class="footer-runtime" data-runtime data-launch={runtime.launch_time}
         data-work={runtime.work_description || ''} data-off={runtime.offduty_description || ''}
@@ -162,12 +161,12 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
   .site-footer .footer-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .site-footer .footer-group li { margin: 0; min-width: 0; }
   .site-footer .footer-group li a { display: block; padding: 0; color: var(--fg-muted); font-size: var(--step--1); line-height: var(--footer-item-h); min-height: var(--footer-item-h); text-decoration: none; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 180ms ease; }
-  /* 导航网格下方只保留一条横线 */
+   
   .site-footer .footer-divider { border: 0; border-top: 1px solid var(--border); margin: 26px 0 0; }
-  /* 运行状态：最底部、三行全居中；容器不画边框/底色；下面各 span 保持前端原始样式不变 */
+   
   .site-footer .footer-runtime { display: flex; flex-direction: column; align-items: center; gap: .35rem; margin: 1rem auto 0; font-size: var(--step--1); color: var(--fg-muted); }
   .site-footer .runtime-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem .5rem; }
-  /* ↓ 以下逐字沿用前端 Footer.astro 原始定义，未改样式 */
+   
   .site-footer .runtime-img { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--step--1); }
   .site-footer .runtime-img img { height: 18px; width: auto; }
   .site-footer .runtime-img img[src=''] { display: none; }
@@ -177,11 +176,11 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
   .site-footer .status-pill { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg-muted); font-size: var(--step--1); text-decoration: none; }
   .site-footer .status-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .site-footer .dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--border-strong); }
-  /* 状态点只用主题色系，靠深浅区分正常/异常/失败，不引入第二套颜色 */
+   
   .site-footer .status-pill.ok .dot { background: var(--accent-text); }
   .site-footer .status-pill.warn .dot { background: color-mix(in oklch, var(--accent-text), var(--canvas) 40%); }
   .site-footer .status-pill.bad .dot { background: color-mix(in oklch, var(--accent-text), var(--canvas) 70%); }
-  /* 证书徽章锚点：脚本按 [class*="barContent"] 挂载 details，脚本样式用 --foreground，这里映射到本站 --fg。 */
+   
   .site-footer .cert-badges-anchor { --foreground: var(--fg); margin-top: 20px; }
   .site-footer .badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 20px 0 0; padding: 0; }
   .site-footer .badge { display: inline-flex; align-items: center; }
@@ -206,17 +205,17 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
 </style>
 
 <script>
-  // 页面现在是完整文档加载；这里只在当前文档初始化一次运行天数、随机友链和状态徽章。
+  
   const runtimeBound = new WeakSet<HTMLElement>();
 
   function bootFooter() {
-    // 运行时间：9-18 点工作时段切换文案/图片；interval 每个元素只注册一次
+    
     document.querySelectorAll<HTMLElement>('[data-runtime]').forEach((el) => {
       const launch = el.dataset.launch;
       if (!launch) return;
       const start = new Date(launch.replace(/-/g, '/')).getTime();
       if (!Number.isFinite(start)) return;
-      // runtime-img 已移到 badges 容器末尾，不再与 days/clock 同容器，改为文档级定位。
+      
       const imgEl = document.querySelector<HTMLImageElement>('[data-runtime-img-el]');
       const daysEl = el.querySelector<HTMLElement>('[data-runtime-days]');
       const clockEl = el.querySelector<HTMLElement>('[data-runtime-clock]');
@@ -236,7 +235,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
         const isWorking = hour >= 9 && hour < 18;
         const desc = isWorking ? (workDesc || offDesc) : (offDesc || workDesc);
         const img = isWorking ? (workImg || offImg) : (offImg || workImg);
-        // 描述只放 title（hover 显示），绝不进正文——否则卡片被撑长，runtime-img 无法与 status-pill 同排。
+        
         const imgWrap = document.querySelector<HTMLElement>('[data-runtime-img]');
         if (imgWrap && desc && imgWrap.getAttribute('title') !== desc) imgWrap.setAttribute('title', desc);
         if (imgEl && img && imgEl.getAttribute('src') !== img) imgEl.setAttribute('src', img);
@@ -247,7 +246,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
       if (!runtimeBound.has(el)) { runtimeBound.add(el); window.setInterval(tick, 1000); }
     });
 
-    // 随机友链：每次进入页面重新拉，数量来自后台
+    
     const linksBox = document.querySelector<HTMLElement>('[data-random-links]');
     async function loadRandomFriends() {
       if (!linksBox) return;
@@ -269,14 +268,14 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
       refreshBtn.addEventListener('click', loadRandomFriends);
     }
 
-    // Uptime Kuma：遍历 heartbeatList，每个监控取最后一条 status，!==1 即异常
+    
     document.querySelectorAll<HTMLElement>('[data-uptime]').forEach((el) => {
       const api = el.dataset.api;
       const slug = el.dataset.slug;
       const pill = el;
       const text = el.querySelector<HTMLElement>('[data-uptime-text]');
       if (!api || !slug) return;
-      // 每次进入先复位成「检测中」，避免残留上一页结果
+      
       pill.className = 'status-pill';
       if (text) text.textContent = '状态检测中…';
       const apply = (cls: string, label: string) => {
@@ -297,8 +296,8 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
     });
   }
 
-  // 页脚本对 SPA 敏感：切页后 footer DOM 被替换，必须每次 astro:page-load 重新初始化，
-  // 否则运行天数/状态/随机友链会消失或卡在「状态检测中」（强刷才恢复）。
+  
+  
   document.addEventListener('astro:page-load', bootFooter);
   bootFooter();
 </script>

@@ -1,14 +1,14 @@
-/**
- * 本站自定义右键菜单（对齐官方 RightMenu 的功能分组与开关语义）。
- * 开关：后台 DISABLE_RIGHT_MENU=1 或访客按 I 切到原生（data-custom-context=0）时，
- * 不拦截右键，使用浏览器原生菜单；否则显示本站菜单。
- * DOM 运行时创建，事件 document 委托，绑定一次，SPA 切页无需重绑；
- * 但菜单节点挂在 <body> 上会被 ClientRouter 的页面交换移除，必须按 isConnected 自愈重建。
- */
-// 站内跳转走 Astro ClientRouter，避免整页刷新打断 Dock 正在播放的音乐。
+
+
+
+
+
+
+
+
 import { navigate } from 'astro:transitions/client';
 
-// SPA 切页会替换 <html>/<body>，模块级缓存的节点会失效；每次动态取当前节点。
+
 const docRoot = () => document.documentElement;
 
 interface MenuItem { id: string; icon: string; label: string }
@@ -17,8 +17,8 @@ interface Section { items: MenuItem[] }
 let menu: HTMLElement | null = null;
 
 function ensureMenu(): HTMLElement {
-  // SPA 切页换了 <body>，旧菜单节点已脱离文档。只看引用非空会把菜单显示到
-  // 一个不可见的旧节点上，表现为切页后右键彻底消失；这里按 isConnected 自愈。
+  
+  
   if (menu && menu.isConnected) return menu;
   if (!document.getElementById('site-right-menu-style')) {
     const style = document.createElement('style');
@@ -41,11 +41,11 @@ function ensureMenu(): HTMLElement {
 }
 
 function shouldUse(): boolean {
-  // 后台 DISABLE_RIGHT_MENU=true 是硬开关，始终用浏览器原生菜单。
+  
   const disabled = docRoot().dataset.disableRightMenu;
   if (disabled === '1' || disabled === 'true') return false;
-  // 访客按 I 的选择存 localStorage，跨 SPA 切页/刷新保持；优先于 DOM 属性。
-  // 没有个人选择时才回退到 <html> 属性（兼容仅写属性的历史场景）。
+  
+  
   const saved = localStorage.getItem('custom-context');
   const ctx = saved ?? docRoot().getAttribute('data-custom-context');
   if (ctx === '0') return false;
@@ -54,7 +54,7 @@ function shouldUse(): boolean {
   return true;
 }
 
-// SPA 切页后把持久化的选择同步回新 <html>，供其它只读属性的脚本保持一致。
+
 document.addEventListener('astro:page-load', () => {
   const saved = localStorage.getItem('custom-context');
   if (saved === '0' || saved === '1') docRoot().setAttribute('data-custom-context', saved);
@@ -125,7 +125,7 @@ async function copy(text: string) {
     const ta = document.createElement('textarea');
     ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch { /* 忽略 */ }
+    try { document.execCommand('copy'); } catch {   }
     ta.remove();
   }
 }

@@ -2,14 +2,14 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import { getSiteConfigRaw } from '../lib/anheyu';
 
-// 线上真实前端（Next.js user-center chunk）行为：
-// 菜单 = 我的订单 / [写文章: 已登录且(管理员或多作者开启)] / 编辑资料 / 修改密码 /
-//        通知设置 / 我的工单 / 第三方账号 + 退出登录（独立项）。
-// 会员卡片是条件渲染（后台配置了会员套餐才显示），本主题不渲染。
+
+
+
+
 const rawCfg = await getSiteConfigRaw();
 const multiAuthorEnabled = rawCfg?.MULTI_AUTHOR_ENABLE === true || rawCfg?.MULTI_AUTHOR_ENABLE === 'true';
 const oauthCfg: Record<string, any> = rawCfg?.oauth ?? {};
-// provider 展示名与线上一致，display_name 优先取后台配置
+
 const OAUTH_LABELS: Record<string, string> = {
   qq: 'QQ', wechat: '微信', logto: 'Logto', oidc: 'OpenID',
   github: 'GitHub', google: 'Google', microsoft: 'Microsoft', rainbow: '彩虹',
@@ -219,7 +219,7 @@ const oauthData = JSON.stringify(oauthProviders);
     a.href = backendOrigin ? `${backendOrigin}${path}` : path;
   });
 
-  // 线上 isAdmin = userGroupID===1 || roles 含 '1'
+  
   const isAdmin = (u: AnyRecord) => {
     const roles: any[] = u?.roles || [];
     return String(u?.userGroupID) === '1' || roles.some((r) => String(r) === '1');
@@ -251,7 +251,7 @@ const oauthData = JSON.stringify(oauthProviders);
   function currentUser(): AnyRecord | null {
     const auth = getAuth() as AnyRecord | null;
     const user = auth?.userInfo || null;
-    // 线上 roles 在登录态顶层，不在 userInfo 内
+    
     if (user && !(user as AnyRecord).roles && Array.isArray((auth as AnyRecord)?.roles)) {
       (user as AnyRecord).roles = (auth as AnyRecord).roles;
     }
@@ -289,12 +289,12 @@ const oauthData = JSON.stringify(oauthProviders);
     const auth = getAuth() as AnyRecord | null;
     const roles: string[] = (auth as AnyRecord)?.roles || [];
     role.textContent = roles.some((r) => String(r) === '1') || String((user as AnyRecord).userGroupID) === '1' ? '管理员' : '普通用户';
-    // 线上条件：已登录 && (管理员 || MULTI_AUTHOR_ENABLE)
+    
     writeLink.classList.toggle('hidden', !(isAdmin(user) || multiAuthor));
   }
 
   const TICKET_STATUS: Record<string, string> = { OPEN: '待处理', REPLIED: '已回复', CLOSED: '已关闭' };
-  // innerHTML 拼接接口返回文本，必须先转义（线上 React 自动转义，这里手动对齐）
+  
   const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => (
     c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;'
   ));
@@ -363,7 +363,7 @@ const oauthData = JSON.stringify(oauthProviders);
   }
 
   async function bindOAuth(provider: string) {
-    // 与线上一致：redirect_url = 当前源 + 回调路径（logto/oidc 用 /callback/openid/{0|2}）
+    
     const CALLBACKS: Record<string, string> = {
       qq: '/callback/qq', logto: '/callback/openid/0', oidc: '/callback/openid/2',
       github: '/callback/github', google: '/callback/google', microsoft: '/callback/microsoft', rainbow: '/callback/rainbow',

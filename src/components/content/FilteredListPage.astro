@@ -21,7 +21,7 @@ const t = useTranslations(locale);
 const isCat = kind === 'category';
 const base = isCat ? '/categories' : '/tags';
 const title = `${isCat ? t('categories.title') : t('tags.title')} · ${name}`;
-// 分页 URL 用 slug（与入口链接、后端 URL 体系一致，稳定且可分享）。
+
 const href = (p: number) => `${base}/${encodeURIComponent(slug)}${p > 1 ? `/page/${p}` : ''}`;
 const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
 ---

@@ -1,12 +1,12 @@
 ---
-/**
- * 常驻登录入口（对齐 anheyu 后端 HeaderRight 的用户面板）。
- * 面板项与线上真实前端同源：用户中心 / 全部通知，以及整块受 isAdmin 控制的
- * 发布文章 / 发布说说 / 后台管理（三项各自再受 userpanel 开关控制），最后退出登录。
- * 发布文章/发布说说/后台管理指向后端源站（data-backend-path）。
- * 用户中心走本站前端；通知/发布/后台/说说属于后端页面，跳后端源站（PUBLIC_ANHEYU_ORIGIN）。
- * 登录态走 localStorage（src/lib/auth.ts），SSR 渲染未登录态，客户端切换。
- */
+
+
+
+
+
+
+
+
 interface Props {
   registrationEnabled: boolean;
   panel: {
@@ -99,14 +99,14 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
 </div>
 
 <style>
-  /* 不设 position:relative：让 .dock-popover 的 absolute 参照回退到 dock-shell，
-     与其他 dock 面板一致居中（原先以头像按钮为参照，手机端整体偏左） */
+  
+
   .user-menu { display: flex; }
   .user-menu-avatar { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; overflow: hidden; background: var(--muted); color: var(--fg-muted); }
   .user-menu-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  /* 登录/注册面板属于 Dock 的一部分：宽度跟随 Dock 容器，不再单独写死。 */
+   
   .user-menu-panel { width: 100%; padding: 0.75rem; }
-  /* 侧置 Dock 是竖向胶囊，100% 会过窄，此处用与其他 popover 同一上限。 */
+   
   @media (min-aspect-ratio: 4 / 3) and (min-width: 75rem), (horizontal-viewport-segments: 2) {
     .user-menu-panel { width: min(20rem, calc(100vw - 2rem)); }
   }
@@ -126,7 +126,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
   .um-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
   .um-grid-item { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.5rem 0.15rem; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: var(--step--1); text-decoration: none; cursor: pointer; }
   .um-grid-item[hidden] { display: none; }
-  /* 菜单图标统一主题色系，不再各图标一种颜色；圆角走统一 token */
+   
   .um-grid-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius); background: var(--accent-bg); color: var(--accent-text); }
 </style>
 
@@ -149,7 +149,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
       const placeholder = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
       const backendOrigin = (document.documentElement.getAttribute('data-backend-origin') || '').replace(/\/$/, '');
 
-      // 后端页面链接：有源站就跳源站，否则退回同域路径
+      
       root.querySelectorAll<HTMLAnchorElement>('[data-backend-path]').forEach((a) => {
         const path = a.dataset.backendPath || '/';
         a.href = backendOrigin ? `${backendOrigin}${path}` : path;
@@ -157,15 +157,15 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
         a.rel = 'noopener noreferrer';
       });
 
-      // 用户面板只管自己的开关；与其他 dock 面板的互斥统一由 theme-controls.ts
-      // 的 document 委托处理（点 A 只开 A、关其余全部）。
+      
+      
       const closePanels = () => {
         guestPanel.classList.add('hidden');
         authPanel.classList.add('hidden');
         trigger.setAttribute('aria-expanded','false');
       };
 
-      // 对齐线上 useAuthStore.isAdmin：userGroupID===1 或 roles 含 '1'
+      
       const isAdmin = (u: any) => {
         const roles: any[] = u?.roles || [];
         return String(u?.userGroupID) === '1' || roles.some((r) => String(r) === '1');
@@ -175,7 +175,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
         const a = getAuth() as any;
         if (a) {
           const u = (a.userInfo || {}) as any;
-          // 线上 roles 在登录态顶层，不在 userInfo 内
+          
           if (!u.roles && Array.isArray(a.roles)) u.roles = a.roles;
           if (u.avatar) {
             const src = String(u.avatar).replace(/"/g, '');
@@ -191,7 +191,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
           trigger.setAttribute('aria-label', '个人中心');
           trigger.setAttribute('title', '个人中心');
           guestPanel.classList.add('hidden');
-          // 管理员项按角色显示（与后端 isAdmin 一致）
+          
           const admin = isAdmin(u);
           root.querySelectorAll<HTMLElement>('[data-admin-only]').forEach((el) => { el.hidden = !admin; });
         } else {
@@ -217,6 +217,6 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
       render();
     });
   }
-  // UserMenu 位于 persist 的 dock-shell 内，DOM 不随切页替换；模块只执行一次，无需 page-load 重绑。
+  
   boot();
 </script>

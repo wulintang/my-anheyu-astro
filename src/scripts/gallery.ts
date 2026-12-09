@@ -23,7 +23,7 @@ const LAYOUT_ICONS: Record<Layout, string> = {
   grid: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
 };
 
-// ---------------------------------------------------------------- Lightbox ---
+
 const galleries = new Map<string, LightboxItem[]>();
 let currentGallery = '';
 let currentIndex = 0;
@@ -107,7 +107,7 @@ if (!keydownBound) {
   });
 }
 
-// ----------------------------------------------------------------- Gallery ---
+
 function aspectRatioOf(img: HTMLImageElement | null, src: string): Promise<number> {
   return new Promise((resolve) => {
     const settle = (el: HTMLImageElement | null) => {
@@ -205,11 +205,11 @@ async function setupGallery(gallery: HTMLElement, groupIndex: number) {
   gallery.innerHTML = '';
   gallery.appendChild(switcher);
   gallery.appendChild(host);
-  // Host 必须先进入 DOM，SmartGallery 才能在 setItems() 时获取正确宽度。
+  
   instance = createInstance(host, layout, items, galleryId);
 }
 
-/** 后端编辑器输出的图库：.gallery-container > .gallery-item > img。复用同一个 lightbox。 */
+ 
 function setupAnheyuGallery(container: HTMLElement, groupIndex: number) {
   if (container.dataset.galleryBound === 'true') return;
   container.dataset.galleryBound = 'true';
@@ -262,8 +262,8 @@ function mountPageGalleries() {
 document.addEventListener('astro:page-load', () => {
   pageBound = false;
   galleries.clear();
-  // lightbox 根节点也在 <body> 里，SPA 换页后会脱离文档；缓存不清空会导致
-  // 后续点图操作旧节点，灯箱彻底不弹。
+  
+  
   root = null;
   lightboxBound = false;
   mountPageGalleries();

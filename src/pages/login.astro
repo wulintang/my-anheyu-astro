@@ -105,8 +105,8 @@ const site = await getSiteSettings();
     }
 
     const captchaEl = document.getElementById('auth-captcha') as any;
-    // 优先走 verify()：极验 bind 模式点提交时弹窗，等 onSuccess 拿到 validate 才 resolve，
-    // 不再用同步 getCaptchaParams（它会在验证未完成时就返回 null，中断登录流程）。
+    
+    
     function captchaParams(): Promise<Record<string, string> | null> {
       if (captchaEl && typeof captchaEl.verify === 'function') {
         return captchaEl.verify().then((v: any) => v ?? null);
@@ -159,7 +159,7 @@ const site = await getSiteSettings();
           refreshToken: data.refreshToken,
           expires: data.expires,
           userInfo: data.userInfo,
-          // 后端登录响应顶层 roles = [String(userGroupID)]，线上 isAdmin 依赖它
+          
           roles: Array.isArray(data.roles) ? data.roles : (data.userInfo?.userGroupID !== undefined ? [String(data.userInfo.userGroupID)] : []),
         });
         msg.textContent = '登录成功，正在跳转…';

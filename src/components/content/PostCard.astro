@@ -15,7 +15,7 @@ const { entry, locale } = Astro.props;
 const href = localizedEntryPath('posts', entry);
 const date = entryDate(entry);
 const tags = entry.data.tags.slice(0, 4);
-// 标签链接走 slug，与标签列表页内页 /tags/<slug> 握手；无尾斜杠，SPA 安全。
+
 const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
 ---
 
@@ -24,10 +24,7 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
     <div class="flex flex-col overflow-hidden rounded-[inherit] md:flex-row">
       <div class="flex flex-1 flex-col justify-center gap-[var(--space-xs)] p-[var(--space-s)] sm:p-[var(--space-m)]">
         <h2 class="text-step-1 leading-snug font-semibold transition-colors">
-          {/*
-            标题链接的 ::before 覆盖整张卡片，保持整卡可点；标签链接用 relative z-10
-            浮在其上，避免嵌套 <a>（非法 HTML 会被浏览器拆开、打断 SPA）。
-          */}
+          
           <a
             href={href}
             class="before:absolute before:inset-0 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

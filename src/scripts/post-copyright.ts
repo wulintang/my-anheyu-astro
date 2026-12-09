@@ -1,8 +1,8 @@
-/*
- * 文章版权卡片交互：打赏 / 订阅 / 分享（对齐 anheyu 后端 PostCopyright）。
- * 配置由服务端 SSR 注入到 [data-post-copyright] 的 data 属性，脚本只做显隐与请求。
- * SPA 切页重绑，before-swap 清理定时器和事件。
- */
+
+
+
+
+
 import { apiUrl } from '../lib/auth';
 import { qrToDataUrl } from './qrcode';
 
@@ -82,7 +82,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     cleanups.push(() => el.removeEventListener(type, fn));
   };
 
-  // 打开/关闭必须成对处理面板与遮罩，否则关闭后遮罩残留导致页面无法操作。
+  
   const closeReward = () => {
     if (rewardPanel) rewardPanel.hidden = true;
     if (rewardMask) rewardMask.hidden = true;
@@ -96,7 +96,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     if (shareMask) shareMask.hidden = true;
   };
 
-  /* ---------------- 打赏 ---------------- */
+   
   if (copyright.showReward && reward.enable) {
     on(rewardBtn, 'click', (e) => {
       e.preventDefault();
@@ -110,7 +110,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     if (rewardClose) on(rewardClose, 'click', closeReward);
   }
 
-  /* ---------------- 订阅 ---------------- */
+   
   let countdown = 0;
   const emailInput = q<HTMLInputElement>('[data-sub-email]');
   const codeInput = q<HTMLInputElement>('[data-sub-code]');
@@ -125,10 +125,10 @@ export function mountPostCopyright(root: HTMLElement): () => void {
   };
   const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
-  /**
-   * 调 Captcha 组件的 verify() 拿人机验证参数；组件可能尚未 boot，等 captcha:ready。
-   * 返回 null 表示用户取消或验证失败，调用方应中止请求。
-   */
+  
+
+
+
   const getCaptchaParams = async (): Promise<Record<string, string> | null> => {
     const capRoot = q<HTMLElement>('[data-captcha]');
     if (!capRoot) return {};
@@ -178,7 +178,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     }
   });
   on(subscribeMask, 'click', closeSubscribe);
-  // 点弹窗外的空白（layer 自身）关闭，等价于后端 overlay onClick
+  
   on(subscribeDialog, 'click', (e) => { if (e.target === subscribeDialog) closeSubscribe(); });
   q('[data-sub-close]') && on(q('[data-sub-close]'), 'click', closeSubscribe);
 
@@ -240,7 +240,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     }
   });
 
-  /* ---------------- 分享（canvas 海报）---------------- */
+   
   const posterImg = q<HTMLImageElement>('[data-poster-img]');
   const posterLoading = q<HTMLElement>('[data-poster-loading]');
   const copyInput = q<HTMLInputElement>('[data-share-url]');
@@ -328,7 +328,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     document.body.removeChild(link);
   });
 
-  // 键盘 Esc 关闭所有弹层
+  
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
     closeReward();
@@ -344,7 +344,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
   };
 }
 
-/* ---------------- canvas 海报绘制（对齐后端 poster-generator）---------------- */
+ 
 interface PosterConfig {
   title: string;
   description: string;
@@ -369,11 +369,11 @@ function loadImageElement(url: string): Promise<HTMLImageElement> {
   });
 }
 
-/**
- * 与官方 poster-generator 一致：canvas 图片统一 fetch 成 Blob 再交给 img。
- * 跨域 / 会 302 到图床的地址优先走后端 /api/proxy/download 代理，避免图床未开放 CORS 污染 canvas；
- * 代理不可用时再按原地址直取。data URL（二维码）直接加载。
- */
+
+
+
+
+
 function imageFetchCandidates(src: string): string[] {
   const trimmed = src.trim();
   if (!trimmed || isInlineImage(trimmed)) return [];
@@ -461,7 +461,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, width, height);
 
-  // 封面区
+  
   const coverHeight = 420;
   let coverY = 0;
   const fallbackCover = () => {
@@ -472,7 +472,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
     ctx.fillRect(0, 0, width, coverHeight);
     coverY = coverHeight;
   };
-  // 封面与头像并行加载，避免两段慢链路串行叠加
+  
   const coverSrc = cfg.coverImage.trim();
   const coverPromise = coverSrc ? loadImage(coverSrc).catch(() => null) : Promise.resolve(null);
   const avatarPromise = cfg.authorAvatar ? loadImage(cfg.authorAvatar).catch(() => null) : Promise.resolve(null);
@@ -492,7 +492,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, coverY, width, height - coverY);
 
-  // 标题
+  
   ctx.fillStyle = textColor;
   ctx.font = "bold 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   ctx.textAlign = 'left';
@@ -502,7 +502,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   const maxW = width - padding * 2;
   titleY = wrapText(ctx, cfg.title, padding, titleY, maxW, 58) + 20;
 
-  // 简介
+  
   let descY = titleY;
   const lineY = height - 200;
   if (cfg.description) {
@@ -514,7 +514,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
     descY = wrapText(ctx, cfg.description, padding, descY, maxW, lh, maxLines) + 16;
   }
 
-  // 分隔线
+  
   ctx.strokeStyle = '#e5e7eb';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -522,7 +522,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   ctx.lineTo(width - padding, lineY);
   ctx.stroke();
 
-  // 底部：头像 + 站点信息 + 二维码
+  
   const qrSize = 120;
   const avatarSize = 50;
   const gap = 14;
@@ -544,7 +544,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   const avatarY = baseAvatarY + 13;
   const qrX = startX + avatarSize + gap + leftW + sectionGap;
 
-  // 头像（圆形）
+  
   const avatar = await avatarPromise;
   if (avatar) {
     const cx = avatarX + avatarSize / 2;
@@ -566,7 +566,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
     ctx.fill();
   }
 
-  // 站点名 / 副标题
+  
   const textX = avatarX + avatarSize + gap;
   const centerY = baseAvatarY + avatarSize / 2;
   ctx.textAlign = 'left';
@@ -579,7 +579,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
     ctx.fillText(truncateText(ctx, subText, leftW), textX, centerY + 28);
   }
 
-  // 二维码
+  
   try {
     const qr = qrToDataUrl(cfg.articleUrl, qrSize);
     const qrImg = await loadImage(qr);

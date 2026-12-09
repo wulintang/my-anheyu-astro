@@ -1,9 +1,9 @@
-/*
- * 轻量 QR Code 生成器（纯实现，无依赖）。
- * 用于文章分享海报：把文章 URL 编成二维码绘制到 canvas。
- * 移植自 Nayuki 的 QR Code generator（MIT），只保留 byte 模式 + 纠错级别 M。
- * 支持版本 1-40，容量足够放任意文章链接。
- */
+
+
+
+
+
+
 
 const ECC_CODEWORDS_PER_BLOCK: number[] = [
   -1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26,
@@ -78,11 +78,11 @@ function utf8Bytes(text: string): number[] {
   return out;
 }
 
-/** 生成二维码布尔矩阵，true = 黑块。 */
+ 
 export function generateQrMatrix(text: string): boolean[][] {
   const data = utf8Bytes(text);
 
-  // 选择最小可用版本（byte 模式，纠错 M）
+  
   let version = 0;
   for (let v = 1; v <= 40; v++) {
     const ccbits = v <= 9 ? 8 : 16;
@@ -98,18 +98,18 @@ export function generateQrMatrix(text: string): boolean[][] {
   const modules: boolean[][] = Array.from({ length: size }, () => Array<boolean>(size).fill(false));
   const isFunction: boolean[][] = Array.from({ length: size }, () => Array<boolean>(size).fill(false));
 
-  // ---------- 构造数据位流 ----------
+  
   const bits: number[] = [];
   const appendBits = (val: number, len: number) => {
     for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
   };
-  appendBits(0b0100, 4); // byte mode
+  appendBits(0b0100, 4); 
   appendBits(data.length, version <= 9 ? 8 : 16);
   for (const b of data) appendBits(b, 8);
 
   const capacityBits = numDataCodewords(version) * 8;
-  appendBits(0, Math.min(4, capacityBits - bits.length)); // terminator
-  appendBits(0, (8 - (bits.length % 8)) % 8); // 对齐到字节
+  appendBits(0, Math.min(4, capacityBits - bits.length)); 
+  appendBits(0, (8 - (bits.length % 8)) % 8); 
   const pad = [0xec, 0x11];
   let padIndex = 0;
   while (bits.length < capacityBits) {
@@ -124,7 +124,7 @@ export function generateQrMatrix(text: string): boolean[][] {
     dataCodewords.push(b);
   }
 
-  // ---------- 分块 + 纠错 ----------
+  
   const numBlocks = NUM_ERROR_CORRECTION_BLOCKS[version];
   const eccLen = ECC_CODEWORDS_PER_BLOCK[version];
   const shortBlockLen = Math.floor(dataCodewords.length / numBlocks);
@@ -139,7 +139,7 @@ export function generateQrMatrix(text: string): boolean[][] {
     blocks.push({ data: blockData, ecc: reedSolomonRemainder(blockData, divisor) });
   }
 
-  // ---------- 交织数据 + 纠错码 ----------
+  
   const codewords: number[] = [];
   for (let col = 0; col < shortBlockLen + 1; col++) {
     for (let i = 0; i < numBlocks; i++) {
@@ -150,20 +150,20 @@ export function generateQrMatrix(text: string): boolean[][] {
     for (let i = 0; i < numBlocks; i++) codewords.push(blocks[i].ecc[col]);
   }
 
-  // ---------- 绘制功能图形 ----------
+  
   const setFunction = (x: number, y: number, dark: boolean) => {
     if (x < 0 || x >= size || y < 0 || y >= size) return;
     modules[y][x] = dark;
     isFunction[y][x] = true;
   };
 
-  // 定时图案（先画，随后 finder 会覆盖其落在三角的部分）
+  
   for (let i = 0; i < size; i++) {
     setFunction(6, i, i % 2 === 0);
     setFunction(i, 6, i % 2 === 0);
   }
 
-  // 定位图案（三个角）
+  
   const drawFinder = (cx: number, cy: number) => {
     for (let dy = -4; dy <= 4; dy++) {
       for (let dx = -4; dx <= 4; dx++) {
@@ -176,7 +176,7 @@ export function generateQrMatrix(text: string): boolean[][] {
   drawFinder(size - 4, 3);
   drawFinder(3, size - 4);
 
-  // 对齐图案
+  
   const alignPos: number[] = [];
   if (version >= 2) {
     const numAlign = Math.floor(version / 7) + 2;
@@ -202,7 +202,7 @@ export function generateQrMatrix(text: string): boolean[][] {
     }
   }
 
-  // 版本信息（version >= 7）
+  
   if (version >= 7) {
     let rem = version;
     for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
@@ -216,7 +216,7 @@ export function generateQrMatrix(text: string): boolean[][] {
     }
   }
 
-  // 格式信息占位（纠错 M = 0b00，mask 用 0）
+  
   const drawFormatBits = (mask: number) => {
     const data = (0 << 3) | mask;
     let rem = data;
@@ -233,10 +233,10 @@ export function generateQrMatrix(text: string): boolean[][] {
   };
   drawFormatBits(0);
 
-  // ---------- 放置码字（蛇形，跳过功能格） ----------
+  
   let bitIndex = 0;
   for (let right = size - 1; right >= 1; right -= 2) {
-    if (right === 6) right = 5; // 跳过垂直定时列
+    if (right === 6) right = 5; 
     for (let vert = 0; vert < size; vert++) {
       for (let j = 0; j < 2; j++) {
         const x = right - j;
@@ -250,8 +250,8 @@ export function generateQrMatrix(text: string): boolean[][] {
     }
   }
 
-  // ---------- 应用 mask 0 ----------
-  // 固定 mask 0（Nayuki 证明任意 mask 都可读，0 只是不一定最优）。
+  
+  
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       if (!isFunction[y][x] && (x + y) % 2 === 0) modules[y][x] = !modules[y][x];
@@ -262,7 +262,7 @@ export function generateQrMatrix(text: string): boolean[][] {
   return modules;
 }
 
-/** 把二维码矩阵画到 canvas（含 quiet zone），返回 data URL。 */
+ 
 export function qrToDataUrl(text: string, sizePx = 120): string {
   const matrix = generateQrMatrix(text);
   const dim = matrix.length;

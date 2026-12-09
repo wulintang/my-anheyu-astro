@@ -1,4 +1,4 @@
-// 对接 anheyu API 的内容数据层，保持 astro-narrow 组件原有的函数签名。
+
 import { getAllPosts, getPost, type PostEntry } from '../anheyu';
 import { getLocalePath, localeMeta, type Locale } from '../../config/i18n';
 
@@ -31,8 +31,8 @@ export function formatDate(date: Date | undefined, locale: Locale): string {
 
 export function adjacentEntries(entries: PostEntry[], current: PostEntry) {
   const index = entries.findIndex((e) => e.id === current.id);
-  // 上一篇 / 下一篇是两个独立方向，不能二选一：后端给了就用后端的，
-  // 否则按列表位置兜底，保证有上有下的文章同时显示两个导航。
+  
+  
   return {
     previous: current.prev || (index >= 0 ? entries[index + 1] : undefined),
     next: current.next || (index > 0 ? entries[index - 1] : undefined)
@@ -50,7 +50,7 @@ export function relatedPosts(posts: PostEntry[], current: PostEntry, limit = 3) 
     .map((item) => item.entry);
 }
 
-// anheyu 没有子文章概念，保留透传实现让调用方签名不报错
+
 export function excludeSubposts(posts: PostEntry[]): PostEntry[] { return posts; }
 
 export function paginateEntries(posts: PostEntry[], pageSize: number): PostEntry[][] {

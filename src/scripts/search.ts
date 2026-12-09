@@ -11,10 +11,10 @@ type SearchItem = {
   content?: string;
 };
 
-/* The index stores tags as one string; MiniSearch tokenizes each field. */
+ 
 type SearchDocument = Omit<SearchItem, 'tags'> & { tags: string };
 
-// SPA 切页后 SearchModal 会被替换，元素引用改为实时查询
+
 const getModal = () => document.getElementById('search-modal');
 const getOverlay = () => document.getElementById('search-overlay');
 const getInput = () => document.getElementById('search-input') as HTMLInputElement | null;
@@ -32,11 +32,11 @@ const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hang
 const SEGMENT =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+|[\p{L}\p{N}]+/gu;
 
-/*
- * Chinese and Japanese have no spaces, so whitespace tokenizing would index a
- * whole sentence as one term. Overlapping bigrams keep partial matches useful,
- * and prefix search still answers a single-character query.
- */
+
+
+
+
+
 function tokenize(text: string) {
   const tokens: string[] = [];
   for (const [segment] of text.matchAll(SEGMENT)) {
@@ -161,7 +161,7 @@ document.addEventListener('click', (event) => {
   if (target.closest('#search-close, #search-overlay')) closeSearch();
 });
 
-// Shift+S 由 dock 派发 frontend-open-search；与 Ctrl/Cmd+K 等价打开搜索。
+
 window.addEventListener('frontend-open-search', () => openSearch());
 
 document.addEventListener('keydown', (event) => {
@@ -172,7 +172,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeSearch();
 });
 
-// 输入事件用 document 委托，SPA 切页后 SearchModal 被替换仍有效
+
 let composing = false;
 document.addEventListener('compositionstart', (event) => {
   if ((event.target as HTMLElement)?.id === 'search-input') composing = true;

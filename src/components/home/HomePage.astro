@@ -19,7 +19,7 @@ const t = useTranslations(locale);
 
 const author = {
   name: site.author,
-  // SUB_TITLE 与 SITE_DESCRIPTION 常为同一句，相同时只显示一条，避免头部简介重复
+  
   title: site.authorTitle && site.authorTitle !== site.authorDescription ? site.authorTitle : '',
   description: site.authorDescription,
   avatar: site.avatar,

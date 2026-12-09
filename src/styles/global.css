@@ -4,14 +4,14 @@
 @import './chrome.css';
 @import './prose.css';
 
-/* Utility classes emitted by the rehype image plugin live in .mjs files. */
+ 
 @source '../lib/markdown';
 
-/*
- * Map the semantic tokens (tokens.css) into Tailwind utility namespaces.
- * `inline` makes utilities reference the runtime custom properties, so
- * theme and dark-mode switches flow through without extra variants.
- */
+
+
+
+
+
 @theme inline {
   --color-canvas: var(--canvas);
   --color-muted: var(--muted);
@@ -35,10 +35,10 @@
   --text-step-2: var(--step-2);
   --text-step-3: var(--step-3);
 
-  /*
-   * Fluid spacing utilities (p-fl-s, gap-fl-m, …). The `fl-` prefix keeps
-   * these clear of Tailwind's named container sizes (max-w-2xl etc.).
-   */
+  
+
+
+
   --spacing-fl-3xs: var(--space-3xs);
   --spacing-fl-2xs: var(--space-2xs);
   --spacing-fl-xs: var(--space-xs);
@@ -87,13 +87,13 @@ select {
   }
 }
 
-/*
- * Unified card surface.
- * Every bordered content container site-wide uses this one class, so border,
- * radius, background and padding are identical everywhere. Defined unlayered
- * (outside @layer) on purpose: unlayered rules beat Tailwind's layered
- * utilities, so old per-page one-off padding and radius values cannot win.
- */
+
+
+
+
+
+
+
 .card {
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -105,11 +105,11 @@ select {
   background: var(--accent-bg-hover);
 }
 
-/*
- * Scrollbars: thin and tinted with the border token, invisible until the
- * thumb is needed. Scroll regions that want no bar at all (breadcrumbs, the
- * subpost strip) still set `scrollbar-width: none` on themselves.
- */
+
+
+
+
+
 html {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
@@ -132,7 +132,7 @@ html {
   background-clip: content-box;
 }
 
-/* Film grain: a fixed noise overlay, dialed from the Dock (0 = off). */
+ 
 body::after {
   content: '';
   position: fixed;
@@ -143,11 +143,11 @@ body::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/*
- * Seed picker: three native sliders (hue / chroma / lightness). Each track
- * is painted from the current `--seed-*` channels, so tracks re-render live
- * as the other axes move; the thumb is always the actual seed color.
- */
+
+
+
+
+
 .seed-slider {
   appearance: none;
   height: 0.75rem;
@@ -180,13 +180,13 @@ body::after {
   outline-offset: 2px;
 }
 
-/*
- * Seed wheel (Zen-style): angle = hue, distance from center = chroma, painted
- * from the live `--seed-*` channels so it tracks the lightness slider. The
- * conic rainbow starts at 3 o'clock going clockwise, matching atan2() with
- * screen-down y in theme-controls.ts. The radial grey-to-transparent overlay
- * fades chroma toward the center.
- */
+
+
+
+
+
+
+
 .seed-wheel {
   position: relative;
   border-radius: 999px;
@@ -229,7 +229,7 @@ body::after {
   pointer-events: none;
 }
 
-/* Lightness track: black → current color → white. */
+ 
 [data-seed-l] {
   background: linear-gradient(
     to right,
@@ -238,7 +238,7 @@ body::after {
     oklch(var(--picker-lightness-max) 0 var(--seed-h))
   );
 }
-/* Project card GitHub link */
+ 
 .project-github {
   color: var(--fg-muted);
   transition:
@@ -252,7 +252,7 @@ body::after {
   }
 }
 
-/* Markdown tabs (remark-directive) */
+ 
 .markdown-tabs {
   margin-block: var(--space-m);
   overflow: hidden;
@@ -325,7 +325,7 @@ body::after {
   margin-bottom: 0;
 }
 
-/* Table of contents */
+ 
 [data-toc-panel] a.toc-active {
   background: var(--accent-bg);
   color: var(--accent-text);

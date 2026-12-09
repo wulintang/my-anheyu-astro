@@ -5,11 +5,11 @@ import { defaultLocale } from '../../config/i18n';
 import { getTags } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
-// 对齐后端 TagPageContent：标签云 = 标签名 + 文章数，点击进入该标签文章列表。
+
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const tags = await getTags('count');
-// URL 用 slug（对齐官方 TagBar），后端接口同时认 slug / name；name 只是显示名。
+
 const tagHref = (tag: { name: string; slug?: string }) => `/tags/${encodeURIComponent(tag.slug || tag.name)}`;
 ---
 

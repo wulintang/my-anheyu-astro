@@ -5,9 +5,9 @@ import { defaultLocale } from '../../config/i18n';
 import { getArticleList, getTags } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
-// 对齐后端 tags/[slug] 与 tags/[slug]/page/[page]：
-// URL 段是 slug（后端 TagBar 用 tag.slug），name 仅用于显示。
-// Astro 的 rest 参数是字符串（如 "dai-ma/page/2"），按 / 拆分。
+
+
+
 const parts = (Astro.params.name ?? '').split('/').filter(Boolean);
 const slug = parts[0] || '';
 let page = 1;
@@ -20,10 +20,10 @@ if (!slug) return Astro.redirect('/tags');
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const pageSize = 12;
-// 反查显示名：slug 命中则用 name，兼容旧链接里直接写 name 的情况。
+
 const tags = await getTags('count');
 const displayName = tags.find((tag) => tag.slug === slug || tag.name === slug)?.name || slug;
-// 筛选接口认 slug（实测 tag=dai-ma 与 name=代码 返回同一批文章），URL 体系统一用 slug。
+
 const result = await getArticleList({ tag: slug, page, pageSize });
 ---
 

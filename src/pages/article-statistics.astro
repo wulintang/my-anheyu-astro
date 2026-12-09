@@ -2,7 +2,7 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import { articleImage, getArticleStatistics } from '../lib/anheyu';
 
-// 对齐后端 article-statistics 页：GET /public/articles/statistics
+
 const stat = await getArticleStatistics();
 const maxTrend = stat?.publish_trend?.length ? Math.max(...stat.publish_trend.map((t) => t.count), 1) : 1;
 const maxCat = stat?.category_stats?.length ? Math.max(...stat.category_stats.map((c) => c.count), 1) : 1;

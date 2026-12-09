@@ -1,8 +1,8 @@
-/*
- * Article body typography. Replaces @tailwindcss/typography: every rule
- * draws from the Utopia type/space scales and the semantic color tokens,
- * so Markdown output, alerts, tabs, and math share one system.
- */
+
+
+
+
+
 
 .prose {
   color: var(--fg);
@@ -19,7 +19,7 @@
   margin-bottom: 0;
 }
 
-/* Flow ------------------------------------------------------------------ */
+ 
 
 .prose p {
   margin-block: var(--space-s);
@@ -69,7 +69,7 @@
   background: var(--border);
 }
 
-/* Inline ----------------------------------------------------------------- */
+ 
 
 .prose a:not(.heading-anchor):not(.btn-anzhiyu):not(.btn-item):not(.anzhiyu-tag-link):not(.tag-Link) {
   color: var(--accent-text);
@@ -133,7 +133,7 @@
   opacity: 1;
 }
 
-/* Lists ------------------------------------------------------------------ */
+ 
 
 .prose :is(ul, ol) {
   margin-block: var(--space-s);
@@ -173,7 +173,7 @@
   accent-color: var(--accent);
 }
 
-/* Blockquotes and alerts ------------------------------------------------- */
+ 
 
 .prose blockquote:not(.markdown-alert) {
   margin-block: var(--space-m);
@@ -194,7 +194,7 @@
   margin-bottom: 0;
 }
 
-/* GitHub-style alerts: a colored left bar and title; plain body, no fill. */
+ 
 .markdown-alert {
   margin-block: var(--space-m);
   border-left: 0.25rem solid var(--alert-color);
@@ -247,9 +247,9 @@
   --alert-text: var(--alert-caution-text);
 }
 
-/* Code blocks and math --------------------------------------------------- */
+ 
 
-/* 后端正文里的裸 pre 必须留在正文宽度内，长代码内部横向滚动，不撑大视口。 */
+ 
 .prose pre {
   max-width: 100%;
   overflow-x: auto;
@@ -266,7 +266,7 @@
   padding-block: var(--space-3xs);
 }
 
-/* Tables ----------------------------------------------------------------- */
+ 
 
 .prose table {
   width: 100%;
@@ -296,7 +296,7 @@
   border-bottom: 0;
 }
 
-/* Media ------------------------------------------------------------------ */
+ 
 
 .prose img {
   max-width: 100%;
@@ -338,7 +338,7 @@
   overflow-x: auto;
 }
 
-/* Details ---------------------------------------------------------------- */
+ 
 
 .prose details {
   margin-block: var(--space-m);
@@ -365,8 +365,8 @@
   display: none;
 }
 
-/* Chevron drawn with borders so it matches the text color and weight; the
-   flex gap above is the distance between it and the title. */
+
+
 .prose summary:not(.md-editor-code-head)::before {
   content: '';
   flex: none;
@@ -396,7 +396,7 @@
   margin-inline: var(--space-s);
 }
 
-/* Footnotes -------------------------------------------------------------- */
+ 
 
 .prose .footnotes {
   margin-top: var(--space-xl);
@@ -410,7 +410,7 @@
   margin-top: 0;
 }
 
-/* Timeline layout (pages with layout: timeline) --------------------------- */
+ 
 
 .timeline-prose {
   position: relative;
@@ -445,14 +445,14 @@
   box-shadow: 0 0 0 0.35rem var(--canvas);
 }
 
-/* ==========================================================================
- * 后端 anheyu content_html 结构布局兜底
- * 后端编辑器（TipTap / Marked）会输出大量专用 class，原主题 prose 不认识它们，
- * 导致浏览器裸奔渲染、宽度溢出、字号失控。这里只补【布局容纳】，视觉配色一律
- * 沿用本模板已有的语义 token，不引入后端 --anzhiyu-* 变量，不改模板原有样式。
- * ========================================================================== */
 
-/* 代码块容器：后端把裸 pre 包成 details.md-editor-code */
+
+
+
+
+
+
+ 
 .prose details.md-editor-code {
   counter-reset: linenumber;
   margin-block: var(--space-m);
@@ -489,7 +489,7 @@
   font-size: var(--step--1);
 }
 
-/* 代码内容按容器宽度自动折行，保留缩进与换行；超长 token 也能断行 */
+ 
 .prose details.md-editor-code pre code {
   display: flex;
   flex-direction: row-reverse;
@@ -503,7 +503,7 @@
   min-width: 0;
 }
 
-/* 行号列：后端输出空 span，靠 counter 生成数字，作用域仅限代码块 */
+ 
 .prose details.md-editor-code span[rn-wrapper] {
   display: flex;
   flex: none;
@@ -526,9 +526,9 @@
   content: counter(linenumber);
 }
 
-/* Mermaid：渲染前后端输出 .mermaid-block > pre > code.language-mermaid，
-   渲染后插入的 .mermaid-rendered 承载 SVG。两种状态都限制在正文宽度内，
-   避免长代码把移动端 layout viewport 撑大、导致整页被自动缩小。 */
+
+
+
 .prose .mermaid-block,
 .prose .mermaid-block pre {
   max-width: 100%;
@@ -550,11 +550,11 @@
   height: auto;
 }
 
-/* 隐藏块 ---------------------------------------------------------------- */
-/* 折叠框（details.folding-tag）不写专属视觉样式：
-   与代码块一样都是 <details>，统一继承上面 .prose details / .prose summary
-   的通用样式（边框、圆角、muted 头、chevron 箭头、展开分隔线），避免同页
-   出现多套折叠样式。作者行内 style="color:#…" 靠行内优先级自然保留。 */
+ 
+
+
+
+
 .prose .hide-block {
   margin-block: var(--space-s);
 }
@@ -608,7 +608,7 @@
   display: inline;
 }
 
-/* 提示气泡 */
+ 
 .prose .anzhiyu-tip-wrapper {
   display: inline;
 }
@@ -624,7 +624,7 @@
   font-size: var(--step--1);
 }
 
-/* 表格容器：后端给 table 包一层横向滚动 */
+ 
 .prose .table-container {
   width: 100%;
   max-width: 100%;
@@ -636,7 +636,7 @@
   width: 100%;
 }
 
-/* 数学公式 */
+ 
 .prose .math-inline {
   white-space: nowrap;
 }
@@ -649,7 +649,7 @@
   text-align: center;
 }
 
-/* 自定义 callout / admonition */
+ 
 .prose :is(.admonition, .custom-block) {
   margin-block: var(--space-m);
   padding: var(--space-s);
@@ -668,7 +668,7 @@
   margin-bottom: 0;
 }
 
-/* 按钮组 */
+ 
 .prose .btns-container {
   display: flex;
   flex-wrap: wrap;
@@ -687,7 +687,7 @@
   text-decoration: none;
 }
 
-/* 画廊 / 多图 */
+ 
 .prose .gallery-container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
@@ -705,13 +705,13 @@
   border-radius: var(--radius-xs);
 }
 
-/* 音乐播放器：只做宽度容纳，具体外观由后台 content_html 自带样式控制 */
+ 
 .prose .markdown-music-player {
   max-width: 100%;
   margin-block: var(--space-m);
 }
 
-/* 标签链接、密码行等行内结构防止溢出 */
+ 
 .prose :is(.anzhiyu-tag-link, .inline-password, .login-required-content) {
   max-width: 100%;
 }
@@ -721,13 +721,13 @@
   height: auto;
 }
 
-/* ==========================================================================
- * 后端编辑器（anheyu-app）content_html 视觉对齐
- * 结构/交互由 anheyu-content.ts 补齐；此处只补样式。配色一律走本站语义 token，
- * 唯一例外是六色按钮——它不是主题色，按后端固定色值照搬（用户已确认）。
- * ========================================================================== */
 
-/* 代码块：复制按钮 / 展开箭头 / 折叠 ------------------------------------- */
+
+
+
+
+
+ 
 .prose details.md-editor-code .md-editor-code-head .copy-button {
   margin-left: auto;
   display: inline-flex;
@@ -778,7 +778,7 @@
   transform: rotate(180deg);
 }
 
-/* tabs 分栏 --------------------------------------------------------------- */
+ 
 .prose .tabs .nav-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -810,7 +810,7 @@
   display: block;
 }
 
-/* 文本装饰标记（{u}/{emp}/{wavy}/{del}/{kbd}/{psw}）------------------------ */
+ 
 .prose .inline-underline {
   text-decoration: underline;
 }
@@ -848,7 +848,7 @@
   filter: none;
 }
 
-/* Tip 气泡 ---------------------------------------------------------------- */
+ 
 .prose .anzhiyu-tip-wrapper {
   position: relative;
   display: inline;
@@ -895,7 +895,7 @@
   border: 1px solid var(--border);
 }
 
-/* 六色按钮（非主题色，按后端固定色值）------------------------------------ */
+ 
 .prose .btn-anzhiyu {
   --btn-color: var(--accent);
   --btn-hover: var(--accent-text);
@@ -966,7 +966,7 @@
 .prose .btn-color-orange .btn-icon { color: #ff9800; }
 .prose .btn-color-green .btn-icon { color: #67c23a; }
 
-/* 图片对齐 ---------------------------------------------------------------- */
+ 
 .prose .image-align-left,
 .prose .image-align-right,
 .prose .image-align-center {
@@ -977,14 +977,14 @@
 .prose .image-align-right { margin-left: auto; margin-right: 0; }
 .prose .image-align-center { margin-left: auto; margin-right: auto; }
 
-/* 图片画廊：按后端 cols 覆盖 auto-fit -------------------------------------- */
+ 
 .prose .gallery-container.gallery-cols-2 { grid-template-columns: repeat(2, 1fr); }
 .prose .gallery-container.gallery-cols-3 { grid-template-columns: repeat(3, 1fr); }
 .prose .gallery-container.gallery-cols-4 { grid-template-columns: repeat(4, 1fr); }
 .prose .gallery-item { cursor: zoom-in; }
 .prose .gallery-item img { aspect-ratio: 4 / 3; object-fit: cover; }
 
-/* LinkCard 标签卡片 -------------------------------------------------------- */
+ 
 .prose .anzhiyu-tag-link {
   display: block;
   margin-block: var(--space-s);
@@ -1033,7 +1033,7 @@
 .prose .tag-link-sitename { display: block; color: var(--fg-muted); font-size: var(--step--1); }
 .prose .tag-link-arrow-icon { flex: none; color: var(--fg-muted); }
 
-/* 视频画廊 ---------------------------------------------------------------- */
+ 
 .prose .video-gallery-container {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

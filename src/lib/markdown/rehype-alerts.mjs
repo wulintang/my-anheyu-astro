@@ -6,7 +6,7 @@ const alertTypes = new Map([
   ['CAUTION', 'caution']
 ]);
 
-// GitHub octicons (MIT), 16×16, drawn with currentColor.
+
 const alertIcons = new Map([
   [
     'note',

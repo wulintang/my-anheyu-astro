@@ -1,16 +1,16 @@
 export {};
 
-/*
- * The table of contents lives in the Dock: one panel, opened from the dock
- * control, positioned by the dock's own placement (above the bottom capsule,
- * left of the side capsule). This script owns its open state, the active
- * heading, and the pin toggle.
- *
- * ClientRouter swaps the page DOM without re-running bundled scripts, and the
- * Dock is persisted, so top-level node references go stale. Re-resolve the
- * panel/toggle on every astro:page-load and tear down the previous listeners
- * with an AbortController so they never stack up.
- */
+
+
+
+
+
+
+
+
+
+
+
 
 let teardown: (() => void) | undefined;
 
@@ -21,8 +21,8 @@ function setupToc(
 ) {
   const root = document.documentElement;
   const { hasItems, sidebarInput } = options;
-  // close/pin buttons live inside the panel; query from it so a persisted
-  // Dock can never leave us holding a detached node.
+  
+  
   const closeButton = panel.querySelector<HTMLElement>('[data-toc-close]');
   const pinButton = panel.querySelector<HTMLButtonElement>('[data-toc-pin-toggle]');
   const links = [...panel.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
@@ -32,7 +32,7 @@ function setupToc(
   const signal = ctl.signal;
 
   const isPinned = () => root.dataset.tocPin === 'true';
-  // 文章页目录默认钉住；功能开关关闭或本页无标题时不显示目录。
+  
   const sidebarOff = () => Boolean(sidebarInput && !sidebarInput.checked);
   const unavailable = () => sidebarOff() || !hasItems;
   const staysOpen = () => isPinned() && !unavailable();
@@ -51,7 +51,7 @@ function setupToc(
   function open() {
     panel.classList.remove('hidden');
     toggle.setAttribute('aria-expanded', 'true');
-    // The list has to be laid out before the scroller can measure it.
+    
     requestAnimationFrame(revealActive);
   }
 
@@ -60,7 +60,7 @@ function setupToc(
     toggle.setAttribute('aria-expanded', 'false');
   }
 
-  // 钉死状态下只能通过“取消固定显示”收起，其余入口一律不关。
+  
   toggle.addEventListener('click', () => {
     if (staysOpen()) return;
     isOpen() ? close() : open();
@@ -69,7 +69,7 @@ function setupToc(
     if (!staysOpen()) close();
   }, { signal });
 
-  // Clicking anywhere outside the panel dismisses it, unless it is pinned.
+  
   document.addEventListener(
     'click',
     (event) => {
@@ -88,8 +88,8 @@ function setupToc(
     { signal }
   );
 
-  // Following a heading keeps the panel open only when pinned; otherwise the
-  // reader is done with it.
+  
+  
   for (const link of links) {
     link.addEventListener(
       'click',
@@ -100,8 +100,8 @@ function setupToc(
     );
   }
 
-  // Pin: 文章页默认钉死；只有点“取消固定显示”才收起。不再写入 localStorage，
-  // 避免历史残留的 false 让下次进文章页又退回未钉死。
+  
+  
   function syncPin() {
     if (!pinButton) return;
     const pinned = isPinned();
@@ -124,14 +124,14 @@ function setupToc(
 
   syncPin();
 
-  // 文章页目录默认钉住展开；用户手动取消钉住后才恢复“点击展开”。
+  
   function syncPinnedPanel() {
     if (unavailable()) return;
     if (isPinned()) open();
     else close();
   }
 
-  // “文章侧边栏”开关直接控制目录入口与面板；关闭时一并收起。
+  
   function applyVisibility() {
     if (unavailable()) {
       close();
@@ -145,9 +145,9 @@ function setupToc(
   document.addEventListener('dock:sidebar', applyVisibility, { signal });
   document.addEventListener('dock:placement', syncPinnedPanel, { signal });
 
-  // Active heading: the last one to pass the upper third of the viewport.
-  // A scroll comparison rather than an IntersectionObserver band, because short
-  // sections can leave the band empty between two headings.
+  
+  
+  
   const headingElements = [
     ...new Set(
       links
@@ -172,7 +172,7 @@ function setupToc(
       if (heading.getBoundingClientRect().top > reference) break;
       current = heading;
     }
-    // A final short section never reaches the line: at the page end it wins.
+    
     const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
     if (atEnd) current = headingElements[headingElements.length - 1];
     setActive(current?.id ?? '');
@@ -202,7 +202,7 @@ function mountToc() {
   const toggle = document.querySelector<HTMLElement>('[data-toc-toggle]');
   if (!panel || !toggle) return;
 
-  // Dock 是 persist 节点：SPA 切页后用当前页模板重建目录内容。
+  
   const template = document.querySelector<HTMLTemplateElement>('[data-toc-template]');
   const scroller = panel.querySelector<HTMLElement>('[data-toc-scroll]');
   if (template && scroller) scroller.innerHTML = template.innerHTML;

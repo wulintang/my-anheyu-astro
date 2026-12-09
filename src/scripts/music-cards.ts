@@ -1,7 +1,7 @@
-/*
- * 统一音乐卡片：即刻（essay）与文章正文（markdown-music-player）共用同一套控件。
- * 卡片不持有 audio，只发命令给 Dock 的单一音频；状态由音乐总线广播回来。
- */
+
+
+
+
 
 interface Song {
   id: string;
@@ -11,7 +11,7 @@ interface Song {
   pic: string;
   url: string;
   lyric: string;
-  // 音乐总线按 lrc 读取歌词（与歌单字段一致），这里同时带上。
+  
   lrc: string;
 }
 
@@ -62,7 +62,7 @@ function lyricAt(lrc: string, time: number): string {
   return active.text;
 }
 
-/** 即刻卡片尚未取数时的占位骨架 */
+ 
 export function musicCardPlaceholder(id: string): string {
   return `<div class="essay-music-player mt-[var(--space-s)] rounded-base border border-border bg-hover/40 p-[var(--space-xs)] text-step--1" data-essay-music="${esc(id)}">
     <span data-music-loading class="inline-flex items-center gap-[var(--space-xs)] text-fg-muted">加载音乐中…</span>
@@ -74,11 +74,11 @@ export interface MusicCardsHandle {
   destroy(): void;
 }
 
-/**
- * 在 root 内挂载统一音乐卡片：
- * - 把文章正文的 .markdown-music-player 转成同一套 .essay-music-player 控件（移除自带 audio）；
- * - 填充 [data-essay-music] 的取数、控件、波形、状态订阅。
- */
+
+
+
+
+
 export function mountMusicCards(options: { root: HTMLElement; musicBase: string }): MusicCardsHandle {
   const { root } = options;
   const base = String(options.musicBase || '').replace(/\/+$/, '');
@@ -104,7 +104,7 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
           neteaseId: String(d.id ?? id),
           name: String(d.name || '未知歌曲'),
           artist: String(d.ar_name || '未知艺术家'),
-          // 音源常返回 http://m10.music.126.net/…，HTTPS 页面会被 Mixed Content 拦截，统一升级。
+          
           pic: String(d.pic || '').replace(/^http:\/\//, 'https://'),
           url: String(d.url || '').replace(/^http:\/\//, 'https://'),
           lyric: lrc,
@@ -116,7 +116,7 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
       });
   }
 
-  // 文章正文由后端渲染为 .markdown-music-player，内含独立 <audio>；统一换成共用卡片。
+  
   function normalizeArticlePlayers() {
     root.querySelectorAll<HTMLElement>('.markdown-music-player').forEach((node) => {
       if (node.dataset.musicConverted === '1') return;
@@ -155,10 +155,10 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
       const progress = el.querySelector<HTMLInputElement>('[data-essay-progress]')!;
       const volume = el.querySelector<HTMLInputElement>('[data-essay-volume]')!;
       const canvas = el.querySelector<HTMLCanvasElement>('[data-essay-wave]')!;
-      // 波形绑定 songId：只有当前正在播放这首时才绘制，避免未播放卡片出现假音浪。
+      
       waveUnsubs.push(bus.registerWave(canvas, 'wave', id));
       toggle.addEventListener('click', () => {
-        // 一次点击即播放这首；只有这首正在播放时才暂停。
+        
         const st = bus.getState();
         if (st.song?.id === id && st.playing) bus.command({ type: 'pause', songId: id });
         else bus.command({ type: 'play', song: s, songId: id });
@@ -196,7 +196,7 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
       const volume = el.querySelector<HTMLInputElement>('[data-essay-volume]');
       if (volume) volume.value = String(Math.round(s.volume * 100));
       const lyric = el.querySelector<HTMLElement>('[data-essay-lyric]');
-      // 总线里的曲目字段是 lrc（歌单结构），不是本地 Song 的 lyric。
+      
       if (lyric) lyric.textContent = active && s.song ? lyricAt(s.song.lrc || s.song.lyric || '', s.currentTime) : '';
     });
   }

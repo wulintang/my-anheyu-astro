@@ -2,7 +2,7 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import { getLatestComments, getSiteConfigRaw } from '../lib/anheyu';
 
-// 对齐后端 recentcomments 页：GET /public/comments/latest
+
 const cfg = await getSiteConfigRaw();
 const comments = await getLatestComments(1, 30);
 const banner = cfg?.recent_comments?.banner;
