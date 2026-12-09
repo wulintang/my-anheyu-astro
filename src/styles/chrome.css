@@ -72,6 +72,12 @@ body {
   transform: translateX(-50%);
 }
 
+/* hidden 属性必须压过 .dock-control/.dock-popover 的 display 声明 */
+.dock-control[hidden],
+.dock-popover[hidden] {
+  display: none !important;
+}
+
 .dock-control {
   display: grid;
   width: 2.5rem;

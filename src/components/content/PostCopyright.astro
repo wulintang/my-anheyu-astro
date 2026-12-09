@@ -1,8 +1,7 @@
 ---
 /**
- * 文章作者版权卡片（对应 PRO 的 PostCopyright）。
- * 严格复用全站统一样式：单一 .card 边线/圆角/底色，颜色只用 --fg / --fg-muted / --accent-text，
- * 字号只用 --step-*，唯一圆形是头像。不引入任何第二套色彩或独立 CSS 变量。
+ * 文章作者版权卡片：严格照 article-frame.html 里定好的 demo 实现。
+ * 统一卡片（.card）+ demo 的居中头像、名字、简介、打赏/订阅/分享、版权协议行。
  */
 import { Icon } from 'astro-icon/components';
 import type { Locale } from '../../config/i18n';
@@ -19,93 +18,109 @@ const { author, authorTitle, avatar, siteUrl, locale } = Astro.props;
 const zh = locale === 'zh-cn';
 ---
 
-<section class="post-copyright card" aria-label={zh ? '文章版权信息' : 'Post copyright'}>
-  <div class="post-copyright-head">
+<section class="post-copyright card" aria-label={zh ? '作者信息' : 'Author'}>
+  {
+    avatar ? (
+      <img class="author-avatar" src={avatar} alt={author} loading="lazy" />
+    ) : (
+      <span class="author-avatar author-avatar-fallback">
+        <Icon name="lucide:user-round" class="h-6 w-6" />
+      </span>
+    )
+  }
+  <div class="author-name"><a href="/about">{author}</a></div>
+  <div class="author-desc">{authorTitle}</div>
+  <div class="btn-row">
+    <button class="btn btn-reward" type="button">{zh ? '打赏作者' : 'Reward'}</button>
+    <button class="btn btn-sub" type="button">{zh ? '订阅' : 'Subscribe'}</button>
+    <button class="btn btn-share" type="button">{zh ? '分享' : 'Share'}</button>
+  </div>
+  <div class="copyright">
     {
-      avatar ? (
-        <img class="post-copyright-avatar" src={avatar} alt={author} loading="lazy" />
+      zh ? (
+        <>本文是原创文章，采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议，完整转载请注明来自 <a href={siteUrl || '/'}>{author}</a></>
       ) : (
-        <span class="post-copyright-avatar post-copyright-avatar-fallback">
-          <Icon name="lucide:user-round" class="h-6 w-6" />
-        </span>
+        <>This is an original post under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Please credit <a href={siteUrl || '/'}>{author}</a> when reposting.</>
       )
     }
-    <div class="post-copyright-meta">
-      <a class="post-copyright-author" href={siteUrl || '/'} rel="author">
-        {author}
-      </a>
-      <span class="post-copyright-desc">{authorTitle}</span>
-    </div>
   </div>
-  <p class="post-copyright-notice">
-    <Icon name="lucide:badge-check" class="post-copyright-notice-ic" />
-    <span>
-      {zh ? '本文为原创文章，转载请注明出处' : 'This is an original post, please credit the source when reposting'}
-      {siteUrl && (
-        <> · <a href={siteUrl} class="text-accent-text">{siteUrl.replace(/^https?:\/\//, '')}</a></>
-      )}
-    </span>
-  </p>
 </section>
 
 <style>
   .post-copyright {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-s);
-    margin-top: var(--space-m);
-    padding: var(--space-m);
+    margin-top: var(--space-l);
+    text-align: center;
   }
-  .post-copyright-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-s);
-  }
-  .post-copyright-avatar {
-    width: 3.5rem;
-    height: 3.5rem;
-    flex: none;
+  .author-avatar {
+    width: 3.75rem;
+    height: 3.75rem;
+    border: 1px solid var(--border);
     border-radius: 50%;
+    background: var(--canvas);
     object-fit: cover;
-    background: var(--muted);
   }
-  .post-copyright-avatar-fallback {
-    display: grid;
+  .author-avatar-fallback {
+    display: inline-grid;
     place-items: center;
     color: var(--fg-muted);
   }
-  .post-copyright-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    min-width: 0;
+  .author-name {
+    margin-top: var(--space-s);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1.2;
   }
-  .post-copyright-author {
-    font-size: var(--step-0);
-    font-weight: 600;
+  .author-name a {
+    border-bottom: 2px solid transparent;
     color: var(--fg);
     text-decoration: none;
   }
-  .post-copyright-desc {
+  .author-name a:hover {
+    border-bottom-color: var(--accent);
+  }
+  .author-desc {
+    margin-top: 0.25rem;
     font-size: var(--step--1);
     color: var(--fg-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
-  .post-copyright-notice {
+  .btn-row {
     display: flex;
-    align-items: flex-start;
-    gap: var(--space-xs);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-s);
+    margin-top: var(--space-s);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.5rem;
+    padding: 0 var(--space-m);
+    border: 0;
+    border-radius: var(--radius);
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: filter 0.2s;
+  }
+  .btn:hover {
+    filter: brightness(1.08);
+  }
+  .btn-reward { background: #d80020; }
+  .btn-sub { background: #57bd6a; }
+  .btn-share { background: #3e86f6; }
+  .copyright {
+    margin-top: var(--space-s);
     font-size: var(--step--1);
     color: var(--fg-muted);
-    line-height: 1.6;
   }
-  .post-copyright-notice-ic {
-    width: 1rem;
-    height: 1rem;
-    flex: none;
+  .copyright a {
     color: var(--accent-text);
-    margin-top: 0.15rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  @media (max-width: 30rem) {
+    .btn { padding: 0 var(--space-s); }
   }
 </style>

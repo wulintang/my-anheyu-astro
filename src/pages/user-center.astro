@@ -35,8 +35,8 @@ const oauthData = JSON.stringify(oauthProviders);
         <h1 class="mt-[var(--space-s)] text-step-2 font-semibold">请先登录</h1>
         <p class="mt-[var(--space-xs)] text-step--1 text-fg-muted">登录后即可访问用户中心</p>
         <div class="mt-[var(--space-m)] flex flex-wrap justify-center gap-[var(--space-xs)]">
-          <a href="/login?redirect=%2Fuser-center" class="rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast">去登录</a>
-          <a href="/" class="rounded-base border border-border px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium">返回首页</a>
+          <a href="/login?redirect=%2Fuser-center" class="rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium text-accent-contrast">去登录</a>
+          <a href="/" class="rounded-base border border-border px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium">返回首页</a>
         </div>
       </div>
 
@@ -59,7 +59,7 @@ const oauthData = JSON.stringify(oauthProviders);
                 <span data-uc-joined class="rounded-full bg-muted px-[var(--space-xs)] py-1"></span>
               </div>
               <p data-uc-email class="mt-[var(--space-xs)] text-step--1 text-fg-muted"></p>
-              <span data-uc-role class="mt-[var(--space-xs)] inline-block rounded-full bg-accent-bg px-[var(--space-xs)] py-1 text-xs text-accent-text"></span>
+              <span data-uc-role class="mt-[var(--space-xs)] inline-block rounded-full bg-accent-bg px-[var(--space-xs)] py-1 text-step--1 text-accent-text"></span>
             </div>
           </div>
         </div>
@@ -111,46 +111,46 @@ const oauthData = JSON.stringify(oauthProviders);
   </div>
 
   <div data-uc-dialog="profile" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">编辑资料</h2>
         <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
       </div>
       <div class="mt-[var(--space-s)] space-y-[var(--space-s)]">
-        <label class="block"><span class="mb-1 block text-step--1">昵称</span><input data-uc-nickname-input maxlength="50" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-sm" placeholder="请设置一个个性化的昵称" /></label>
-        <label class="block"><span class="mb-1 block text-step--1">邮箱</span><input data-uc-email-input disabled class="w-full rounded-base border border-border bg-muted px-[var(--space-xs)] py-[var(--space-xs)] text-sm" /><span class="mt-1 block text-xs text-fg-muted">邮箱暂不支持修改</span></label>
-        <label class="block"><span class="mb-1 block text-step--1">个人网站</span><input data-uc-website-input class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-sm" placeholder="请输入个人网站地址（选填）" /></label>
+        <label class="block"><span class="mb-1 block text-step--1">昵称</span><input data-uc-nickname-input maxlength="50" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-step--1" placeholder="请设置一个个性化的昵称" /></label>
+        <label class="block"><span class="mb-1 block text-step--1">邮箱</span><input data-uc-email-input disabled class="w-full rounded-base border border-border bg-muted px-[var(--space-xs)] py-[var(--space-xs)] text-step--1" /><span class="mt-1 block text-step--1 text-fg-muted">邮箱暂不支持修改</span></label>
+        <label class="block"><span class="mb-1 block text-step--1">个人网站</span><input data-uc-website-input class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-step--1" placeholder="请输入个人网站地址（选填）" /></label>
         <p data-uc-profile-msg class="min-h-5 text-step--1 text-accent-text"></p>
       </div>
       <div class="mt-[var(--space-s)] flex justify-end gap-[var(--space-xs)]">
-        <button type="button" data-uc-close class="rounded-base border border-border px-[var(--space-s)] py-[var(--space-xs)] text-sm">取消</button>
-        <button type="button" data-uc-profile-save class="rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast">保存</button>
+        <button type="button" data-uc-close class="rounded-base border border-border px-[var(--space-s)] py-[var(--space-xs)] text-step--1">取消</button>
+        <button type="button" data-uc-profile-save class="rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium text-accent-contrast">保存</button>
       </div>
     </div>
   </div>
 
   <div data-uc-dialog="password" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">修改密码</h2>
         <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
       </div>
       <div class="mt-[var(--space-s)] space-y-[var(--space-s)]">
-        <label class="block"><span class="mb-1 block text-step--1">当前密码</span><input data-uc-old-password type="password" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-sm" /></label>
-        <label class="block"><span class="mb-1 block text-step--1">新密码</span><input data-uc-new-password type="password" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-sm" /></label>
-        <label class="block"><span class="mb-1 block text-step--1">确认新密码</span><input data-uc-confirm-password type="password" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-sm" /></label>
-        <p class="text-xs text-fg-muted">密码长度至少 6 位，建议包含大小写字母、数字和特殊字符。</p>
+        <label class="block"><span class="mb-1 block text-step--1">当前密码</span><input data-uc-old-password type="password" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-step--1" /></label>
+        <label class="block"><span class="mb-1 block text-step--1">新密码</span><input data-uc-new-password type="password" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-step--1" /></label>
+        <label class="block"><span class="mb-1 block text-step--1">确认新密码</span><input data-uc-confirm-password type="password" class="w-full rounded-base border border-border bg-bg px-[var(--space-xs)] py-[var(--space-xs)] text-step--1" /></label>
+        <p class="text-step--1 text-fg-muted">密码长度至少 6 位，建议包含大小写字母、数字和特殊字符。</p>
         <p data-uc-password-msg class="min-h-5 text-step--1 text-accent-text"></p>
       </div>
       <div class="mt-[var(--space-s)] flex justify-end gap-[var(--space-xs)]">
-        <button type="button" data-uc-close class="rounded-base border border-border px-[var(--space-s)] py-[var(--space-xs)] text-sm">取消</button>
-        <button type="button" data-uc-password-save class="rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast">确认修改</button>
+        <button type="button" data-uc-close class="rounded-base border border-border px-[var(--space-s)] py-[var(--space-xs)] text-step--1">取消</button>
+        <button type="button" data-uc-password-save class="rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium text-accent-contrast">确认修改</button>
       </div>
     </div>
   </div>
 
   <div data-uc-dialog="notify" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">通知设置</h2>
         <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
@@ -161,14 +161,14 @@ const oauthData = JSON.stringify(oauthProviders);
         <input data-uc-notify-toggle type="checkbox" class="h-5 w-5" checked />
       </label>
       <div class="mt-[var(--space-s)] flex justify-end gap-[var(--space-xs)]">
-        <button type="button" data-uc-close class="rounded-base border border-border px-[var(--space-s)] py-[var(--space-xs)] text-sm">取消</button>
-        <button type="button" data-uc-notify-save class="rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast">保存设置</button>
+        <button type="button" data-uc-close class="rounded-base border border-border px-[var(--space-s)] py-[var(--space-xs)] text-step--1">取消</button>
+        <button type="button" data-uc-notify-save class="rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium text-accent-contrast">保存设置</button>
       </div>
     </div>
   </div>
 
   <div data-uc-dialog="tickets" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">我的工单</h2>
         <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
@@ -180,7 +180,7 @@ const oauthData = JSON.stringify(oauthProviders);
   </div>
 
   <div data-uc-dialog="oauth" class="hidden fixed inset-0 z-[80] grid place-items-center bg-black/70 p-[var(--space-s)]" role="dialog" aria-modal="true">
-    <div class="w-full max-w-md card shadow-xl" data-uc-dialog-stop>
+    <div class="w-full max-w-md card" data-uc-dialog-stop>
       <div class="flex items-center justify-between">
         <h2 class="text-step-1 font-semibold">第三方账号绑定</h2>
         <button type="button" data-uc-close class="text-fg-muted " aria-label="关闭"><iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon></button>
@@ -316,7 +316,7 @@ const oauthData = JSON.stringify(oauthProviders);
         return `<div class="rounded-base border border-border p-[var(--space-xs)]">
           <div class="flex items-start justify-between gap-[var(--space-xs)]">
             <strong class="font-medium">${esc(t.subject)}</strong>
-            <span class="shrink-0 rounded-full bg-muted px-[var(--space-xs)] py-0.5 text-xs text-fg-muted">${esc(status)}</span>
+            <span class="shrink-0 rounded-full bg-muted px-[var(--space-xs)] py-0.5 text-step--1 text-fg-muted">${esc(status)}</span>
           </div>
           <p class="mt-1 text-step--1 text-fg-muted">${esc(t.ticket_no)}${date ? ' · ' + date : ''}</p>
         </div>`;
@@ -345,8 +345,8 @@ const oauthData = JSON.stringify(oauthProviders);
         const bound = bindings.find((b) => b.provider === p.key);
         const desc = bound ? `已绑定: ${bound.nickname || bound.open_id || ''}` : '未绑定';
         const btn = bound
-          ? `<button type="button" data-uc-oauth-unbind="${p.key}" class="rounded-base border border-border px-[var(--space-xs)] py-1.5 text-xs">解绑</button>`
-          : `<button type="button" data-uc-oauth-bind="${p.key}" class="rounded-base bg-accent px-[var(--space-xs)] py-1.5 text-xs text-accent-contrast">绑定</button>`;
+          ? `<button type="button" data-uc-oauth-unbind="${p.key}" class="rounded-base border border-border px-[var(--space-xs)] py-1.5 text-step--1">解绑</button>`
+          : `<button type="button" data-uc-oauth-bind="${p.key}" class="rounded-base bg-accent px-[var(--space-xs)] py-1.5 text-step--1 text-accent-contrast">绑定</button>`;
         return `<div class="flex items-center justify-between gap-[var(--space-xs)] rounded-base border border-border p-[var(--space-xs)]">
           <span class="min-w-0 flex-1"><strong class="block font-medium">${esc(p.label)}</strong><span class="text-step--1 text-fg-muted">${esc(desc)}</span></span>
           ${btn}

@@ -223,60 +223,55 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     <Icon name="lucide:search" class="h-4 w-4" />
   </button>
 
-  {
-    hasToc && (
-      <>
+  <button
+    type="button"
+    data-toc-toggle
+    hidden={!hasToc}
+    aria-expanded="false"
+    aria-controls="toc-panel"
+    class="dock-control"
+    aria-label={labels.toc}
+    title={labels.toc}
+  >
+    <Icon name="lucide:list" class="h-4 w-4" />
+  </button>
+
+  <nav
+    id="toc-panel"
+    data-toc-panel
+    class="dock-popover dock-toc glass hidden text-sm"
+    aria-label={labels.toc}
+  >
+    <div class="dock-toc-head">
+      <span class="dock-panel-title">{labels.toc}</span>
+      <div class="flex items-center gap-1">
         <button
           type="button"
-          data-toc-toggle
-          aria-expanded="false"
-          aria-controls="toc-panel"
-          class="dock-control"
-          aria-label={labels.toc}
-          title={labels.toc}
+          data-toc-pin-toggle
+          class="dock-toc-pin"
+          aria-pressed="false"
+          aria-label={labels.tocPin}
+          title={labels.tocPin}
+          data-label-pin={labels.tocPin}
+          data-label-unpin={labels.tocUnpin}
         >
-          <Icon name="lucide:list" class="h-4 w-4" />
+          <Icon name="lucide:pin" class="toc-pin-on h-3.5 w-3.5" />
+          <Icon name="lucide:pin-off" class="toc-pin-off h-3.5 w-3.5" />
         </button>
-
-        <nav
-          id="toc-panel"
-          data-toc-panel
-          class="dock-popover dock-toc glass hidden text-sm"
-          aria-label={labels.toc}
+        <button
+          type="button"
+          data-toc-close
+          class="grid h-7 w-7 cursor-pointer place-items-center rounded-xs text-fg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          aria-label={labels.tocClose}
         >
-          <div class="dock-toc-head">
-            <span class="dock-panel-title">{labels.toc}</span>
-            <div class="flex items-center gap-1">
-              <button
-                type="button"
-                data-toc-pin-toggle
-                class="dock-toc-pin"
-                aria-pressed="false"
-                aria-label={labels.tocPin}
-                title={labels.tocPin}
-                data-label-pin={labels.tocPin}
-                data-label-unpin={labels.tocUnpin}
-              >
-                <Icon name="lucide:pin" class="toc-pin-on h-3.5 w-3.5" />
-                <Icon name="lucide:pin-off" class="toc-pin-off h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                data-toc-close
-                class="grid h-7 w-7 cursor-pointer place-items-center rounded-xs text-fg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                aria-label={labels.tocClose}
-              >
-                <Icon name="lucide:x" class="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-          <div data-toc-scroll class="dock-toc-scroll">
-            <TocPanel headings={tocHeadings} subposts={subposts} />
-          </div>
-        </nav>
-      </>
-    )
-  }
+          <Icon name="lucide:x" class="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+    <div data-toc-scroll class="dock-toc-scroll">
+      <TocPanel headings={tocHeadings} subposts={subposts} />
+    </div>
+  </nav>
 
   {
     commentsEnabled && (

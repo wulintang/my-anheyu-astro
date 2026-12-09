@@ -39,7 +39,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 ---
 
 <BaseLayout title="关于" description={about.description || '关于本站'} toc={false}>
-  <div class="mx-auto max-w-5xl space-y-[var(--space-m)]">
+  <div class="w-full space-y-[var(--space-m)]">
 
     {/* 1. 作者头像框 AuthorBox */}
     {isOn(enable.author_box) && about.avatar_img && (
@@ -106,10 +106,10 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
               <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">访问统计</h2>
               {stats ? (
                 <div class="grid grid-cols-2 gap-[var(--space-xs)] text-step--1">
-                  <div><span class="block text-xl font-bold text-fg">{stats.total_posts ?? 0}</span>文章</div>
-                  <div><span class="block text-xl font-bold text-fg">{stats.total_views ?? 0}</span>访问</div>
-                  <div><span class="block text-xl font-bold text-fg">{stats.total_words ?? 0}</span>字数</div>
-                  <div><span class="block text-xl font-bold text-fg">{stats.avg_words ?? 0}</span>篇均</div>
+                  <div><span class="block text-step-1 font-bold text-fg">{stats.total_posts ?? 0}</span>文章</div>
+                  <div><span class="block text-step-1 font-bold text-fg">{stats.total_views ?? 0}</span>访问</div>
+                  <div><span class="block text-step-1 font-bold text-fg">{stats.total_words ?? 0}</span>字数</div>
+                  <div><span class="block text-step-1 font-bold text-fg">{stats.avg_words ?? 0}</span>篇均</div>
                 </div>
               ) : <p class="text-step--1 text-fg-muted">统计加载中…</p>}
               <p class="mt-[var(--space-s)] text-step--1 text-fg-muted">数据由本站自主统计</p>

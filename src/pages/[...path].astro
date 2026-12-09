@@ -66,7 +66,7 @@ const customJsJson = page?.custom_js
         <p class="mt-[var(--space-s)] text-fg-muted">这个页面由 anheyu 后端或插件提供，当前后端未返回页面内容。</p>
         {
           backend && (
-            <p class="mt-[var(--space-m)] text-sm text-fg-muted">
+            <p class="mt-[var(--space-m)] text-step--1 text-fg-muted">
               可在
               <a class="mx-1 underline" href={`${backend}/${path}`} target="_blank" rel="noopener noreferrer">
                 后端站点打开
@@ -75,7 +75,7 @@ const customJsJson = page?.custom_js
             </p>
           )
         }
-        <a class="mt-[var(--space-xl)] inline-block rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm text-accent-contrast" href="/">返回首页</a>
+        <a class="mt-[var(--space-xl)] inline-block rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 text-accent-contrast" href="/">返回首页</a>
       </section>
     )
   }

@@ -150,15 +150,15 @@ const contentHtml = toMusicPlaceholders(contentWithIds.html);
       <article class="prose mb-[var(--space-xl)]" set:html={contentHtml} />
     </div>
     {site.customPostBottomHtml && <Fragment set:html={site.customPostBottomHtml} />}
-    <PostCopyright
-      author={site.author}
-      authorTitle={site.authorTitle}
-      avatar={site.avatar}
-      siteUrl={site.siteUrl}
-      locale={locale}
-    />
     <PostNavigation previous={adjacent.previous} next={adjacent.next} locale={locale} kind="post" />
   </div>
+  <PostCopyright
+    author={site.author}
+    authorTitle={site.authorTitle}
+    avatar={site.avatar}
+    siteUrl={site.siteUrl}
+    locale={locale}
+  />
   <RelatedPosts posts={related} locale={locale} />
 
   {

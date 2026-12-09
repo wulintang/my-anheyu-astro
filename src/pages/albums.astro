@@ -12,17 +12,17 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
 ---
 
 <BaseLayout title="相册" description="相册">
-  <h1 class="text-3xl md:text-4xl font-bold mb-[var(--space-xs)] text-fg">相册</h1>
-  <p class="text-sm text-fg-muted mb-[var(--space-xl)]">共 {total} 张照片</p>
+  <h1 class="text-step-3 font-bold mb-[var(--space-xs)] text-fg">相册</h1>
+  <p class="text-step--1 text-fg-muted mb-[var(--space-xl)]">共 {total} 张照片</p>
 
   {list.length ? (
     <div class="columns-2 md:columns-3 gap-[var(--space-m)] space-y-[var(--space-m)]">
       {list.map((a) => (
         <figure class="break-inside-avoid">
           <img src={a.thumb || a.url} alt={a.title || ''}
-            class="w-full rounded-base shadow-sm transition-shadow cursor-zoom-in"
+            class="w-full rounded-base transition-shadow cursor-zoom-in"
             data-album-img={a.url} />
-          {a.title && <figcaption class="text-xs text-fg-muted mt-1 text-center">{a.title}</figcaption>}
+          {a.title && <figcaption class="text-step--1 text-fg-muted mt-1 text-center">{a.title}</figcaption>}
         </figure>
       ))}
     </div>
@@ -30,7 +30,7 @@ const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true'
 
   <div data-lightbox class="hidden fixed inset-0 z-50 bg-black/90 items-center justify-center p-[var(--space-s)]" role="dialog">
     <img data-lightbox-img src="" alt="" class="max-w-full max-h-full object-contain" />
-    <button type="button" data-lightbox-close class="absolute top-4 right-4 text-white text-3xl leading-none">&times;</button>
+    <button type="button" data-lightbox-close class="absolute top-4 right-4 text-white text-step-3 leading-none">&times;</button>
   </div>
 
   {/* 相册评论：后端 AlbumPageClient 挂 CommentSection targetPath="/album" */}

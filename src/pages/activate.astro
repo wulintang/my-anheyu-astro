@@ -3,11 +3,13 @@ import BaseLayout from '../components/layout/BaseLayout.astro';
 ---
 
 <BaseLayout title="账号激活">
-  <div class="max-w-md mx-auto text-center">
-    <div class="card shadow-sm">
-      <h1 class="text-2xl font-bold text-fg mb-[var(--space-s)]">账号激活</h1>
-      <p data-activate-msg class="text-fg-muted">正在激活，请稍候…</p>
-      <a href="/login" class="inline-block mt-[var(--space-m)] text-accent ">前往登录</a>
+  <div class="w-full">
+    <div class="card text-center">
+      <div class="mx-auto w-full max-w-[24rem]">
+        <h1 class="text-step-2 font-bold text-fg mb-[var(--space-s)]">账号激活</h1>
+        <p data-activate-msg class="text-step--1 text-fg-muted">正在激活，请稍候…</p>
+        <a href="/login" class="inline-block mt-[var(--space-m)] text-step--1 text-accent-text ">前往登录</a>
+      </div>
     </div>
   </div>
 </BaseLayout>

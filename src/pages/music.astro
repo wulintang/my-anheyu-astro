@@ -7,8 +7,8 @@ const { songs, total } = await getPlaylist();
 ---
 
 <BaseLayout title="音乐馆" description="音乐馆" toc={false}>
-  <h1 class="mb-[var(--space-xs)] text-3xl font-bold md:text-4xl">音乐馆</h1>
-  <p class="mb-[var(--space-xl)] text-sm text-fg-muted">共 {total} 首</p>
+  <h1 class="mb-[var(--space-xs)] text-step-3 font-bold">音乐馆</h1>
+  <p class="mb-[var(--space-xl)] text-step--1 text-fg-muted">共 {total} 首</p>
 
   {songs.length === 0 ? (
     <p class="text-fg-muted">后端暂无播放列表，请先在管理后台配置音乐。</p>
@@ -17,7 +17,7 @@ const { songs, total } = await getPlaylist();
       {songs.map((song, i) => (
         <div class="flex items-center gap-[var(--space-s)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)] last:border-0" data-song
           data-src={song.url || ''} data-pic={song.pic || ''} data-name={song.name} data-artist={song.artist}>
-          <span class="w-6 shrink-0 text-center text-sm text-fg-muted">{i + 1}</span>
+          <span class="w-6 shrink-0 text-center text-step--1 text-fg-muted">{i + 1}</span>
           {song.pic ? (
             <img src={song.pic} alt="" class="h-11 w-11 shrink-0 rounded-base object-cover" />
           ) : (
@@ -25,9 +25,9 @@ const { songs, total } = await getPlaylist();
           )}
           <span class="min-w-0 flex-1">
             <span class="block truncate font-medium">{song.name}</span>
-            <span class="block truncate text-xs text-fg-muted">{song.artist}</span>
+            <span class="block truncate text-step--1 text-fg-muted">{song.artist}</span>
           </span>
-          <button type="button" data-play class="rounded-full border border-border px-[var(--space-xs)] py-1 text-sm transition-colors ">播放</button>
+          <button type="button" data-play class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 transition-colors ">播放</button>
         </div>
       ))}
     </div>

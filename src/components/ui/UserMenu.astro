@@ -104,8 +104,12 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
   .user-menu { display: flex; }
   .user-menu-avatar { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; overflow: hidden; background: var(--muted); color: var(--fg-muted); }
   .user-menu-avatar img { width: 100%; height: 100%; object-fit: cover; }
-  /* 与其他 dock-popover 同一套定位，不再覆盖 right/top/transform（修复错位） */
-  .user-menu-panel { width: min(20rem, calc(100vw - 2rem)); padding: 0.75rem; }
+  /* 登录/注册面板属于 Dock 的一部分：宽度跟随 Dock 容器，不再单独写死。 */
+  .user-menu-panel { width: 100%; padding: 0.75rem; }
+  /* 侧置 Dock 是竖向胶囊，100% 会过窄，此处用与其他 popover 同一上限。 */
+  @media (min-aspect-ratio: 4 / 3) and (min-width: 75rem), (horizontal-viewport-segments: 2) {
+    .user-menu-panel { width: min(20rem, calc(100vw - 2rem)); }
+  }
   .um-guest-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.25rem 0.9rem; }
   .um-guest-icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--radius); color: var(--accent-text); background: var(--accent-bg); }
   .um-guest-title { font-weight: 600; color: var(--fg); }

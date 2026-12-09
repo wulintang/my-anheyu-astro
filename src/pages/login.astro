@@ -7,65 +7,67 @@ const site = await getSiteSettings();
 ---
 
 <BaseLayout title="登录" description="登录账号，参与评论与互动">
-  <div data-auth-root class="mx-auto max-w-xl">
-    <div class="rounded-base border border-border bg-canvas p-7 sm:p-9">
-      <h1 class="text-step-2 font-bold text-center" data-login-title>登录账号</h1>
-      <p class="mt-1.5 text-step--1 text-center text-fg-muted" data-login-sub>请输入邮箱继续</p>
+  <div data-auth-root class="w-full">
+    <div class="card text-center">
+      <div class="mx-auto w-full max-w-[24rem]">
+        <h1 class="text-step-2 font-bold" data-login-title>登录账号</h1>
+        <p class="mt-1.5 text-step--1 text-fg-muted" data-login-sub>请输入邮箱继续</p>
 
-      <div class="mt-[var(--space-s)]">
-        <Captcha id="auth-captcha" />
-      </div>
-
-      <div data-step="email" class="mt-[var(--space-s)] space-y-[var(--space-s)]">
-        <input type="email" data-email placeholder="电子邮箱" autocomplete="email"
-          class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
-        <button type="button" data-next
-          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">下一步</button>
-        {site.registrationEnabled && (
-          <p class="text-center text-step--1 text-fg-muted">还没有账号？
-            <button type="button" data-goto="register" class="cursor-pointer text-accent-text ">立即注册</button>
-          </p>
-        )}
-      </div>
-
-      <div data-step="password" class="mt-[var(--space-s)] space-y-[var(--space-s)] hidden">
-        <p class="text-step--1 text-fg-muted">登录邮箱：<span data-email-display class="font-medium"></span></p>
-        <input type="password" data-password placeholder="密码" autocomplete="current-password"
-          class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
-        <button type="button" data-do-login
-          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">登录</button>
-        <div class="flex justify-between text-step--1">
-          <button type="button" data-goto="email" class="cursor-pointer text-fg-muted ">← 上一步</button>
-          <button type="button" data-goto="forgot" class="cursor-pointer text-accent-text ">忘记密码？</button>
+        <div class="mt-[var(--space-s)]">
+          <Captcha id="auth-captcha" />
         </div>
-      </div>
 
-      <div data-step="register" class="mt-[var(--space-s)] space-y-[var(--space-s)] hidden">
-        <input type="email" data-reg-email placeholder="电子邮箱" autocomplete="email"
-          class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
-        <input type="text" data-reg-nickname placeholder="昵称"
-          class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
-        <input type="password" data-reg-password placeholder="密码（至少 6 位）" autocomplete="new-password"
-          class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
-        <input type="password" data-reg-repeat placeholder="重复密码" autocomplete="new-password"
-          class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
-        <button type="button" data-do-register
-          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">注册</button>
-        <p class="text-center text-step--1 text-fg-muted">已有账号？
-          <button type="button" data-goto="email" class="cursor-pointer text-accent-text ">立即登录</button>
-        </p>
-      </div>
+        <div data-step="email" class="mt-[var(--space-s)] space-y-[var(--space-s)]">
+          <input type="email" data-email placeholder="电子邮箱" autocomplete="email"
+            class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
+          <button type="button" data-next
+            class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">下一步</button>
+          {site.registrationEnabled && (
+            <p class="text-center text-step--1 text-fg-muted">还没有账号？
+              <button type="button" data-goto="register" class="cursor-pointer text-accent-text ">立即注册</button>
+            </p>
+          )}
+        </div>
 
-      <div data-step="forgot" class="mt-[var(--space-s)] space-y-[var(--space-s)] hidden">
-        <p class="text-step--1 text-fg-muted">输入注册邮箱，我们会发送重置链接。</p>
-        <input type="email" data-forgot-email placeholder="电子邮箱"
-          class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
-        <button type="button" data-do-forgot
-          class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">发送重置邮件</button>
-        <button type="button" data-goto="email" class="cursor-pointer text-step--1 text-fg-muted ">← 返回登录</button>
-      </div>
+        <div data-step="password" class="mt-[var(--space-s)] space-y-[var(--space-s)] hidden">
+          <p class="text-step--1 text-fg-muted">登录邮箱：<span data-email-display class="font-medium"></span></p>
+          <input type="password" data-password placeholder="密码" autocomplete="current-password"
+            class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
+          <button type="button" data-do-login
+            class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">登录</button>
+          <div class="flex justify-between text-step--1">
+            <button type="button" data-goto="email" class="cursor-pointer text-fg-muted ">← 上一步</button>
+            <button type="button" data-goto="forgot" class="cursor-pointer text-accent-text ">忘记密码？</button>
+          </div>
+        </div>
 
-      <p class="mt-[var(--space-s)] min-h-5 text-center text-step--1 text-fg-muted" data-auth-msg role="status"></p>
+        <div data-step="register" class="mt-[var(--space-s)] space-y-[var(--space-s)] hidden">
+          <input type="email" data-reg-email placeholder="电子邮箱" autocomplete="email"
+            class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
+          <input type="text" data-reg-nickname placeholder="昵称"
+            class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
+          <input type="password" data-reg-password placeholder="密码（至少 6 位）" autocomplete="new-password"
+            class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
+          <input type="password" data-reg-repeat placeholder="重复密码" autocomplete="new-password"
+            class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
+          <button type="button" data-do-register
+            class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">注册</button>
+          <p class="text-center text-step--1 text-fg-muted">已有账号？
+            <button type="button" data-goto="email" class="cursor-pointer text-accent-text ">立即登录</button>
+          </p>
+        </div>
+
+        <div data-step="forgot" class="mt-[var(--space-s)] space-y-[var(--space-s)] hidden">
+          <p class="text-step--1 text-fg-muted">输入注册邮箱，我们会发送重置链接。</p>
+          <input type="email" data-forgot-email placeholder="电子邮箱"
+            class="w-full rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-fg outline-none focus:border-accent" />
+          <button type="button" data-do-forgot
+            class="w-full cursor-pointer rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] font-medium text-accent-contrast transition-opacity ">发送重置邮件</button>
+          <button type="button" data-goto="email" class="cursor-pointer text-step--1 text-fg-muted ">← 返回登录</button>
+        </div>
+
+        <p class="mt-[var(--space-s)] min-h-5 text-center text-step--1 text-fg-muted" data-auth-msg role="status"></p>
+      </div>
     </div>
   </div>
 </BaseLayout>

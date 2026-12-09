@@ -14,9 +14,13 @@ export {};
 
 let teardown: (() => void) | undefined;
 
-function setupToc(panel: HTMLElement, toggle: HTMLElement) {
+function setupToc(
+  panel: HTMLElement,
+  toggle: HTMLElement,
+  options: { hasItems: boolean; sidebarInput: HTMLInputElement | null }
+) {
   const root = document.documentElement;
-  const dock = document.querySelector<HTMLElement>('[data-dock]');
+  const { hasItems, sidebarInput } = options;
   // close/pin buttons live inside the panel; query from it so a persisted
   // Dock can never leave us holding a detached node.
   const closeButton = panel.querySelector<HTMLElement>('[data-toc-close]');
@@ -28,10 +32,10 @@ function setupToc(panel: HTMLElement, toggle: HTMLElement) {
   const signal = ctl.signal;
 
   const isPinned = () => root.dataset.tocPin === 'true';
-  const isSideDock = () => dock?.dataset.placement === 'side';
-  // The pin only takes effect beside the article; in the bottom capsule it is
-  // hidden, so it must not stop the panel from dismissing either.
-  const staysOpen = () => isPinned() && isSideDock();
+  // 文章页目录默认钉住；功能开关关闭或本页无标题时不显示目录。
+  const sidebarOff = () => Boolean(sidebarInput && !sidebarInput.checked);
+  const unavailable = () => sidebarOff() || !hasItems;
+  const staysOpen = () => isPinned() && !unavailable();
   const isOpen = () => !panel.classList.contains('hidden');
 
   function revealActive() {
@@ -119,13 +123,25 @@ function setupToc(panel: HTMLElement, toggle: HTMLElement) {
 
   syncPin();
 
-  // Pinned panels only exist beside the article: the bottom capsule would
-  // cover the text, so the pin control hides there (see chrome.css).
-  const syncPinnedPanel = () => {
-    if (isPinned() && isSideDock()) open();
-    else if (!isSideDock()) close();
-  };
-  syncPinnedPanel();
+  // 文章页目录默认钉住展开；用户手动取消钉住后才恢复“点击展开”。
+  function syncPinnedPanel() {
+    if (unavailable()) return;
+    if (isPinned()) open();
+    else close();
+  }
+
+  // “文章侧边栏”开关直接控制目录入口与面板；关闭时一并收起。
+  function applyVisibility() {
+    if (unavailable()) {
+      close();
+      toggle.hidden = true;
+    } else {
+      toggle.hidden = false;
+      syncPinnedPanel();
+    }
+  }
+  applyVisibility();
+  document.addEventListener('dock:sidebar', applyVisibility, { signal });
   document.addEventListener('dock:placement', syncPinnedPanel, { signal });
 
   // Active heading: the last one to pass the upper third of the viewport.
@@ -183,7 +199,15 @@ function mountToc() {
   teardown = undefined;
   const panel = document.querySelector<HTMLElement>('[data-toc-panel]');
   const toggle = document.querySelector<HTMLElement>('[data-toc-toggle]');
-  if (panel && toggle) teardown = setupToc(panel, toggle);
+  if (!panel || !toggle) return;
+
+  // Dock 是 persist 节点：SPA 切页后用当前页模板重建目录内容。
+  const template = document.querySelector<HTMLTemplateElement>('[data-toc-template]');
+  const scroller = panel.querySelector<HTMLElement>('[data-toc-scroll]');
+  if (template && scroller) scroller.innerHTML = template.innerHTML;
+  const hasItems = template ? template.dataset.hasToc === 'true' : true;
+  const sidebarInput = document.querySelector<HTMLInputElement>('[data-feature="sidebar"]');
+  teardown = setupToc(panel, toggle, { hasItems, sidebarInput });
 }
 
 document.addEventListener('astro:before-swap', () => {

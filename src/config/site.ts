@@ -10,7 +10,7 @@ export const siteConfig = {
     social: [] as { name: string; url: string; icon: string }[]
   },
   contentWidth: '56rem',
-  ui: { dock: { enabled: true }, toc: { defaultPin: false } },
+  ui: { dock: { enabled: true }, toc: { defaultPin: true } },
   nav: [
     'posts',
     'archives',

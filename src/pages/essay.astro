@@ -27,7 +27,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
         <p class="text-step--1 text-fg-muted">{tips}</p>
         <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
         <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{subtitle}</p>
-        <a href={buttonLink} class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast transition-colors ">
+        <a href={buttonLink} class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium text-accent-contrast transition-colors ">
           {buttonText}
         </a>
       </div>

@@ -19,7 +19,7 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
         <p class="text-step--1 text-fg-muted">{tips}</p>
         <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
         <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{subtitle}</p>
-        <a href={buttonLink} class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-sm font-medium text-accent-contrast transition-colors ">
+        <a href={buttonLink} class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium text-accent-contrast transition-colors ">
           {buttonText}
         </a>
       </div>
@@ -93,7 +93,7 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
     function setStatus(text: string, active: boolean) {
       if (statusText) statusText.textContent = text;
       statusEl?.classList.toggle('border-accent', active);
-      statusEl?.classList.toggle('text-accent', active);
+      statusEl?.classList.toggle('text-accent-text', active);
     }
 
     function readCache(): FeedGroup[] | null {

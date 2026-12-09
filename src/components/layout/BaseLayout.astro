@@ -9,6 +9,7 @@ import type { Crumb } from './ContextBar.astro';
 import Footer from './Footer.astro';
 import Dock from '../ui/Dock.astro';
 import SearchModal from '../features/SearchModal.astro';
+import TocPanel from '../features/TocPanel.astro';
 import type { TocSubposts } from '../features/TocPanel.astro';
 import Comments from '../features/Comments.astro';
 import GalleryLightbox from '../features/GalleryLightbox.astro';
@@ -66,6 +67,9 @@ const description = props.description ?? site.description;
 const headings = props.headings ?? [];
 const toc = props.toc ?? true;
 const subposts = props.subposts;
+// 目录节点在 Dock（persist）里，SPA 切页不会重建；每页带一份当前页目录模板，
+// 由 toc.ts 在 page-load 时灌回 Dock，保证切到别的文章仍显示当前文章目录。
+const hasToc = toc && (headings.length > 0 || Boolean(subposts));
 const comments = props.comments ?? false;
 const breadcrumbs = props.breadcrumbs;
 // 首页不渲染可见头部条；其余页面默认强制渲染（对齐线上真实前端：首页无 head，其他页都有）。
@@ -224,6 +228,9 @@ const themeInit = `
       {comments && <Comments />}
       <Footer locale={locale} />
     </main>
+    <template data-toc-template data-has-toc={hasToc ? 'true' : 'false'}>
+      {hasToc && <TocPanel headings={headings} subposts={subposts} />}
+    </template>
     {
       siteConfig.ui.dock.enabled && (
         <Dock
@@ -243,9 +250,9 @@ const themeInit = `
           defaultGravatarType={rawCfg?.DEFAULT_GRAVATAR_TYPE || ''}
           features={{
             shortcuts: true,
-            barrage: rawCfg?.comment?.barrage_enable !== false,
-            sidebar: false,
-            music: rawCfg?.music?.player?.enable !== false,
+            barrage: true,
+            sidebar: true,
+            music: true,
           }}
         />
       )

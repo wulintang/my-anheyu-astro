@@ -9,8 +9,8 @@ const banner = cfg?.recent_comments?.banner;
 ---
 
 <BaseLayout title="最近评论" description="最近评论" toc={false}>
-  {banner?.title && <h1 class="mb-[var(--space-xs)] text-3xl font-bold md:text-4xl">{banner.title}</h1>}
-  {!banner?.title && <h1 class="mb-[var(--space-m)] text-3xl font-bold md:text-4xl">最近评论</h1>}
+  {banner?.title && <h1 class="mb-[var(--space-xs)] text-step-3 font-bold">{banner.title}</h1>}
+  {!banner?.title && <h1 class="mb-[var(--space-m)] text-step-3 font-bold">最近评论</h1>}
   {banner?.description && <p class="mb-[var(--space-xl)] text-fg-muted">{banner.description}</p>}
 
   {comments.length === 0 ? (
@@ -22,8 +22,8 @@ const banner = cfg?.recent_comments?.banner;
           <div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)]">
             {c.avatar ? <img src={c.avatar} alt="" class="h-9 w-9 rounded-full object-cover" /> : <span class="flex h-9 w-9 items-center justify-center rounded-full bg-muted">🙂</span>}
             <span class="font-medium">{c.nickname}</span>
-            {c.is_admin && <span class="rounded bg-accent px-1.5 py-0.5 text-xs text-accent-contrast">博主</span>}
-            <time class="ml-auto text-xs text-fg-muted">{c.created_at}</time>
+            {c.is_admin && <span class="rounded bg-accent px-1.5 py-0.5 text-step--1 text-accent-contrast">博主</span>}
+            <time class="ml-auto text-step--1 text-fg-muted">{c.created_at}</time>
           </div>
           <div class="prose prose-sm max-w-none" set:html={c.content} />
         </article>
