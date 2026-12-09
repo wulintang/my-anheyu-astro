@@ -576,27 +576,6 @@ export async function getLinkGroups(): Promise<LinkGroup[]> {
   return groups;
 }
 
-/** 兼容旧调用：返回全部友链（按分类聚合，带 pageSize=200） */
-export async function getLinks(): Promise<Link[]> {
-  const groups = await getLinkGroups();
-  return groups.flatMap((g) => g.links);
-}
-
-export async function getLinkCategories(): Promise<LinkCategory[]> {
-  try {
-    const list = await api<any[]>("/public/link-categories");
-    return (list || []).map((c) => ({
-      id: String(c.id),
-      name: c.name || c.title || "",
-      // 与后端 LinkListSection / flink.scss 一致：card 与 list 都是卡片，只是布局不同
-      style: c.style === "card" ? "card" : "list",
-      description: c.description || "",
-    }));
-  } catch {
-    return [];
-  }
-}
-
 // ---------- 相册 ----------
 export interface AlbumItem {
   id: string;
@@ -623,93 +602,6 @@ export async function getAlbums(page = 1, pageSize = 30) {
   } catch {
     return { list: [] as AlbumItem[], total: 0 };
   }
-}
-
-// ---------- 验证码配置 ----------
-export interface CaptchaConfig {
-  provider: "none" | "turnstile" | "geetest" | "image";
-  turnstile_site_key?: string;
-  geetest_captcha_id?: string;
-  image_captcha_length?: number;
-}
-export async function getCaptchaConfig(): Promise<CaptchaConfig> {
-  try {
-    return await api<CaptchaConfig>("/public/captcha/config");
-  } catch {
-    return { provider: "none" };
-  }
-}
-
-// ---------- 评论 ----------
-export interface Comment {
-  id: string;
-  nickname: string;
-  content: string;
-  contentHtml?: string;
-  created_at: string;
-  avatar?: string;
-  emailMd5?: string;
-  is_admin?: boolean;
-  isAnonymous?: boolean;
-  region?: string;
-  ua?: string;
-  replyToNick?: string;
-  reply_to?: string;
-  children?: Comment[];
-  totalChildren?: number;
-  like_count?: number;
-}
-export interface CommentPage {
-  list: Comment[];
-  total: number;
-  totalWithChildren: number;
-  hasMore: boolean;
-}
-
-function mapComment(c: any): Comment {
-  const children = Array.isArray(c.children) ? c.children.map(mapComment) : [];
-  return {
-    id: String(c.id ?? ""),
-    nickname: c.nickname || c.author || "匿名",
-    content: c.content || "",
-    contentHtml: typeof c.content_html === "string" ? c.content_html : undefined,
-    created_at: c.created_at || "",
-    avatar: absUrl(c.avatar || c.avatar_url),
-    emailMd5: typeof c.email_md5 === "string" ? c.email_md5 : undefined,
-    is_admin: Boolean(c.is_admin || c.is_author || c.is_admin_comment),
-    isAnonymous: Boolean(c.is_anonymous),
-    region: typeof c.ip_location === "string" ? c.ip_location : undefined,
-    ua: typeof c.user_agent === "string" ? c.user_agent : undefined,
-    replyToNick: typeof c.reply_to_nick === "string" ? c.reply_to_nick : undefined,
-    reply_to: c.reply_to,
-    children,
-    totalChildren: Number(c.total_children || 0),
-    like_count: c.like_count || 0,
-  };
-}
-
-/** 评论分页（供 SSR / 客户端无限加载），page 从 1 开始 */
-export async function getCommentsPage(targetPath: string, page = 1, pageSize = 10): Promise<CommentPage> {
-  try {
-    const d = await api<any>(
-      `/public/comments?target_path=${encodeURIComponent(targetPath)}&page=${page}&pageSize=${pageSize}`
-    );
-    const list: any[] = Array.isArray(d) ? d : d?.list || d?.comments || [];
-    const total = Number(d?.total || list.length);
-    const totalWithChildren = Number(d?.total_with_children || total);
-    return {
-      list: list.map(mapComment),
-      total,
-      totalWithChildren,
-      hasMore: page * pageSize < total,
-    };
-  } catch {
-    return { list: [], total: 0, totalWithChildren: 0, hasMore: false };
-  }
-}
-
-export async function getComments(targetPath: string): Promise<Comment[]> {
-  return (await getCommentsPage(targetPath, 1, 100)).list;
 }
 
 // ---------- 后端内置页面数据 ----------
@@ -793,10 +685,6 @@ export function articleImage(url: string | undefined): string {
 /** 后端 API 源（供前端脚本拼接） */
 export function apiOrigin(): string {
   return API_ORIGIN;
-}
-
-export function postUrl(slug: string): string {
-  return `/posts/${encodeURIComponent(slug)}/`;
 }
 
 /* ------------------------------------------------------------------ *

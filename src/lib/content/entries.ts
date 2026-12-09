@@ -3,19 +3,9 @@ import { getAllPosts, getPost, type PostEntry } from '../anheyu';
 import { getLocalePath, localeMeta, type Locale } from '../../config/i18n';
 
 export type ContentType = 'posts' | 'projects' | 'pages';
-export type Post = PostEntry;
 
-export function entryLocale(entry: PostEntry): Locale {
-  return entry.data.lang;
-}
-export function entrySlug(entry: PostEntry): string {
-  return entry.id;
-}
 export function entryDate(entry: PostEntry): Date {
   return entry.data.date;
-}
-export function isPublished(entry: PostEntry): boolean {
-  return !entry.data.draft;
 }
 
 export async function getLocalizedEntries(_collection: ContentType, _locale: Locale): Promise<PostEntry[]> {
@@ -39,21 +29,6 @@ export function formatDate(date: Date | undefined, locale: Locale): string {
   }).format(date);
 }
 
-export type ArchiveTerm = { value: string; count: number };
-
-export function collectTagTerms(posts: PostEntry[], locale: Locale): ArchiveTerm[] {
-  const counts = new Map<string, number>();
-  for (const post of posts) {
-    for (const term of new Set((post.data.tags || []).map((t) => t.trim()).filter(Boolean))) {
-      counts.set(term, (counts.get(term) || 0) + 1);
-    }
-  }
-  const collator = new Intl.Collator(locale === 'zh-cn' ? 'zh-CN' : locale);
-  return [...counts.entries()]
-    .map(([value, count]) => ({ value, count }))
-    .sort((a, b) => b.count - a.count || collator.compare(a.value, b.value));
-}
-
 export function adjacentEntries(entries: PostEntry[], current: PostEntry) {
   const index = entries.findIndex((e) => e.id === current.id);
   // 上一篇 / 下一篇是两个独立方向，不能二选一：后端给了就用后端的，
@@ -75,15 +50,9 @@ export function relatedPosts(posts: PostEntry[], current: PostEntry, limit = 3) 
     .map((item) => item.entry);
 }
 
-// anheyu 没有子文章概念，保留空实现让组件签名不报错
-export type SubpostGroup = { parent: PostEntry; subposts: PostEntry[]; sequence: PostEntry[] };
-export type SubpostContext = SubpostGroup & { position: number; previous?: PostEntry; next?: PostEntry };
-export function collectSubpostGroups(_posts: PostEntry[]): SubpostGroup[] { return []; }
-export function isSubpost(_entry: PostEntry, _posts: PostEntry[]): boolean { return false; }
+// anheyu 没有子文章概念，保留透传实现让调用方签名不报错
 export function excludeSubposts(posts: PostEntry[]): PostEntry[] { return posts; }
-export function getSubpostContext(_entry: PostEntry, _posts: PostEntry[]): SubpostContext | undefined { return undefined; }
 
-export type PostListPage = { entries: PostEntry[]; current: number; total: number };
 export function paginateEntries(posts: PostEntry[], pageSize: number): PostEntry[][] {
   if (posts.length === 0) return [[]];
   const pages: PostEntry[][] = [];

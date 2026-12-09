@@ -89,8 +89,6 @@ export interface SeedRecipe {
   h: number;
 }
 
-export const seedColor = (seed: SeedRecipe) => `oklch(${seed.l} ${seed.c} ${seed.h})`;
-
 /* Preset swatches shown in the Dock. `ink` is the monochrome default and the
    only preset whose seed is tuned near-black. */
 export const seedPresets: ReadonlyArray<SeedRecipe & { id: string; name: string }> =

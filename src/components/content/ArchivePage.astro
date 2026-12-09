@@ -2,7 +2,6 @@
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import PageHeader from '../../components/content/PageHeader.astro';
 import PostList from '../../components/content/PostList.astro';
-import ArchiveYearRail from '../../components/content/ArchiveYearRail.astro';
 import Pagination from '../../components/ui/Pagination.astro';
 import { defaultLocale } from '../../config/i18n';
 import { getArchiveMonths, getArticleList } from '../../lib/anheyu';
@@ -18,10 +17,14 @@ const { year, month, page } = Astro.props;
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const pageSize = 12;
-// 全部文章就是文章列表，按年份分组由 ArchiveTimeline 负责；不再额外拉年月筛选条。
 const result = await getArticleList({ page, pageSize, year, month });
 const months = await getArchiveMonths();
 const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
+
+// 后端给的是年月分组，按年份聚合文章数，倒序（最新年在前）做年份 tab。
+const byYear = new Map<number, number>();
+for (const m of months) byYear.set(m.year, (byYear.get(m.year) ?? 0) + m.count);
+const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
 
 // 对齐后端 buildArchivePath，但全站统一无尾斜杠：避免 SPA 被带斜杠 URL 打断。
 function archiveHref(p: number): string {
@@ -41,7 +44,33 @@ const pageTitle = year
   breadcrumbs={[{ label: t('archive.title'), href: '/archives', icon: 'lucide:calendar-days' }]}>
   <PageHeader title={t('archive.title')} description={t('archive.description')} locale={locale} />
 
-  <ArchiveYearRail months={months} year={year} locale={locale} />
+  {years.length > 0 && (
+    <div class="mb-[var(--space-m)] flex flex-wrap gap-[var(--space-xs)]">
+      <a
+        href="/archives"
+        class:list={[
+          'inline-flex items-center gap-2 rounded-base border px-[var(--space-s)] py-[var(--space-xs)] text-step--1 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none',
+          !year ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas text-fg hover:bg-muted'
+        ]}
+        aria-current={!year ? 'true' : undefined}
+      >
+        <span>{t('archive.filter.all')}</span>
+      </a>
+      {years.map(([y, count]) => (
+        <a
+          href={`/archives/${y}`}
+          class:list={[
+            'inline-flex items-center gap-2 rounded-base border px-[var(--space-s)] py-[var(--space-xs)] text-step--1 tabular-nums transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none',
+            year === y ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas text-fg hover:bg-muted'
+          ]}
+          aria-current={year === y ? 'true' : undefined}
+        >
+          <span>{y}</span>
+          <span class="text-fg-muted">{count}</span>
+        </a>
+      ))}
+    </div>
+  )}
 
   {result.list.length > 0 ? (
     <PostList posts={result.list} locale={locale} />
