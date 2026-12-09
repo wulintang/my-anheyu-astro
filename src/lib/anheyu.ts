@@ -76,6 +76,10 @@ export interface PostEntry {
     comments: boolean;
     draft: boolean;
     lang: "zh-cn";
+    copyright?: boolean;
+    showRewardButton?: boolean;
+    showShareButton?: boolean;
+    showSubscribeButton?: boolean;
   };
   contentHtml: string;
   viewCount: number;
@@ -99,6 +103,10 @@ interface AnheyuArticle {
   view_count?: number;
   comment_count?: number;
   owner_nickname?: string;
+  copyright?: boolean;
+  show_reward_button?: boolean;
+  show_share_button?: boolean;
+  show_subscribe_button?: boolean;
   post_tags?: { id: string; name: string }[];
   prev_article?: AnheyuArticle | null;
   next_article?: AnheyuArticle | null;
@@ -119,6 +127,10 @@ function toEntry(a: AnheyuArticle): PostEntry {
       comments: true,
       draft: false,
       lang: "zh-cn",
+      copyright: a.copyright,
+      showRewardButton: a.show_reward_button,
+      showShareButton: a.show_share_button,
+      showSubscribeButton: a.show_subscribe_button,
     },
     contentHtml: a.content_html || "",
     viewCount: a.view_count || 0,

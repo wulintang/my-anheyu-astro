@@ -1024,6 +1024,7 @@ html[data-toc-pin] .toc-pin-off {
 .barrage-nick { font-size: .78rem; font-weight: 600; }
 .barrage-master { font-size: var(--step--1); padding: 1px 5px; border-radius: var(--radius-xs); background: var(--accent-bg); color: var(--accent-text); }
 .barrage-body { padding: 6px 0 0; font-size: .85rem; overflow-wrap: anywhere; }
+.barrage-body img.tk-owo-emotion { display: inline; vertical-align: middle; height: 1.5em; width: auto; margin: 0 .1em; }
 .barrage-op { margin-top: 6px; display: flex; justify-content: flex-end; }
 .barrage-op button { border: 0; background: transparent; color: var(--fg-muted); font-size: .72rem; cursor: pointer; }
 

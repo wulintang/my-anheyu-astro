@@ -21,8 +21,13 @@ const locale = defaultLocale;
 const slug = Astro.params.slug || '';
 const entry = await getEntryBySlug(slug);
 const site = await getSiteSettings();
-// 音乐 API 基地址与即刻一致：后台 music.api.base_url。
-const musicBase = String((await getSiteConfigRaw())?.music?.api?.base_url ?? '').replace(/\/+$/, '');
+// 一次取站点原始配置：音乐基地址 + 打赏/订阅/版权配置。
+const rawConfig = await getSiteConfigRaw();
+const musicBase = String(rawConfig?.music?.api?.base_url ?? '').replace(/\/+$/, '');
+const postCfg = rawConfig?.post ?? {};
+const rewardCfg = postCfg.reward ?? {};
+const subscribeCfg = postCfg.subscribe ?? {};
+const copyrightCfg = postCfg.copyright ?? {};
 
 // 文章不存在时渲染站内提示，不做 302 跳转（避免看起来像整站 404）
 if (!entry) {
@@ -173,7 +178,7 @@ const finalHtml = withInlineDecorations(contentHtml);
       : undefined,
   }}
 >
-  <div class="pb-[var(--space-m)]">
+  <div>
   <div class="card">
     {
       entry.data.cover && (
@@ -208,6 +213,18 @@ const finalHtml = withInlineDecorations(contentHtml);
     avatar={site.avatar}
     siteUrl={site.siteUrl}
     locale={locale}
+    siteName={site.title}
+    siteSubtitle={site.subtitle}
+    coverImage={entry.data.cover || ''}
+    title={entry.data.title}
+    description={entry.data.description}
+    reward={rewardCfg}
+    subscribe={subscribeCfg}
+    copyrightCfg={copyrightCfg}
+    articleCopyright={entry.data.copyright !== false}
+    showRewardButton={entry.data.showRewardButton}
+    showShareButton={entry.data.showShareButton}
+    showSubscribeButton={entry.data.showSubscribeButton}
   />
   <RelatedPosts posts={related} locale={locale} />
 
@@ -227,14 +244,24 @@ const finalHtml = withInlineDecorations(contentHtml);
 
 <script>
   import { mountMusicCards } from '../../scripts/music-cards';
+  import { mountPostCopyright } from '../../scripts/post-copyright';
   let cleanupPostMusic: (() => void) | undefined;
-  document.addEventListener('astro:before-swap', () => { cleanupPostMusic?.(); cleanupPostMusic = undefined; });
+  let cleanupCopyright: (() => void) | undefined;
+  document.addEventListener('astro:before-swap', () => {
+    cleanupPostMusic?.(); cleanupPostMusic = undefined;
+    cleanupCopyright?.(); cleanupCopyright = undefined;
+  });
   document.addEventListener('astro:page-load', () => {
     cleanupPostMusic?.();
     cleanupPostMusic = undefined;
-    const root = document.querySelector<HTMLElement>('[data-post-music]');
-    if (!root) return;
-    const cards = mountMusicCards({ root, musicBase: root.dataset.musicBase || '' });
-    cleanupPostMusic = () => cards.destroy();
+    cleanupCopyright?.();
+    cleanupCopyright = undefined;
+    const musicRoot = document.querySelector<HTMLElement>('[data-post-music]');
+    if (musicRoot) {
+      const cards = mountMusicCards({ root: musicRoot, musicBase: musicRoot.dataset.musicBase || '' });
+      cleanupPostMusic = () => cards.destroy();
+    }
+    const copyrightRoot = document.querySelector<HTMLElement>('[data-post-copyright]');
+    if (copyrightRoot) cleanupCopyright = mountPostCopyright(copyrightRoot);
   });
 </script>

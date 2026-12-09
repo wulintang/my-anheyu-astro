@@ -61,7 +61,7 @@ const customJsJson = page?.custom_js
         {customJsJson && <script type="application/json" id="custom-page-js" is:inline set:html={customJsJson} />}
       </>
     ) : (
-      <section class="pb-[var(--space-m)] text-center">
+      <section class="text-center">
         <h1 class="text-step-3 font-bold">/{path}/</h1>
         <p class="mt-[var(--space-s)] text-fg-muted">这个页面由 anheyu 后端或插件提供，当前后端未返回页面内容。</p>
         {

@@ -885,6 +885,70 @@ if (dock) {
         .catch(() => {});
     }
 
+    /* 弹幕正文：对齐后端 CommentBarrage.processCommentHtml + sanitizeCommentHtml。
+       代码块→【代码】，普通图片→【图片】，表情图（tk-owo-emotion）保留本体。
+       不装 DOMPurify：DOMParser 解析后只重建白名单节点，属性全部重新构造，天然不执行脚本/on*。 */
+    const BARRAGE_SAFE_INLINE = new Set(['BR', 'STRONG', 'B', 'EM', 'I', 'SPAN', 'CODE', 'P', 'DIV', 'U', 'S', 'MARK', 'SMALL']);
+    const BARRAGE_DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'SVG', 'FORM', 'INPUT', 'BUTTON', 'AUDIO', 'VIDEO']);
+    function barrageBody(raw: string): string {
+      if (!raw) return '';
+      const doc = new DOMParser().parseFromString(String(raw), 'text/html');
+      const frag = document.createDocumentFragment();
+      const MAX = 80;
+      let count = 0;
+      let stopped = false;
+      const appendText = (text: string, target: Node) => {
+        if (stopped || !text) return;
+        const room = MAX - count;
+        if (text.length <= room) {
+          target.appendChild(document.createTextNode(text));
+          count += text.length;
+        } else {
+          target.appendChild(document.createTextNode(text.slice(0, Math.max(0, room)) + '…'));
+          count = MAX;
+          stopped = true;
+        }
+      };
+      const walk = (node: Node, target: Node) => {
+        if (stopped) return;
+        if (node.nodeType === Node.TEXT_NODE) {
+          appendText(node.textContent || '', target);
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        const el = node as Element;
+        const tag = el.tagName;
+        if (BARRAGE_DROP.has(tag)) return;
+        if (tag === 'PRE') { appendText('【代码】', target); return; }
+        if (tag === 'IMG') {
+          const cls = el.getAttribute('class') || '';
+          if (!/\btk-owo-emotion\b/.test(cls)) { appendText('【图片】', target); return; }
+          if (count >= MAX) { stopped = true; return; }
+          const src = el.getAttribute('src') || '';
+          if (!/^(https?:)?\/\//i.test(src) && !/^\//.test(src)) { appendText('【图片】', target); return; }
+          const img = document.createElement('img');
+          img.className = 'tk-owo-emotion';
+          img.setAttribute('src', src); // 只放行 src/class/alt，on* 等属性不复制
+          const alt = el.getAttribute('alt') || '';
+          if (alt) img.setAttribute('alt', alt);
+          target.appendChild(img);
+          count += 1;
+          return;
+        }
+        if (BARRAGE_SAFE_INLINE.has(tag)) {
+          const clone = document.createElement(tag.toLowerCase()); // 不复制任何属性
+          el.childNodes.forEach((child) => walk(child, clone));
+          target.appendChild(clone);
+          return;
+        }
+        el.childNodes.forEach((child) => walk(child, target)); // 未知标签剥壳、保留内容
+      };
+      doc.body.childNodes.forEach((child) => walk(child, frag));
+      const holder = document.createElement('div');
+      holder.appendChild(frag);
+      return holder.innerHTML;
+    }
+
     function fly() {
       if (!state.isCommentBarrageVisible || !comments.length) return;
       const c = comments[ci++ % comments.length];
@@ -894,15 +958,12 @@ if (dock) {
         : '');
       // 正文：后端公开接口的字段是 content_html；兜底 content/text/body，避免个别返回命名差异导致空正文
       const rawBody = c.content_html || c.content || c.text || c.body || '';
-      const plain = String(rawBody)
-        .replace(/<img[^>]*alt=["']([^"']+)["'][^>]*>/gi, '$1') // 图片表情用 alt 兜住
-        .replace(/<[^>]+>/g, '')
-        .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+      const bodyHtml = barrageBody(rawBody);
       barrage!.innerHTML =
         '<div class="barrage-item">' +
         '<button type="button" class="barrage-close" aria-label="关闭热评"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
         '<div class="barrage-user"><span class="barrage-avatar">' + (avatar ? `<img src="${avatar.replace(/"/g, '')}" alt="" />` : '') + '</span><span class="barrage-nick">' + String(nick).replace(/</g, '&lt;') + '</span>' + (c.is_admin_comment ? '<span class="barrage-master">博主</span>' : '') + '</div>' +
-        '<div class="barrage-body">' + String(plain.length > 80 ? plain.slice(0, 80) + '…' : plain).replace(/</g, '&lt;') + '</div>' +
+        '<div class="barrage-body">' + bodyHtml + '</div>' +
         '<div class="barrage-op"><button type="button" data-barrage-jump>查看评论 →</button></div>' +
         '</div>';
       barrage!.querySelector('.barrage-close')?.addEventListener('click', () => {
