@@ -49,7 +49,7 @@ const {
   },
   gravatarUrl = '',
   defaultGravatarType = '',
-  features = { shortcuts: true, barrage: true, sidebar: true, music: true },
+  features = { shortcuts: true, barrage: true, sidebar: false, music: true },
 } = Astro.props;
 const t = useTranslations(locale);
 // 完全以后端菜单为准，不再追加任何内置导航（用户明确要求：站点只有 /link，没有 /links）

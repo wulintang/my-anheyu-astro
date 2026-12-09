@@ -99,9 +99,6 @@ body {
   outline-offset: 2px;
 }
 
-/* 侧栏开关隐藏目录入口：display:grid 会盖掉 UA 的 [hidden]，需显式声明 */
-.dock-control[hidden] { display: none; }
-
 .dock-divider {
   width: 1px;
   height: 1.25rem;

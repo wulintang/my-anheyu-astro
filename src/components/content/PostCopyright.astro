@@ -1,0 +1,111 @@
+---
+/**
+ * 文章作者版权卡片（对应 PRO 的 PostCopyright）。
+ * 严格复用全站统一样式：单一 .card 边线/圆角/底色，颜色只用 --fg / --fg-muted / --accent-text，
+ * 字号只用 --step-*，唯一圆形是头像。不引入任何第二套色彩或独立 CSS 变量。
+ */
+import { Icon } from 'astro-icon/components';
+import type { Locale } from '../../config/i18n';
+
+interface Props {
+  author: string;
+  authorTitle: string;
+  avatar: string;
+  siteUrl: string;
+  locale: Locale;
+}
+
+const { author, authorTitle, avatar, siteUrl, locale } = Astro.props;
+const zh = locale === 'zh-cn';
+---
+
+<section class="post-copyright card" aria-label={zh ? '文章版权信息' : 'Post copyright'}>
+  <div class="post-copyright-head">
+    {
+      avatar ? (
+        <img class="post-copyright-avatar" src={avatar} alt={author} loading="lazy" />
+      ) : (
+        <span class="post-copyright-avatar post-copyright-avatar-fallback">
+          <Icon name="lucide:user-round" class="h-6 w-6" />
+        </span>
+      )
+    }
+    <div class="post-copyright-meta">
+      <a class="post-copyright-author" href={siteUrl || '/'} rel="author">
+        {author}
+      </a>
+      <span class="post-copyright-desc">{authorTitle}</span>
+    </div>
+  </div>
+  <p class="post-copyright-notice">
+    <Icon name="lucide:badge-check" class="post-copyright-notice-ic" />
+    <span>
+      {zh ? '本文为原创文章，转载请注明出处' : 'This is an original post, please credit the source when reposting'}
+      {siteUrl && (
+        <> · <a href={siteUrl} class="text-accent-text">{siteUrl.replace(/^https?:\/\//, '')}</a></>
+      )}
+    </span>
+  </p>
+</section>
+
+<style>
+  .post-copyright {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    margin-top: var(--space-m);
+    padding: var(--space-m);
+  }
+  .post-copyright-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+  .post-copyright-avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--muted);
+  }
+  .post-copyright-avatar-fallback {
+    display: grid;
+    place-items: center;
+    color: var(--fg-muted);
+  }
+  .post-copyright-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+  .post-copyright-author {
+    font-size: var(--step-0);
+    font-weight: 600;
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .post-copyright-desc {
+    font-size: var(--step--1);
+    color: var(--fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .post-copyright-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-xs);
+    font-size: var(--step--1);
+    color: var(--fg-muted);
+    line-height: 1.6;
+  }
+  .post-copyright-notice-ic {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    color: var(--accent-text);
+    margin-top: 0.15rem;
+  }
+</style>
