@@ -35,7 +35,6 @@ interface Props {
   author: string;
   authorTitle: string;
   avatar: string;
-  siteUrl: string;
   locale: Locale;
   siteName?: string;
   siteSubtitle?: string;
@@ -49,13 +48,16 @@ interface Props {
   showRewardButton?: boolean;
   showShareButton?: boolean;
   showSubscribeButton?: boolean;
+  copyrightOriginalTemplate?: string;
+  license?: string;
+  licenseUrl?: string;
+  siteUrl?: string;
 }
 
 const {
   author,
   authorTitle,
   avatar,
-  siteUrl,
   locale,
   siteName = '',
   siteSubtitle = '',
@@ -69,6 +71,10 @@ const {
   showRewardButton,
   showShareButton,
   showSubscribeButton,
+  copyrightOriginalTemplate = '',
+  license = '',
+  licenseUrl = '',
+  siteUrl = '',
 } = Astro.props;
 const zh = locale === 'zh-cn';
 
@@ -99,6 +105,13 @@ const subDesc = subscribe.dialog_desc || '输入您的邮箱，获取最新文�
 
 const rewardBtnText = reward.button_text || (zh ? '打赏作者' : 'Reward');
 const shareBtnText = zh ? '分享' : 'Share';
+
+// 版权声明：后台模板全文 + 占位符真值替换，无默认句子兜底
+const copyrightHtml = copyrightOriginalTemplate
+  .replace(/{license}/g, license)
+  .replace(/{licenseUrl}/g, licenseUrl)
+  .replace(/{author}/g, author)
+  .replace(/{siteUrl}/g, siteUrl);
 
 const avatarSrc = avatar || '';
 ---
@@ -159,17 +172,7 @@ const avatarSrc = avatar || '';
     </div>
   )}
 
-  {articleCopyright && (
-    <div class="copyright">
-      {
-        zh ? (
-          <>本文是原创文章，采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 协议，完整转载请注明来自 <a href={siteUrl || '/'}>{author}</a></>
-        ) : (
-          <>This is an original post under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Please credit <a href={siteUrl || '/'}>{author}</a> when reposting.</>
-        )
-      }
-    </div>
-  )}
+  {articleCopyright && copyrightOriginalTemplate && <div class="copyright" set:html={copyrightHtml} />}
 
   <!-- 打赏弹窗（与订阅/分享共用 dialog 结构） -->
   {
@@ -177,12 +180,13 @@ const avatarSrc = avatar || '';
       <div class="pc-layer dialog-layer" data-reward-panel role="dialog" aria-modal="true" aria-label={rewardTitle} hidden>
         <div class="pc-dialog">
           <div class="pc-dialog-head">
-            <h3>{rewardTitle}</h3>
+            <h3>{rewardBtnText}</h3>
             <button class="pc-close" type="button" data-reward-close aria-label="关闭">
               <Icon name="lucide:x" class="h-5 w-5" />
             </button>
           </div>
           <div class="pc-dialog-body">
+            <p class="reward-title">{rewardTitle}</p>
             <ul class="reward-group">
               {reward.wechat_enable !== false && rewardWxQr && (
                 <li class="reward-item">
@@ -220,16 +224,16 @@ const avatarSrc = avatar || '';
             </button>
           </div>
           <div class="pc-dialog-body">
-            <p class="pc-dialog-desc">{subDesc}</p>
+            <p class="sub-desc">{subDesc}</p>
             <Captcha id="subscribe-captcha" />
-            <input class="pc-input" type="email" data-sub-email placeholder={zh ? '请输入您的邮箱' : 'Your email'} />
-            <div class="pc-code-row">
+            <input class="pc-input sub-email" type="email" data-sub-email placeholder={zh ? '请输入您的邮箱' : 'Your email'} />
+            <div class="sub-code-row">
               <input class="pc-input" type="text" data-sub-code placeholder={zh ? '请输入验证码' : 'Verification code'} />
               <button class="pc-btn" type="button" data-sub-send-code>{zh ? '发送验证码' : 'Send code'}</button>
             </div>
-            <button class="pc-btn pc-btn-primary pc-btn-block" type="button" data-sub-submit>{zh ? '订阅' : 'Subscribe'}</button>
+            <button class="pc-btn pc-btn-primary pc-btn-block sub-submit" type="button" data-sub-submit>{zh ? '订阅' : 'Subscribe'}</button>
             <p class="pc-tip" data-sub-tip></p>
-            <p class="pc-hint">{zh ? '您可以随时通过邮件中的链接取消订阅' : 'You can unsubscribe anytime via the link in the email'}</p>
+            <p class="sub-hint">{zh ? '您可以随时通过邮件中的链接取消订阅' : 'You can unsubscribe anytime via the link in the email'}</p>
           </div>
         </div>
       </div>
@@ -241,7 +245,7 @@ const avatarSrc = avatar || '';
   {
     hasShare && (
       <div class="pc-layer dialog-layer" data-share-dialog role="dialog" aria-modal="true" aria-label={zh ? '分享海报' : 'Share'} hidden>
-        <div class="pc-dialog">
+        <div class="pc-dialog share-dialog">
           <div class="pc-dialog-head">
             <h3>{zh ? '分享海报' : 'Share poster'}</h3>
             <button class="pc-close" type="button" data-share-close aria-label="关闭">
@@ -369,9 +373,14 @@ const avatarSrc = avatar || '';
     background: rgba(0, 0, 0, .45);
   }
   .pc-layer[hidden], .pc-mask[hidden], .poster-preview img[hidden], .poster-loading[hidden] { display: none !important; }
+  .reward-title {
+    margin: 0 0 var(--space-m);
+    font-size: var(--step-1);
+    font-weight: 700;
+    color: var(--fg);
+  }
   .reward-group {
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
     gap: var(--space-m);
     margin: 0;
@@ -379,8 +388,9 @@ const avatarSrc = avatar || '';
     list-style: none;
   }
   .reward-item img {
-    width: 8rem;
-    height: 8rem;
+    width: 8.5rem;
+    height: 8.5rem;
+    display: block;
     border: 1px solid var(--border);
     border-radius: var(--radius-xs);
     object-fit: cover;
@@ -393,14 +403,17 @@ const avatarSrc = avatar || '';
   .reward-list {
     display: block;
     margin-top: var(--space-m);
-    padding-top: var(--space-s);
-    border-top: 1px solid var(--border);
+    padding: var(--space-s) var(--space-m);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
     text-decoration: none;
+    text-align: center;
   }
   .reward-list-text {
     display: block;
     font-weight: 700;
-    color: var(--accent-text);
+    color: var(--fg);
   }
   .reward-list-desc {
     display: block;
@@ -417,16 +430,18 @@ const avatarSrc = avatar || '';
     place-items: center;
     padding: var(--space-s);
   }
+  /* 与 demo 一致：弹窗内容全居中，标题栏单独左对齐 */
   .pc-dialog {
-    width: min(32rem, calc(100vw - 2rem));
+    width: min(30rem, calc(100vw - 2rem));
     max-height: calc(100vh - 2rem);
     overflow-y: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--canvas);
     box-shadow: var(--shadow-md);
-    text-align: left;
+    text-align: center;
   }
+  .share-dialog { width: min(46rem, calc(100vw - 2rem)); }
   .pc-dialog-head {
     display: flex;
     align-items: center;
@@ -434,13 +449,15 @@ const avatarSrc = avatar || '';
     gap: var(--space-s);
     padding: var(--space-s) var(--space-m);
     border-bottom: 1px solid var(--border);
+    text-align: left;
   }
   .pc-dialog-head h3 { margin: 0; font-size: var(--step-1); color: var(--fg); }
   .pc-close {
+    flex: none;
     display: inline-grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 1.75rem;
+    height: 1.75rem;
     border: 0;
     border-radius: var(--radius-xs);
     background: transparent;
@@ -449,24 +466,30 @@ const avatarSrc = avatar || '';
   }
   .pc-close:hover { background: var(--hover); }
   .pc-dialog-body { padding: var(--space-m); }
-  .pc-dialog-desc { margin: 0 0 var(--space-s); font-size: var(--step--1); color: var(--fg-muted); }
+  /* 订阅：全部居中，对齐 demo */
+  .sub-desc { margin: 0 0 var(--space-m); font-size: var(--step-0); color: var(--fg-muted); text-align: center; }
+  .sub-email { margin-bottom: var(--space-s); }
+  .sub-code-row { display: flex; gap: var(--space-xs); align-items: center; }
+  .sub-code-row .pc-input { flex: 1 1 auto; min-width: 0; }
+  .sub-code-row .pc-btn { flex: none; }
+  .sub-submit { margin-top: var(--space-m); }
+  .sub-hint { margin: var(--space-s) 0 0; font-size: var(--step--1); color: var(--fg-muted); text-align: center; }
   .pc-input {
     width: 100%;
     box-sizing: border-box;
-    padding: var(--space-xs) var(--space-s);
+    padding: .6rem .85rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-xs);
     background: var(--canvas);
     color: var(--fg);
     font-size: var(--step-0);
   }
-  .pc-code-row { display: flex; gap: var(--space-xs); margin-top: var(--space-xs); }
   /* 弹层内所有按钮共用一套紧凑样式，与站点 token 一致 */
   .pc-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: var(--space-xs) var(--space-s);
+    padding: .55rem 1rem;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--canvas);
@@ -482,13 +505,11 @@ const avatarSrc = avatar || '';
   .pc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pc-btn-primary { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast, #fff); }
   .pc-btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
-  .pc-btn-block { width: 100%; margin-top: var(--space-s); }
-  .pc-code-row .pc-btn { flex: none; }
+  .pc-btn-block { width: 100%; }
   .pc-tip { min-height: 1em; margin: var(--space-xs) 0 0; font-size: var(--step--1); color: var(--fg-muted); }
   .pc-tip[data-ok='1'] { color: var(--accent-text); }
-  .pc-hint { margin: var(--space-xs) 0 0; font-size: var(--step--1); color: var(--fg-muted); }
 
-  /* 左右结构：海报预览 + 操作区，跟随 main 的统一宽度等比缩放 */
+  /* 分享：左右结构，右栏居中紧凑，对齐 demo */
   .share-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -498,23 +519,19 @@ const avatarSrc = avatar || '';
   .poster-preview {
     display: grid;
     place-items: center;
-    min-height: 12rem;
+    overflow: hidden;
     border: 1px solid var(--border);
     border-radius: var(--radius-xs);
     background: var(--muted);
   }
-  .poster-preview img { display: block; width: 100%; max-height: min(52vh, 34rem); object-fit: contain; border-radius: var(--radius-xs); }
-  @media (max-width: 40rem) {
+  .poster-preview img { display: block; width: 100%; object-fit: contain; border-radius: var(--radius-xs); }
+  @media (max-width: 34rem) {
     .share-body { grid-template-columns: minmax(0, 1fr); }
   }
   .poster-loading { font-size: var(--step--1); color: var(--fg-muted); }
   .share-actions { display: flex; flex-direction: column; gap: var(--space-m); }
   .share-section { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-xs); }
-  .share-label { font-size: var(--step--1); color: var(--fg-muted); }
+  .share-label { margin-bottom: var(--space-xs); font-size: var(--step--1); color: var(--fg-muted); text-align: center; }
   .share-channels { display: flex; flex-direction: column; gap: var(--space-xs); }
   .share-channels .pc-btn { width: 100%; }
-
-  @media (max-width: 30rem) {
-    .reward-item img { width: 6.5rem; height: 6.5rem; }
-  }
 </style>

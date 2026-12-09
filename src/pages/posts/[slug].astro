@@ -28,6 +28,12 @@ const postCfg = rawConfig?.post ?? {};
 const rewardCfg = postCfg.reward ?? {};
 const subscribeCfg = postCfg.subscribe ?? {};
 const copyrightCfg = postCfg.copyright ?? {};
+// 版权声明：后台模板全文 + 占位符真值（协议文本/链接与页脚同源，站点地址取 SITE_URL）
+const copyrightTemplateCfg = String(copyrightCfg.original_template ?? '');
+const footerBarCfg = rawConfig?.footer?.bar ?? {};
+const licenseCfg = typeof footerBarCfg?.cc?.text === 'string' ? footerBarCfg.cc.text : 'CC BY-NC-ND 4.0';
+const licenseUrlCfg = typeof footerBarCfg?.cc?.link === 'string' ? footerBarCfg.cc.link : '/copyright';
+const siteUrlCfg = String(rawConfig?.SITE_URL ?? site.siteUrl ?? '/');
 
 // 文章不存在时渲染站内提示，不做 302 跳转（避免看起来像整站 404）
 if (!entry) {
@@ -211,7 +217,10 @@ const finalHtml = withInlineDecorations(contentHtml);
     author={site.author}
     authorTitle={site.authorTitle}
     avatar={site.avatar}
-    siteUrl={site.siteUrl}
+    copyrightOriginalTemplate={copyrightTemplateCfg}
+    license={licenseCfg}
+    licenseUrl={licenseUrlCfg}
+    siteUrl={siteUrlCfg}
     locale={locale}
     siteName={site.title}
     siteSubtitle={site.subtitle}
