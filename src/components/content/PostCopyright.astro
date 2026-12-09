@@ -148,13 +148,13 @@ const avatarSrc = avatar || '';
   {hasAnyButton && (
     <div class="btn-row">
       {hasReward && (
-        <button class="btn btn-reward" type="button" data-reward-btn>{rewardBtnText}</button>
+        <button class="pc-trigger-btn" type="button" data-reward-btn>{rewardBtnText}</button>
       )}
       {hasSubscribe && (
-        <button class="btn btn-sub" type="button" data-sub-btn>{subBtnText}</button>
+        <button class="pc-trigger-btn" type="button" data-sub-btn>{subBtnText}</button>
       )}
       {hasShare && (
-        <button class="btn btn-share" type="button" data-share-btn>{shareBtnText}</button>
+        <button class="pc-trigger-btn" type="button" data-share-btn>{shareBtnText}</button>
       )}
     </div>
   )}
@@ -171,33 +171,37 @@ const avatarSrc = avatar || '';
     </div>
   )}
 
-  <!-- 打赏面板 -->
+  <!-- 打赏弹窗（与订阅/分享共用 dialog 结构） -->
   {
     hasReward && (
-      <div class="pc-layer reward-layer" data-reward-panel hidden>
-        <div class="reward-main">
-          <button class="pc-close reward-close" type="button" data-reward-close aria-label="关闭">
-            <Icon name="lucide:x" class="h-5 w-5" />
-          </button>
-          <span class="reward-title">{rewardTitle}</span>
-          <ul class="reward-group">
-            {reward.wechat_enable !== false && rewardWxQr && (
-              <li class="reward-item">
-                <img src={rewardWxQr} alt={rewardWxLabel} loading="lazy" />
-                <div class="reward-label">{rewardWxLabel}</div>
-              </li>
-            )}
-            {reward.alipay_enable !== false && rewardAliQr && (
-              <li class="reward-item">
-                <img src={rewardAliQr} alt={rewardAliLabel} loading="lazy" />
-                <div class="reward-label">{rewardAliLabel}</div>
-              </li>
-            )}
-          </ul>
-          <a class="reward-list" href="/about">
-            <span class="reward-list-text">{rewardListText}</span>
-            <span class="reward-list-desc">{rewardListDesc}</span>
-          </a>
+      <div class="pc-layer dialog-layer" data-reward-panel role="dialog" aria-modal="true" aria-label={rewardTitle} hidden>
+        <div class="pc-dialog">
+          <div class="pc-dialog-head">
+            <h3>{rewardTitle}</h3>
+            <button class="pc-close" type="button" data-reward-close aria-label="关闭">
+              <Icon name="lucide:x" class="h-5 w-5" />
+            </button>
+          </div>
+          <div class="pc-dialog-body">
+            <ul class="reward-group">
+              {reward.wechat_enable !== false && rewardWxQr && (
+                <li class="reward-item">
+                  <img src={rewardWxQr} alt={rewardWxLabel} loading="lazy" />
+                  <div class="reward-label">{rewardWxLabel}</div>
+                </li>
+              )}
+              {reward.alipay_enable !== false && rewardAliQr && (
+                <li class="reward-item">
+                  <img src={rewardAliQr} alt={rewardAliLabel} loading="lazy" />
+                  <div class="reward-label">{rewardAliLabel}</div>
+                </li>
+              )}
+            </ul>
+            <a class="reward-list" href="/about">
+              <span class="reward-list-text">{rewardListText}</span>
+              <span class="reward-list-desc">{rewardListDesc}</span>
+            </a>
+          </div>
         </div>
       </div>
     )
@@ -221,9 +225,9 @@ const avatarSrc = avatar || '';
             <input class="pc-input" type="email" data-sub-email placeholder={zh ? '请输入您的邮箱' : 'Your email'} />
             <div class="pc-code-row">
               <input class="pc-input" type="text" data-sub-code placeholder={zh ? '请输入验证码' : 'Verification code'} />
-              <button class="pc-code-btn" type="button" data-sub-send-code>{zh ? '发送验证码' : 'Send code'}</button>
+              <button class="pc-btn" type="button" data-sub-send-code>{zh ? '发送验证码' : 'Send code'}</button>
             </div>
-            <button class="pc-primary-btn" type="button" data-sub-submit>{zh ? '订阅' : 'Subscribe'}</button>
+            <button class="pc-btn pc-btn-primary pc-btn-block" type="button" data-sub-submit>{zh ? '订阅' : 'Subscribe'}</button>
             <p class="pc-tip" data-sub-tip></p>
             <p class="pc-hint">{zh ? '您可以随时通过邮件中的链接取消订阅' : 'You can unsubscribe anytime via the link in the email'}</p>
           </div>
@@ -253,19 +257,19 @@ const avatarSrc = avatar || '';
               <div class="share-section">
                 <div class="share-label">{zh ? '点击复制链接：' : 'Click to copy link:'}</div>
                 <input class="pc-input" type="text" data-share-url readonly />
-                <button class="pc-secondary-btn" type="button" data-copy-link>{zh ? '复制链接' : 'Copy link'}</button>
+                <button class="pc-btn" type="button" data-copy-link>{zh ? '复制链接' : 'Copy link'}</button>
               </div>
               <div class="share-section">
                 <div class="share-label">{zh ? '分享到：' : 'Share to:'}</div>
                 <div class="share-channels">
-                  <button class="share-channel weibo" type="button" data-share-weibo>{zh ? '微博' : 'Weibo'}</button>
-                  <button class="share-channel qq" type="button" data-share-qq>QQ</button>
-                  <button class="share-channel qzone" type="button" data-share-qzone>{zh ? 'QQ空间' : 'QZone'}</button>
+                  <button class="pc-btn" type="button" data-share-weibo>{zh ? '微博' : 'Weibo'}</button>
+                  <button class="pc-btn" type="button" data-share-qq>QQ</button>
+                  <button class="pc-btn" type="button" data-share-qzone>{zh ? 'QQ空间' : 'QZone'}</button>
                 </div>
               </div>
               <div class="share-section">
                 <div class="share-label">{zh ? '下载海报：' : 'Download poster:'}</div>
-                <button class="pc-primary-btn" type="button" data-download-poster disabled>{zh ? '点击下载' : 'Download'}</button>
+                <button class="pc-btn pc-btn-primary" type="button" data-download-poster disabled>{zh ? '点击下载' : 'Download'}</button>
               </div>
             </div>
           </div>
@@ -320,28 +324,32 @@ const avatarSrc = avatar || '';
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: var(--space-s);
+    gap: var(--space-xs);
     margin-top: var(--space-s);
   }
-  .btn {
+  /* 统一紧凑尺寸与圆角，保留三个按钮各自的品牌色 */
+  .pc-trigger-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 2.5rem;
-    padding: 0 var(--space-m);
-    border: 0;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-s);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
+    background: var(--canvas);
+    color: var(--fg);
     font-size: var(--step--1);
-    font-weight: 700;
-    color: #fff;
+    font-weight: 500;
     cursor: pointer;
-    transition: filter 0.2s;
+    transition: background-color .2s, border-color .2s;
   }
-  .btn:hover { filter: brightness(1.08); }
-  .btn:disabled { opacity: .6; cursor: not-allowed; }
-  .btn-reward { background: #d80020; }
-  .btn-sub { background: #57bd6a; }
-  .btn-share { background: #3e86f6; }
+  .pc-trigger-btn:hover { filter: brightness(1.08); }
+  .pc-trigger-btn:disabled { opacity: .6; cursor: not-allowed; }
+  .pc-trigger-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* 三个触发按钮各自的品牌色，与原来的红/绿/蓝一致，只是尺寸收敛了 */
+  [data-reward-btn] { background: #d80020; border-color: #d80020; color: #fff; }
+  [data-sub-btn] { background: #57bd6a; border-color: #57bd6a; color: #fff; }
+  [data-share-btn] { background: #3e86f6; border-color: #3e86f6; color: #fff; }
   .copyright {
     margin-top: var(--space-s);
     font-size: var(--step--1);
@@ -361,35 +369,6 @@ const avatarSrc = avatar || '';
     background: rgba(0, 0, 0, .45);
   }
   .pc-layer[hidden], .pc-mask[hidden], .poster-preview img[hidden], .poster-loading[hidden] { display: none !important; }
-  .reward-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 61;
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-  }
-  .reward-main {
-    position: relative;
-    pointer-events: auto;
-    width: min(30rem, 100%);
-    min-height: 22rem;
-    max-height: calc(100vh - 2rem);
-    overflow-y: auto;
-    padding: var(--space-l) var(--space-m) var(--space-m);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--canvas);
-    box-shadow: var(--shadow-md);
-    text-align: center;
-  }
-  .reward-title {
-    display: block;
-    margin-bottom: var(--space-s);
-    font-size: var(--step-1);
-    font-weight: 700;
-    color: var(--fg);
-  }
   .reward-group {
     display: flex;
     flex-wrap: wrap;
@@ -438,14 +417,8 @@ const avatarSrc = avatar || '';
     place-items: center;
     padding: var(--space-s);
   }
-  .reward-close {
-    position: absolute;
-    top: var(--space-xs);
-    right: var(--space-xs);
-  }
   .pc-dialog {
-    width: min(30rem, 100%);
-    min-height: 22rem;
+    width: min(var(--layout-content-width), calc(100vw - 2rem));
     max-height: calc(100vh - 2rem);
     overflow-y: auto;
     border: 1px solid var(--border);
@@ -488,37 +461,40 @@ const avatarSrc = avatar || '';
     font-size: var(--step-0);
   }
   .pc-code-row { display: flex; gap: var(--space-xs); margin-top: var(--space-xs); }
-  .pc-code-btn {
-    flex: none;
-    padding: 0 var(--space-s);
+  /* 弹层内所有按钮共用一套紧凑样式，与站点 token 一致 */
+  .pc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xs) var(--space-s);
     border: 1px solid var(--border);
-    border-radius: var(--radius-xs);
-    background: var(--muted);
+    border-radius: var(--radius);
+    background: var(--canvas);
     color: var(--fg);
     font-size: var(--step--1);
+    font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
+    transition: background-color .2s, border-color .2s;
   }
-  .pc-code-btn:disabled { opacity: .6; cursor: not-allowed; }
-  .pc-primary-btn, .pc-secondary-btn {
-    width: 100%;
-    margin-top: var(--space-s);
-    padding: var(--space-xs) var(--space-s);
-    border: 1px solid var(--accent);
-    border-radius: var(--radius-xs);
-    background: var(--accent);
-    color: var(--accent-contrast, #fff);
-    font-size: var(--step-0);
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .pc-primary-btn:disabled { opacity: .6; cursor: not-allowed; }
-  .pc-secondary-btn { background: var(--canvas); color: var(--accent-text); }
+  .pc-btn:hover { background: var(--hover); border-color: var(--border-strong); }
+  .pc-btn:disabled { opacity: .6; cursor: not-allowed; }
+  .pc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pc-btn-primary { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast, #fff); }
+  .pc-btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
+  .pc-btn-block { width: 100%; margin-top: var(--space-s); }
+  .pc-code-row .pc-btn { flex: none; }
   .pc-tip { min-height: 1em; margin: var(--space-xs) 0 0; font-size: var(--step--1); color: var(--fg-muted); }
   .pc-tip[data-ok='1'] { color: var(--accent-text); }
   .pc-hint { margin: var(--space-xs) 0 0; font-size: var(--step--1); color: var(--fg-muted); }
 
-  .share-body { display: grid; gap: var(--space-m); }
+  /* 左右结构：海报预览 + 操作区，跟随 main 的统一宽度等比缩放 */
+  .share-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-m);
+    align-items: start;
+  }
   .poster-preview {
     display: grid;
     place-items: center;
@@ -527,26 +503,17 @@ const avatarSrc = avatar || '';
     border-radius: var(--radius-xs);
     background: var(--muted);
   }
-  .poster-preview img { display: block; width: 100%; max-height: 24rem; object-fit: contain; border-radius: var(--radius-xs); }
+  .poster-preview img { display: block; width: 100%; max-height: min(52vh, 34rem); object-fit: contain; border-radius: var(--radius-xs); }
+  @media (max-width: 40rem) {
+    .share-body { grid-template-columns: minmax(0, 1fr); }
+  }
   .poster-loading { font-size: var(--step--1); color: var(--fg-muted); }
   .share-actions { display: flex; flex-direction: column; gap: var(--space-m); }
-  .share-label { margin-bottom: var(--space-2xs); font-size: var(--step--1); color: var(--fg-muted); }
+  .share-section { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-xs); }
+  .share-label { font-size: var(--step--1); color: var(--fg-muted); }
   .share-channels { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
-  .share-channel {
-    padding: var(--space-2xs) var(--space-s);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xs);
-    background: var(--canvas);
-    color: var(--fg);
-    font-size: var(--step--1);
-    cursor: pointer;
-  }
-  .share-channel.weibo { color: #e6162d; }
-  .share-channel.qq { color: #12b7f5; }
-  .share-channel.qzone { color: #f5ba1a; }
 
   @media (max-width: 30rem) {
-    .btn { padding: 0 var(--space-s); }
     .reward-item img { width: 6.5rem; height: 6.5rem; }
   }
 </style>

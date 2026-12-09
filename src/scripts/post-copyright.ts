@@ -105,6 +105,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
       if (rewardMask) rewardMask.hidden = !open;
     });
     on(rewardMask, 'click', closeReward);
+    on(rewardPanel, 'click', (e) => { if (e.target === rewardPanel) closeReward(); });
     const rewardClose = q<HTMLButtonElement>('[data-reward-close]');
     if (rewardClose) on(rewardClose, 'click', closeReward);
   }
