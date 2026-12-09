@@ -6,6 +6,7 @@
 import { Icon } from 'astro-icon/components';
 import Captcha from '../Captcha.astro';
 import type { Locale } from '../../config/i18n';
+import { articleImage } from '../../lib/anheyu';
 
 interface RewardCfg {
   enable?: boolean;
@@ -95,8 +96,9 @@ const hasAnyButton = hasReward || hasShare || hasSubscribe;
 const rewardTitle = reward.title || '感谢你赐予我前进的力量';
 const rewardWxLabel = reward.wechat_label || '微信';
 const rewardAliLabel = reward.alipay_label || '支付宝';
-const rewardWxQr = reward.wechat_qr || '';
-const rewardAliQr = reward.alipay_qr || '';
+// 图片统一走文章图片同款方法：相对路径转后端绝对地址，浏览器直连图床 CDN（可缓存）
+const rewardWxQr = articleImage(reward.wechat_qr);
+const rewardAliQr = articleImage(reward.alipay_qr);
 const rewardListText = reward.list_button_text || '打赏者名单';
 const rewardListDesc = reward.list_button_desc || '因为你们的支持让我意识到写文章的价值';
 const subBtnText = subscribe.button_text || '订阅';
@@ -113,7 +115,7 @@ const copyrightHtml = copyrightOriginalTemplate
   .replace(/{author}/g, author)
   .replace(/{siteUrl}/g, siteUrl);
 
-const avatarSrc = avatar || '';
+const avatarSrc = articleImage(avatar);
 ---
 
 <section
@@ -258,12 +260,12 @@ const avatarSrc = avatar || '';
               <div class="poster-loading" data-poster-loading>{zh ? '正在生成海报...' : 'Generating poster...'}</div>
             </div>
             <div class="share-actions">
-              <div class="share-section">
+              <div>
                 <div class="share-label">{zh ? '点击复制链接：' : 'Click to copy link:'}</div>
                 <input class="pc-input" type="text" data-share-url readonly />
-                <button class="pc-btn" type="button" data-copy-link>{zh ? '复制链接' : 'Copy link'}</button>
+                <button class="pc-btn pc-btn-block share-copy-btn" type="button" data-copy-link>{zh ? '复制链接' : 'Copy link'}</button>
               </div>
-              <div class="share-section">
+              <div>
                 <div class="share-label">{zh ? '分享到：' : 'Share to:'}</div>
                 <div class="share-channels">
                   <button class="pc-btn" type="button" data-share-weibo>{zh ? '微博' : 'Weibo'}</button>
@@ -271,7 +273,7 @@ const avatarSrc = avatar || '';
                   <button class="pc-btn" type="button" data-share-qzone>{zh ? 'QQ空间' : 'QZone'}</button>
                 </div>
               </div>
-              <div class="share-section">
+              <div>
                 <div class="share-label">{zh ? '下载海报：' : 'Download poster:'}</div>
                 <button class="pc-btn pc-btn-primary pc-btn-block" type="button" data-download-poster disabled>{zh ? '点击下载' : 'Download'}</button>
               </div>
@@ -336,8 +338,8 @@ const avatarSrc = avatar || '';
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-xs);
-    padding: var(--space-xs) var(--space-s);
+    gap: var(--space-3xs);
+    padding: var(--space-3xs) var(--space-2xs);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--canvas);
@@ -530,8 +532,8 @@ const avatarSrc = avatar || '';
   }
   .poster-loading { font-size: var(--step--1); color: var(--fg-muted); }
   .share-actions { display: flex; flex-direction: column; gap: var(--space-m); }
-  .share-section { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-xs); }
   .share-label { margin-bottom: var(--space-xs); font-size: var(--step--1); color: var(--fg-muted); text-align: center; }
+  .share-copy-btn { margin-top: var(--space-xs); }
   .share-channels { display: flex; flex-direction: column; gap: var(--space-xs); }
   .share-channels .pc-btn { width: 100%; }
 </style>

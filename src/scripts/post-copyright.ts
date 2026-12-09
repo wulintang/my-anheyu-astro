@@ -356,29 +356,58 @@ interface PosterConfig {
   coverImage: string;
 }
 
-/**
- * 后端图片地址是绝对跨域 URL（api.blog.dao.js.cn），canvas 里直接加载会因 CORS 失败。
- * 统一转成同源相对路径，走站点自带的 /api 反代；data URL 和其它域名保持原样。
- */
-function toSameOrigin(src: string): string {
-  if (!src) return src;
-  try {
-    const u = new URL(src, window.location.href);
-    if (u.host === 'api.blog.dao.js.cn' || u.host === 'blog.dao.js.cn') {
-      return u.pathname + u.search;
-    }
-  } catch { /* data URL 等无法解析，原样返回 */ }
-  return src;
+function isInlineImage(src: string): boolean {
+  return src.startsWith('data:') || src.startsWith('blob:');
 }
 
-function loadImage(src: string): Promise<HTMLImageElement> {
-  const sameSrc = toSameOrigin(src);
+function loadImageElement(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`image load failed: ${sameSrc}`));
-    img.src = sameSrc;
+    img.onerror = () => reject(new Error(`Image load failed: ${url}`));
+    img.src = url;
   });
+}
+
+/**
+ * 与官方 poster-generator 一致：canvas 图片统一 fetch 成 Blob 再交给 img。
+ * 跨域 / 会 302 到图床的地址优先走后端 /api/proxy/download 代理，避免图床未开放 CORS 污染 canvas；
+ * 代理不可用时再按原地址直取。data URL（二维码）直接加载。
+ */
+function imageFetchCandidates(src: string): string[] {
+  const trimmed = src.trim();
+  if (!trimmed || isInlineImage(trimmed)) return [];
+  let resolved: URL;
+  try { resolved = new URL(trimmed, window.location.href); }
+  catch { return [trimmed]; }
+  if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') return [trimmed];
+  const list: string[] = [];
+  const isCrossOrigin = resolved.origin !== window.location.origin;
+  const isRedirecting = ['/api/f/', '/api/pro/f/', '/f/', '/needcache/', '/api/pro/images/']
+    .some((p) => resolved.pathname.startsWith(p));
+  if (resolved.pathname !== '/api/proxy/download' && (isCrossOrigin || isRedirecting)) {
+    list.push(`/api/proxy/download?url=${encodeURIComponent(resolved.href)}`);
+  }
+  if (!isCrossOrigin) list.push(trimmed);
+  else list.push(resolved.href);
+  return list;
+}
+
+async function loadImage(src: string): Promise<HTMLImageElement> {
+  const trimmed = src.trim();
+  if (isInlineImage(trimmed)) return loadImageElement(trimmed);
+  let lastError: unknown;
+  for (const candidate of imageFetchCandidates(trimmed)) {
+    try {
+      const res = await fetch(candidate, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`Image fetch failed: ${res.status}`);
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      try { return await loadImageElement(blobUrl); }
+      finally { URL.revokeObjectURL(blobUrl); }
+    } catch (error) { lastError = error; }
+  }
+  throw lastError instanceof Error ? lastError : new Error(`Image load failed: ${trimmed}`);
 }
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines?: number): number {
@@ -443,18 +472,19 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
     ctx.fillRect(0, 0, width, coverHeight);
     coverY = coverHeight;
   };
+  // 封面与头像并行加载，避免两段慢链路串行叠加
   const coverSrc = cfg.coverImage.trim();
-  if (coverSrc) {
-    try {
-      const cover = await loadImage(coverSrc);
-      const ar = cover.width / cover.height;
-      const tar = width / coverHeight;
-      let sx = 0, sy = 0, sw = cover.width, sh = cover.height;
-      if (ar > tar) { sw = cover.height * tar; sx = (cover.width - sw) / 2; }
-      else { sh = cover.width / tar; sy = (cover.height - sh) / 2; }
-      ctx.drawImage(cover, sx, sy, sw, sh, 0, 0, width, coverHeight);
-      coverY = coverHeight;
-    } catch { fallbackCover(); }
+  const coverPromise = coverSrc ? loadImage(coverSrc).catch(() => null) : Promise.resolve(null);
+  const avatarPromise = cfg.authorAvatar ? loadImage(cfg.authorAvatar).catch(() => null) : Promise.resolve(null);
+  const cover = await coverPromise;
+  if (cover) {
+    const ar = cover.width / cover.height;
+    const tar = width / coverHeight;
+    let sx = 0, sy = 0, sw = cover.width, sh = cover.height;
+    if (ar > tar) { sw = cover.height * tar; sx = (cover.width - sw) / 2; }
+    else { sh = cover.width / tar; sy = (cover.height - sh) / 2; }
+    ctx.drawImage(cover, sx, sy, sw, sh, 0, 0, width, coverHeight);
+    coverY = coverHeight;
   } else {
     fallbackCover();
   }
@@ -515,27 +545,25 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   const qrX = startX + avatarSize + gap + leftW + sectionGap;
 
   // 头像（圆形）
-  if (cfg.authorAvatar) {
-    try {
-      const avatar = await loadImage(cfg.authorAvatar);
-      const cx = avatarX + avatarSize / 2;
-      const cy = avatarY + avatarSize / 2;
-      const r = avatarSize / 2;
-      const iw = avatar.width, ih = avatar.height;
-      const side = Math.min(iw, ih);
-      const sx = (iw - side) / 2, sy = (ih - side) / 2;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(avatar, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
-      ctx.restore();
-    } catch {
-      ctx.fillStyle = primary;
-      ctx.beginPath();
-      ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  const avatar = await avatarPromise;
+  if (avatar) {
+    const cx = avatarX + avatarSize / 2;
+    const cy = avatarY + avatarSize / 2;
+    const r = avatarSize / 2;
+    const iw = avatar.width, ih = avatar.height;
+    const side = Math.min(iw, ih);
+    const sx = (iw - side) / 2, sy = (ih - side) / 2;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(avatar, sx, sy, side, side, cx - r, cy - r, r * 2, r * 2);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = primary;
+    ctx.beginPath();
+    ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize / 2, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   // 站点名 / 副标题
