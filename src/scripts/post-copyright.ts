@@ -82,15 +82,31 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     cleanups.push(() => el.removeEventListener(type, fn));
   };
 
+  // 打开/关闭必须成对处理面板与遮罩，否则关闭后遮罩残留导致页面无法操作。
+  const closeReward = () => {
+    if (rewardPanel) rewardPanel.hidden = true;
+    if (rewardMask) rewardMask.hidden = true;
+  };
+  const closeSubscribe = () => {
+    if (subscribeDialog) subscribeDialog.hidden = true;
+    if (subscribeMask) subscribeMask.hidden = true;
+  };
+  const closeShare = () => {
+    if (shareDialog) shareDialog.hidden = true;
+    if (shareMask) shareMask.hidden = true;
+  };
+
   /* ---------------- 打赏 ---------------- */
   if (copyright.showReward && reward.enable) {
     on(rewardBtn, 'click', (e) => {
       e.preventDefault();
-      if (rewardPanel) rewardPanel.hidden = !rewardPanel.hidden;
+      const open = rewardPanel ? rewardPanel.hidden : false;
+      if (rewardPanel) rewardPanel.hidden = !open;
+      if (rewardMask) rewardMask.hidden = !open;
     });
-    on(rewardMask, 'click', () => {
-      if (rewardPanel) rewardPanel.hidden = true;
-    });
+    on(rewardMask, 'click', closeReward);
+    const rewardClose = q<HTMLButtonElement>('[data-reward-close]');
+    if (rewardClose) on(rewardClose, 'click', closeReward);
   }
 
   /* ---------------- 订阅 ---------------- */
@@ -107,6 +123,30 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     subTip.dataset.ok = ok ? '1' : '0';
   };
   const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+
+  /**
+   * 调 Captcha 组件的 verify() 拿人机验证参数；组件可能尚未 boot，等 captcha:ready。
+   * 返回 null 表示用户取消或验证失败，调用方应中止请求。
+   */
+  const getCaptchaParams = async (): Promise<Record<string, string> | null> => {
+    const capRoot = q<HTMLElement>('[data-captcha]');
+    if (!capRoot) return {};
+    const verifyFn = (capRoot as any).verify;
+    if (typeof verifyFn === 'function') return await verifyFn();
+    return await new Promise<Record<string, string> | null>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        capRoot.removeEventListener('captcha:ready', finish);
+        window.clearTimeout(timer);
+        const fn = (capRoot as any).verify;
+        resolve(typeof fn === 'function' ? fn() : {});
+      };
+      const timer = window.setTimeout(finish, 3000);
+      capRoot.addEventListener('captcha:ready', finish);
+    });
+  };
 
   const tickCountdown = () => {
     if (!codeBtn) return;
@@ -131,16 +171,15 @@ export function mountPostCopyright(root: HTMLElement): () => void {
       setTip('');
       if (codeBtn) { codeBtn.disabled = false; codeBtn.textContent = '发送验证码'; }
       if (subscribeDialog) subscribeDialog.hidden = false;
+      if (subscribeMask) subscribeMask.hidden = false;
     } else {
       window.open('/rss.xml', '_blank');
     }
   });
-  on(subscribeMask, 'click', () => { if (subscribeDialog) subscribeDialog.hidden = true; });
+  on(subscribeMask, 'click', closeSubscribe);
   // 点弹窗外的空白（layer 自身）关闭，等价于后端 overlay onClick
-  on(subscribeDialog, 'click', (e) => { if (e.target === subscribeDialog) subscribeDialog.hidden = true; });
-  q('[data-sub-close]') && on(q('[data-sub-close]'), 'click', () => {
-    if (subscribeDialog) subscribeDialog.hidden = true;
-  });
+  on(subscribeDialog, 'click', (e) => { if (e.target === subscribeDialog) closeSubscribe(); });
+  q('[data-sub-close]') && on(q('[data-sub-close]'), 'click', closeSubscribe);
 
   on(codeBtn, 'click', async () => {
     const email = emailInput?.value.trim() || '';
@@ -149,10 +188,12 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     if (countdown > 0) return;
     if (codeBtn) codeBtn.disabled = true;
     try {
+      const captcha = await getCaptchaParams();
+      if (captcha === null) { setTip('请完成人机验证'); return; }
       const res = await fetch(apiUrl('/public/subscribe/code'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, ...captcha }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.code === 200) {
@@ -177,15 +218,17 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     if (!code) { setTip('请输入验证码'); return; }
     if (submitBtn) submitBtn.disabled = true;
     try {
+      const captcha = await getCaptchaParams();
+      if (captcha === null) { setTip('请完成人机验证'); return; }
       const res = await fetch(apiUrl('/public/subscribe'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, code }),
+        body: JSON.stringify({ email, code, ...captcha }),
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok && json.code === 200) {
         setTip('订阅成功！您将在新文章发布时收到邮件通知', true);
-        if (subscribeDialog) subscribeDialog.hidden = true;
+        closeSubscribe();
       } else {
         setTip(json.message || '订阅失败，请稍后重试');
       }
@@ -218,6 +261,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
 
   const openShareDialog = async () => {
     if (shareDialog) shareDialog.hidden = false;
+    if (shareMask) shareMask.hidden = false;
     if (copyInput) copyInput.value = articleUrl;
     if (posterBusy) return;
     posterBusy = true;
@@ -248,11 +292,9 @@ export function mountPostCopyright(root: HTMLElement): () => void {
   };
 
   on(shareBtn, 'click', (e) => { e.preventDefault(); void openShareDialog(); });
-  on(shareMask, 'click', () => { if (shareDialog) shareDialog.hidden = true; });
-  on(shareDialog, 'click', (e) => { if (e.target === shareDialog) shareDialog.hidden = true; });
-  q('[data-share-close]') && on(q('[data-share-close]'), 'click', () => {
-    if (shareDialog) shareDialog.hidden = true;
-  });
+  on(shareMask, 'click', closeShare);
+  on(shareDialog, 'click', (e) => { if (e.target === shareDialog) closeShare(); });
+  q('[data-share-close]') && on(q('[data-share-close]'), 'click', closeShare);
 
   on(copyBtn, 'click', async () => {
     try {
@@ -288,9 +330,9 @@ export function mountPostCopyright(root: HTMLElement): () => void {
   // 键盘 Esc 关闭所有弹层
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
-    if (rewardPanel && !rewardPanel.hidden) rewardPanel.hidden = true;
-    if (subscribeDialog && !subscribeDialog.hidden) subscribeDialog.hidden = true;
-    if (shareDialog && !shareDialog.hidden) shareDialog.hidden = true;
+    closeReward();
+    closeSubscribe();
+    closeShare();
   };
   document.addEventListener('keydown', onKey);
   cleanups.push(() => document.removeEventListener('keydown', onKey));
@@ -313,13 +355,28 @@ interface PosterConfig {
   coverImage: string;
 }
 
+/**
+ * 后端图片地址是绝对跨域 URL（api.blog.dao.js.cn），canvas 里直接加载会因 CORS 失败。
+ * 统一转成同源相对路径，走站点自带的 /api 反代；data URL 和其它域名保持原样。
+ */
+function toSameOrigin(src: string): string {
+  if (!src) return src;
+  try {
+    const u = new URL(src, window.location.href);
+    if (u.host === 'api.blog.dao.js.cn' || u.host === 'blog.dao.js.cn') {
+      return u.pathname + u.search;
+    }
+  } catch { /* data URL 等无法解析，原样返回 */ }
+  return src;
+}
+
 function loadImage(src: string): Promise<HTMLImageElement> {
+  const sameSrc = toSameOrigin(src);
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`image load failed: ${src}`));
-    img.src = src;
+    img.onerror = () => reject(new Error(`image load failed: ${sameSrc}`));
+    img.src = sameSrc;
   });
 }
 
