@@ -10,8 +10,8 @@ const homeHref = getLocalePath(locale, '/');
 
 <BaseLayout title={t('externalWarning.title')} description={t('externalWarning.description')} locale={locale}>
   <div class="w-full">
-    <section class="card">
-      <div class="flex items-center gap-[var(--space-xs)]">
+    <section class="card text-center">
+      <div class="flex items-center justify-center gap-[var(--space-xs)]">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-bg text-accent-text" aria-hidden="true">
           <iconify-icon icon="lucide:external-link" width="20" height="20"></iconify-icon>
         </span>
@@ -31,7 +31,7 @@ const homeHref = getLocalePath(locale, '/');
 
       <p data-warning-countdown class="mt-[var(--space-s)] text-step--1 text-fg-muted"></p>
 
-      <div class="mt-[var(--space-s)] flex flex-wrap items-center gap-[var(--space-xs)]">
+      <div class="mt-[var(--space-s)] flex flex-wrap items-center justify-center gap-[var(--space-xs)]">
         <button type="button" data-warning-back class="inline-flex cursor-pointer items-center gap-1 rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">
           <iconify-icon icon="lucide:arrow-left" width="16" height="16"></iconify-icon>
           {t('externalWarning.back')}

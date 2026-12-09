@@ -262,6 +262,10 @@ function mountPageGalleries() {
 document.addEventListener('astro:page-load', () => {
   pageBound = false;
   galleries.clear();
+  // lightbox 根节点也在 <body> 里，SPA 换页后会脱离文档；缓存不清空会导致
+  // 后续点图操作旧节点，灯箱彻底不弹。
+  root = null;
+  lightboxBound = false;
   mountPageGalleries();
 });
 document.addEventListener('astro:before-swap', () => {

@@ -2,7 +2,8 @@
  * 本站自定义右键菜单（对齐官方 RightMenu 的功能分组与开关语义）。
  * 开关：后台 DISABLE_RIGHT_MENU=1 或访客按 I 切到原生（data-custom-context=0）时，
  * 不拦截右键，使用浏览器原生菜单；否则显示本站菜单。
- * DOM 运行时创建，事件 document 委托，绑定一次，SPA 切页无需重绑。
+ * DOM 运行时创建，事件 document 委托，绑定一次，SPA 切页无需重绑；
+ * 但菜单节点挂在 <body> 上会被 ClientRouter 的页面交换移除，必须按 isConnected 自愈重建。
  */
 // 站内跳转走 Astro ClientRouter，避免整页刷新打断 Dock 正在播放的音乐。
 import { navigate } from 'astro:transitions/client';
@@ -15,7 +16,9 @@ interface Section { items: MenuItem[] }
 let menu: HTMLElement | null = null;
 
 function ensureMenu(): HTMLElement {
-  if (menu) return menu;
+  // SPA 切页换了 <body>，旧菜单节点已脱离文档。只看引用非空会把菜单显示到
+  // 一个不可见的旧节点上，表现为切页后右键彻底消失；这里按 isConnected 自愈。
+  if (menu && menu.isConnected) return menu;
   if (!document.getElementById('site-right-menu-style')) {
     const style = document.createElement('style');
     style.id = 'site-right-menu-style';

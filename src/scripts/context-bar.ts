@@ -8,10 +8,17 @@
 const COLLAPSE_AFTER = 96;
 const SCROLL_DELTA = 8;
 
-const bar = document.getElementById('context-bar');
-const pill = document.getElementById('context-pill');
+// ContextBar 在 <body> 里，SPA 切页会被 ClientRouter 换掉。模块只执行一次，
+// 所以每次 page-load 都重新取当前节点并重新绑定，旧监听用 AbortController 撤销。
+let cleanup: (() => void) | undefined;
 
-if (bar && pill) {
+function mount(): void {
+  cleanup?.();
+  const bar = document.getElementById('context-bar');
+  const pill = document.getElementById('context-pill');
+  if (!bar || !pill) return;
+  const ac = new AbortController();
+  const { signal } = ac;
   const collapsible = [...bar.querySelectorAll<HTMLElement>('.context-crumbs, .subpost-bar')];
   const shell = bar.querySelector<HTMLElement>('.context-shell');
   const popover = document.getElementById('subpost-popover');
@@ -95,20 +102,20 @@ if (bar && pill) {
     bar.dataset.ready = 'true';
   });
 
-  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
   window.addEventListener(
     'resize',
     () => {
       measure();
       onScroll();
     },
-    { passive: true }
+    { passive: true, signal }
   );
   document.fonts?.ready.then(measure);
 
-  bar.addEventListener('pointerenter', () => setCollapsed(false));
-  bar.addEventListener('focusin', () => setCollapsed(false));
-  pill.addEventListener('click', () => setCollapsed(false));
+  bar.addEventListener('pointerenter', () => setCollapsed(false), { signal });
+  bar.addEventListener('focusin', () => setCollapsed(false), { signal });
+  pill.addEventListener('click', () => setCollapsed(false), { signal });
 
   if (popover && trigger) {
     const setOpen = (open: boolean) => {
@@ -119,14 +126,19 @@ if (bar && pill) {
     trigger.addEventListener('click', (event) => {
       event.stopPropagation();
       setOpen(popover.hasAttribute('hidden'));
-    });
+    }, { signal });
 
     document.addEventListener('click', (event) => {
       if (!popover.hidden && !popover.contains(event.target as Node)) setOpen(false);
-    });
+    }, { signal });
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !popover.hidden) setOpen(false);
-    });
+    }, { signal });
   }
+
+  cleanup = () => ac.abort();
 }
+
+document.addEventListener('astro:page-load', mount);
+mount();
