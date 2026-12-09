@@ -94,7 +94,6 @@ const customJsJson = page?.custom_js
 
       var start = function () {
         exec();
-与后端 CustomPageContent 一致：内容区 DOM 变化后防抖重复执行
         var target = document.querySelector('[data-post-content]');
         if (!target || typeof MutationObserver === 'undefined') return;
         var debounceTimer = null;
@@ -114,7 +113,6 @@ const customJsJson = page?.custom_js
         }, 500);
       };
 
-SPA 切页后 DOMContentLoaded 不会重发，用 astro:page-load 重新取节点执行。
       document.addEventListener('astro:page-load', start);
     })();
   </script>

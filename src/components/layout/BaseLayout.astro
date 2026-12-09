@@ -159,10 +159,6 @@ const themeInit = `
     if (contentWidth && /^\\d+(?:\\.\\d+)?rem$/.test(contentWidth)) {
       root.style.setProperty('--layout-content-width', contentWidth);
     }
-目录默认钉死由 <html data-toc-pin="true"> 在 SSR 输出，SPA 切页也会带回；
-不再读取 localStorage：历史里存过的 false 不能让默认目录失效。
-深浅：手动 light/dark 优先；auto 按后台亮/暗开始时间用本地时钟判定，
-与 theme-controls 的定时调度用同一套规则，避免首屏与切页不一致。
     const toMin = (t) => { const p = /^([01]\\d|2[0-3]):([0-5]\\d)$/.exec(t || ''); return p ? Number(p[1]) * 60 + Number(p[2]) : null; };
     const lightM = toMin('${themeLightStart}');
     const darkM = toMin('${themeDarkStart}');
@@ -175,8 +171,6 @@ const themeInit = `
     const dark = mode === 'dark' || ((!mode || mode === 'auto') && (root.dataset.defaultThemeMode === 'auto' ? scheduledDark() : root.dataset.defaultThemeMode === 'dark'));
     if (dark) root.classList.add('dark');
 
-配色一律取后台皮肤按当前深浅解析出的 seed，不读本地 custom seed：
-换肤面板的选择只在本次页面会话内存中有效，刷新即回到后台配置。
     const seed = dark ? JSON.parse(root.dataset.skinSeedDark || 'null') : JSON.parse(root.dataset.skinSeedLight || 'null');
     root.dataset.theme = 'skin';
     if (seed && typeof seed.l === 'number') {
