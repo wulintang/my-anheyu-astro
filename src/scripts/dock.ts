@@ -491,21 +491,49 @@ if (dock) {
   }
   async function applySong(i: number, autoplay: boolean, isAuto = false) {
     if (!songs.length) return;
-    songIndex = (i + songs.length) % songs.length;
-    const s = songs[songIndex];
-    if (!s) return;
-    if (songTitle) songTitle.textContent = s.name || '未命名';
-    if (songArtist) songArtist.textContent = s.artist || '';
-    discCovers.forEach((c) => setCover(c, s.pic || ''));
-    markCurrent();
-    const url = await resolveAudioUrl(s);
-    if (!url) {
-      // 音源暂不可用：等首次交互重试，避免自动播放永久失效
-      if (autoplay) { wantPlaying = true; saveWantPlaying(); armUnlock(); }
+    const total = songs.length;
+    const start = ((i % total) + total) % total;
+
+    // VIP/无版权歌曲没有音源，按播放模式往后找；整张表最多试一圈。
+    // once/single 模式也照常跳过，因为这首先没有成功播成。
+    const candidates: number[] = [start];
+    if (mode === 'shuffle') {
+      const rest = Array.from({ length: total - 1 }, (_, k) => (start + k + 1) % total);
+      for (let k = rest.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        [rest[k], rest[j]] = [rest[j], rest[k]];
+      }
+      candidates.push(...rest);
+    } else {
+      for (let k = 1; k < total; k++) candidates.push((start + k) % total);
+    }
+
+    let target = start;
+    let s: Song | undefined;
+    let url = '';
+    for (const index of candidates) {
+      const candidate = songs[index];
+      if (!candidate) continue;
+      const candidateUrl = await resolveAudioUrl(candidate);
+      if (candidateUrl) {
+        target = index;
+        s = candidate;
+        url = candidateUrl;
+        break;
+      }
+    }
+    // 整张列表都没有音源：停住，不无限循环，也不误触发播放手势解锁。
+    if (!s || !url) {
       playing = false;
       renderPlaying();
       return;
     }
+
+    songIndex = target;
+    if (songTitle) songTitle.textContent = s.name || '未命名';
+    if (songArtist) songArtist.textContent = s.artist || '';
+    discCovers.forEach((c) => setCover(c, s.pic || ''));
+    markCurrent();
     if (audio && audio.getAttribute('src') !== url) audio.src = url;
     playing = autoplay;
     renderPlaying();

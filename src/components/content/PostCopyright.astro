@@ -260,22 +260,24 @@ const avatarSrc = articleImage(avatar);
               <div class="poster-loading" data-poster-loading>{zh ? '正在生成海报...' : 'Generating poster...'}</div>
             </div>
             <div class="share-actions">
-              <div>
-                <div class="share-label">{zh ? '点击复制链接：' : 'Click to copy link:'}</div>
-                <input class="pc-input" type="text" data-share-url readonly />
-                <button class="pc-btn pc-btn-block share-copy-btn" type="button" data-copy-link>{zh ? '复制链接' : 'Copy link'}</button>
-              </div>
-              <div>
-                <div class="share-label">{zh ? '分享到：' : 'Share to:'}</div>
-                <div class="share-channels">
-                  <button class="pc-btn" type="button" data-share-weibo>{zh ? '微博' : 'Weibo'}</button>
-                  <button class="pc-btn" type="button" data-share-qq>QQ</button>
-                  <button class="pc-btn" type="button" data-share-qzone>{zh ? 'QQ空间' : 'QZone'}</button>
+              <div class="share-actions-inner">
+                <div>
+                  <div class="share-label">{zh ? '点击复制链接：' : 'Click to copy link:'}</div>
+                  <input class="pc-input" type="text" data-share-url readonly />
+                  <button class="pc-btn pc-btn-block share-copy-btn" type="button" data-copy-link>{zh ? '复制链接' : 'Copy link'}</button>
                 </div>
-              </div>
-              <div>
-                <div class="share-label">{zh ? '下载海报：' : 'Download poster:'}</div>
-                <button class="pc-btn pc-btn-primary pc-btn-block" type="button" data-download-poster disabled>{zh ? '点击下载' : 'Download'}</button>
+                <div>
+                  <div class="share-label">{zh ? '分享到：' : 'Share to:'}</div>
+                  <div class="share-channels">
+                    <button class="pc-btn" type="button" data-share-weibo>{zh ? '微博' : 'Weibo'}</button>
+                    <button class="pc-btn" type="button" data-share-qq>QQ</button>
+                    <button class="pc-btn" type="button" data-share-qzone>{zh ? 'QQ空间' : 'QZone'}</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="share-label">{zh ? '下载海报：' : 'Download poster:'}</div>
+                  <button class="pc-btn pc-btn-primary pc-btn-block" type="button" data-download-poster disabled>{zh ? '点击下载' : 'Download'}</button>
+                </div>
               </div>
             </div>
           </div>
@@ -511,7 +513,7 @@ const avatarSrc = articleImage(avatar);
   .pc-tip { min-height: 1em; margin: var(--space-xs) 0 0; font-size: var(--step--1); color: var(--fg-muted); }
   .pc-tip[data-ok='1'] { color: var(--accent-text); }
 
-  /* 分享：左右结构，右栏居中紧凑，对齐 demo */
+  /* 分享：左右等宽等高；右栏组间动态分布，底边与海报齐平 */
   .share-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -519,6 +521,7 @@ const avatarSrc = articleImage(avatar);
     align-items: start;
   }
   .poster-preview {
+    aspect-ratio: 3 / 4;
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -526,14 +529,36 @@ const avatarSrc = articleImage(avatar);
     border-radius: var(--radius-xs);
     background: var(--muted);
   }
-  .poster-preview img { display: block; width: 100%; object-fit: contain; border-radius: var(--radius-xs); }
-  @media (max-width: 34rem) {
-    .share-body { grid-template-columns: minmax(0, 1fr); }
-  }
+  .poster-preview img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius-xs); }
   .poster-loading { font-size: var(--step--1); color: var(--fg-muted); }
-  .share-actions { display: flex; flex-direction: column; gap: var(--space-m); }
-  .share-label { margin-bottom: var(--space-xs); font-size: var(--step--1); color: var(--fg-muted); text-align: center; }
-  .share-copy-btn { margin-top: var(--space-xs); }
+  /* 同宽同比例的占位撑出与海报一致的高度，三组操作在该高度内自然分布 */
+  .share-actions { display: grid; min-width: 0; }
+  .share-actions::before {
+    content: "";
+    grid-area: 1 / 1;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    pointer-events: none;
+  }
+  .share-actions-inner {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+  .share-actions-inner > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+  .share-label { font-size: var(--step--1); color: var(--fg-muted); text-align: center; }
   .share-channels { display: flex; flex-direction: column; gap: var(--space-xs); }
   .share-channels .pc-btn { width: 100%; }
+  @media (max-width: 34rem) {
+    .share-body { grid-template-columns: minmax(0, 1fr); }
+    .share-actions { display: block; }
+    .share-actions::before { display: none; }
+    .share-actions-inner { gap: var(--space-m); }
+  }
 </style>
