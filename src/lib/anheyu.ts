@@ -265,16 +265,36 @@ function asBool(v: unknown, fallback = false): boolean {
   return fallback;
 }
 
+// 站点配置取数：后台可配置项必须实时生效，所以不做永久缓存——每个新请求都会重新请求后端。
+// 但 getSiteSettings / getSiteConfigRaw 底层是同一个接口，同一次 SSR 内会被成对调用多次，
+// 用 in-flight 合并成一次 HTTP；后端偶发抖动时不能整页 500，失败回退上次成功值。
+let configInflight: Promise<any> | null = null;
+let lastGoodConfig: any = null;
+
+function fetchSiteConfigRaw(): Promise<any> {
+  if (configInflight) return configInflight;
+  configInflight = (async () => {
+    try {
+      const cfg = await api<any>("/public/site-config");
+      if (cfg && typeof cfg === "object") lastGoodConfig = cfg;
+      return cfg;
+    } catch {
+      // 实时取数失败时不再抛错，回退上一次成功值（无则空对象），避免整页 500。
+      return lastGoodConfig ?? {};
+    } finally {
+      configInflight = null;
+    }
+  })();
+  return configInflight;
+}
+
 /** 后端原始站点配置（供内置页读取 about.page / equipment.list 等结构化配置） */
 export async function getSiteConfigRaw(): Promise<any> {
-  // 实时取配置：后台改了开关/皮肤/定时，下一次请求就生效，不做永久缓存。
-  // 取数失败直接抛出，不写 {} 兜底缓存，让下次请求可重试、失败显性化。
-  return await api<any>("/public/site-config");
+  return await fetchSiteConfigRaw();
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  // 同样实时取，不固化缓存（R1/R3）。
-  const cfg = await api<any>("/public/site-config");
+  const cfg = await fetchSiteConfigRaw();
 
   const socials: { name: string; href: string; icon?: string }[] = [];
   const seen = new Set<string>();
@@ -792,49 +812,69 @@ export interface ArticleListResult {
   pageSize: number;
 }
 
+// 内容类数据（分类/标签/归档年月/文章列表）不是后台可配置项、变化低频，
+// 加短时缓存避免每次 SSR 都实时打后端；配置类仍走上面的实时取数。
+const contentCache = new Map<string, { at: number; value: unknown }>();
+const CONTENT_TTL = 30_000;
+
+async function cachedContent<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const hit = contentCache.get(key);
+  if (hit && now - hit.at < CONTENT_TTL) return hit.value as T;
+  const value = await load();
+  if (value !== undefined && value !== null) contentCache.set(key, { at: now, value });
+  return value;
+}
+
 /** 分类云（后端 CategoryPageContent 用 useCategories） */
 export async function getCategories(): Promise<CategoryTerm[]> {
-  try {
-    const data = await api<any[]>("/post-categories");
-    return (Array.isArray(data) ? data : []).map((c) => ({
-      id: String(c?.id ?? ""),
-      name: String(c?.name ?? ""),
-      slug: c?.slug ? String(c.slug) : undefined,
-      description: c?.description ? String(c.description) : undefined,
-      count: Number(c?.count ?? 0),
-      sort_order: Number(c?.sort_order ?? 0),
-    })).filter((c) => c.name);
-  } catch {
-    return [];
-  }
+  return cachedContent("categories", async () => {
+    try {
+      const data = await api<any[]>("/post-categories");
+      return (Array.isArray(data) ? data : []).map((c) => ({
+        id: String(c?.id ?? ""),
+        name: String(c?.name ?? ""),
+        slug: c?.slug ? String(c.slug) : undefined,
+        description: c?.description ? String(c.description) : undefined,
+        count: Number(c?.count ?? 0),
+        sort_order: Number(c?.sort_order ?? 0),
+      })).filter((c) => c.name);
+    } catch {
+      return [];
+    }
+  });
 }
 
 /** 标签云（后端 TagPageContent 用 useTags("count")） */
 export async function getTags(sort: "count" | "name" = "count"): Promise<TagTerm[]> {
-  try {
-    const data = await api<any[]>(`/post-tags?sort=${sort}`);
-    return (Array.isArray(data) ? data : []).map((t) => ({
-      id: String(t?.id ?? ""),
-      name: String(t?.name ?? ""),
-      slug: t?.slug ? String(t.slug) : undefined,
-      count: Number(t?.count ?? 0),
-    })).filter((t) => t.name);
-  } catch {
-    return [];
-  }
+  return cachedContent(`tags:${sort}`, async () => {
+    try {
+      const data = await api<any[]>(`/post-tags?sort=${sort}`);
+      return (Array.isArray(data) ? data : []).map((t) => ({
+        id: String(t?.id ?? ""),
+        name: String(t?.name ?? ""),
+        slug: t?.slug ? String(t.slug) : undefined,
+        count: Number(t?.count ?? 0),
+      })).filter((t) => t.name);
+    } catch {
+      return [];
+    }
+  });
 }
 
-/** 归档年月清单（后端 ArchiveList 侧栏的年月分组） */
+/** 归档年月清单（后端 /public/articles/archives 的原始年月分组数据） */
 export async function getArchiveMonths(): Promise<ArchiveMonth[]> {
-  try {
-    const data = await api<{ list: ArchiveMonth[] }>("/public/articles/archives");
-    const list = Array.isArray(data?.list) ? data.list : [];
-    return list
-      .map((m) => ({ year: Number(m.year), month: Number(m.month), count: Number(m.count ?? 0) }))
-      .filter((m) => Number.isFinite(m.year) && Number.isFinite(m.month) && m.month >= 1 && m.month <= 12);
-  } catch {
-    return [];
-  }
+  return cachedContent("archive-months", async () => {
+    try {
+      const data = await api<{ list: ArchiveMonth[] }>("/public/articles/archives");
+      const list = Array.isArray(data?.list) ? data.list : [];
+      return list
+        .map((m) => ({ year: Number(m.year), month: Number(m.month), count: Number(m.count ?? 0) }))
+        .filter((m) => Number.isFinite(m.year) && Number.isFinite(m.month) && m.month >= 1 && m.month <= 12);
+    } catch {
+      return [];
+    }
+  });
 }
 
 /** 按分类 / 标签 / 年月分页拉文章列表，复用同一后端接口（对齐 FilteredArticleList + ArchiveList）。 */
@@ -855,16 +895,18 @@ export async function getArticleList(params: {
   if (params.tag) q.set("tag", params.tag);
   if (params.year) q.set("year", String(params.year));
   if (params.month) q.set("month", String(params.month));
-  try {
-    const data = await api<{ list: AnheyuArticle[]; total: number }>(`/public/articles?${q.toString()}`);
-    const list = Array.isArray(data?.list) ? data.list : [];
-    return {
-      list: list.map(toEntry),
-      total: Number(data?.total ?? 0),
-      page,
-      pageSize,
-    };
-  } catch {
-    return { list: [], total: 0, page, pageSize };
-  }
+  return cachedContent(`articles:${q.toString()}`, async () => {
+    try {
+      const data = await api<{ list: AnheyuArticle[]; total: number }>(`/public/articles?${q.toString()}`);
+      const list = Array.isArray(data?.list) ? data.list : [];
+      return {
+        list: list.map(toEntry),
+        total: Number(data?.total ?? 0),
+        page,
+        pageSize,
+      };
+    } catch {
+      return { list: [], total: 0, page, pageSize };
+    }
+  });
 }

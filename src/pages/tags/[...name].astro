@@ -16,7 +16,7 @@ if (parts[1] === 'page' && parts[2] && /^\d+$/.test(parts[2])) {
 }
 // Astro 的路由参数已解码，直接用；再 decodeURIComponent 会对含 % 的名字抛错。
 const name = rawName;
-if (!name) return Astro.redirect('/tags/');
+if (!name) return Astro.redirect('/tags');
 
 const locale = defaultLocale;
 const t = useTranslations(locale);
@@ -29,8 +29,8 @@ const [tags, result] = await Promise.all([
 
 <BaseLayout title={`${t('tags.title')} · ${name}`} description={t('tags.description')} locale={locale}
   breadcrumbs={[
-    { label: t('tags.title'), href: '/tags/', icon: 'lucide:tags' },
-    { label: name, href: `/tags/${encodeURIComponent(name)}/` }
+    { label: t('tags.title'), href: '/tags', icon: 'lucide:tags' },
+    { label: name, href: `/tags/${encodeURIComponent(name)}` }
   ]}>
   <FilteredListPage kind="tag" name={name} page={page} pageSize={pageSize}
     terms={tags.map((tag) => ({ name: tag.name, count: tag.count }))}

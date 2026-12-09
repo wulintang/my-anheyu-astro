@@ -10,11 +10,11 @@ import { useTranslations } from '../../i18n/utils';
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const tags = await getTags('count');
-const tagHref = (name: string) => `/tags/${encodeURIComponent(name)}/`;
+const tagHref = (name: string) => `/tags/${encodeURIComponent(name)}`;
 ---
 
 <BaseLayout title={t('tags.title')} description={t('tags.description')} locale={locale}
-  breadcrumbs={[{ label: t('tags.title'), href: '/tags/', icon: 'lucide:tags' }]}>
+  breadcrumbs={[{ label: t('tags.title'), href: '/tags', icon: 'lucide:tags' }]}>
   <PageHeader title={t('tags.title')} description={t('tags.description')} locale={locale} />
 
   {tags.length > 0 ? (

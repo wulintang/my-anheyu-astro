@@ -10,11 +10,11 @@ import { useTranslations } from '../../i18n/utils';
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const categories = await getCategories();
-const catHref = (name: string) => `/categories/${encodeURIComponent(name)}/`;
+const catHref = (name: string) => `/categories/${encodeURIComponent(name)}`;
 ---
 
 <BaseLayout title={t('categories.title')} description={t('categories.description')} locale={locale}
-  breadcrumbs={[{ label: t('categories.title'), href: '/categories/', icon: 'lucide:folder' }]}>
+  breadcrumbs={[{ label: t('categories.title'), href: '/categories', icon: 'lucide:folder' }]}>
   <PageHeader title={t('categories.title')} description={t('categories.description')} locale={locale} />
 
   {categories.length > 0 ? (
