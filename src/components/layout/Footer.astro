@@ -84,23 +84,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
         放在 divider 之后、badges 之前；脚本自带 MutationObserver，SPA 换页后会重新挂载。 */}
     <div class="barContent cert-badges-anchor" aria-label="资质徽章"></div>
 
-    {(badges.length > 0 || runtimeEnabled) && (
-      <div class="badges" aria-label="徽章">
-        {badges.map((b) => (
-          <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" title={b.message} class="badge">
-            <img src={b.shields} alt={b.message} />
-          </a>
-        ))}
-        {runtimeEnabled && (
-          <span class="runtime-img" data-runtime-img title={runtime.work_description || ''}>
-            <img data-runtime-img-el src={runtime.work_img || ''} alt="" />
-          </span>
-        )}
-      </div>
-    )}
-
-    {customText && <div class="footer-custom" set:html={customText} />}
-
+    {/* 备案版权信息：移到 badges 上方 */}
     <div class="footer-bottom">
       <div class="bottom-left">
         <div>© {yearRange} By <a href={authorLink}>{owner.name || site.author}</a></div>
@@ -125,6 +109,23 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
         {ccLink && <span class="cc"><a href={ccLink} rel="external nofollow">{ccText}</a></span>}
       </div>
     </div>
+
+    {(badges.length > 0 || runtimeEnabled) && (
+      <div class="badges" aria-label="徽章">
+        {badges.map((b) => (
+          <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" title={b.message} class="badge">
+            <img src={b.shields} alt={b.message} />
+          </a>
+        ))}
+        {runtimeEnabled && (
+          <span class="runtime-img" data-runtime-img title={runtime.work_description || ''}>
+            <img data-runtime-img-el src={runtime.work_img || ''} alt="" />
+          </span>
+        )}
+      </div>
+    )}
+
+    {customText && <div class="footer-custom" set:html={customText} />}
 
     {/* 运行状态：最底部，三行全居中；各 span 保持原始样式不变 */}
     {runtime?.enable && runtime?.launch_time && (
