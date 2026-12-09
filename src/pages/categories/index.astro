@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import PageHeader from '../../components/content/PageHeader.astro';
+import { Icon } from 'astro-icon/components';
+import { defaultLocale } from '../../config/i18n';
+import { getCategories } from '../../lib/anheyu';
+import { useTranslations } from '../../i18n/utils';
+
+// 对齐后端 CategoryPageContent：分类云 = 文件夹图标 + 分类名按钮，点击进入该分类文章列表。
+const locale = defaultLocale;
+const t = useTranslations(locale);
+const categories = await getCategories();
+const catHref = (name: string) => `/categories/${encodeURIComponent(name)}/`;
+---
+
+<BaseLayout title={t('categories.title')} description={t('categories.description')} locale={locale}
+  breadcrumbs={[{ label: t('categories.title'), href: '/categories/', icon: 'lucide:folder' }]}>
+  <PageHeader title={t('categories.title')} description={t('categories.description')} locale={locale} />
+
+  {categories.length > 0 ? (
+    <div class="flex flex-wrap gap-[var(--space-xs)]">
+      {categories.map((c) => (
+        <a href={catHref(c.name)} class="inline-flex items-center gap-2 rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-step--1 text-fg transition-colors "
+          title={c.description || c.name}>
+          <Icon name="lucide:folder" class="h-4 w-4 shrink-0 text-accent-text" />
+          <span>{c.name}</span>
+          {c.count > 0 && <span class="tabular-nums text-fg-muted">{c.count}</span>}
+        </a>
+      ))}
+    </div>
+  ) : (
+    <div class="card text-center text-fg-muted">{t('categories.empty')}</div>
+  )}
+</BaseLayout>

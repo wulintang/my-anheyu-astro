@@ -9,12 +9,10 @@ const raw = Astro.params.path || 'about';
 // 去掉尾斜杠，规范化为后端单页路径
 const path = raw.replace(/\/+$/, '') || 'about';
 
-// 后端内置页在菜单里的历史路径 -> 本站真实路由（这些不是后台单页，不能走 /public/pages）
-// 只保留「菜单路径与本站文件名不同」的别名；about/music 等已有同名 .astro，Astro 会直接匹配，
-// 在这里重写到自己会造成循环。
+// 后端内置页在菜单里的历史路径 -> 本站真实路由（这些不是后台单页，不能走 /public/pages）。
+// 注意：categories / tags / archives 是三套独立页面，各有自己的 .astro 路由，
+// 绝不能在这里 rewrite 到 archives，否则三个入口会变成同一个归档页。
 const routeAliases: Record<string, string> = {
-  categories: '/archives/',
-  tags: '/archives/',
   link: '/links/',
   album: '/albums/'
 };

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import PageHeader from '../../components/content/PageHeader.astro';
+import { Icon } from 'astro-icon/components';
+import { defaultLocale } from '../../config/i18n';
+import { getTags } from '../../lib/anheyu';
+import { useTranslations } from '../../i18n/utils';
+
+// 对齐后端 TagPageContent：标签云 = #标签名 + 文章数，点击进入该标签文章列表。
+const locale = defaultLocale;
+const t = useTranslations(locale);
+const tags = await getTags('count');
+const tagHref = (name: string) => `/tags/${encodeURIComponent(name)}/`;
+---
+
+<BaseLayout title={t('tags.title')} description={t('tags.description')} locale={locale}
+  breadcrumbs={[{ label: t('tags.title'), href: '/tags/', icon: 'lucide:tags' }]}>
+  <PageHeader title={t('tags.title')} description={t('tags.description')} locale={locale} />
+
+  {tags.length > 0 ? (
+    <div class="flex flex-wrap gap-[var(--space-xs)]">
+      {tags.map((tag) => (
+        <a href={tagHref(tag.name)} class="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-[var(--space-xs)] py-0.5 text-step--1 text-fg transition-colors ">
+          <Icon name="lucide:hash" class="h-3.5 w-3.5 shrink-0 text-accent-text" />
+          <span>{tag.name}</span>
+          <span class="tabular-nums text-fg-muted">{tag.count}</span>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <div class="card text-center text-fg-muted">{t('tags.empty')}</div>
+  )}
+</BaseLayout>

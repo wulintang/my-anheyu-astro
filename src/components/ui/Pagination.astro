@@ -8,10 +8,13 @@ interface Props {
   current: number;
   total: number;
   locale: Locale;
+  /** 自定义分页链接生成器；缺省沿用文章列表路径。分类/标签/归档页传入自己的路径规则。 */
+  hrefFor?: (page: number) => string;
 }
 
-const { current, total, locale } = Astro.props;
+const { current, total, locale, hrefFor } = Astro.props;
 const t = useTranslations(locale);
+const pageHref = (page: number) => hrefFor ? hrefFor(page) : postListPagePath(locale, page);
 
 function pageItems(current: number, total: number) {
   const wanted = new Set([1, total, current - 1, current, current + 1]);
@@ -36,7 +39,7 @@ const stepClass =
     <nav class="mt-[var(--space-xl)] flex items-center justify-center gap-1" aria-label={t('pagination.label')}>
       {current > 1 ? (
         <a
-          href={postListPagePath(locale, current - 1)}
+          href={pageHref(current - 1)}
           class={stepClass}
           aria-label={t('pagination.previous')}
         >
@@ -64,7 +67,7 @@ const stepClass =
             {item}
           </span>
         ) : (
-          <a href={postListPagePath(locale, item)} class:list={[stepClass, 'tabular-nums']}>
+          <a href={pageHref(item)} class:list={[stepClass, 'tabular-nums']}>
             {item}
           </a>
         )
@@ -72,7 +75,7 @@ const stepClass =
 
       {current < total ? (
         <a
-          href={postListPagePath(locale, current + 1)}
+          href={pageHref(current + 1)}
           class={stepClass}
           aria-label={t('pagination.next')}
         >

@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import PageHeader from '../../components/content/PageHeader.astro';
+import ArchiveTimeline from '../../components/content/ArchiveTimeline.astro';
+import Pagination from '../../components/ui/Pagination.astro';
+import { defaultLocale } from '../../config/i18n';
+import { getArchiveMonths, getArticleList } from '../../lib/anheyu';
+import { useTranslations } from '../../i18n/utils';
+
+// 对齐后端 archives/[[...slug]]：slug 形如 [YYYY, M] / [YYYY, page, N] / [page, N] 等。
+const parts = (Astro.params.slug ?? []).filter(Boolean);
+const year = parts.length && /^\d{4}$/.test(parts[0]) ? Number(parts[0]) : undefined;
+const month = year && parts[1] && /^\d{1,2}$/.test(parts[1]) ? Number(parts[1]) : undefined;
+function parsePage(slugs: string[]): number {
+  const idx = slugs.indexOf('page');
+  if (idx >= 0 && slugs[idx + 1] && /^\d+$/.test(slugs[idx + 1])) {
+    const n = Number(slugs[idx + 1]);
+    if (n > 0) return n;
+  }
+  return 1;
+}
+const page = parsePage(parts);
+
+// 非法路径 / 或 month 越界交给 404，对齐后端 parseArchiveParams 的 isValid。
+if (parts.length > 0 && !year && !(parts[0] === 'page' && parts[1])) {
+  return Astro.rewrite('/404');
+}
+if (month !== undefined && (month < 1 || month > 12)) {
+  return Astro.rewrite('/404');
+}
+
+const locale = defaultLocale;
+const t = useTranslations(locale);
+const pageSize = 12;
+const [months, result] = await Promise.all([
+  getArchiveMonths(),
+  getArticleList({ page, pageSize, year, month }),
+]);
+const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
+
+function archiveHref(p: number): string {
+  if (year && month) return p > 1 ? `/archives/${year}/${month}/page/${p}` : `/archives/${year}/${month}/`;
+  if (year) return p > 1 ? `/archives/${year}/page/${p}` : `/archives/${year}/`;
+  return p > 1 ? `/archives/page/${p}` : '/archives/';
+}
+const monthHref = (y: number, m: number) => `/archives/${y}/${m}/`;
+
+const pageTitle = year
+  ? month
+    ? `${year} 年 ${month} 月${t('archive.title')}`
+    : `${year} 年${t('archive.title')}`
+  : t('archive.title');
+---
+
+<BaseLayout title={pageTitle} description={t('archive.description')} locale={locale}
+  breadcrumbs={[{ label: t('archive.title'), href: '/archives/', icon: 'lucide:calendar-days' }]}>
+  <PageHeader title={t('archive.title')} description={t('archive.description')} locale={locale} />
+
+  {months.length > 0 && (
+    <nav class="mb-[var(--space-m)] flex flex-wrap items-center gap-1.5" aria-label="归档月份">
+      <a href="/archives/" class:list={[
+        'inline-flex min-h-7 items-center rounded-full border px-[var(--space-xs)] py-0.5 text-xs font-medium transition-colors',
+        !year ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas text-fg-muted'
+      ]}>{t('archive.filter.all')}</a>
+      {months.map((m) => (
+        <a href={monthHref(m.year, m.month)} class:list={[
+          'inline-flex min-h-7 items-center gap-1 rounded-full border px-[var(--space-xs)] py-0.5 text-xs font-medium transition-colors',
+          year === m.year && month === m.month ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas text-fg-muted'
+        ]}>
+          {m.year}.{String(m.month).padStart(2, '0')}
+          <span class="tabular-nums opacity-60">{m.count}</span>
+        </a>
+      ))}
+    </nav>
+  )}
+
+  {result.list.length > 0 ? (
+    <ArchiveTimeline posts={result.list} locale={locale} />
+  ) : (
+    <div class="card text-center text-fg-muted">{t('archive.filter.empty')}</div>
+  )}
+
+  <Pagination current={page} total={totalPages} locale={locale} hrefFor={archiveHref} />
+</BaseLayout>

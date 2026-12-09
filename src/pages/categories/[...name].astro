@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import FilteredListPage from '../../components/content/FilteredListPage.astro';
+import { defaultLocale } from '../../config/i18n';
+import { getArticleList, getCategories } from '../../lib/anheyu';
+import { useTranslations } from '../../i18n/utils';
+
+// 对齐后端 categories/[name] 与 categories/[name]/page/[page]：
+// slug 形如 [name] 或 [name, 'page', N]。
+const parts = (Astro.params.name ?? []).filter(Boolean);
+const rawName = parts[0] || '';
+let page = 1;
+if (parts[1] === 'page' && parts[2] && /^\d+$/.test(parts[2])) {
+  const n = Number(parts[2]);
+  if (n > 0) page = n;
+}
+// Astro 的路由参数已解码，直接用；再 decodeURIComponent 会对含 % 的名字抛错。
+const name = rawName;
+if (!name) return Astro.redirect('/categories/');
+
+const locale = defaultLocale;
+const t = useTranslations(locale);
+const pageSize = 12;
+const [categories, result] = await Promise.all([
+  getCategories(),
+  getArticleList({ category: name, page, pageSize }),
+]);
+---
+
+<BaseLayout title={`${t('categories.title')} · ${name}`} description={t('categories.description')} locale={locale}
+  breadcrumbs={[
+    { label: t('categories.title'), href: '/categories/', icon: 'lucide:folder' },
+    { label: name, href: `/categories/${encodeURIComponent(name)}/` }
+  ]}>
+  <FilteredListPage kind="category" name={name} page={page} pageSize={pageSize}
+    terms={categories.map((c) => ({ name: c.name, count: c.count }))}
+    result={result} locale={locale} />
+</BaseLayout>

@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import FilteredListPage from '../../components/content/FilteredListPage.astro';
+import { defaultLocale } from '../../config/i18n';
+import { getArticleList, getTags } from '../../lib/anheyu';
+import { useTranslations } from '../../i18n/utils';
+
+// 对齐后端 tags/[name] 与 tags/[name]/page/[page]：
+// slug 形如 [name] 或 [name, 'page', N]。
+const parts = (Astro.params.name ?? []).filter(Boolean);
+const rawName = parts[0] || '';
+let page = 1;
+if (parts[1] === 'page' && parts[2] && /^\d+$/.test(parts[2])) {
+  const n = Number(parts[2]);
+  if (n > 0) page = n;
+}
+// Astro 的路由参数已解码，直接用；再 decodeURIComponent 会对含 % 的名字抛错。
+const name = rawName;
+if (!name) return Astro.redirect('/tags/');
+
+const locale = defaultLocale;
+const t = useTranslations(locale);
+const pageSize = 12;
+const [tags, result] = await Promise.all([
+  getTags('count'),
+  getArticleList({ tag: name, page, pageSize }),
+]);
+---
+
+<BaseLayout title={`${t('tags.title')} · ${name}`} description={t('tags.description')} locale={locale}
+  breadcrumbs={[
+    { label: t('tags.title'), href: '/tags/', icon: 'lucide:tags' },
+    { label: name, href: `/tags/${encodeURIComponent(name)}/` }
+  ]}>
+  <FilteredListPage kind="tag" name={name} page={page} pageSize={pageSize}
+    terms={tags.map((tag) => ({ name: tag.name, count: tag.count }))}
+    result={result} locale={locale} />
+</BaseLayout>

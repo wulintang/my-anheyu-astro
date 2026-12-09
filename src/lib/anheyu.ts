@@ -754,3 +754,117 @@ export function apiOrigin(): string {
 export function postUrl(slug: string): string {
   return `/posts/${encodeURIComponent(slug)}/`;
 }
+
+/* ------------------------------------------------------------------ *
+ * 分类 / 标签 / 归档：对齐后端三个独立页面各自的接口
+ * 分类云 GET /api/post-categories
+ * 标签云 GET /api/post-tags?sort=count
+ * 归档年月清单 GET /api/public/articles/archives -> { list: [{year,month,count}] }
+ * 文章列表 GET /api/public/articles?page&pageSize&category&tag&year&month
+ * ------------------------------------------------------------------ */
+
+export interface CategoryTerm {
+  id: string;
+  name: string;
+  slug?: string;
+  description?: string;
+  count: number;
+  sort_order?: number;
+}
+
+export interface TagTerm {
+  id: string;
+  name: string;
+  slug?: string;
+  count: number;
+}
+
+export interface ArchiveMonth {
+  year: number;
+  month: number;
+  count: number;
+}
+
+export interface ArticleListResult {
+  list: PostEntry[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+/** 分类云（后端 CategoryPageContent 用 useCategories） */
+export async function getCategories(): Promise<CategoryTerm[]> {
+  try {
+    const data = await api<any[]>("/post-categories");
+    return (Array.isArray(data) ? data : []).map((c) => ({
+      id: String(c?.id ?? ""),
+      name: String(c?.name ?? ""),
+      slug: c?.slug ? String(c.slug) : undefined,
+      description: c?.description ? String(c.description) : undefined,
+      count: Number(c?.count ?? 0),
+      sort_order: Number(c?.sort_order ?? 0),
+    })).filter((c) => c.name);
+  } catch {
+    return [];
+  }
+}
+
+/** 标签云（后端 TagPageContent 用 useTags("count")） */
+export async function getTags(sort: "count" | "name" = "count"): Promise<TagTerm[]> {
+  try {
+    const data = await api<any[]>(`/post-tags?sort=${sort}`);
+    return (Array.isArray(data) ? data : []).map((t) => ({
+      id: String(t?.id ?? ""),
+      name: String(t?.name ?? ""),
+      slug: t?.slug ? String(t.slug) : undefined,
+      count: Number(t?.count ?? 0),
+    })).filter((t) => t.name);
+  } catch {
+    return [];
+  }
+}
+
+/** 归档年月清单（后端 ArchiveList 侧栏的年月分组） */
+export async function getArchiveMonths(): Promise<ArchiveMonth[]> {
+  try {
+    const data = await api<{ list: ArchiveMonth[] }>("/public/articles/archives");
+    const list = Array.isArray(data?.list) ? data.list : [];
+    return list
+      .map((m) => ({ year: Number(m.year), month: Number(m.month), count: Number(m.count ?? 0) }))
+      .filter((m) => Number.isFinite(m.year) && Number.isFinite(m.month) && m.month >= 1 && m.month <= 12);
+  } catch {
+    return [];
+  }
+}
+
+/** 按分类 / 标签 / 年月分页拉文章列表，复用同一后端接口（对齐 FilteredArticleList + ArchiveList）。 */
+export async function getArticleList(params: {
+  page?: number;
+  pageSize?: number;
+  category?: string;
+  tag?: string;
+  year?: number;
+  month?: number;
+} = {}): Promise<ArticleListResult> {
+  const page = Math.max(1, Number(params.page) || 1);
+  const pageSize = Math.max(1, Number(params.pageSize) || 12);
+  const q = new URLSearchParams();
+  q.set("page", String(page));
+  q.set("pageSize", String(pageSize));
+  if (params.category) q.set("category", params.category);
+  if (params.tag) q.set("tag", params.tag);
+  if (params.year) q.set("year", String(params.year));
+  if (params.month) q.set("month", String(params.month));
+  try {
+    const data = await api<{ list: AnheyuArticle[]; total: number }>(`/public/articles?${q.toString()}`);
+    const list = Array.isArray(data?.list) ? data.list : [];
+    return {
+      list: list.map(toEntry),
+      total: Number(data?.total ?? 0),
+      page,
+      pageSize,
+    };
+  } catch {
+    return { list: [], total: 0, page, pageSize };
+  }
+}
