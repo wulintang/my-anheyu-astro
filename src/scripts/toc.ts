@@ -60,8 +60,14 @@ function setupToc(
     toggle.setAttribute('aria-expanded', 'false');
   }
 
-  toggle.addEventListener('click', () => (isOpen() ? close() : open()), { signal });
-  closeButton?.addEventListener('click', close, { signal });
+  // 钉死状态下只能通过“取消固定显示”收起，其余入口一律不关。
+  toggle.addEventListener('click', () => {
+    if (staysOpen()) return;
+    isOpen() ? close() : open();
+  }, { signal });
+  closeButton?.addEventListener('click', () => {
+    if (!staysOpen()) close();
+  }, { signal });
 
   // Clicking anywhere outside the panel dismisses it, unless it is pinned.
   document.addEventListener(
@@ -77,7 +83,7 @@ function setupToc(
   document.addEventListener(
     'keydown',
     (event) => {
-      if (event.key === 'Escape' && isOpen()) close();
+      if (event.key === 'Escape' && isOpen() && !staysOpen()) close();
     },
     { signal }
   );
@@ -94,7 +100,8 @@ function setupToc(
     );
   }
 
-  // Pin: a page-wide preference (the theme script restores it before paint).
+  // Pin: 文章页默认钉死；只有点“取消固定显示”才收起。不再写入 localStorage，
+  // 避免历史残留的 false 让下次进文章页又退回未钉死。
   function syncPin() {
     if (!pinButton) return;
     const pinned = isPinned();
@@ -107,16 +114,10 @@ function setupToc(
   pinButton?.addEventListener(
     'click',
     () => {
-      if (isPinned()) {
-        delete root.dataset.tocPin;
-        // Written, not removed: with a pinned site default, an absent key would
-        // read as "pinned" again on the next page.
-        localStorage.setItem('toc-pin', 'false');
-      } else {
-        root.dataset.tocPin = 'true';
-        localStorage.setItem('toc-pin', 'true');
-      }
+      if (isPinned()) delete root.dataset.tocPin;
+      else root.dataset.tocPin = 'true';
       syncPin();
+      syncPinnedPanel();
     },
     { signal }
   );

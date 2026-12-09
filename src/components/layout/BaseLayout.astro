@@ -132,18 +132,6 @@ const articleJsonLd = props.article ? {
   mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
   url: canonicalUrl,
 } : null;
-/*
- * Whether the TOC panel starts pinned open. `ASTRO_TOC_PIN` (build time, so it
- * can be flipped per deployment) overrides the config default; anything other
- * than a recognised truthy/falsy word falls back to the config.
- */
-const tocPinEnv = import.meta.env.ASTRO_TOC_PIN ?? process.env.ASTRO_TOC_PIN;
-const tocPinFlag = String(tocPinEnv ?? '').toLowerCase();
-const tocPinDefault = ['1', 'true', 'yes', 'on'].includes(tocPinFlag)
-  ? true
-  : ['0', 'false', 'no', 'off'].includes(tocPinFlag)
-    ? false
-    : siteConfig.ui.toc.defaultPin;
 const themeInit = `
 (() => {
   const root = document.documentElement;
@@ -168,8 +156,8 @@ const themeInit = `
     if (contentWidth && /^\\d+(?:\\.\\d+)?rem$/.test(contentWidth)) {
       root.style.setProperty('--layout-content-width', contentWidth);
     }
-    const tocPin = localStorage.getItem('toc-pin');
-    if (tocPin === 'true' || (tocPin === null && ${tocPinDefault})) root.dataset.tocPin = 'true';
+    // 目录默认钉死由 <html data-toc-pin="true"> 在 SSR 输出，SPA 切页也会带回；
+    // 不再读取 localStorage：历史里存过的 false 不能让默认目录失效。
     if (mode === 'dark' || (!mode && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
       root.classList.add('dark');
     }
@@ -185,6 +173,7 @@ const themeInit = `
   lang={htmlLang}
   data-theme={defaultTheme}
   data-scheme={defaultScheme}
+  data-toc-pin="true"
   data-backend-origin={apiOrigin()}
   style={`--layout-content-width: ${siteConfig.contentWidth}`}
 >

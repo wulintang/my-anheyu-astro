@@ -19,7 +19,7 @@ const t = useTranslations(locale);
 <section
   id="search-modal"
   data-locale={locale}
-  class="glass pointer-events-none fixed top-20 left-1/2 z-50 w-[min(42rem,calc(100vw-2rem))] -translate-x-1/2 scale-95 rounded-base border border-border opacity-0 transition"
+  class="glass pointer-events-none fixed top-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[var(--layout-content-width)] -translate-x-1/2 scale-95 rounded-base border border-border opacity-0 transition"
   aria-hidden="true"
   role="dialog"
   aria-modal="true"
