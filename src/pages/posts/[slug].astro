@@ -38,6 +38,31 @@ const breadcrumbs = [
   { label: t('posts.title'), href: getLocalePath(locale, '/posts/'), icon: 'lucide:file-text' }
 ];
 
+// 标题原文里可能含 HTML 实体（&#34; &quot; &amp; …）或 emoji 实体，
+// 正文由浏览器解码，目录提取必须显式解码一次，否则展示成 &#34; 字面串。
+// 单次替换，不做二次解码：&amp;#34; 应显示为 &#34; 而非引号。
+const HTML_ENTITIES: Record<string, string> = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+  hellip: '…', mdash: '—', ndash: '–', middot: '·', bull: '•',
+  ldquo: '\u201c', rdquo: '\u201d', lsquo: '\u2018', rsquo: '\u2019'
+};
+function decodeHeadingText(text: string): string {
+  return text.replace(
+    /&#(x[0-9a-f]+|[0-9]+);|&([a-z]+);/gi,
+    (match, code: string, name: string) => {
+      if (code) {
+        const value = code[0].toLowerCase() === 'x'
+          ? parseInt(code.slice(1), 16)
+          : parseInt(code, 10);
+        return Number.isFinite(value) && value > 0 && value <= 0x10ffff
+          ? String.fromCodePoint(value)
+          : match;
+      }
+      return HTML_ENTITIES[name.toLowerCase()] ?? match;
+    }
+  );
+}
+
 // 后端 content_html 的 h1~h6 常不带 id（分类页/自定义标题未生成锚点），
 // 这里在服务端为缺失 id 的标题补稳定 id，并从补过 id 的 HTML 提取目录，
 // 保证 Dock 的 TocPanel 能渲染目录按钮、点击 #slug 能跳到对应标题。
@@ -56,7 +81,7 @@ function withHeadingIds(html: string): { html: string; headings: { depth: number
         slug = `post-heading-${index}`;
         attrs = `${attrs} id="${slug}"`;
       }
-      const text = inner.replace(/<[^>]+>/g, '').trim();
+      const text = decodeHeadingText(inner.replace(/<[^>]+>/g, '')).trim();
       if (text) headings.push({ depth: Number(level), slug, text });
       return `<h${level}${attrs}>${inner}</h${level}>`;
     }

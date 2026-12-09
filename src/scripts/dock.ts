@@ -245,7 +245,10 @@ if (dock) {
   let songs: Song[] = [];
   let songIndex = -1;
   let playing = false;
-  let mode: MusicMode = 'once';
+  let mode: MusicMode = 'order';
+  // 卡片点歌只播这一首：一次性标志，与用户可选的播放模式解耦，
+  // 避免卡片逻辑把整个 Dock 列表锁成播完停止。
+  let oneShot = false;
   let seekingPanel = false;
   const listeners = new Set<(state: MusicState) => void>();
   // songId 限定：只有当前正在播放这首时才绘制对应 canvas，未播放的卡片保持静止。
@@ -460,7 +463,8 @@ if (dock) {
       `<li><button type="button" data-song-index="${i}" class="${i === highlightIndex ? 'is-new' : ''}"><span class="num">${i + 1}</span><span class="min-w-0 flex-1 truncate">${String(s.name || '未命名').replace(/</g, '&lt;')}</span></button></li>`
     ).join('');
     songList.querySelectorAll<HTMLElement>('[data-song-index]').forEach((b) => {
-      b.addEventListener('click', () => void applySong(Number(b.dataset.songIndex), true));
+      // 从播放列表主动点歌：清除卡片遗留的一次性标志，恢复按模式连续播。
+      b.addEventListener('click', () => { oneShot = false; void applySong(Number(b.dataset.songIndex), true); });
     });
     markCurrent();
   }
@@ -583,7 +587,6 @@ if (dock) {
     const insertAt = songIndex >= 0 ? songIndex + 1 : songs.length;
     songs.splice(insertAt, 0, normalized);
     songIndex = insertAt;
-    mode = 'once';
     renderList(insertAt);
     return insertAt;
   }
@@ -600,7 +603,9 @@ if (dock) {
       return;
     }
     if (cmd.type === 'mode') {
-      mode = cmd.mode || 'once';
+      mode = cmd.mode || 'order';
+      // 用户主动选模式，说明是列表播放意图，不再是卡片的一次性播放。
+      oneShot = false;
       emitState();
       return;
     }
@@ -608,9 +613,11 @@ if (dock) {
     const id = cmd.songId || song?.id || '';
     const current = songs[songIndex];
     const matches = Boolean(current && current.id === id);
+    // 带歌曲信息的播放命令来自卡片：一律标记为一次性，播完即停。
+    // 列表自身的播放（列表点击、上一首/下一首、切模式）会清掉这个标志。
+    if ((cmd.type === 'play' || cmd.type === 'toggle' || cmd.type === 'seek') && id) oneShot = true;
     // 顺序：先把歌曲加入歌单 → 展开播放器 → 再开始播放。面板展开后列表里立刻能看到这首。
     if ((cmd.type === 'play' || cmd.type === 'toggle' || cmd.type === 'seek') && !matches && song) {
-      mode = 'once';
       registerTemporary(song, id);
       document.dispatchEvent(new CustomEvent('dock:open-player'));
       if (cmd.type === 'seek') void applySong(songIndex, true).then(() => seekAudio(Number(cmd.value ?? 0)));
@@ -639,6 +646,16 @@ if (dock) {
   }
   function handleEnded() {
     if (!songs.length || songIndex < 0) return;
+    // 卡片一次性播放：播完即停，与用户所选列表模式无关；清掉标志后
+    // 后续从列表主动播放就恢复按模式连续播。
+    if (oneShot) {
+      oneShot = false;
+      playing = false;
+      wantPlaying = false;
+      saveWantPlaying();
+      renderPlaying();
+      return;
+    }
     const next = nextIndex();
     if (next === songIndex && mode === 'once') {
       playing = false;
@@ -738,8 +755,8 @@ if (dock) {
   }
   void loadPlaylist();
   toggleIcon?.addEventListener('click', togglePlay);
-  document.querySelector('[data-song-next]')?.addEventListener('click', () => { if (songs.length) { const next = nextIndex(); wantPlaying = true; saveWantPlaying(); void applySong(next >= 0 ? next : songIndex + 1, true); } });
-  document.querySelector('[data-song-prev]')?.addEventListener('click', () => { if (songs.length) { wantPlaying = true; saveWantPlaying(); void applySong(songIndex - 1, true); } });
+  document.querySelector('[data-song-next]')?.addEventListener('click', () => { if (songs.length) { oneShot = false; const next = nextIndex(); wantPlaying = true; saveWantPlaying(); void applySong(next >= 0 ? next : songIndex + 1, true); } });
+  document.querySelector('[data-song-prev]')?.addEventListener('click', () => { if (songs.length) { oneShot = false; wantPlaying = true; saveWantPlaying(); void applySong(songIndex - 1, true); } });
   audio?.addEventListener('ended', handleEnded);
   audio?.addEventListener('timeupdate', () => emitState());
   audio?.addEventListener('loadedmetadata', () => emitState());
