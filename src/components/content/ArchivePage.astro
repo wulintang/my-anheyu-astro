@@ -7,28 +7,13 @@ import { defaultLocale } from '../../config/i18n';
 import { getArchiveMonths, getArticleList } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
-// 对齐后端 archives/[[...slug]]：slug 形如 [YYYY, M] / [YYYY, page, N] / [page, N] 等。
-const parts = (Astro.params.slug ?? []).filter(Boolean);
-const year = parts.length && /^\d{4}$/.test(parts[0]) ? Number(parts[0]) : undefined;
-const month = year && parts[1] && /^\d{1,2}$/.test(parts[1]) ? Number(parts[1]) : undefined;
-function parsePage(slugs: string[]): number {
-  const idx = slugs.indexOf('page');
-  if (idx >= 0 && slugs[idx + 1] && /^\d+$/.test(slugs[idx + 1])) {
-    const n = Number(slugs[idx + 1]);
-    if (n > 0) return n;
-  }
-  return 1;
-}
-const page = parsePage(parts);
-
-// 非法路径 / 或 month 越界交给 404，对齐后端 parseArchiveParams 的 isValid。
-if (parts.length > 0 && !year && !(parts[0] === 'page' && parts[1])) {
-  return Astro.rewrite('/404');
-}
-if (month !== undefined && (month < 1 || month > 12)) {
-  return Astro.rewrite('/404');
+interface Props {
+  year?: number;
+  month?: number;
+  page: number;
 }
 
+const { year, month, page } = Astro.props;
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const pageSize = 12;

@@ -6,8 +6,8 @@ import { getArticleList, getTags } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
 // 对齐后端 tags/[name] 与 tags/[name]/page/[page]：
-// slug 形如 [name] 或 [name, 'page', N]。
-const parts = (Astro.params.name ?? []).filter(Boolean);
+// Astro 的 rest 参数是字符串（如 "标签/page/2"），需按 / 拆分，不能用数组 .filter。
+const parts = (Astro.params.name ?? '').split('/').filter(Boolean);
 const rawName = parts[0] || '';
 let page = 1;
 if (parts[1] === 'page' && parts[2] && /^\d+$/.test(parts[2])) {
