@@ -10,7 +10,8 @@ import { useTranslations } from '../../i18n/utils';
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const tags = await getTags('count');
-const tagHref = (name: string) => `/tags/${encodeURIComponent(name)}`;
+// URL 用 slug（对齐官方 TagBar），后端接口同时认 slug / name；name 只是显示名。
+const tagHref = (tag: { name: string; slug?: string }) => `/tags/${encodeURIComponent(tag.slug || tag.name)}`;
 ---
 
 <BaseLayout title={t('tags.title')} description={t('tags.description')} locale={locale}
@@ -20,7 +21,7 @@ const tagHref = (name: string) => `/tags/${encodeURIComponent(name)}`;
   {tags.length > 0 ? (
     <div class="flex flex-wrap gap-[var(--space-xs)]">
       {tags.map((tag) => (
-        <a href={tagHref(tag.name)} class="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-[var(--space-xs)] py-0.5 text-step--1 text-fg transition-colors ">
+        <a href={tagHref(tag)} class="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-[var(--space-xs)] py-0.5 text-step--1 text-fg transition-colors ">
           <Icon name="lucide:hash" class="h-3.5 w-3.5 shrink-0 text-accent-text" />
           <span>{tag.name}</span>
           <span class="tabular-nums text-fg-muted">{tag.count}</span>

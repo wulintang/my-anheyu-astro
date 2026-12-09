@@ -5,34 +5,33 @@ import { defaultLocale } from '../../config/i18n';
 import { getArticleList, getTags } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
-// 对齐后端 tags/[name] 与 tags/[name]/page/[page]：
-// Astro 的 rest 参数是字符串（如 "标签/page/2"），需按 / 拆分，不能用数组 .filter。
+// 对齐后端 tags/[slug] 与 tags/[slug]/page/[page]：
+// URL 段是 slug（后端 TagBar 用 tag.slug），name 仅用于显示。
+// Astro 的 rest 参数是字符串（如 "dai-ma/page/2"），按 / 拆分。
 const parts = (Astro.params.name ?? '').split('/').filter(Boolean);
-const rawName = parts[0] || '';
+const slug = parts[0] || '';
 let page = 1;
 if (parts[1] === 'page' && parts[2] && /^\d+$/.test(parts[2])) {
   const n = Number(parts[2]);
   if (n > 0) page = n;
 }
-// Astro 的路由参数已解码，直接用；再 decodeURIComponent 会对含 % 的名字抛错。
-const name = rawName;
-if (!name) return Astro.redirect('/tags');
+if (!slug) return Astro.redirect('/tags');
 
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const pageSize = 12;
-const [tags, result] = await Promise.all([
-  getTags('count'),
-  getArticleList({ tag: name, page, pageSize }),
-]);
+// 反查显示名：slug 命中则用 name，兼容旧链接里直接写 name 的情况。
+const tags = await getTags('count');
+const displayName = tags.find((tag) => tag.slug === slug || tag.name === slug)?.name || slug;
+// 筛选接口认 slug（实测 tag=dai-ma 与 name=代码 返回同一批文章），URL 体系统一用 slug。
+const result = await getArticleList({ tag: slug, page, pageSize });
 ---
 
-<BaseLayout title={`${t('tags.title')} · ${name}`} description={t('tags.description')} locale={locale}
+<BaseLayout title={`${t('tags.title')} · ${displayName}`} description={t('tags.description')} locale={locale}
   breadcrumbs={[
     { label: t('tags.title'), href: '/tags', icon: 'lucide:tags' },
-    { label: name, href: `/tags/${encodeURIComponent(name)}` }
+    { label: displayName, href: `/tags/${encodeURIComponent(slug)}` }
   ]}>
-  <FilteredListPage kind="tag" name={name} page={page} pageSize={pageSize}
-    terms={tags.map((tag) => ({ name: tag.name, count: tag.count }))}
+  <FilteredListPage kind="tag" slug={slug} name={displayName} page={page} pageSize={pageSize}
     result={result} locale={locale} />
 </BaseLayout>

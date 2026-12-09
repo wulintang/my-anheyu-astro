@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import PageHeader from '../../components/content/PageHeader.astro';
-import ArchiveTimeline from '../../components/content/ArchiveTimeline.astro';
+import PostList from '../../components/content/PostList.astro';
 import Pagination from '../../components/ui/Pagination.astro';
 import { defaultLocale } from '../../config/i18n';
 import { getArticleList } from '../../lib/anheyu';
@@ -40,7 +40,7 @@ const pageTitle = year
   <PageHeader title={t('archive.title')} description={t('archive.description')} locale={locale} />
 
   {result.list.length > 0 ? (
-    <ArchiveTimeline posts={result.list} locale={locale} />
+    <PostList posts={result.list} locale={locale} />
   ) : (
     <div class="card text-center text-fg-muted">{t('archive.filter.empty')}</div>
   )}

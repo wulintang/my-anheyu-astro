@@ -10,7 +10,9 @@ import { useTranslations } from '../../i18n/utils';
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const categories = await getCategories();
-const catHref = (name: string) => `/categories/${encodeURIComponent(name)}`;
+// URL 用 slug（对齐官方 CategoryBar：href={`/categories/${category.slug || ...}`}），
+// 后端接口同时认 slug / name，slug 才是稳定标识；name 只是显示名。
+const catHref = (c: { name: string; slug?: string }) => `/categories/${encodeURIComponent(c.slug || c.name)}`;
 ---
 
 <BaseLayout title={t('categories.title')} description={t('categories.description')} locale={locale}
@@ -20,7 +22,7 @@ const catHref = (name: string) => `/categories/${encodeURIComponent(name)}`;
   {categories.length > 0 ? (
     <div class="flex flex-wrap gap-[var(--space-xs)]">
       {categories.map((c) => (
-        <a href={catHref(c.name)} class="inline-flex items-center gap-2 rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-step--1 text-fg transition-colors "
+        <a href={catHref(c)} class="inline-flex items-center gap-2 rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-step--1 text-fg transition-colors "
           title={c.description || c.name}>
           <Icon name="lucide:folder" class="h-4 w-4 shrink-0 text-accent-text" />
           <span>{c.name}</span>

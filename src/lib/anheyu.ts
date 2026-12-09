@@ -822,7 +822,13 @@ async function cachedContent<T>(key: string, load: () => Promise<T>): Promise<T>
   const hit = contentCache.get(key);
   if (hit && now - hit.at < CONTENT_TTL) return hit.value as T;
   const value = await load();
-  if (value !== undefined && value !== null) contentCache.set(key, { at: now, value });
+  // 失败兜底的空结果绝不缓存：后端偶发抖动时若把空列表固化 30s，
+  // 就会出现「明明有文章却显示没有」、SPA 切页时列表时有时无。空结果下次请求重试。
+  const isEmpty =
+    (Array.isArray(value) && value.length === 0) ||
+    (!!value && typeof value === "object" && "list" in value &&
+      Array.isArray((value as any).list) && (value as any).list.length === 0 && !(value as any).total);
+  if (value !== undefined && value !== null && !isEmpty) contentCache.set(key, { at: now, value });
   return value;
 }
 

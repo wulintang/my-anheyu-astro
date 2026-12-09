@@ -6,42 +6,27 @@ import type { Locale } from '../../config/i18n';
 import type { ArticleListResult } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
-interface Term { name: string; count: number }
 interface Props {
   kind: 'category' | 'tag';
+  slug: string;
   name: string;
   page: number;
   pageSize: number;
-  terms: Term[];
   result: ArticleListResult;
   locale: Locale;
 }
 
-const { kind, name, page, pageSize, terms, result, locale } = Astro.props;
+const { kind, slug, name, page, pageSize, result, locale } = Astro.props;
 const t = useTranslations(locale);
 const isCat = kind === 'category';
 const base = isCat ? '/categories' : '/tags';
 const title = `${isCat ? t('categories.title') : t('tags.title')} · ${name}`;
-const href = (v: string, p: number) => `${base}/${encodeURIComponent(v)}${p > 1 ? `/page/${p}` : ''}`;
+// 分页 URL 用 slug（与入口链接、后端 URL 体系一致，稳定且可分享）。
+const href = (p: number) => `${base}/${encodeURIComponent(slug)}${p > 1 ? `/page/${p}` : ''}`;
 const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
 ---
 
 <PageHeader title={title} description={isCat ? t('categories.description') : t('tags.description')} locale={locale} />
-
-{terms.length > 0 && (
-  <nav class="mb-[var(--space-m)] flex flex-wrap gap-1.5" aria-label={isCat ? t('categories.title') : t('tags.title')}>
-    {terms.map((term) => (
-      <a href={href(term.name, 1)} class:list={[
-        'inline-flex min-h-7 items-center gap-1 rounded-full border px-[var(--space-xs)] py-0.5 text-xs font-medium transition-colors',
-        term.name === name ? 'border-accent bg-accent text-accent-contrast' : 'border-border bg-canvas text-fg-muted'
-      ]}>
-        {!isCat && <span aria-hidden="true">#</span>}
-        <span>{term.name}</span>
-        <span class="tabular-nums opacity-60">{term.count}</span>
-      </a>
-    ))}
-  </nav>
-)}
 
 {result.list.length > 0 ? (
   <PostList posts={result.list} locale={locale} />
@@ -49,4 +34,4 @@ const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
   <div class="card text-center text-fg-muted">{t('archive.filter.empty')}</div>
 )}
 
-<Pagination current={page} total={totalPages} locale={locale} hrefFor={(p) => href(name, p)} />
+<Pagination current={page} total={totalPages} locale={locale} hrefFor={href} />
