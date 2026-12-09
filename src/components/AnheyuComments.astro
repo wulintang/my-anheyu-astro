@@ -126,21 +126,21 @@ const { targetPath, loginRequired } = Astro.props;
   .anheyu-comments .btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-contrast); }
   .anheyu-comments .btn-ghost { border: 1px solid var(--border); background: var(--canvas); color: var(--fg); }
   .anheyu-comments .form-msg { margin: 0; color: var(--fg-muted); font-size: var(--step--1); }
-  /* 聊天对话流：自己固定左侧、别人固定右侧，按当前登录身份归属 */
+  /* 聊天对话流：别人（含未登录访客）靠左、自己靠右，按当前登录身份归属 */
   .anheyu-comments .comment-list { display: flex; flex-direction: column; gap: var(--space-s); }
   /* 一组评论（主楼 + 其回复）= 一个对话卡片，一组一条边线 */
   .anheyu-comments .thread { display: flex; flex-direction: column; gap: var(--space-s); padding: var(--space-s); border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); transition: background 150ms ease; }
   .anheyu-comments .thread:hover { background: var(--hover); }
   .anheyu-comments .msg { display: flex; gap: var(--space-2xs); max-width: 88%; min-width: 0; }
-  .anheyu-comments .msg.mine { align-self: flex-start; flex-direction: row; }
-  .anheyu-comments .msg.other { align-self: flex-end; flex-direction: row-reverse; }
+  .anheyu-comments .msg.mine { align-self: flex-end; flex-direction: row-reverse; }
+  .anheyu-comments .msg.other { align-self: flex-start; flex-direction: row; }
   .anheyu-comments .msg .avatar { flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); font-size: .8rem; overflow: hidden; }
   .anheyu-comments .msg .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .anheyu-comments .stack { min-width: 0; display: flex; flex-direction: column; gap: var(--space-3xs); }
-  .anheyu-comments .msg.mine .stack { align-items: flex-start; }
-  .anheyu-comments .msg.other .stack { align-items: flex-end; }
+  .anheyu-comments .msg.mine .stack { align-items: flex-end; }
+  .anheyu-comments .msg.other .stack { align-items: flex-start; }
   .anheyu-comments .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3xs) var(--space-2xs); font-size: .75rem; color: var(--fg-muted); }
-  .anheyu-comments .msg.other .meta { flex-direction: row-reverse; }
+  .anheyu-comments .msg.mine .meta { flex-direction: row-reverse; }
   .anheyu-comments .nick { color: var(--fg); font-weight: 600; }
   .anheyu-comments .pill { padding: .02rem .4rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--muted); color: var(--fg-muted); }
   .anheyu-comments .pill.master { background: var(--accent-bg); color: var(--accent-text); border-color: transparent; }
@@ -148,8 +148,8 @@ const { targetPath, loginRequired } = Astro.props;
   .anheyu-comments .reply-to { font-size: .72rem; color: var(--fg-muted); }
   .anheyu-comments .reply-to strong { color: var(--accent-text); font-weight: 600; }
   .anheyu-comments .bubble { position: relative; max-width: 100%; padding: var(--space-2xs) var(--space-xs); border: 1px solid var(--border); border-radius: var(--radius); font-size: var(--step-0); overflow-wrap: anywhere; text-align: left; }
-  .anheyu-comments .msg.mine .bubble { background: var(--muted); border-bottom-left-radius: .2rem; }
-  .anheyu-comments .msg.other .bubble { background: var(--canvas); border-bottom-right-radius: .2rem; }
+  .anheyu-comments .msg.mine .bubble { background: var(--muted); border-bottom-right-radius: .2rem; }
+  .anheyu-comments .msg.other .bubble { background: var(--canvas); border-bottom-left-radius: .2rem; }
   .anheyu-comments .bubble p { margin: var(--space-3xs) 0; }
   .anheyu-comments .bubble p:first-child { margin-top: 0; }
   .anheyu-comments .bubble p:last-child { margin-bottom: 0; }

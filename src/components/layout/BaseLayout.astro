@@ -175,14 +175,10 @@ const themeInit = `
     const dark = mode === 'dark' || ((!mode || mode === 'auto') && (root.dataset.defaultThemeMode === 'auto' ? scheduledDark() : root.dataset.defaultThemeMode === 'dark'));
     if (dark) root.classList.add('dark');
 
-    // 配色：用户自定义 seed 优先；否则用后台皮肤按刚判定的深浅取对应 seed。
-    let seed = JSON.parse(localStorage.getItem('seed') || 'null');
-    if (seed && typeof seed.l === 'number') {
-      root.dataset.theme = 'custom';
-    } else {
-      seed = dark ? JSON.parse(root.dataset.skinSeedDark || 'null') : JSON.parse(root.dataset.skinSeedLight || 'null');
-      root.dataset.theme = 'skin';
-    }
+    // 配色一律取后台皮肤按当前深浅解析出的 seed，不读本地 custom seed：
+    // 换肤面板的选择只在本次页面会话内存中有效，刷新即回到后台配置。
+    const seed = dark ? JSON.parse(root.dataset.skinSeedDark || 'null') : JSON.parse(root.dataset.skinSeedLight || 'null');
+    root.dataset.theme = 'skin';
     if (seed && typeof seed.l === 'number') {
       root.style.setProperty('--seed-recipe-l', String(seed.l));
       root.style.setProperty('--seed-recipe-c', String(seed.c));
@@ -210,6 +206,7 @@ const themeInit = `
   data-skin-seed-light={JSON.stringify(skinSeedLight)}
   data-skin-seed-dark={JSON.stringify(skinSeedDark)}
   data-toc-pin="true"
+  data-site-origin={Astro.site?.origin || ''}
   data-backend-origin={apiOrigin()}
   style={`--layout-content-width: ${siteConfig.contentWidth}`}
 >

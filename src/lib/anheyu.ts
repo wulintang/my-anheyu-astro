@@ -258,8 +258,6 @@ export interface SiteSettings {
   customPostBottomHtml: string;
 }
 
-let cachedSite: SiteSettings | null = null;
-
 function asBool(v: unknown, fallback = false): boolean {
   if (typeof v === "boolean") return v;
   if (typeof v === "string") return ["1", "true", "yes", "on"].includes(v.toLowerCase());
@@ -267,22 +265,16 @@ function asBool(v: unknown, fallback = false): boolean {
   return fallback;
 }
 
-let cachedRawConfig: any | null = null;
-
 /** 后端原始站点配置（供内置页读取 about.page / equipment.list 等结构化配置） */
 export async function getSiteConfigRaw(): Promise<any> {
-  if (cachedRawConfig) return cachedRawConfig;
-  // R1/R3：取数失败直接抛出，不写 {} 兜底缓存，让下次请求可重试、失败显性化。
-  const cfg = await api<any>("/public/site-config");
-  cachedRawConfig = cfg;
-  return cfg;
+  // 实时取配置：后台改了开关/皮肤/定时，下一次请求就生效，不做永久缓存。
+  // 取数失败直接抛出，不写 {} 兜底缓存，让下次请求可重试、失败显性化。
+  return await api<any>("/public/site-config");
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  if (cachedSite) return cachedSite;
-  // R1/R3：取数失败直接抛出，不落兜底假数据、不固化缓存，避免一次抖动永久显示假配置。
+  // 同样实时取，不固化缓存（R1/R3）。
   const cfg = await api<any>("/public/site-config");
-  cachedRawConfig = cfg;
 
   const socials: { name: string; href: string; icon?: string }[] = [];
   const seen = new Set<string>();
@@ -382,7 +374,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     customCodeHtml: typeof cfg.FRIEND_LINK_APPLY_CUSTOM_CODE_HTML === "string" ? cfg.FRIEND_LINK_APPLY_CUSTOM_CODE_HTML : "",
   };
 
-  cachedSite = {
+  return {
     title: typeof cfg.APP_NAME === "string" ? cfg.APP_NAME : "",
     subtitle: cfg.SUB_TITLE || "",
     description: cfg.SITE_DESCRIPTION || cfg.SUB_TITLE || "",
@@ -418,7 +410,6 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     customPostTopHtml: typeof cfg.CUSTOM_POST_TOP_HTML === "string" ? cfg.CUSTOM_POST_TOP_HTML : "",
     customPostBottomHtml: typeof cfg.CUSTOM_POST_BOTTOM_HTML === "string" ? cfg.CUSTOM_POST_BOTTOM_HTML : "",
   };
-  return cachedSite;
 }
 
 // ---------- 单页（后台自定义页面） ----------

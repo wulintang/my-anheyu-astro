@@ -14,11 +14,20 @@ const codeThemes = {
   dark: 'github-dark'
 };
 
-const SEED_KEY = 'seed';
 const GLASS_KEY = 'glass-blur';
 const GRAIN_KEY = 'grain';
 const SCHEME_KEY = 'scheme';
 const DEFAULT_GLASS = 16;
+
+// 皮肤/自定义色只保留在内存里：换肤面板点了当前页面生效，刷新即回到后台配置。
+// 不写 localStorage，避免旧的选择永久盖住后台皮肤。
+let sessionSeed: SeedRecipe | null = null;
+let sessionSkin: string | null = null;
+// 清掉旧版本持久化的残留键，防止以后再被读到。
+try {
+  localStorage.removeItem('seed');
+  localStorage.removeItem('appearance-skin');
+} catch { /* 无痕模式等场景忽略 */ }
 
 /* 后台定时深浅模式：默认模式与亮/暗开始时间由 BaseLayout 写在 <html> 上 */
 const AUTO_THEME_KEY = 'anheyu-theme-auto-managed';
@@ -81,34 +90,21 @@ function syncCodeTheme() {
 /* Seed color ------------------------------------------------------------- */
 
 function readStoredSeed(): SeedRecipe | null {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(SEED_KEY) ?? 'null');
-    if (value && typeof value === 'object') {
-      const seed = value as Record<string, unknown>;
-      if (typeof seed.l === 'number' && typeof seed.c === 'number' && typeof seed.h === 'number') {
-        return { l: seed.l, c: seed.c, h: seed.h };
-      }
-    }
-  } catch {
-    // Corrupt storage — fall through to the default.
-  }
-  return null;
+  return sessionSeed;
 }
 
 function writeStoredSeed(seed: SeedRecipe | null) {
-  if (seed) localStorage.setItem(SEED_KEY, JSON.stringify(seed));
-  else localStorage.removeItem(SEED_KEY);
+  sessionSeed = seed;
 }
 
 /* 后台默认皮肤 id；无用户自定义 seed 时按当前深浅取该皮肤的 recipe。 */
 const backendSkin = root.dataset.appearanceSkin || 'brand_blue';
 
-/* 当前皮肤 id：后台默认 + 用户选中的覆盖。tokens 覆盖从 html data 带过来。 */
-const SKIN_KEY = 'appearance-skin';
+/* 当前皮肤 id：后台默认 + 本次会话选中的覆盖。tokens 覆盖从 html data 带过来。 */
 let appearanceTokens: unknown = {};
 try { appearanceTokens = JSON.parse(root.dataset.appearanceTokens || '{}'); } catch { /* 保持空覆盖 */ }
 function activeSkin(): string {
-  return localStorage.getItem(SKIN_KEY) || backendSkin;
+  return sessionSkin || backendSkin;
 }
 function skinRecipe(id: string, isDark: boolean): SeedRecipe {
   return skinSeed(id, appearanceTokens, isDark);
@@ -153,8 +149,8 @@ function syncSeedControls(seed: SeedRecipe) {
     if (output) output.textContent = text;
   }
 
-  // 皮肤预设按选中的 skin id 高亮；轮盘自定义（无 skin 选中）时不高亮任何预设。
-  const chosenSkin = localStorage.getItem(SKIN_KEY);
+  // 皮肤预设按本次会话选中的 skin id 高亮；未选（跟随后台）时高亮后台皮肤。
+  const chosenSkin = sessionSkin || backendSkin;
   document.querySelectorAll<HTMLElement>('[data-skin-preset]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.skinPreset === chosenSkin));
   });
@@ -301,8 +297,8 @@ document.addEventListener('input', (event) => {
 /* Seed wheel: angle = hue (clockwise from 3 o'clock), radius = chroma. */
 
 function setSeed(seed: SeedRecipe) {
-  // 轮盘自定义色优先于后台皮肤：清掉皮肤选中标记，预设不再高亮。
-  localStorage.removeItem(SKIN_KEY);
+  // 轮盘自定义色优先于后台皮肤（仅本次会话）：清掉皮肤选中标记。
+  sessionSkin = null;
   writeStoredSeed(seed);
   applySeed(seed);
   syncSeedControls(seed);
@@ -389,10 +385,9 @@ document.addEventListener('click', (event) => {
   const skinButton = target.closest<HTMLElement>('[data-skin-preset]');
   if (skinButton?.dataset.skinPreset) {
     const id = skinButton.dataset.skinPreset;
-    // 选中后台皮肤：清掉轮盘自定义 seed，按当前深浅应用该皮肤，并记录 skin id 供切模式跟随。
+    // 选中皮肤：清掉轮盘自定义 seed，按当前深浅应用该皮肤，仅本次会话有效。
     writeStoredSeed(null);
-    if (id === backendSkin) localStorage.removeItem(SKIN_KEY);
-    else localStorage.setItem(SKIN_KEY, id);
+    sessionSkin = id === backendSkin ? null : id;
     applySeed(null);
     syncDisplayState();
     return;
