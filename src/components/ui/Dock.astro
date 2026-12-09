@@ -2,7 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import { getLocalePath, type Locale } from '../../config/i18n';
 import { siteConfig } from '../../config/site';
-import { defaultScheme, schemes, seedColor, seedLimits, seedPresets } from '../../config/theme';
+import { appearanceSkins, defaultScheme, hexToSeed, schemes, seedLimits } from '../../config/theme';
 import { useTranslations } from '../../i18n/utils';
 import MenuIcon from './MenuIcon.astro';
 import UserMenu from './UserMenu.astro';
@@ -113,7 +113,8 @@ const colorSchemes = [
   { value: 'dark', icon: 'lucide:moon', label: t('colorMode.dark') }
 ] as const;
 const homeHref = getLocalePath(locale, '/');
-const inkSeed = seedPresets[0];
+// wheel 初始刻度用后台默认皮肤的浅色 seed；实际值由 theme-controls 在运行时按当前模式同步。
+const inkSeed = hexToSeed(appearanceSkins[0].light);
 const parsedContentWidth = /^\d+(?:\.\d+)?rem$/.test(siteConfig.contentWidth)
   ? Number.parseFloat(siteConfig.contentWidth)
   : 56;
@@ -401,15 +402,15 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           <span class="text-xs font-medium text-fg-muted">{labels.theme}</span>
           <div class="flex items-center gap-[var(--space-xs)]" role="group" aria-label={labels.theme}>
             {
-              seedPresets.map((preset) => (
+              appearanceSkins.map((skin) => (
                 <button
                   type="button"
-                  data-seed-preset={preset.id}
+                  data-skin-preset={skin.id}
                   aria-pressed="false"
-                  aria-label={preset.name}
-                  title={preset.name}
+                  aria-label={skin.name}
+                  title={skin.name}
                   class="h-6 w-6 cursor-pointer rounded-full border border-border transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:ring-2 aria-pressed:ring-accent aria-pressed:ring-offset-2 aria-pressed:ring-offset-canvas"
-                  style={`background: ${seedColor(preset)}`}
+                  style={`background: ${skin.light}`}
                 />
               ))
             }

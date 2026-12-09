@@ -3,7 +3,7 @@ import '../../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import { defaultLocale, getLocalePath, localeMeta, type Locale } from '../../config/i18n';
 import { siteConfig } from '../../config/site';
-import { defaultScheme, defaultTheme } from '../../config/theme';
+import { defaultScheme, defaultTheme, skinSeed, DEFAULT_APPEARANCE_SKIN } from '../../config/theme';
 import ContextBar from './ContextBar.astro';
 import type { Crumb } from './ContextBar.astro';
 import Footer from './Footer.astro';
@@ -59,6 +59,18 @@ interface Props {
 const site = await getSiteSettings();
 const rawCfg = await getSiteConfigRaw();
 const userPanelCfg = rawCfg?.userpanel ?? {};
+// 定时深浅模式：后台默认模式与亮/暗开始时间，交给内联脚本和 theme-controls 读取
+const defaultThemeMode = rawCfg?.DEFAULT_THEME_MODE === 'light' || rawCfg?.DEFAULT_THEME_MODE === 'dark' ? rawCfg.DEFAULT_THEME_MODE : 'auto';
+const themeLightStart = typeof rawCfg?.THEME_LIGHT_START_TIME === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(rawCfg.THEME_LIGHT_START_TIME) ? rawCfg.THEME_LIGHT_START_TIME : '08:00';
+const themeDarkStart = typeof rawCfg?.THEME_DARK_START_TIME === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(rawCfg.THEME_DARK_START_TIME) ? rawCfg.THEME_DARK_START_TIME : '20:00';
+// 外链出站提醒 / 禁右键开关：交给全局脚本读取（后台可能是布尔或字符串）
+const enableExternalWarning = rawCfg?.ENABLE_EXTERNAL_LINK_WARNING === true || rawCfg?.ENABLE_EXTERNAL_LINK_WARNING === 'true';
+const disableRightMenu = rawCfg?.DISABLE_RIGHT_MENU === true || rawCfg?.DISABLE_RIGHT_MENU === 'true';
+// 换肤：后台皮肤 + tokens 覆盖，按当前模式解析成前端 seed。首屏与切换都从这里取真值。
+const appearanceSkin = rawCfg?.APPEARANCE_SKIN || DEFAULT_APPEARANCE_SKIN;
+const appearanceTokens = rawCfg?.APPEARANCE_TOKENS ?? {};
+const skinSeedLight = skinSeed(appearanceSkin, appearanceTokens, false);
+const skinSeedDark = skinSeed(appearanceSkin, appearanceTokens, true);
 const siteName = site.title;
 const props = Astro.props;
 const locale: Locale = props.locale ?? defaultLocale;
@@ -136,15 +148,6 @@ const themeInit = `
 (() => {
   const root = document.documentElement;
   try {
-    const seed = JSON.parse(localStorage.getItem('seed') || 'null');
-    if (seed && typeof seed.l === 'number') {
-      root.dataset.theme = 'custom';
-      root.style.setProperty('--seed-recipe-l', String(seed.l));
-      root.style.setProperty('--seed-recipe-c', String(seed.c));
-      root.style.setProperty('--seed-recipe-h', String(seed.h));
-    } else {
-      root.dataset.theme = '${defaultTheme}';
-    }
     const glass = localStorage.getItem('glass-blur');
     if (glass !== null) root.style.setProperty('--glass', glass);
     const grain = localStorage.getItem('grain');
@@ -158,8 +161,32 @@ const themeInit = `
     }
     // 目录默认钉死由 <html data-toc-pin="true"> 在 SSR 输出，SPA 切页也会带回；
     // 不再读取 localStorage：历史里存过的 false 不能让默认目录失效。
-    if (mode === 'dark' || (!mode && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      root.classList.add('dark');
+    // 深浅：手动 light/dark 优先；auto 按后台亮/暗开始时间用本地时钟判定，
+    // 与 theme-controls 的定时调度用同一套规则，避免首屏与切页不一致。
+    const toMin = (t) => { const p = /^([01]\\d|2[0-3]):([0-5]\\d)$/.exec(t || ''); return p ? Number(p[1]) * 60 + Number(p[2]) : null; };
+    const lightM = toMin('${themeLightStart}');
+    const darkM = toMin('${themeDarkStart}');
+    const scheduledDark = () => {
+      if (lightM === null || darkM === null || lightM === darkM) return false;
+      const d = new Date();
+      const now = d.getHours() * 60 + d.getMinutes();
+      return lightM < darkM ? (now >= darkM || now < lightM) : (now >= darkM && now < lightM);
+    };
+    const dark = mode === 'dark' || ((!mode || mode === 'auto') && (root.dataset.defaultThemeMode === 'auto' ? scheduledDark() : root.dataset.defaultThemeMode === 'dark'));
+    if (dark) root.classList.add('dark');
+
+    // 配色：用户自定义 seed 优先；否则用后台皮肤按刚判定的深浅取对应 seed。
+    let seed = JSON.parse(localStorage.getItem('seed') || 'null');
+    if (seed && typeof seed.l === 'number') {
+      root.dataset.theme = 'custom';
+    } else {
+      seed = dark ? JSON.parse(root.dataset.skinSeedDark || 'null') : JSON.parse(root.dataset.skinSeedLight || 'null');
+      root.dataset.theme = 'skin';
+    }
+    if (seed && typeof seed.l === 'number') {
+      root.style.setProperty('--seed-recipe-l', String(seed.l));
+      root.style.setProperty('--seed-recipe-c', String(seed.c));
+      root.style.setProperty('--seed-recipe-h', String(seed.h));
     }
   } catch {
     if (window.matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
@@ -173,6 +200,15 @@ const themeInit = `
   lang={htmlLang}
   data-theme={defaultTheme}
   data-scheme={defaultScheme}
+  data-default-theme-mode={defaultThemeMode}
+  data-theme-light-start={themeLightStart}
+  data-theme-dark-start={themeDarkStart}
+  data-enable-external-warning={enableExternalWarning ? '1' : '0'}
+  data-disable-right-menu={disableRightMenu ? '1' : '0'}
+  data-appearance-skin={appearanceSkin}
+  data-appearance-tokens={JSON.stringify(appearanceTokens ?? {})}
+  data-skin-seed-light={JSON.stringify(skinSeedLight)}
+  data-skin-seed-dark={JSON.stringify(skinSeedDark)}
   data-toc-pin="true"
   data-backend-origin={apiOrigin()}
   style={`--layout-content-width: ${siteConfig.contentWidth}`}
@@ -251,6 +287,8 @@ const themeInit = `
     <script>
       import 'iconify-icon';
       import '../../scripts/theme-controls.ts';
+      import '../../scripts/external-links.ts';
+      import '../../scripts/right-menu.ts';
       import '../../scripts/reading-progress.ts';
       import '../../scripts/search.ts';
       import '../../scripts/mermaid.ts';

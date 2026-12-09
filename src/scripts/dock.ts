@@ -469,7 +469,16 @@ if (dock) {
     markCurrent();
   }
   function markCurrent() {
-    songList?.querySelectorAll<HTMLElement>('[data-song-index]').forEach((b, i) => b.classList.toggle('current', i === songIndex));
+    if (!songList) return;
+    const buttons = songList.querySelectorAll<HTMLElement>('[data-song-index]');
+    buttons.forEach((b, i) => b.classList.toggle('current', i === songIndex));
+    // 让正在播放的那一行滚到列表顶部并高亮；列表顺序、编号、下一首逻辑都不动。
+    const current = buttons[songIndex];
+    if (current) {
+      const listTop = songList.getBoundingClientRect().top;
+      const rowTop = current.getBoundingClientRect().top;
+      songList.scrollTop += rowTop - listTop;
+    }
   }
   // 调后端音源接口换真实 audioUrl（歌单里的 url 常常为空，不能直接播）
   async function resolveAudioUrl(s: Song): Promise<string> {

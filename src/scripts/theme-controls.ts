@@ -1,9 +1,7 @@
 import {
   defaultScheme,
-  defaultTheme,
-  inkSeed,
   seedLimits,
-  seedPresets,
+  skinSeed,
   type SeedRecipe
 } from '../config/theme';
 
@@ -11,7 +9,6 @@ type ColorMode = 'light' | 'auto' | 'dark';
 type AppliedColorMode = 'light' | 'dark';
 
 const root = document.documentElement;
-const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 const codeThemes = {
   light: 'github-light',
   dark: 'github-dark'
@@ -23,13 +20,55 @@ const GRAIN_KEY = 'grain';
 const SCHEME_KEY = 'scheme';
 const DEFAULT_GLASS = 16;
 
+/* 后台定时深浅模式：默认模式与亮/暗开始时间由 BaseLayout 写在 <html> 上 */
+const AUTO_THEME_KEY = 'anheyu-theme-auto-managed';
+const backendDefaultMode: ColorMode = root.dataset.defaultThemeMode === 'dark' || root.dataset.defaultThemeMode === 'light'
+  ? root.dataset.defaultThemeMode as ColorMode
+  : 'auto';
+const lightStart = root.dataset.themeLightStart || '08:00';
+const darkStart = root.dataset.themeDarkStart || '20:00';
+
+function toMinutes(value: string): number | null {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+/** 与 BaseLayout 内联脚本同一套规则：按本地时钟判断当前该亮还是暗。 */
+function scheduledDark(): boolean {
+  const lm = toMinutes(lightStart);
+  const dm = toMinutes(darkStart);
+  if (lm === null || dm === null || lm === dm) return false;
+  const nowDate = new Date();
+  const now = nowDate.getHours() * 60 + nowDate.getMinutes();
+  return lm < dm ? (now >= dm || now < lm) : (now >= dm && now < lm);
+}
+
+function nextScheduleDelay(): number {
+  const lm = toMinutes(lightStart);
+  const dm = toMinutes(darkStart);
+  if (lm === null || dm === null || lm === dm) return 0;
+  const nowDate = new Date();
+  const now = nowDate.getHours() * 60 + nowDate.getMinutes();
+  const boundaries = [lm, dm].map((minute) => {
+    const d = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate(), Math.floor(minute / 60), minute % 60, 0, 0);
+    if (d.getTime() <= nowDate.getTime()) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  });
+  return Math.min(...boundaries) - nowDate.getTime();
+}
+
 function currentColorMode(): AppliedColorMode {
   return root.classList.contains('dark') ? 'dark' : 'light';
 }
 
 function storedMode(): ColorMode {
   const value = localStorage.getItem('color-mode');
-  return value === 'light' || value === 'dark' ? value : 'auto';
+  // 用户手动选过 light/dark 就一直优先；否则交给后台默认模式（含 auto 定时）。
+  return value === 'light' || value === 'dark' ? value : backendDefaultMode;
+}
+
+function isAutoManaged(): boolean {
+  return localStorage.getItem(AUTO_THEME_KEY) === 'true';
 }
 
 function syncCodeTheme() {
@@ -61,26 +100,31 @@ function writeStoredSeed(seed: SeedRecipe | null) {
   else localStorage.removeItem(SEED_KEY);
 }
 
-/* Apply a recipe inline, or restore the ink theme (no inline values). */
-function applySeed(seed: SeedRecipe | null) {
-  if (seed) {
-    root.dataset.theme = 'custom';
-    root.style.setProperty('--seed-recipe-l', String(seed.l));
-    root.style.setProperty('--seed-recipe-c', String(seed.c));
-    root.style.setProperty('--seed-recipe-h', String(seed.h));
-  } else {
-    root.dataset.theme = defaultTheme;
-    root.style.removeProperty('--seed-recipe-l');
-    root.style.removeProperty('--seed-recipe-c');
-    root.style.removeProperty('--seed-recipe-h');
-  }
+/* 后台默认皮肤 id；无用户自定义 seed 时按当前深浅取该皮肤的 recipe。 */
+const backendSkin = root.dataset.appearanceSkin || 'brand_blue';
+
+/* 当前皮肤 id：后台默认 + 用户选中的覆盖。tokens 覆盖从 html data 带过来。 */
+const SKIN_KEY = 'appearance-skin';
+let appearanceTokens: unknown = {};
+try { appearanceTokens = JSON.parse(root.dataset.appearanceTokens || '{}'); } catch { /* 保持空覆盖 */ }
+function activeSkin(): string {
+  return localStorage.getItem(SKIN_KEY) || backendSkin;
+}
+function skinRecipe(id: string, isDark: boolean): SeedRecipe {
+  return skinSeed(id, appearanceTokens, isDark);
 }
 
-const seedMatches = (a: SeedRecipe, b: SeedRecipe) =>
-  Math.abs(a.l - b.l) < 1e-3 && Math.abs(a.c - b.c) < 1e-3 && Math.abs(a.h - b.h) < 1e-3;
+/* Apply a recipe inline. 空值表示回到当前皮肤（而不是硬编码的 ink）。 */
+function applySeed(seed: SeedRecipe | null) {
+  const recipe = seed ?? skinRecipe(activeSkin(), currentColorMode() === 'dark');
+  root.dataset.theme = seed ? 'custom' : 'skin';
+  root.style.setProperty('--seed-recipe-l', String(recipe.l));
+  root.style.setProperty('--seed-recipe-c', String(recipe.c));
+  root.style.setProperty('--seed-recipe-h', String(recipe.h));
+}
 
 function currentSeed(): SeedRecipe {
-  return readStoredSeed() ?? inkSeed;
+  return readStoredSeed() ?? skinRecipe(activeSkin(), currentColorMode() === 'dark');
 }
 
 function syncSeedControls(seed: SeedRecipe) {
@@ -109,9 +153,10 @@ function syncSeedControls(seed: SeedRecipe) {
     if (output) output.textContent = text;
   }
 
-  document.querySelectorAll<HTMLElement>('[data-seed-preset]').forEach((button) => {
-    const preset = seedPresets.find((item) => item.id === button.dataset.seedPreset);
-    button.setAttribute('aria-pressed', String(!!preset && seedMatches(preset, seed)));
+  // 皮肤预设按选中的 skin id 高亮；轮盘自定义（无 skin 选中）时不高亮任何预设。
+  const chosenSkin = localStorage.getItem(SKIN_KEY);
+  document.querySelectorAll<HTMLElement>('[data-skin-preset]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.skinPreset === chosenSkin));
   });
 }
 
@@ -145,10 +190,31 @@ function notifyColorModeChange() {
   );
 }
 
+let scheduleTimer = 0;
+
+function clearSchedule() {
+  if (scheduleTimer) { window.clearTimeout(scheduleTimer); scheduleTimer = 0; }
+}
+
+/** 后台默认是 auto 且用户没手动选过时，到下一个亮/暗边界自动切换。 */
+function armSchedule() {
+  clearSchedule();
+  if (backendDefaultMode !== 'auto' || isAutoManaged()) return;
+  const effective = storedMode();
+  if (effective !== 'auto') return;
+  scheduleTimer = window.setTimeout(() => {
+    scheduleTimer = 0;
+    applyMode('auto');
+    armSchedule();
+  }, nextScheduleDelay() + 1000);
+}
+
 function applyMode(mode: ColorMode) {
-  const dark = mode === 'dark' || (mode === 'auto' && systemDark.matches);
+  const dark = mode === 'dark' || (mode === 'auto' && (backendDefaultMode === 'dark' ? true : backendDefaultMode === 'light' ? false : scheduledDark()));
   const changed = root.classList.contains('dark') !== dark;
   root.classList.toggle('dark', dark);
+  // 皮肤模式下（无轮盘自定义 seed）深浅切换要换用该皮肤的 light/dark 两份色。
+  if (!readStoredSeed()) applySeed(null);
   syncDisplayState();
   if (changed) {
     syncCodeTheme();
@@ -157,15 +223,19 @@ function applyMode(mode: ColorMode) {
 }
 
 function setMode(mode: ColorMode) {
-  if (mode === 'auto') localStorage.removeItem('color-mode');
-  else localStorage.setItem('color-mode', mode);
+  if (mode === 'auto') {
+    localStorage.removeItem('color-mode');
+    localStorage.removeItem(AUTO_THEME_KEY);
+  } else {
+    localStorage.setItem('color-mode', mode);
+    // 用户明确手动选择后，后台 auto 定时不再接管。
+    localStorage.setItem(AUTO_THEME_KEY, 'true');
+  }
   applyMode(mode);
+  armSchedule();
 }
 
-// Follow the OS while in auto mode.
-systemDark.addEventListener('change', () => {
-  if (storedMode() === 'auto') applyMode('auto');
-});
+// 后台 auto 按本地时钟定时，不再跟随系统偏好；手动模式也不受系统影响。
 
 function setExpanded(button: HTMLElement | null, expanded: boolean) {
   button?.setAttribute('aria-expanded', String(expanded));
@@ -231,6 +301,8 @@ document.addEventListener('input', (event) => {
 /* Seed wheel: angle = hue (clockwise from 3 o'clock), radius = chroma. */
 
 function setSeed(seed: SeedRecipe) {
+  // 轮盘自定义色优先于后台皮肤：清掉皮肤选中标记，预设不再高亮。
+  localStorage.removeItem(SKIN_KEY);
   writeStoredSeed(seed);
   applySeed(seed);
   syncSeedControls(seed);
@@ -314,13 +386,15 @@ document.addEventListener('click', (event) => {
     return;
   }
 
-  const presetButton = target.closest<HTMLElement>('[data-seed-preset]');
-  if (presetButton?.dataset.seedPreset) {
-    const preset = seedPresets.find((item) => item.id === presetButton.dataset.seedPreset);
-    const seed = preset && preset.id !== 'ink' ? preset : null;
-    writeStoredSeed(seed);
-    applySeed(seed);
-    syncSeedControls(seed ?? inkSeed);
+  const skinButton = target.closest<HTMLElement>('[data-skin-preset]');
+  if (skinButton?.dataset.skinPreset) {
+    const id = skinButton.dataset.skinPreset;
+    // 选中后台皮肤：清掉轮盘自定义 seed，按当前深浅应用该皮肤，并记录 skin id 供切模式跟随。
+    writeStoredSeed(null);
+    if (id === backendSkin) localStorage.removeItem(SKIN_KEY);
+    else localStorage.setItem(SKIN_KEY, id);
+    applySeed(null);
+    syncDisplayState();
     return;
   }
 
@@ -389,8 +463,13 @@ document.addEventListener('keydown', (event) => {
 
 syncCodeTheme();
 syncDisplayState();
-// SPA 切页后重新同步新页面的代码块主题与显示设置（事件均为 document 委托，只绑定一次）
+applyMode(storedMode());
+armSchedule();
+// SPA 切页后：重新应用深浅（消除一会儿深一会儿浅）、同步代码块与显示设置、重排定时。
+// 事件均为 document 委托，只绑定一次，不会随切页重复叠加。
 document.addEventListener('astro:page-load', () => {
+  applyMode(storedMode());
   syncCodeTheme();
   syncDisplayState();
+  armSchedule();
 });

@@ -377,8 +377,10 @@ const avatarSrc = articleImage(avatar);
     background: rgba(0, 0, 0, .45);
   }
   .pc-layer[hidden], .pc-mask[hidden], .poster-preview img[hidden], .poster-loading[hidden] { display: none !important; }
+  /* 打赏：正文内边距收紧，标题 / 二维码 / 名单卡外沿齐平，组间距统一走 token */
+  [data-reward-panel] .pc-dialog-body { padding: var(--space-s); }
   .reward-title {
-    margin: 0 0 var(--space-m);
+    margin: 0 0 var(--space-s);
     font-size: var(--step-1);
     font-weight: 700;
     color: var(--fg);
@@ -386,14 +388,22 @@ const avatarSrc = articleImage(avatar);
   .reward-group {
     display: flex;
     justify-content: center;
-    gap: var(--space-m);
+    align-items: flex-start;
+    gap: var(--space-s);
+    width: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
   }
+  .reward-item {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 13rem;
+  }
   .reward-item img {
-    width: 8.5rem;
-    height: 8.5rem;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
     display: block;
     border: 1px solid var(--border);
     border-radius: var(--radius-xs);
@@ -406,7 +416,8 @@ const avatarSrc = articleImage(avatar);
   }
   .reward-list {
     display: block;
-    margin-top: var(--space-m);
+    width: 100%;
+    margin-top: var(--space-s);
     padding: var(--space-s) var(--space-m);
     border: 1px solid var(--border);
     border-radius: var(--radius);
