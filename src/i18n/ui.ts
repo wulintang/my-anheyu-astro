@@ -16,6 +16,8 @@ export const ui = {
     'archive.results.prefix': '显示',
     'archive.results.suffix': '篇文章',
     'archive.title': '全部文章',
+    'archive.year.label': '年份',
+    'archive.year.selector': '按年份筛选文章',
     'categories.title': '分类列表',
     'categories.description': '按主题分类浏览博客内容。',
     'categories.empty': '暂无分类',

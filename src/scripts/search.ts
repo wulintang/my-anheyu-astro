@@ -161,6 +161,9 @@ document.addEventListener('click', (event) => {
   if (target.closest('#search-close, #search-overlay')) closeSearch();
 });
 
+// Shift+S 由 dock 派发 frontend-open-search；与 Ctrl/Cmd+K 等价打开搜索。
+window.addEventListener('frontend-open-search', () => openSearch());
+
 document.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault();

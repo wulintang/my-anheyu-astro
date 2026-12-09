@@ -8,7 +8,8 @@
 // 站内跳转走 Astro ClientRouter，避免整页刷新打断 Dock 正在播放的音乐。
 import { navigate } from 'astro:transitions/client';
 
-const root = document.documentElement;
+// SPA 切页会替换 <html>/<body>，模块级缓存的节点会失效；每次动态取当前节点。
+const docRoot = () => document.documentElement;
 
 interface MenuItem { id: string; icon: string; label: string }
 interface Section { items: MenuItem[] }
@@ -40,15 +41,24 @@ function ensureMenu(): HTMLElement {
 }
 
 function shouldUse(): boolean {
-  // 后台 DISABLE_RIGHT_MENU=true 时用浏览器原生菜单；false（不勾选）时才显示本站菜单。
-  // 每次从当前 <html> 读取，兼容 SSR 的 1/0 与客户端可能拿到的 true/false 字符串。
-  const disabled = document.documentElement.dataset.disableRightMenu;
+  // 后台 DISABLE_RIGHT_MENU=true 是硬开关，始终用浏览器原生菜单。
+  const disabled = docRoot().dataset.disableRightMenu;
   if (disabled === '1' || disabled === 'true') return false;
-  if (root.getAttribute('data-custom-context') === '0') return false;
+  // 访客按 I 的选择存 localStorage，跨 SPA 切页/刷新保持；优先于 DOM 属性。
+  // 没有个人选择时才回退到 <html> 属性（兼容仅写属性的历史场景）。
+  const saved = localStorage.getItem('custom-context');
+  const ctx = saved ?? docRoot().getAttribute('data-custom-context');
+  if (ctx === '0') return false;
   if (window.innerWidth < 768) return false;
   if (window.location.pathname.startsWith('/doc/')) return false;
   return true;
 }
+
+// SPA 切页后把持久化的选择同步回新 <html>，供其它只读属性的脚本保持一致。
+document.addEventListener('astro:page-load', () => {
+  const saved = localStorage.getItem('custom-context');
+  if (saved === '0' || saved === '1') docRoot().setAttribute('data-custom-context', saved);
+});
 
 function selectedText(): string {
   const sel = window.getSelection();
@@ -104,7 +114,7 @@ function sections(target: EventTarget | null): Section[] {
   }
   out.push({ items: [
     { id: 'copy-url', icon: 'lucide:link', label: '复制地址' },
-    { id: 'toggle-theme', icon: 'lucide:sun-moon', label: root.classList.contains('dark') ? '浅色模式' : '深色模式' }
+    { id: 'toggle-theme', icon: 'lucide:sun-moon', label: docRoot().classList.contains('dark') ? '浅色模式' : '深色模式' }
   ]});
   return out;
 }
@@ -146,7 +156,7 @@ function run(id: string) {
     case 'goto-tags': void navigate('/tags'); break;
     case 'copy-url': void copy(window.location.href); break;
     case 'toggle-theme':
-      document.querySelector<HTMLElement>(`[data-color-mode="${root.classList.contains('dark') ? 'light' : 'dark'}"]`)?.click();
+      document.querySelector<HTMLElement>(`[data-color-mode="${docRoot().classList.contains('dark') ? 'light' : 'dark'}"]`)?.click();
       break;
   }
 }

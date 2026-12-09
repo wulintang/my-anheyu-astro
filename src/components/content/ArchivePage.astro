@@ -2,9 +2,10 @@
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import PageHeader from '../../components/content/PageHeader.astro';
 import PostList from '../../components/content/PostList.astro';
+import ArchiveYearRail from '../../components/content/ArchiveYearRail.astro';
 import Pagination from '../../components/ui/Pagination.astro';
 import { defaultLocale } from '../../config/i18n';
-import { getArticleList } from '../../lib/anheyu';
+import { getArchiveMonths, getArticleList } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
 interface Props {
@@ -19,6 +20,7 @@ const t = useTranslations(locale);
 const pageSize = 12;
 // 全部文章就是文章列表，按年份分组由 ArchiveTimeline 负责；不再额外拉年月筛选条。
 const result = await getArticleList({ page, pageSize, year, month });
+const months = await getArchiveMonths();
 const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
 
 // 对齐后端 buildArchivePath，但全站统一无尾斜杠：避免 SPA 被带斜杠 URL 打断。
@@ -38,6 +40,8 @@ const pageTitle = year
 <BaseLayout title={pageTitle} description={t('archive.description')} locale={locale}
   breadcrumbs={[{ label: t('archive.title'), href: '/archives', icon: 'lucide:calendar-days' }]}>
   <PageHeader title={t('archive.title')} description={t('archive.description')} locale={locale} />
+
+  <ArchiveYearRail months={months} year={year} locale={locale} />
 
   {result.list.length > 0 ? (
     <PostList posts={result.list} locale={locale} />

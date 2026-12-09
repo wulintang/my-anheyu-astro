@@ -1,0 +1,55 @@
+---
+import type { ArchiveMonth } from '../../lib/anheyu';
+import { Icon } from 'astro-icon/components';
+import { useTranslations } from '../../i18n/utils';
+import type { Locale } from '../../config/i18n';
+
+interface Props {
+  months: ArchiveMonth[];
+  year?: number;
+  locale: Locale;
+}
+
+const { months, year, locale } = Astro.props;
+const t = useTranslations(locale);
+
+// 后端给的是年月分组，按年份聚合文章数；倒序让最新年份在最上。
+const byYear = new Map<number, number>();
+for (const m of months) byYear.set(m.year, (byYear.get(m.year) ?? 0) + m.count);
+const years = [...byYear.entries()].sort((a, b) => b[0] - a[0]);
+---
+
+{years.length > 0 && (
+  <aside
+    class="fixed top-1/2 right-4 z-40 hidden max-h-[70vh] -translate-y-1/2 flex-col gap-1 overflow-y-auto rounded-base border border-border bg-canvas p-2 shadow-md lg:flex"
+    aria-label={t('archive.year.selector')}
+  >
+    <span class="px-2 pb-1 text-step--1 text-fg-muted">{t('archive.year.label')}</span>
+    <a
+      href="/archives"
+      class:list={[
+        'flex items-center justify-between gap-2 rounded-base px-2 py-1 text-step--1 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none',
+        !year ? 'bg-accent text-accent-contrast' : 'text-fg hover:bg-muted'
+      ]}
+      aria-current={!year ? 'true' : undefined}
+    >
+      <span class="flex items-center gap-1.5">
+        <Icon name="lucide:layers" class="h-3.5 w-3.5 shrink-0" />
+        {t('archive.filter.all')}
+      </span>
+    </a>
+    {years.map(([y, count]) => (
+      <a
+        href={`/archives/${y}`}
+        class:list={[
+          'flex items-center justify-between gap-2 rounded-base px-2 py-1 text-step--1 tabular-nums transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none',
+          year === y ? 'bg-accent text-accent-contrast' : 'text-fg hover:bg-muted'
+        ]}
+        aria-current={year === y ? 'true' : undefined}
+      >
+        <span>{y}</span>
+        <span class="text-fg-muted">{count}</span>
+      </a>
+    ))}
+  </aside>
+)}

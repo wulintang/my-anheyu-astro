@@ -892,6 +892,34 @@ export async function getTags(sort: "count" | "name" = "count"): Promise<TagTerm
   });
 }
 
+/**
+ * 标签名 → slug 反查，供文章卡片/内页的标签链接使用。
+ * 文章接口 post_tags 只给 name（slug 常为空），稳定 URL 必须用标签云里的 slug；
+ * getTags 自带缓存，重复调用不会重复请求。查不到时回退 name，保证链接始终可点。
+ */
+let cachedTagSlugMap: Map<string, string> | null = null;
+
+export async function tagHrefMap(): Promise<Map<string, string>> {
+  if (cachedTagSlugMap && cachedTagSlugMap.size > 0) return cachedTagSlugMap;
+  const tags = await getTags("count");
+  const map = new Map<string, string>();
+  for (const tag of tags) {
+    if (tag.slug) {
+      map.set(tag.name, tag.slug);
+      map.set(tag.slug, tag.slug);
+    }
+  }
+  // 取数失败/空标签云不固化，下次请求重试；返回空 Map 让调用方回退 name
+  if (map.size > 0) cachedTagSlugMap = map;
+  return map;
+}
+
+/** 单个标签的站内链接：无尾斜杠 /tags/<slug>，slug 缺失回退 name。 */
+export function tagLink(name: string, map?: Map<string, string>): string {
+  const slug = map?.get(name) || name;
+  return `/tags/${encodeURIComponent(slug)}`;
+}
+
 /** 归档年月清单（后端 /public/articles/archives 的原始年月分组数据） */
 export async function getArchiveMonths(): Promise<ArchiveMonth[]> {
   return cachedContent("archive-months", async () => {

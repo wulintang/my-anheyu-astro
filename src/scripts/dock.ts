@@ -850,20 +850,28 @@ if (dock) {
     if (!state.isShortcutsEnabled || !SHORTCUT_KEYS.includes(k)) return;
     e.preventDefault();
     setKbd(false);
-    if (k === 'A') window.dispatchEvent(new CustomEvent('toggle-console'));
+    if (k === 'A') {
+      // 控制台就是 dock-shell：展开它。dock 为 persist 节点，动态取当前引用。
+      const el = document.querySelector<HTMLElement>('[data-dock]');
+      if (el) el.dataset.collapsed = 'false';
+    }
     if (k === 'D') {
       const dark = document.documentElement.classList.toggle('dark');
       try { localStorage.setItem('color-mode', dark ? 'dark' : 'light'); } catch {}
     }
     if (k === 'S') window.dispatchEvent(new CustomEvent('frontend-open-search'));
-    if (k === 'R') window.location.href = '/random-post';
-    if (k === 'H') window.location.href = '/';
-    if (k === 'L') window.location.href = '/link';
-    if (k === 'P') window.location.href = '/about';
+    // 站内导航统一走 SPA，避免硬跳转中断音乐播放。
+    if (k === 'R') void navigate('/random-post');
+    if (k === 'H') void navigate('/');
+    if (k === 'L') void navigate('/link');
+    if (k === 'P') void navigate('/about');
     if (k === 'I') {
-      // 原版/本站右键菜单切换：后端由 useCustomContextMenu 控制，前端用 data 属性标记
-      const useCustom = document.documentElement.getAttribute('data-custom-context') !== '0';
-      document.documentElement.setAttribute('data-custom-context', useCustom ? '0' : '1');
+      // 原版/本站右键菜单切换：状态存 localStorage，SPA 切页/刷新后仍保持；
+      // 同时写回当前 <html> data 属性，供只认属性的消费方即时读取。
+      const useCustom = localStorage.getItem('custom-context') !== '0';
+      const next = useCustom ? '0' : '1';
+      try { localStorage.setItem('custom-context', next); } catch {}
+      document.documentElement.setAttribute('data-custom-context', next);
     }
   });
   window.addEventListener('keyup', (e) => {

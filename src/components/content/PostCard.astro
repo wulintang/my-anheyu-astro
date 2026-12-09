@@ -1,5 +1,6 @@
 ---
 import type { PostEntry } from '../../lib/anheyu';
+import { tagHrefMap, tagLink } from '../../lib/anheyu';
 import { Icon } from 'astro-icon/components';
 
 import type { Locale } from '../../config/i18n';
@@ -14,19 +15,23 @@ const { entry, locale } = Astro.props;
 const href = localizedEntryPath('posts', entry);
 const date = entryDate(entry);
 const tags = entry.data.tags.slice(0, 4);
+// 标签链接走 slug，与标签列表页内页 /tags/<slug> 握手；无尾斜杠，SPA 安全。
+const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
 ---
 
-<article class="group">
-  <a
-    href={href}
-    class="block rounded-base border border-border bg-canvas transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-  >
+<article class="group relative">
+  <div class="block rounded-base border border-border bg-canvas transition-colors duration-200 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
     <div class="flex flex-col overflow-hidden rounded-[inherit] md:flex-row">
       <div class="flex flex-1 flex-col justify-center gap-[var(--space-xs)] p-[var(--space-s)] sm:p-[var(--space-m)]">
-        <h2
-          class="text-step-1 leading-snug font-semibold transition-colors "
-        >
-          {entry.data.title}
+        <h2 class="text-step-1 leading-snug font-semibold transition-colors">
+          {/*
+            标题链接的 ::before 覆盖整张卡片，保持整卡可点；标签链接用 relative z-10
+            浮在其上，避免嵌套 <a>（非法 HTML 会被浏览器拆开、打断 SPA）。
+          */}
+          <a
+            href={href}
+            class="before:absolute before:inset-0 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >{entry.data.title}</a>
         </h2>
         {
           entry.data.description && (
@@ -43,9 +48,12 @@ const tags = entry.data.tags.slice(0, 4);
           </span>
           {
             tags.length > 0 && (
-              <span class="flex flex-wrap items-center gap-1.5">
+              <span class="relative z-10 flex flex-wrap items-center gap-1.5">
                 {tags.map((tag) => (
-                  <span class="rounded-full bg-muted px-[var(--space-xs)] py-0.5 text-xs">#{tag}</span>
+                  <a
+                    href={tagLink(tag, tagMap)}
+                    class="rounded-full bg-muted px-[var(--space-xs)] py-0.5 text-xs transition-colors duration-200 hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                  >#{tag}</a>
                 ))}
               </span>
             )
@@ -61,12 +69,11 @@ const tags = entry.data.tags.slice(0, 4);
                 src={entry.data.cover}
                 alt=""
                 class="h-full w-full object-cover"
-               
               />
             </div>
           </div>
         )
       }
     </div>
-  </a>
+  </div>
 </article>

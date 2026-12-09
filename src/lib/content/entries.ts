@@ -39,11 +39,6 @@ export function formatDate(date: Date | undefined, locale: Locale): string {
   }).format(date);
 }
 
-export function tagFilterPath(locale: Locale, tag: string) {
-  const query = new URLSearchParams({ tag });
-  return `${getLocalePath(locale, '/archives/')}?${query.toString()}`;
-}
-
 export type ArchiveTerm = { value: string; count: number };
 
 export function collectTagTerms(posts: PostEntry[], locale: Locale): ArchiveTerm[] {
