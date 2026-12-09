@@ -47,7 +47,7 @@ const t = useTranslations(locale);
 const adjacent = adjacentEntries(listPosts, entry);
 const related = relatedPosts(listPosts, entry, siteConfig.post.relatedCount);
 const breadcrumbs = [
-  { label: t('posts.title'), href: getLocalePath(locale, '/posts/'), icon: 'lucide:file-text' }
+  { label: t('posts.title'), href: getLocalePath(locale, '/posts'), icon: 'lucide:file-text' }
 ];
 
 

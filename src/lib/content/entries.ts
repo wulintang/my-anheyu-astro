@@ -17,7 +17,7 @@ export async function getEntryBySlug(slug: string): Promise<PostEntry | null> {
 }
 
 export function localizedEntryPath(_collection: 'posts' | 'pages', entry: PostEntry): string {
-  return getLocalePath('zh-cn', `/posts/${entry.id}/`);
+  return getLocalePath('zh-cn', `/posts/${entry.id}`);
 }
 
 export function formatDate(date: Date | undefined, locale: Locale): string {
@@ -61,6 +61,6 @@ export function paginateEntries(posts: PostEntry[], pageSize: number): PostEntry
 }
 export function postListPagePath(locale: Locale, page: number) {
   return page <= 1
-    ? getLocalePath(locale, '/posts/')
-    : getLocalePath(locale, `/posts/page/${page}/`);
+    ? getLocalePath(locale, '/posts')
+    : getLocalePath(locale, `/posts/page/${page}`);
 }

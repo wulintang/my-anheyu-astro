@@ -5,7 +5,7 @@ export async function GET() {
   const items = posts.map((post) => ({
     title: post.data.title,
     description: post.data.description,
-    url: `/posts/${post.id}/`,
+    url: `/posts/${post.id}`,
     lang: 'zh-cn',
     type: 'posts',
     tags: post.data.tags,

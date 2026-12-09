@@ -69,7 +69,7 @@ const author = {
         <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">{t('home.recentPosts')}</h2>
         <PostList posts={recentPosts} locale={locale} />
         <div class="mt-[var(--space-m)] flex justify-center">
-          <ViewAll href={getLocalePath(locale, '/posts/')} locale={locale} />
+          <ViewAll href={getLocalePath(locale, '/posts')} locale={locale} />
         </div>
       </section>
     )
