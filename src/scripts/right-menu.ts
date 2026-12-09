@@ -4,6 +4,9 @@
  * 不拦截右键，使用浏览器原生菜单；否则显示本站菜单。
  * DOM 运行时创建，事件 document 委托，绑定一次，SPA 切页无需重绑。
  */
+// 站内跳转走 Astro ClientRouter，避免整页刷新打断 Dock 正在播放的音乐。
+import { navigate } from 'astro:transitions/client';
+
 const root = document.documentElement;
 
 interface MenuItem { id: string; icon: string; label: string }
@@ -34,7 +37,10 @@ function ensureMenu(): HTMLElement {
 }
 
 function shouldUse(): boolean {
-  if (root.dataset.disableRightMenu === '1') return false;
+  // 后台 DISABLE_RIGHT_MENU=true 时用浏览器原生菜单；false（不勾选）时才显示本站菜单。
+  // 每次从当前 <html> 读取，兼容 SSR 的 1/0 与客户端可能拿到的 true/false 字符串。
+  const disabled = document.documentElement.dataset.disableRightMenu;
+  if (disabled === '1' || disabled === 'true') return false;
   if (root.getAttribute('data-custom-context') === '0') return false;
   if (window.innerWidth < 768) return false;
   if (window.location.pathname.startsWith('/doc/')) return false;
@@ -121,7 +127,7 @@ function run(id: string) {
     case 'refresh-page': window.location.reload(); break;
     case 'scroll-top': window.scrollTo({ top: 0, behavior: 'smooth' }); break;
     case 'copy-selected-text': void copy(text); break;
-    case 'search-local': window.location.href = `/search?q=${encodeURIComponent(text)}`; break;
+    case 'search-local': void navigate(`/search?q=${encodeURIComponent(text)}`); break;
     case 'search-baidu': window.open(`https://www.baidu.com/s?wd=${encodeURIComponent(text)}`, '_blank', 'noopener'); break;
     case 'open-image': if (imageCtx) window.open(imageCtx.src, '_blank', 'noopener'); break;
     case 'copy-image-url': if (imageCtx) void copy(imageCtx.src); break;
@@ -132,9 +138,9 @@ function run(id: string) {
         document.body.appendChild(a); a.click(); a.remove();
       }
       break;
-    case 'random-post': window.location.href = '/random-post'; break;
-    case 'goto-categories': window.location.href = '/categories'; break;
-    case 'goto-tags': window.location.href = '/tags'; break;
+    case 'random-post': void navigate('/random-post'); break;
+    case 'goto-categories': void navigate('/categories'); break;
+    case 'goto-tags': void navigate('/tags'); break;
     case 'copy-url': void copy(window.location.href); break;
     case 'toggle-theme':
       document.querySelector<HTMLElement>(`[data-color-mode="${root.classList.contains('dark') ? 'light' : 'dark'}"]`)?.click();
