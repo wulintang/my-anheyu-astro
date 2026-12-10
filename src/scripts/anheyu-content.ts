@@ -36,7 +36,29 @@ function mount(): void {
     const pre = block.querySelector<HTMLPreElement>('pre');
     if (!head || !pre) return;
 
-    
+    const codeEl = pre.querySelector<HTMLElement>('code');
+    const codeBlock = codeEl?.querySelector<HTMLElement>('.md-editor-code-block');
+    if (codeEl && codeBlock && !codeEl.querySelector('.code-row')) {
+      const text = codeBlock.textContent ?? '';
+      const lines = text.split('\n');
+      if (lines[lines.length - 1] === '') lines.pop();
+      const fragment = document.createDocumentFragment();
+      lines.forEach((line) => {
+        const row = document.createElement('span');
+        row.className = 'code-row';
+        const ln = document.createElement('span');
+        ln.className = 'code-ln';
+        ln.setAttribute('aria-hidden', 'true');
+        const txt = document.createElement('span');
+        txt.className = 'code-text';
+        txt.textContent = line || ' ';
+        row.append(ln, txt);
+        fragment.appendChild(row);
+      });
+      codeEl.replaceChildren(fragment);
+    }
+
+
     if (!head.querySelector('.copy-button')) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -49,7 +71,10 @@ function mount(): void {
         (event) => {
           event.preventDefault();
           event.stopPropagation();
-          const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+          const texts = [...pre.querySelectorAll<HTMLElement>('.code-row .code-text')];
+          const code = texts.length
+            ? texts.map((node) => node.textContent ?? '').join('\n')
+            : (pre.querySelector('code')?.textContent ?? pre.textContent ?? '');
           const clip = navigator.clipboard;
           if (!clip) return;
           void clip.writeText(code).then(() => {
@@ -85,8 +110,9 @@ function mount(): void {
 
     
     const saved = block.getAttribute('data-collapsed');
+    const codeRows = pre.querySelectorAll<HTMLElement>('.code-row');
     const content = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
-    const lines = (content.match(/\n/g) || []).length + 1;
+    const lines = codeRows.length || (content.match(/\n/g) || []).length + 1;
     const needsCollapse = saved === 'true' || (saved === null && CODE_MAX_LINES !== -1 && lines > CODE_MAX_LINES);
 
     if (needsCollapse && !block.classList.contains('is-collapsible')) {
@@ -241,7 +267,7 @@ function mount(): void {
   };
 
   const linkNodes = [
-    ...root.querySelectorAll<HTMLElement>('.anzhiyu-tag-link, .md-editor-code .md-editor-code-block'),
+    ...root.querySelectorAll<HTMLElement>('.anzhiyu-tag-link, .md-editor-code code'),
   ];
   let pendingCards: HTMLElement[] = [];
   for (const node of linkNodes) {
