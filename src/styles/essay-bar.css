@@ -13,26 +13,9 @@
 .essay-bar-text {
   flex: 1;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3xs);
   overflow: hidden;
   color: var(--fg-muted);
-}
-
-.essay-bar-image {
-  flex-shrink: 0;
-  object-fit: cover;
-}
-
-.essay-bar-image[hidden] {
-  display: none;
-}
-
-.essay-bar-copy {
-  min-width: 0;
-  overflow: hidden;
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
