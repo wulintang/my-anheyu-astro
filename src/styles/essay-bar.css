@@ -1,0 +1,37 @@
+.essay-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.essay-bar:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg-hover);
+}
+
+.essay-bar-label {
+  flex-shrink: 0;
+  color: var(--fg);
+}
+
+.essay-bar-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.essay-bar-arrow {
+  flex-shrink: 0;
+  color: var(--fg-muted);
+  transition: color 0.2s, transform 0.2s;
+}
+
+.essay-bar:hover .essay-bar-arrow {
+  color: var(--accent);
+  transform: translateX(var(--space-3xs));
+}

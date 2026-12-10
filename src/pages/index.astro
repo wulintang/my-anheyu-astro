@@ -4,7 +4,7 @@ import HomePage from '../components/home/HomePage.astro';
 import { defaultLocale } from '../config/i18n';
 import { siteConfig } from '../config/site';
 import { excludeSubposts, getLocalizedEntries } from '../lib/content/entries';
-import { getSiteSettings } from '../lib/anheyu';
+import { getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
 
 const locale = defaultLocale;
 const site = await getSiteSettings();
@@ -12,6 +12,11 @@ const { recentPosts } = siteConfig.home;
 const posts = recentPosts.enabled
   ? excludeSubposts(await getLocalizedEntries('posts', locale)).slice(0, recentPosts.limit)
   : [];
+
+const rawConfig = await getSiteConfigRaw();
+const essayCfg = rawConfig?.essay ?? {};
+const essayHomeEnabled = essayCfg.home_enable === true || essayCfg.home_enable === 'true' || essayCfg.home_enable === 1 || essayCfg.home_enable === '1';
+const essayLimit = Math.max(1, Number(essayCfg.limit || 5));
 ---
 
 <BaseLayout
@@ -21,5 +26,9 @@ const posts = recentPosts.enabled
   absoluteTitle={true}
   showContextBar={false}
 >
-  <HomePage locale={locale} recentPosts={posts} />
+  <HomePage locale={locale} recentPosts={posts} essayHomeEnabled={essayHomeEnabled} essayLimit={essayLimit} />
 </BaseLayout>
+
+<script>
+  import "../scripts/essay-bar.ts";
+</script>

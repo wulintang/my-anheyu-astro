@@ -1,0 +1,20 @@
+---
+import { Icon } from 'astro-icon/components';
+import '../../styles/essay-bar.css';
+
+interface Props {
+  limit: number;
+}
+const { limit } = Astro.props;
+---
+
+<a
+  href="/essay"
+  class="card essay-bar"
+  data-essay-bar
+  data-limit={limit}
+>
+  <span class="essay-bar-label text-step-0 font-semibold">即刻</span>
+  <span class="essay-bar-text text-step-0" data-essay-bar-text></span>
+  <Icon name="lucide:arrow-right" class="essay-bar-arrow h-4 w-4" />
+</a>

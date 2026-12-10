@@ -7,13 +7,16 @@ import { useTranslations } from '../../i18n/utils';
 import PostList from '../content/PostList.astro';
 import ViewAll from '../ui/ViewAll.astro';
 import MenuIcon from '../ui/MenuIcon.astro';
+import EssayBar from '../content/EssayBar.astro';
 
 interface Props {
   locale: Locale;
   recentPosts: PostEntry[];
+  essayHomeEnabled: boolean;
+  essayLimit: number;
 }
 
-const { locale, recentPosts } = Astro.props;
+const { locale, recentPosts, essayHomeEnabled, essayLimit } = Astro.props;
 const site = await getSiteSettings();
 const t = useTranslations(locale);
 
@@ -62,6 +65,8 @@ const author = {
       </div>
     </div>
   </section>
+
+  {essayHomeEnabled && <EssayBar limit={essayLimit} />}
 
   {
     recentPosts.length > 0 && (
