@@ -15,6 +15,9 @@ const { limit } = Astro.props;
   data-limit={limit}
 >
   <span class="essay-bar-label text-step-0 font-semibold">即刻</span>
-  <span class="essay-bar-text text-step-0" data-essay-bar-text></span>
+  <span class="essay-bar-text text-step-0">
+    <img class="essay-bar-image h-4 w-4 rounded-xs" data-essay-bar-image alt="" hidden />
+    <span class="essay-bar-copy" data-essay-bar-text></span>
+  </span>
   <Icon name="lucide:arrow-right" class="essay-bar-arrow h-4 w-4" />
 </a>

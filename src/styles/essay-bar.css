@@ -3,12 +3,6 @@
   align-items: center;
   gap: var(--space-xs);
   text-decoration: none;
-  transition: border-color 0.2s, background 0.2s;
-}
-
-.essay-bar:hover {
-  border-color: var(--accent);
-  background: var(--accent-bg-hover);
 }
 
 .essay-bar-label {
@@ -19,8 +13,26 @@
 .essay-bar-text {
   flex: 1;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3xs);
   overflow: hidden;
   color: var(--fg-muted);
+}
+
+.essay-bar-image {
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.essay-bar-image[hidden] {
+  display: none;
+}
+
+.essay-bar-copy {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -28,10 +40,4 @@
 .essay-bar-arrow {
   flex-shrink: 0;
   color: var(--fg-muted);
-  transition: color 0.2s, transform 0.2s;
-}
-
-.essay-bar:hover .essay-bar-arrow {
-  color: var(--accent);
-  transform: translateX(var(--space-3xs));
 }
