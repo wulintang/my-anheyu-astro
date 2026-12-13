@@ -73,10 +73,16 @@ function mount(): void {
     el.replaceChildren(fragment);
   };
 
-  function render(): void {
+  function syncUrl(): void {
     const dateStr = `${cur.y}-${pad(cur.m)}-${pad(cur.d)}`;
-    const newUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}?date=${dateStr}`;
-    window.history.replaceState({ ...(window.history.state || {}), path: newUrl }, '', newUrl);
+    const url = `${window.location.pathname}?date=${dateStr}`;
+    if (`${window.location.pathname}${window.location.search}` !== url) {
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }
+
+  function render(): void {
+    syncUrl();
     document.title = `${cur.y}年${cur.m}月${cur.d}日老黄历 - ${originalTitle}`;
 
     const sol = lunar.Solar.fromYmd(cur.y, cur.m, cur.d);
