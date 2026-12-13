@@ -10,11 +10,9 @@ const homeHref = getLocalePath(locale, '/');
 
 <BaseLayout title={t('externalWarning.title')} description={t('externalWarning.description')} locale={locale}>
   <div class="w-full">
-    <section class="card">
+    <section class="card" data-warning-home={homeHref}>
       <div class="flex items-center gap-[var(--space-xs)]">
-        <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-bg text-accent-text" aria-hidden="true">
-          <iconify-icon icon="lucide:info" width="20" height="20"></iconify-icon>
-        </span>
+        <iconify-icon icon="lucide:info" width="24" height="24" class="shrink-0 text-fg" aria-hidden="true"></iconify-icon>
         <h1 class="text-step-2 font-bold text-fg">{t('externalWarning.title')}</h1>
       </div>
       <p class="mt-[var(--space-m)] text-step--1 text-fg-muted" style="text-indent:2em;">
@@ -29,23 +27,37 @@ const homeHref = getLocalePath(locale, '/');
     </section>
   </div>
 
-  <script is:inline define:vars={{ homeUrl: homeHref }}>
-    (() => {
+  <script>
+    import { navigate } from 'astro:transitions/client';
+
+    let timer = 0;
+    let cleanup: (() => void) | undefined;
+
+    function mount(): void {
+      cleanup?.();
+      cleanup = undefined;
+      window.clearInterval(timer);
+
+      const section = document.querySelector<HTMLElement>('[data-warning-home]');
+      if (!section) return;
+
       const raw = new URLSearchParams(window.location.search).get('url');
       const target = raw ? decodeURIComponent(raw) : '';
-      const urlEl = document.querySelector('[data-warning-url]');
-      const countEl = document.querySelector('[data-warning-countdown]');
-      const continueEl = document.querySelector('[data-warning-continue]');
+      const urlEl = section.querySelector<HTMLElement>('[data-warning-url]');
+      const countEl = section.querySelector<HTMLElement>('[data-warning-countdown]');
+      const continueEl = section.querySelector<HTMLElement>('[data-warning-continue]');
 
-      if (!target) { window.location.replace(homeUrl); return; }
+      if (!target) {
+        void navigate(section.dataset.warningHome || '/', { history: 'replace' });
+        return;
+      }
       if (urlEl) urlEl.textContent = target;
 
       let left = 5;
-      let timer = 0;
       const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };
       const go = () => {
         window.clearInterval(timer);
-        window.location.href = target;
+        window.open(target, '_blank', 'noopener,noreferrer');
       };
       render();
       timer = window.setInterval(() => {
@@ -54,10 +66,23 @@ const homeHref = getLocalePath(locale, '/');
         render();
       }, 1000);
 
-      continueEl?.addEventListener('click', (event) => {
+      const onClick = (event: Event) => {
         event.preventDefault();
         go();
-      });
-    })();
+      };
+      continueEl?.addEventListener('click', onClick);
+
+      cleanup = () => {
+        window.clearInterval(timer);
+        continueEl?.removeEventListener('click', onClick);
+      };
+    }
+
+    document.addEventListener('astro:page-load', mount);
+    document.addEventListener('astro:before-swap', () => {
+      window.clearInterval(timer);
+      cleanup?.();
+      cleanup = undefined;
+    });
   </script>
 </BaseLayout>

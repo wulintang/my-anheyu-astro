@@ -1,6 +1,6 @@
 export const earlyNavGuard = `(function(){
   if (window.__earlyNav) return;
-  var s = { ready: false, pending: null, ctxReady: false, ctxPending: null, submitReady: false, submitPending: null };
+  var s = { ready: false, pending: null, externalPending: null, ctxReady: false, ctxPending: null, submitReady: false, submitPending: null };
   window.__earlyNav = s;
   document.addEventListener('click', function(e){
     if (s.ready || e.defaultPrevented) return;
@@ -15,8 +15,16 @@ export const earlyNavGuard = `(function(){
     if (a.target && a.target !== '_self') return;
     var u;
     try { u = new URL(a.href, location.href); } catch (err) { return; }
-    if (u.origin !== location.origin) return;
     if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
+    var root = document.documentElement;
+    if (u.origin !== location.origin) {
+      if (root.getAttribute('data-enable-external-warning') === '1') {
+        e.preventDefault();
+        e.stopPropagation();
+        s.externalPending = a.href;
+      }
+      return;
+    }
     if (u.href === location.href) return;
     e.preventDefault();
     e.stopPropagation();
@@ -49,6 +57,7 @@ export const earlyNavGuard = `(function(){
     if (!s.ready) {
       s.ready = true;
       if (s.pending) { var p = s.pending; s.pending = null; location.href = p; }
+      if (s.externalPending) { var ep = s.externalPending; s.externalPending = null; window.open(ep, '_blank', 'noopener,noreferrer'); }
     }
     if (!s.ctxReady) { s.ctxReady = true; s.ctxPending = null; }
     if (!s.submitReady) { s.submitReady = true; s.submitPending = null; }

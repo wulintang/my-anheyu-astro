@@ -5,6 +5,7 @@ declare global {
     __earlyNav?: {
       ready: boolean;
       pending: string | null;
+      externalPending: string | null;
       ctxReady: boolean;
       ctxPending: { x: number; y: number; target: EventTarget | null } | null;
       submitReady: boolean;

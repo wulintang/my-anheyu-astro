@@ -1,19 +1,12 @@
-
-
-
-
+import { navigate } from 'astro:transitions/client';
 
 const root = document.documentElement;
-const SKIP_KEY = 'skip-external-link-warning';
-
-
-
 
 function ownHosts(): string[] {
   const out: string[] = [];
   for (const raw of [root.dataset.siteOrigin, root.dataset.backendOrigin]) {
     if (!raw) continue;
-    try { out.push(new URL(raw).host); } catch {   }
+    try { out.push(new URL(raw).host); } catch { }
   }
   return out;
 }
@@ -31,9 +24,12 @@ function isExternal(url: string): boolean {
   }
 }
 
+function goWarning(url: string): void {
+  void navigate(`/external-link-warning?url=${encodeURIComponent(url)}`, { history: 'auto' });
+}
+
 document.addEventListener('click', (event) => {
   if (root.dataset.enableExternalWarning !== '1') return;
-  if (sessionStorage.getItem(SKIP_KEY) === 'true') return;
   const mouse = event as MouseEvent;
   if (mouse.ctrlKey || mouse.metaKey || mouse.shiftKey || mouse.altKey) return;
 
@@ -43,12 +39,18 @@ document.addEventListener('click', (event) => {
     if (!node || node === document.body) return;
   }
   const link = node as HTMLAnchorElement | null;
-  
-  
   if (!link || !link.href || link.download) return;
+  if (link.target && link.target !== '_self') return;
   if (!isExternal(link.href)) return;
 
   event.preventDefault();
   event.stopPropagation();
-  window.location.href = `/external-link-warning?url=${encodeURIComponent(link.href)}`;
+  goWarning(link.href);
 }, true);
+
+const state = window.__earlyNav;
+if (state) {
+  const pending = state.externalPending;
+  state.externalPending = null;
+  if (pending) goWarning(pending);
+}
