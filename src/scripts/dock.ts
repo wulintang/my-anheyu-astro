@@ -475,7 +475,10 @@ if (dock) {
     if (!songList || songIndex < 0) return;
     const current = songList.querySelector<HTMLElement>(`[data-song-index="${songIndex}"]`);
     if (!current) return;
-    songList.scrollTop = current.offsetTop - songList.offsetTop - songList.clientHeight / 2 + current.offsetHeight / 2;
+    const listRect = songList.getBoundingClientRect();
+    const itemRect = current.getBoundingClientRect();
+    if (!listRect.height || !itemRect.height) return;
+    songList.scrollTop = Math.max(0, songList.scrollTop + itemRect.top - listRect.top - listRect.height / 2 + itemRect.height / 2);
   }
   function markCurrent() {
     if (!songList) return;
@@ -810,6 +813,15 @@ if (dock) {
   });
   playerVolume?.addEventListener('input', (e) => command({ type: 'volume', value: Number((e.target as HTMLInputElement).value) / 100 }));
   modeButtons.forEach((b) => b.addEventListener('click', () => command({ type: 'mode', mode: b.dataset.mode as MusicMode })));
+  const playerPanelEl = document.querySelector<HTMLElement>('[data-player-panel]');
+  if (playerPanelEl) {
+    let wasHidden = playerPanelEl.classList.contains('hidden');
+    new MutationObserver(() => {
+      const isHidden = playerPanelEl.classList.contains('hidden');
+      if (wasHidden && !isHidden) requestAnimationFrame(() => scrollToCurrent());
+      wasHidden = isHidden;
+    }).observe(playerPanelEl, { attributes: true, attributeFilter: ['class'] });
+  }
   document.addEventListener('dock:open-player', () => { requestAnimationFrame(() => scrollToCurrent()); });
   window.addEventListener('essay-music-play', () => {
     if (!playing) return;
