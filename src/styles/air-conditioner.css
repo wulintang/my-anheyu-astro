@@ -5,3 +5,7 @@
   border-radius: var(--radius);
   min-height: 60vh;
 }
+
+#air-conditioner-vue .copyright-box {
+  display: none !important;
+}
