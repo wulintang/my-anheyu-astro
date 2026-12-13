@@ -76,12 +76,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .links-marquee-track {
-    animation: none;
-  }
-}
-
 .site-card-group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -172,15 +166,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-m);
-}
-
-.apply-custom details {
-  margin-bottom: var(--space-s);
-}
-
-.apply-custom summary {
-  cursor: pointer;
-  font-weight: 600;
 }
 
 .apply-hint {

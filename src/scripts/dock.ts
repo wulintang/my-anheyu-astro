@@ -10,7 +10,7 @@ async function openRandomFriendLink() {
     const json = await response.json();
     const links = json?.data;
     if (Array.isArray(links) && links.length > 0 && links[0]?.url) {
-      window.open(links[0].url, '_blank', 'noopener,noreferrer');
+      void navigate(`/external-link-warning?url=${encodeURIComponent(links[0].url)}`, { history: 'auto' });
     }
   } catch (error) {
     console.error('获取随机友链失败:', error);
