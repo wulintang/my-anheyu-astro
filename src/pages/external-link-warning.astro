@@ -10,54 +10,32 @@ const homeHref = getLocalePath(locale, '/');
 
 <BaseLayout title={t('externalWarning.title')} description={t('externalWarning.description')} locale={locale}>
   <div class="w-full">
-    <section class="card text-center">
-      <div class="flex items-center justify-center gap-[var(--space-xs)]">
+    <section class="card">
+      <div class="flex items-center gap-[var(--space-xs)]">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-bg text-accent-text" aria-hidden="true">
-          <iconify-icon icon="lucide:external-link" width="20" height="20"></iconify-icon>
+          <iconify-icon icon="lucide:info" width="20" height="20"></iconify-icon>
         </span>
         <h1 class="text-step-2 font-bold text-fg">{t('externalWarning.title')}</h1>
       </div>
-      <p class="mt-[var(--space-s)] text-step--1 text-fg-muted">{t('externalWarning.description')}</p>
-
-      <div class="mt-[var(--space-m)] flex items-center gap-[var(--space-2xs)] rounded-xs border border-border bg-muted px-[var(--space-s)] py-[var(--space-2xs)] text-left">
-        <iconify-icon icon="lucide:link" width="16" height="16" class="shrink-0 text-fg-muted"></iconify-icon>
-        <span data-warning-url class="min-w-0 flex-1 break-all text-step--1 text-fg"></span>
-      </div>
-
-      <div class="mt-[var(--space-xs)] flex items-center gap-[var(--space-2xs)] rounded-xs bg-accent-bg px-[var(--space-s)] py-[var(--space-2xs)] text-left text-step--1 text-accent-text">
-        <iconify-icon icon="lucide:triangle-alert" width="16" height="16" class="shrink-0"></iconify-icon>
-        <span>{t('externalWarning.tip')}</span>
-      </div>
-
-      <p data-warning-countdown class="mt-[var(--space-s)] text-step--1 text-fg-muted"></p>
-
-      <div class="mt-[var(--space-s)] flex flex-wrap items-center justify-center gap-[var(--space-xs)]">
-        <button type="button" data-warning-back class="inline-flex cursor-pointer items-center gap-1 rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">
-          <iconify-icon icon="lucide:arrow-left" width="16" height="16"></iconify-icon>
-          {t('externalWarning.back')}
-        </button>
-        <button type="button" data-warning-continue class="inline-flex cursor-pointer items-center gap-1 rounded-base bg-accent px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-accent-contrast transition-colors">
-          {t('externalWarning.continue')}
-          <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
-        </button>
-        <label class="inline-flex cursor-pointer items-center gap-[var(--space-2xs)] text-step--1 text-fg-muted">
-          <input type="checkbox" data-warning-remember class="accent-accent" />
-          <span>{t('externalWarning.remember')}</span>
-        </label>
-      </div>
+      <p class="mt-[var(--space-m)] text-step--1 text-fg-muted" style="text-indent:2em;">
+        尊敬的用户，您即将离开《<a href="https://imgurl.dao.js.cn">懋和道人</a>》站点，跳转后打开的页面与本站不存在法律裙带关系。
+      </p>
+      <p class="mt-[var(--space-s)] text-step--1" style="text-indent:2em;">
+        <span data-warning-url class="break-all"></span>
+      </p>
+      <p class="mt-[var(--space-m)] text-right text-step--1">
+        <span data-warning-countdown class="text-fg-muted"></span>&nbsp;&nbsp;{t('externalWarning.choose')}&nbsp;&nbsp;<a href="#" rel="nofollow" data-warning-continue><button type="button" class="cursor-pointer rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">{t('externalWarning.continue')}</button></a>
+      </p>
     </section>
   </div>
 
   <script is:inline define:vars={{ homeUrl: homeHref }}>
     (() => {
-      const SKIP_KEY = 'skip-external-link-warning';
       const raw = new URLSearchParams(window.location.search).get('url');
       const target = raw ? decodeURIComponent(raw) : '';
       const urlEl = document.querySelector('[data-warning-url]');
       const countEl = document.querySelector('[data-warning-countdown]');
-      const rememberEl = document.querySelector('[data-warning-remember]');
       const continueEl = document.querySelector('[data-warning-continue]');
-      const backEl = document.querySelector('[data-warning-back]');
 
       if (!target) { window.location.replace(homeUrl); return; }
       if (urlEl) urlEl.textContent = target;
@@ -67,7 +45,6 @@ const homeHref = getLocalePath(locale, '/');
       const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };
       const go = () => {
         window.clearInterval(timer);
-        if (rememberEl && rememberEl.checked) sessionStorage.setItem(SKIP_KEY, 'true');
         window.location.href = target;
       };
       render();
@@ -77,11 +54,9 @@ const homeHref = getLocalePath(locale, '/');
         render();
       }, 1000);
 
-      continueEl?.addEventListener('click', go);
-      backEl?.addEventListener('click', () => {
-        window.clearInterval(timer);
-        if (window.history.length > 1) window.history.back();
-        else window.location.replace(homeUrl);
+      continueEl?.addEventListener('click', (event) => {
+        event.preventDefault();
+        go();
       });
     })();
   </script>

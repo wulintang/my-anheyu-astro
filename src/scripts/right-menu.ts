@@ -165,13 +165,11 @@ function hide() {
   if (menu) menu.style.display = 'none';
 }
 
-document.addEventListener('contextmenu', (event) => {
-  if (!shouldUse()) return;
-  event.preventDefault();
+function openMenuAt(x: number, y: number, target: EventTarget | null) {
   hide();
-  imageCtx = imageTarget(event.target);
+  imageCtx = imageTarget(target);
   const el = ensureMenu();
-  el.innerHTML = sections(event.target).map((section, i) =>
+  el.innerHTML = sections(target).map((section, i) =>
     (i ? '<div style="height:1px;background:var(--border);margin:.25rem 0"></div>' : '') +
     section.items.map((item) =>
       `<button type="button" role="menuitem" data-menu-action="${item.id}" style="display:flex;align-items:center;gap:.5rem;width:100%;padding:.35rem .5rem;border:0;border-radius:var(--radius-xs);background:transparent;color:var(--fg);cursor:pointer;text-align:left;font-size:inherit"><iconify-icon icon="${item.icon}" width="15" height="15"></iconify-icon><span>${item.label}</span></button>`
@@ -180,12 +178,26 @@ document.addEventListener('contextmenu', (event) => {
   el.querySelectorAll<HTMLElement>('[data-menu-action]').forEach((b) => {
     b.addEventListener('click', () => { const id = b.dataset.menuAction; hide(); if (id) run(id); });
   });
-  const x = Math.min(event.clientX, window.innerWidth - el.offsetWidth - 8);
-  const y = Math.min(event.clientY, window.innerHeight - el.offsetHeight - 8);
-  el.style.left = `${Math.max(4, x)}px`;
-  el.style.top = `${Math.max(4, y)}px`;
+  const px = Math.min(x, window.innerWidth - el.offsetWidth - 8);
+  const py = Math.min(y, window.innerHeight - el.offsetHeight - 8);
+  el.style.left = `${Math.max(4, px)}px`;
+  el.style.top = `${Math.max(4, py)}px`;
   el.style.display = 'block';
+}
+
+document.addEventListener('contextmenu', (event) => {
+  if (!shouldUse()) return;
+  event.preventDefault();
+  openMenuAt(event.clientX, event.clientY, event.target);
 });
+
+const early = (window as any).__earlyNav;
+if (early) {
+  early.ctxReady = true;
+  const pending = early.ctxPending as { x: number; y: number; target: EventTarget | null } | null;
+  early.ctxPending = null;
+  if (pending) openMenuAt(pending.x, pending.y, pending.target);
+}
 
 document.addEventListener('click', (event) => {
   if (menu && !menu.contains(event.target as Node)) hide();

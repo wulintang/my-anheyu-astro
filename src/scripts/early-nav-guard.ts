@@ -1,6 +1,6 @@
 export const earlyNavGuard = `(function(){
   if (window.__earlyNav) return;
-  var s = { ready: false, pending: null };
+  var s = { ready: false, pending: null, ctxReady: false, ctxPending: null, submitReady: false, submitPending: null };
   window.__earlyNav = s;
   document.addEventListener('click', function(e){
     if (s.ready || e.defaultPrevented) return;
@@ -22,9 +22,35 @@ export const earlyNavGuard = `(function(){
     e.stopPropagation();
     s.pending = a.href;
   }, true);
+  document.addEventListener('contextmenu', function(e){
+    if (s.ctxReady || e.defaultPrevented) return;
+    var root = document.documentElement;
+    var disabled = root.getAttribute('data-disable-right-menu');
+    if (disabled === '1' || disabled === 'true') return;
+    var saved = null;
+    try { saved = localStorage.getItem('custom-context'); } catch (err) {}
+    var ctx = saved !== null ? saved : root.getAttribute('data-custom-context');
+    if (ctx === '0') return;
+    if (window.innerWidth < 768) return;
+    if (location.pathname.indexOf('/doc/') === 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    s.ctxPending = { x: e.clientX, y: e.clientY, target: e.target };
+  }, true);
+  document.addEventListener('submit', function(e){
+    if (s.submitReady || e.defaultPrevented) return;
+    var f = e.target;
+    if (!f || f.id !== 'whoisForm') return;
+    e.preventDefault();
+    e.stopPropagation();
+    s.submitPending = true;
+  }, true);
   setTimeout(function(){
-    if (s.ready) return;
-    s.ready = true;
-    if (s.pending) { var p = s.pending; s.pending = null; location.href = p; }
+    if (!s.ready) {
+      s.ready = true;
+      if (s.pending) { var p = s.pending; s.pending = null; location.href = p; }
+    }
+    if (!s.ctxReady) { s.ctxReady = true; s.ctxPending = null; }
+    if (!s.submitReady) { s.submitReady = true; s.submitPending = null; }
   }, 8000);
 })();`;

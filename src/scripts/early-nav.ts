@@ -2,7 +2,14 @@ import { navigate } from 'astro:transitions/client';
 
 declare global {
   interface Window {
-    __earlyNav?: { ready: boolean; pending: string | null };
+    __earlyNav?: {
+      ready: boolean;
+      pending: string | null;
+      ctxReady: boolean;
+      ctxPending: { x: number; y: number; target: EventTarget | null } | null;
+      submitReady: boolean;
+      submitPending: boolean;
+    };
   }
 }
 

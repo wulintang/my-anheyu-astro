@@ -59,6 +59,10 @@
   cursor: wait;
 }
 
+.whois-tip {
+  margin-top: var(--space-s);
+}
+
 .whois-loading {
   display: none;
   padding: var(--space-m) 0;

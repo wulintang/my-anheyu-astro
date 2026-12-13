@@ -421,7 +421,8 @@ function mount(): void {
       });
   }
 
-  document.getElementById('whoisForm')?.addEventListener('submit', (e) => {
+  const form = document.getElementById('whoisForm') as HTMLFormElement | null;
+  const onSubmit = (e: Event) => {
     e.preventDefault();
     const input = document.getElementById('whoisInput') as HTMLInputElement | null;
     const r = sanitizeDomain(input ? input.value : '');
@@ -432,7 +433,16 @@ function mount(): void {
     }
     if (input) input.value = r.domain;
     run(r.domain);
-  }, { signal });
+  };
+  form?.addEventListener('submit', onSubmit, { signal });
+  const early = (window as any).__earlyNav;
+  if (early) {
+    early.submitReady = true;
+    if (early.submitPending) {
+      early.submitPending = false;
+      form?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    }
+  }
 
   document.getElementById('whoisRecentPager')?.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
