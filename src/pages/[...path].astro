@@ -5,6 +5,7 @@ import Huangli from '../components/content/Huangli.astro';
 import Daoli from '../components/content/Daoli.astro';
 import WhoIs from '../components/content/WhoIs.astro';
 import Weather from '../components/content/Weather.astro';
+import Dream from '../components/content/Dream.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
@@ -30,11 +31,13 @@ const site = await getSiteSettings();
 const locale = defaultLocale;
 const breadcrumbs = [{ label: page?.title || path, href: `/${path}`, icon: 'lucide:file' }];
 const backend = apiOrigin();
-const isHuangli = path === 'huangli';
-const isDaoli = path === 'daoli';
-const isWhois = path === 'whois';
-const isWeather = path === 'weather';
-const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather;
+const pageId = page?.id;
+const isHuangli = pageId === 7;
+const isDaoli = pageId === 9;
+const isWhois = pageId === 24;
+const isWeather = pageId === 8;
+const isDream = pageId === 5;
+const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream;
 
 const customJsJson = !isFrontendPage && page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
@@ -69,6 +72,8 @@ const customJsJson = !isFrontendPage && page?.custom_js
             <WhoIs />
           ) : isWeather ? (
             <Weather />
+          ) : isDream ? (
+            <Dream />
           ) : (
             <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
           )
