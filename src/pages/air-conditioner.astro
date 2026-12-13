@@ -1,25 +1,19 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import '../styles/air-conditioner.css';
 
-
-const SCRIPT_URL = 'https://npm.elemecdn.com/anzhiyu-air-conditioner@1.0.1/index.3f125bc6.js';
-const SCRIPT_ID = 'air-conditioner-script-tag';
+const title = '小空调';
+const description = '便携小空调互动页面。';
 ---
 
-<BaseLayout title="小空调" description="夏日消暑神器" toc={false}>
-  <h1 class="mb-[var(--space-m)] text-step-3 font-bold">小空调</h1>
-  <div id="air-conditioner-root" class="min-h-[60vh] card">
-    <p class="text-fg-muted">空调组件加载中…</p>
+<BaseLayout title={title} description={description} toc={false}>
+  <div class="air-conditioner-container">
+    <div class="air-conditioner-content">
+      <div id="air-conditioner-vue"></div>
+    </div>
   </div>
 </BaseLayout>
 
-<script is:inline define:vars={{ SCRIPT_URL, SCRIPT_ID }}>
-  (function () {
-    if (document.getElementById(SCRIPT_ID)) return;
-    const tag = document.createElement('script');
-    tag.id = SCRIPT_ID;
-    tag.src = SCRIPT_URL;
-    tag.defer = true;
-    document.body.appendChild(tag);
-  })();
+<script>
+  import '../scripts/air-conditioner';
 </script>
