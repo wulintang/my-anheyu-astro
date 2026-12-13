@@ -1,0 +1,331 @@
+.daoli-wrapper {
+  --daoli-red: #D14836;
+  --daoli-gold: #f4e0a7;
+  --daoli-yuan: #2E7D32;
+  --daoli-hui: #4CAF50;
+  --daoli-la: #A5D6A7;
+}
+
+.daoli-wrapper p {
+  margin: 0;
+  color: var(--fg);
+  text-align: inherit;
+  letter-spacing: normal;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.daoli-wrapper a,
+.daoli-wrapper a:link,
+.daoli-wrapper a:visited,
+.daoli-wrapper a:hover {
+  text-decoration: none !important;
+  padding: 8px !important;
+}
+
+.daoli-wrapper b,
+.daoli-wrapper strong {
+  font-weight: normal;
+}
+
+.daoli-container {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.daoli-header {
+  padding: 24px 20px 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+#daoli-title-tao {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--daoli-red);
+  margin: 0;
+}
+
+.dark #daoli-title-tao {
+  color: var(--daoli-gold);
+}
+
+#daoli-title-ganzhi {
+  font-size: 15px;
+  color: var(--fg-muted);
+  margin-top: 6px;
+}
+
+.daoli-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.daoli-nav button {
+  background: var(--muted);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.daoli-nav button:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+#daoli-title-solar {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.daoli-week-bar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid var(--border);
+}
+
+.daoli-week-bar span {
+  padding: 10px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
+.daoli-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.daoli-day-cell {
+  position: relative;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  padding: 8px !important;
+  border-right: 1px solid var(--border) !important;
+  border-bottom: 1px solid var(--border) !important;
+  transition: background 0.2s;
+  min-height: 110px;
+}
+
+.daoli-day-cell:nth-child(7n) {
+  border-right: none !important;
+}
+
+.daoli-cell-empty {
+  pointer-events: none;
+  background: color-mix(in oklch, var(--fg), transparent 96%);
+}
+
+.daoli-day-cell:hover {
+  background: var(--daoli-red);
+  z-index: 10;
+  box-shadow: inset 0 0 0 2px var(--daoli-red);
+}
+
+.daoli-day-cell:hover .daoli-s-num,
+.daoli-day-cell:hover .daoli-l-num {
+  color: var(--daoli-gold);
+}
+
+.daoli-day-cell:hover .daoli-ss-wu,
+.daoli-day-cell:hover .daoli-fest-circle {
+  background: var(--daoli-gold) !important;
+  color: var(--daoli-red) !important;
+}
+
+.daoli-ss-box {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 20px;
+  margin-bottom: 4px;
+}
+
+.daoli-ss-box b {
+  font-size: 10px;
+  font-weight: normal;
+  padding: 1px 4px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.daoli-ss-yuan {
+  background: var(--daoli-yuan) !important;
+  color: var(--daoli-gold) !important;
+}
+
+.daoli-ss-hui {
+  background: var(--daoli-hui) !important;
+  color: var(--daoli-gold) !important;
+}
+
+.daoli-ss-la {
+  background: var(--daoli-la) !important;
+  color: var(--fg) !important;
+}
+
+.daoli-ss-wu {
+  background: var(--daoli-red) !important;
+  color: var(--daoli-gold) !important;
+}
+
+.daoli-date-v-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+
+.daoli-s-num {
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1;
+  margin-bottom: 4px;
+  color: var(--fg);
+}
+
+.daoli-l-num {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
+.daoli-today {
+  background: var(--daoli-red);
+}
+
+.daoli-today .daoli-s-num {
+  color: var(--daoli-gold);
+}
+
+.daoli-today .daoli-l-num {
+  color: var(--daoli-gold);
+}
+
+.daoli-today .daoli-ss-wu,
+.daoli-today .daoli-fest-circle {
+  background: var(--daoli-gold) !important;
+  color: var(--daoli-red) !important;
+}
+
+.daoli-fest-row {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 26px;
+  margin-top: 4px;
+}
+
+.daoli-fest-circle {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  background: var(--daoli-red) !important;
+  color: var(--daoli-gold) !important;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  margin-right: 2px;
+  flex-shrink: 0;
+}
+
+#daoli-fest-tip {
+  position: fixed;
+  display: none;
+  background: rgba(30, 30, 30, 0.98);
+  color: var(--daoli-gold);
+  padding: 10px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  white-space: pre;
+  min-width: max-content;
+  text-align: center;
+  z-index: 10000;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .daoli-wrapper a.daoli-day-cell {
+    padding: 5px !important;
+  }
+  .daoli-day-cell {
+    min-height: 90px;
+    padding: 5px;
+  }
+  .daoli-s-num {
+    font-size: 18px;
+  }
+  .daoli-l-num {
+    font-size: 11px;
+  }
+  .daoli-ss-box b {
+    font-size: 9px;
+    padding: 0 2px;
+  }
+  .daoli-fest-circle {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .daoli-wrapper a.daoli-day-cell {
+    padding: 3px !important;
+  }
+  .daoli-day-cell {
+    min-height: 72px;
+    padding: 3px;
+  }
+  .daoli-s-num {
+    font-size: 16px;
+  }
+  .daoli-l-num {
+    font-size: 10px;
+  }
+  .daoli-ss-box b {
+    font-size: 8px;
+    padding: 0 1px;
+  }
+  .daoli-fest-circle {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+  }
+  .daoli-nav button {
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+  .daoli-header {
+    padding: 16px 14px 12px;
+  }
+  #daoli-title-ganzhi,
+  #daoli-title-solar {
+    font-size: 13px;
+  }
+  .daoli-week-bar span {
+    font-size: 12px;
+    padding: 8px 0;
+  }
+}
