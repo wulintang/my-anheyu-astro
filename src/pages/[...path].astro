@@ -6,6 +6,7 @@ import Daoli from '../components/content/Daoli.astro';
 import WhoIs from '../components/content/WhoIs.astro';
 import Weather from '../components/content/Weather.astro';
 import Dream from '../components/content/Dream.astro';
+import HotNews from '../components/content/HotNews.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
@@ -37,7 +38,8 @@ const isDaoli = pageId === 9;
 const isWhois = pageId === 24;
 const isWeather = pageId === 8;
 const isDream = pageId === 5;
-const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream;
+const isHotNews = pageId === 4;
+const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews;
 
 const customJsJson = !isFrontendPage && page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
@@ -74,6 +76,8 @@ const customJsJson = !isFrontendPage && page?.custom_js
             <Weather />
           ) : isDream ? (
             <Dream />
+          ) : isHotNews ? (
+            <HotNews />
           ) : (
             <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
           )
