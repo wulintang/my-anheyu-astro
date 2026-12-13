@@ -43,6 +43,7 @@ const MULTI_TLD = [
 ];
 
 let cleanup: (() => void) | undefined;
+let recentAbort: AbortController | null = null;
 
 function mount(): void {
   const root = document.getElementById('whois-generated');
@@ -211,7 +212,9 @@ function mount(): void {
     if (typeof page === 'number') recentPage = page;
     const list = document.getElementById('whoisRecentList');
     if (list) list.innerHTML = '<div class="whois-recent-empty">加载中…</div>';
-    fetch(RECENT_API + '?page=' + recentPage + '&pagesize=10&_=' + Date.now(), { cache: 'no-store', signal })
+    recentAbort?.abort();
+    recentAbort = new AbortController();
+    fetch(RECENT_API + '?page=' + recentPage + '&pagesize=10&_=' + Date.now(), { cache: 'no-store', signal: recentAbort.signal })
       .then((r) => r.json())
       .then((j) => {
         if (j && j.list) {
@@ -223,7 +226,8 @@ function mount(): void {
           renderPager({ total: 0, page: 1, totalPages: 1 });
         }
       })
-      .catch(() => {
+      .catch((e) => {
+        if (e && e.name === 'AbortError') return;
         renderRecent([]);
         renderPager({ total: 0, page: 1, totalPages: 1 });
       });
@@ -235,8 +239,7 @@ function mount(): void {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ domain: domain }),
-        cache: 'no-store',
-        signal
+        cache: 'no-store'
       }).catch(() => {});
     } catch (e) {}
   }

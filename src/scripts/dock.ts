@@ -188,6 +188,24 @@ if (dock) {
   });
 }
 
+function syncDockMenuActive(): void {
+  const homeHref = document.querySelector<HTMLAnchorElement>('[data-dock] a.dock-control[href]')?.getAttribute('href') || '/';
+  const currentPath = window.location.pathname;
+  document.querySelectorAll<HTMLAnchorElement>('[data-menu-panel] .dock-link[href]').forEach((link) => {
+    const href = link.getAttribute('href') || '';
+    let active = false;
+    if (!/^(https?:)?\/\//.test(href) && !href.startsWith('mailto:')) {
+      active = href === homeHref
+        ? currentPath === homeHref
+        : currentPath === href || currentPath.startsWith(href);
+    }
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+document.addEventListener('astro:page-load', syncDockMenuActive);
+
 
 
 
