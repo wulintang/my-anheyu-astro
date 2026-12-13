@@ -40,7 +40,6 @@ document.addEventListener('click', (event) => {
   }
   const link = node as HTMLAnchorElement | null;
   if (!link || !link.href || link.download) return;
-  if (link.target && link.target !== '_self') return;
   if (!isExternal(link.href)) return;
 
   event.preventDefault();

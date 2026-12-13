@@ -12,7 +12,6 @@ export const earlyNavGuard = `(function(){
     var raw = a.getAttribute('href') || '';
     if (!raw || raw.charAt(0) === '#') return;
     if (a.hasAttribute('download') || a.hasAttribute('data-astro-reload')) return;
-    if (a.target && a.target !== '_self') return;
     var u;
     try { u = new URL(a.href, location.href); } catch (err) { return; }
     if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
@@ -25,6 +24,7 @@ export const earlyNavGuard = `(function(){
       }
       return;
     }
+    if (a.target && a.target !== '_self') return;
     if (u.href === location.href) return;
     e.preventDefault();
     e.stopPropagation();
