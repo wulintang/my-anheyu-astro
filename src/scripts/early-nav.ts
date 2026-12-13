@@ -15,7 +15,7 @@ declare global {
 }
 
 const state = window.__earlyNav;
-if (state && !state.ready) {
+if (state) {
   state.ready = true;
   const pending = state.pending;
   state.pending = null;

@@ -54,11 +54,7 @@ export const earlyNavGuard = `(function(){
     s.submitPending = true;
   }, true);
   setTimeout(function(){
-    if (!s.ready) {
-      s.ready = true;
-      if (s.pending) { var p = s.pending; s.pending = null; location.href = p; }
-      if (s.externalPending) { var ep = s.externalPending; s.externalPending = null; window.open(ep, '_blank', 'noopener,noreferrer'); }
-    }
+    if (!s.ready) s.ready = true;
     if (!s.ctxReady) { s.ctxReady = true; s.ctxPending = null; }
     if (!s.submitReady) { s.submitReady = true; s.submitPending = null; }
   }, 8000);

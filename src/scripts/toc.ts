@@ -20,6 +20,7 @@ function setupToc(
   options: { hasItems: boolean; sidebarInput: HTMLInputElement | null }
 ) {
   const root = document.documentElement;
+  const dock = document.querySelector<HTMLElement>('[data-dock]');
   const { hasItems, sidebarInput } = options;
   
   
@@ -32,10 +33,11 @@ function setupToc(
   const signal = ctl.signal;
 
   const isPinned = () => root.dataset.tocPin === 'true';
+  const isSide = () => dock?.dataset.placement === 'side';
   
   const sidebarOff = () => Boolean(sidebarInput && !sidebarInput.checked);
   const unavailable = () => sidebarOff() || !hasItems;
-  const staysOpen = () => isPinned() && !unavailable();
+  const staysOpen = () => isSide() && isPinned() && !unavailable();
   const isOpen = () => !panel.classList.contains('hidden');
 
   function revealActive() {
@@ -127,7 +129,7 @@ function setupToc(
   
   function syncPinnedPanel() {
     if (unavailable()) return;
-    if (isPinned()) open();
+    if (isSide() && isPinned()) open();
     else close();
   }
 
