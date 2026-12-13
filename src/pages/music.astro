@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
-import { getPlaylist, getSiteConfigRaw } from '../lib/anheyu';
+import PageHeader from '../components/content/PageHeader.astro';
+import { articleImage, getPage, getPlaylist, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
+import { defaultLocale } from '../config/i18n';
 import '../styles/music.css';
 
 const cfg = await getSiteConfigRaw();
@@ -8,82 +10,89 @@ const musicCfg = cfg?.music ?? {};
 const vinyl = musicCfg?.vinyl ?? {};
 const musicBase = String(musicCfg?.api?.base_url || '').replace(/\/+$/, '');
 
-const title = String(musicCfg?.title || cfg?.about?.page?.music?.title || '音乐馆');
-const tips = String(cfg?.about?.page?.music?.tips || '');
+const page = await getPage('music');
+const site = await getSiteSettings();
+const title = page?.title || '音乐馆';
+const description = page?.description || site.description;
+const locale = defaultLocale;
 
-const { songs, total } = await getPlaylist();
+const vinylImages = {
+  background: articleImage(vinyl.background),
+  outer: articleImage(vinyl.outer),
+  inner: articleImage(vinyl.inner),
+  needle: articleImage(vinyl.needle),
+  groove: articleImage(vinyl.groove),
+};
 
+const { songs } = await getPlaylist();
 const songsData = JSON.stringify(songs).replace(/</g, '\\u003c');
 ---
 
-<BaseLayout title={title} description={tips || title} toc={false}>
-  <section class="music-page" data-music-page data-music-base={musicBase} data-songs={songsData}>
-    <h1 class="mb-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
-    {tips && <p class="mb-[var(--space-l)] text-step--1 text-fg-muted">{tips}</p>}
+<BaseLayout title={title} description={description} locale={locale} toc={false}>
+  <section
+    class="music-page"
+    data-music-page
+    data-music-base={musicBase}
+    data-songs={songsData}
+  >
+    <div class="music-background" data-music-bg aria-hidden="true"></div>
+    <div class="music-aura" data-music-aura aria-hidden="true"></div>
+    <div class="music-overlay" data-music-overlay aria-hidden="true"></div>
 
-    <div class="music-stage">
-      <div class="vinyl" data-vinyl-stage>
-        <img class="vinyl-layer vinyl-bg" src={vinyl.background} alt="" aria-hidden="true" />
-        <div class="vinyl-disc" data-vinyl-disc>
-          <img class="vinyl-layer vinyl-outer" src={vinyl.outer} alt="" aria-hidden="true" />
-          <img class="vinyl-layer vinyl-groove" src={vinyl.groove} alt="" aria-hidden="true" />
-          <span class="vinyl-label" data-vinyl-label aria-hidden="true"></span>
-          <img class="vinyl-layer vinyl-inner" src={vinyl.inner} alt="" aria-hidden="true" />
-        </div>
-        <img class="vinyl-layer vinyl-needle" src={vinyl.needle} alt="" aria-hidden="true" />
-      </div>
+    <div class="music-inner">
+      <PageHeader title={title} description={description} locale={locale} />
 
-      <div class="music-info">
-        <p class="music-now-title" data-now-title>未播放</p>
-        <p class="music-now-artist" data-now-artist>点击列表播放</p>
-        <div class="music-lyric" data-now-lyric></div>
-        <div class="music-progress-row">
-          <span class="tabular-nums text-step--1 text-fg-muted" data-cur>0:00</span>
-          <input type="range" min="0" max="100" value="0" class="music-range" data-progress aria-label="播放进度" />
-          <span class="tabular-nums text-step--1 text-fg-muted" data-dur>0:00</span>
+      <div class="music-stage">
+        <div class="vinyl-column">
+          <button type="button" class="vinyl-stage" data-vinyl-toggle aria-label="播放/暂停">
+            <img class="vinyl-layer vinyl-background" src={vinylImages.background} alt="" aria-hidden="true" />
+            <img class="vinyl-layer vinyl-outer" src={vinylImages.outer} alt="" aria-hidden="true" />
+            <img class="vinyl-layer vinyl-inner" src={vinylImages.inner} alt="" aria-hidden="true" />
+            <img class="vinyl-layer vinyl-needle" data-vinyl-needle src={vinylImages.needle} alt="" aria-hidden="true" />
+            <img class="vinyl-layer vinyl-groove" src={vinylImages.groove} alt="" aria-hidden="true" />
+
+            <span class="vinyl-rotate">
+              <img class="vinyl-cover" data-cover alt="" />
+              <img class="vinyl-cover-blur" data-cover-blur alt="" aria-hidden="true" />
+              <span class="vinyl-ring" data-vinyl-ring aria-hidden="true"></span>
+            </span>
+
+            <span class="playing-indicator" data-playing-indicator aria-hidden="true">
+              <span class="sound-wave">
+                <i></i><i></i><i></i><i></i>
+              </span>
+            </span>
+          </button>
+          <div class="vinyl-meta">
+            <p class="music-now-title" data-now-title>未播放</p>
+            <p class="music-now-artist" data-now-artist>点击下方播放</p>
+          </div>
         </div>
-        <div class="music-controls">
-          <button type="button" class="music-ctrl" data-prev aria-label="上一首">
-            <iconify-icon icon="lucide:skip-back" width="18" height="18"></iconify-icon>
-          </button>
-          <button type="button" class="music-ctrl music-ctrl-main" data-toggle aria-label="播放/暂停">
-            <iconify-icon icon="lucide:play" width="22" height="22" data-toggle-icon></iconify-icon>
-          </button>
-          <button type="button" class="music-ctrl" data-next aria-label="下一首">
-            <iconify-icon icon="lucide:skip-forward" width="18" height="18"></iconify-icon>
-          </button>
+
+        <div class="music-info">
+          <div class="music-lyric" data-now-lyric></div>
+          <div class="music-progress-row">
+            <span class="music-time tabular-nums" data-cur>0:00</span>
+            <input type="range" min="0" max="100" value="0" class="music-range" data-progress aria-label="播放进度" />
+            <span class="music-time tabular-nums" data-dur>0:00</span>
+          </div>
+          <div class="music-controls">
+            <button type="button" class="music-ctrl" data-prev aria-label="上一首">
+              <iconify-icon icon="lucide:skip-back" width="20" height="20"></iconify-icon>
+            </button>
+            <button type="button" class="music-ctrl music-ctrl-main" data-toggle aria-label="播放/暂停">
+              <iconify-icon icon="lucide:play" width="24" height="24" data-toggle-icon></iconify-icon>
+            </button>
+            <button type="button" class="music-ctrl" data-next aria-label="下一首">
+              <iconify-icon icon="lucide:skip-forward" width="20" height="20"></iconify-icon>
+            </button>
+            <button type="button" class="music-ctrl" data-open-list aria-label="播放列表">
+              <iconify-icon icon="lucide:list-music" width="20" height="20"></iconify-icon>
+            </button>
+          </div>
         </div>
       </div>
     </div>
-
-    <div class="music-list-head">
-      <span>播放列表</span>
-      <span class="text-fg-muted">共 {total} 首</span>
-    </div>
-
-    {songs.length === 0 ? (
-      <p class="text-fg-muted">后端暂无播放列表，请先在管理后台配置音乐。</p>
-    ) : (
-      <div class="music-list card">
-        {songs.map((song, i) => (
-          <button type="button" class="music-row" data-song data-id={song.id} data-index={i}>
-            <span class="music-row-num">{i + 1}</span>
-            {song.pic ? (
-              <img src={song.pic} alt="" class="music-row-cover" />
-            ) : (
-              <span class="music-row-cover music-row-cover-ph" aria-hidden="true">♪</span>
-            )}
-            <span class="music-row-meta">
-              <span class="music-row-name">{song.name}</span>
-              <span class="music-row-artist">{song.artist}</span>
-            </span>
-            <span class="music-row-state" data-row-state>
-              <iconify-icon icon="lucide:play" width="16" height="16"></iconify-icon>
-            </span>
-          </button>
-        ))}
-      </div>
-    )}
   </section>
 </BaseLayout>
 
