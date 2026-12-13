@@ -1,0 +1,32 @@
+#moments-app .card {
+  transition: box-shadow 180ms ease;
+}
+
+#moments-app .moments-logo-plate {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fff;
+}
+
+#moments-app .moments-logo-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#moments-app .moments-logo-placeholder {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--fg-muted);
+  font-weight: 600;
+}
