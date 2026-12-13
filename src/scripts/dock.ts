@@ -471,17 +471,17 @@ if (dock) {
     });
     markCurrent();
   }
+  function scrollToCurrent() {
+    if (!songList || songIndex < 0) return;
+    const current = songList.querySelector<HTMLElement>(`[data-song-index="${songIndex}"]`);
+    if (!current) return;
+    songList.scrollTop = current.offsetTop - songList.offsetTop - songList.clientHeight / 2 + current.offsetHeight / 2;
+  }
   function markCurrent() {
     if (!songList) return;
     const buttons = songList.querySelectorAll<HTMLElement>('[data-song-index]');
     buttons.forEach((b, i) => b.classList.toggle('current', i === songIndex));
-    
-    const current = buttons[songIndex];
-    if (current) {
-      const listTop = songList.getBoundingClientRect().top;
-      const rowTop = current.getBoundingClientRect().top;
-      songList.scrollTop += rowTop - listTop;
-    }
+    scrollToCurrent();
   }
   
   async function resolveAudioUrl(s: Song): Promise<string> {
@@ -810,6 +810,7 @@ if (dock) {
   });
   playerVolume?.addEventListener('input', (e) => command({ type: 'volume', value: Number((e.target as HTMLInputElement).value) / 100 }));
   modeButtons.forEach((b) => b.addEventListener('click', () => command({ type: 'mode', mode: b.dataset.mode as MusicMode })));
+  document.addEventListener('dock:open-player', () => { requestAnimationFrame(() => scrollToCurrent()); });
   window.addEventListener('essay-music-play', () => {
     if (!playing) return;
     playing = false;
