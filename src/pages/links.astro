@@ -17,11 +17,6 @@ if (bannerSource.length < 30) {
   bannerSource = [...bannerSource, ...listLinks.slice(0, 30 - bannerSource.length)];
 }
 bannerSource = bannerSource.slice(0, 30);
-const displayLinks = bannerSource.length
-  ? Array.from({ length: 60 }, (_, i) => bannerSource[i % bannerSource.length])
-  : [];
-const pairs: typeof displayLinks[] = [];
-for (let i = 0; i < displayLinks.length; i += 2) pairs.push(displayLinks.slice(i, i + 2));
 ---
 
 <BaseLayout title="友链" description="友情链接">
@@ -43,12 +38,12 @@ for (let i = 0; i < displayLinks.length; i += 2) pairs.push(displayLinks.slice(i
           </a>
         </div>
       </div>
-      {pairs.length > 0 && (
+      {bannerSource.length > 0 && (
         <div class="links-marquee" aria-hidden="true">
           <div class="links-marquee-track">
-            {pairs.map((pair) => (
-              <div class="links-marquee-pair">
-                {pair.map((l) => (
+            {[0, 1].map((copy) => (
+              <div class="links-marquee-group">
+                {bannerSource.map((l) => (
                   <a href={l.url} target="_blank" rel="external nofollow" title={l.name} class="links-avatar-chip">
                     <span class={l.logo ? 'links-logo-plate' : 'links-logo-placeholder'}>
                       {l.logo ? <img src={l.logo} alt="" /> : <span>{(l.name || '?').slice(0, 1)}</span>}
@@ -134,10 +129,13 @@ for (let i = 0; i < displayLinks.length; i += 2) pairs.push(displayLinks.slice(i
     )}
 
     <section id="apply" class="links-apply scroll-mt-24">
+      {fl.customCodeHtml && (
+        <div class="card apply-custom text-step--1 text-fg-muted" set:html={fl.customCodeHtml} />
+      )}
+
       <div class="card">
         <h2 class="mb-[var(--space-s)] text-step-1 font-bold text-fg">申请条件</h2>
-        {fl.customCodeHtml && <div class="apply-custom mb-[var(--space-s)] text-step--1 text-fg-muted" set:html={fl.customCodeHtml} />}
-        {fl.conditions.length > 0 && (
+        {fl.conditions.length > 0 ? (
           <>
             <ul class="space-y-[var(--space-xs)]">
               {fl.conditions.map((c) => (
@@ -151,10 +149,12 @@ for (let i = 0; i < displayLinks.length; i += 2) pairs.push(displayLinks.slice(i
             </ul>
             <p class="apply-hint">请先勾选全部条件后再填写申请表单</p>
           </>
+        ) : (
+          <p class="text-step--1 text-fg-muted">暂无申请条件</p>
         )}
       </div>
 
-      <div class="card">
+      <div class="card" data-apply-form>
         <h2 class="mb-[var(--space-s)] text-step-1 font-bold text-fg">申请友链</h2>
         <form data-link-apply class="flex max-w-2xl flex-col gap-[var(--space-xs)]">
           <div class="flex flex-wrap gap-[var(--space-xs)]">
@@ -179,26 +179,6 @@ for (let i = 0; i < displayLinks.length; i += 2) pairs.push(displayLinks.slice(i
           <button type="submit" class="self-start rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium text-accent-contrast">提交申请</button>
           <p data-apply-msg class="text-step--1 text-fg-muted" role="status"></p>
         </form>
-      </div>
-
-      <div class="card apps-card">
-        <div class="apps-header">
-          <div class="apps-title">
-            <span>友链申请列表</span>
-            <span class="apps-count" data-apps-count>（共 0 条）</span>
-          </div>
-          <div class="apps-filters">
-            <select class="apps-select" data-apps-status aria-label="状态筛选">
-              <option value="">全部状态</option>
-              <option value="PENDING">待审核</option>
-              <option value="APPROVED">已通过</option>
-              <option value="REJECTED">已拒绝</option>
-            </select>
-            <input class="apps-search" type="text" data-apps-search placeholder="搜索名称" aria-label="搜索名称" />
-          </div>
-        </div>
-        <div class="apps-list" data-apps-body><p class="apps-empty">加载中…</p></div>
-        <nav class="apps-pager" data-apps-pager aria-label="申请分页"></nav>
       </div>
     </section>
 

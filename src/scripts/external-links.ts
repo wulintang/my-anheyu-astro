@@ -2,15 +2,6 @@ import { navigate } from 'astro:transitions/client';
 
 const root = document.documentElement;
 
-function ownHosts(): string[] {
-  const out: string[] = [];
-  for (const raw of [root.dataset.siteOrigin, root.dataset.backendOrigin]) {
-    if (!raw) continue;
-    try { out.push(new URL(raw).host); } catch { }
-  }
-  return out;
-}
-
 function isExternal(url: string): boolean {
   if (!url) return false;
   if (url.startsWith('/') || url.startsWith('#') || url.startsWith('?')) return false;
@@ -18,7 +9,7 @@ function isExternal(url: string): boolean {
   try {
     const u = new URL(url, window.location.origin);
     if (['javascript:', 'data:', 'blob:'].includes(u.protocol)) return false;
-    return !ownHosts().includes(u.host);
+    return u.host !== window.location.host;
   } catch {
     return false;
   }
