@@ -15,6 +15,7 @@ import Comments from '../features/Comments.astro';
 import GalleryLightbox from '../features/GalleryLightbox.astro';
 import { useTranslations } from '../../i18n/utils';
 import { apiOrigin, getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
+import { earlyNavGuard } from '../../scripts/early-nav-guard';
 
 interface Heading {
   depth: number;
@@ -237,6 +238,7 @@ const themeInit = `
     {site.customHeaderHtml && <Fragment set:html={site.customHeaderHtml} />}
   </head>
   <body class="min-h-screen bg-canvas text-fg antialiased">
+    <script is:inline set:html={earlyNavGuard} />
     <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
     {showContextBar && <ContextBar locale={locale} items={contextCrumbs} title={title} subposts={subposts} />}
     <main class:list={['mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-[var(--space-s)]', showContextBar ? '' : 'pt-[var(--space-m)]']}>
@@ -284,6 +286,7 @@ const themeInit = `
       import '../../scripts/search.ts';
       import '../../scripts/mermaid.ts';
       import '../../scripts/dock.ts';
+      import '../../scripts/early-nav.ts';
       import '../../scripts/toc.ts';
       import '../../scripts/tabs.ts';
       import '../../scripts/gallery.ts';

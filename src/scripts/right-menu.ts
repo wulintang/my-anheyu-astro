@@ -30,7 +30,7 @@ function ensureMenu(): HTMLElement {
   menu.id = 'site-right-menu';
   menu.setAttribute('role', 'menu');
   menu.style.cssText = [
-    'position:fixed', 'z-index:9999', 'display:none', 'min-width:10rem',
+    'position:fixed', 'z-index:9999', 'display:none', 'width:max-content',
     'padding:0.35rem', 'border-radius:var(--radius)', 'border:1px solid var(--border)',
     'background:var(--canvas)', 'color:var(--fg)', 'box-shadow:var(--shadow-md)',
     'font-size:var(--step--1)', 'max-width:calc(100vw - 1rem)'
