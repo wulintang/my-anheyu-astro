@@ -278,7 +278,10 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
 
   
   function toHttps(url: string): string {
-    return /^http:\/\//i.test(url) ? 'https://' + url.slice(7) : url;
+    return String(url || '').replace(/^http:\/\//i, 'https://');
+  }
+  function normalizeSong(s: Song): Song {
+    return { ...s, url: toHttps(s.url || ''), pic: toHttps(s.pic || ''), lrc: s.lrc || '' };
   }
   function setCover(el: HTMLElement, url: string) {
     const u = toHttps(url);
@@ -794,14 +797,14 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
   }
   async function loadPlaylist() {
     const cached = readCachedPlaylist();
-    if (cached) songs = cached;
+    if (cached) songs = cached.map(normalizeSong);
     else {
       try {
         const r = await fetch(apiUrl('/public/music/playlist'));
         const j = await r.json();
         const list: Song[] = j?.data?.songs || j?.data?.list || [];
         if (!list.length) return;
-        songs = list.map((s) => ({
+        songs = list.map((s) => normalizeSong({
           id: s.id || s.neteaseId || '', neteaseId: s.neteaseId || s.id || '',
           name: s.name || '未知歌曲', artist: s.artist || '未知歌手',
           url: s.url || '', pic: s.pic || '', lrc: s.lrc || '',

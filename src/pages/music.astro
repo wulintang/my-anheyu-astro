@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import PageHeader from '../components/content/PageHeader.astro';
-import { articleImage, getPage, getPlaylist, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
+import { articleImage, getPage, getPlaylist, getSiteConfigRaw } from '../lib/anheyu';
 import { defaultLocale } from '../config/i18n';
 import '../styles/music.css';
 
@@ -11,9 +11,8 @@ const vinyl = musicCfg?.vinyl ?? {};
 const musicBase = String(musicCfg?.api?.base_url || '').replace(/\/+$/, '');
 
 const page = await getPage('music');
-const site = await getSiteSettings();
 const title = page?.title || '音乐馆';
-const description = page?.description || site.description;
+const description = page?.description || '';
 const locale = defaultLocale;
 
 const vinylImages = {
@@ -51,16 +50,10 @@ const songsData = JSON.stringify(songs).replace(/</g, '\\u003c');
             <img class="vinyl-layer vinyl-needle" data-vinyl-needle src={vinylImages.needle} alt="" aria-hidden="true" />
             <img class="vinyl-layer vinyl-groove" src={vinylImages.groove} alt="" aria-hidden="true" />
 
-            <span class="vinyl-rotate">
+            <span class="vinyl-rotate" data-vinyl-rotate>
               <img class="vinyl-cover" data-cover alt="" />
               <img class="vinyl-cover-blur" data-cover-blur alt="" aria-hidden="true" />
-              <span class="vinyl-ring" data-vinyl-ring aria-hidden="true"></span>
-            </span>
-
-            <span class="playing-indicator" data-playing-indicator aria-hidden="true">
-              <span class="sound-wave">
-                <i></i><i></i><i></i><i></i>
-              </span>
+              <span class="vinyl-ring" aria-hidden="true"></span>
             </span>
           </button>
           <div class="vinyl-meta">
@@ -71,6 +64,7 @@ const songsData = JSON.stringify(songs).replace(/</g, '\\u003c');
 
         <div class="music-info">
           <div class="music-lyric" data-now-lyric></div>
+          <canvas class="play-wave" data-music-wave aria-hidden="true"></canvas>
           <div class="music-progress-row">
             <span class="music-time tabular-nums" data-cur>0:00</span>
             <input type="range" min="0" max="100" value="0" class="music-range" data-progress aria-label="播放进度" />

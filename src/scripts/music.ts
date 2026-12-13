@@ -27,6 +27,7 @@ interface MusicBus {
     mode?: string;
   }): void;
   subscribe(fn: (state: BusState) => void): () => void;
+  registerWave(canvas: HTMLCanvasElement, kind?: 'ring' | 'wave', songId?: string): () => void;
   getState(): BusState;
 }
 
@@ -153,10 +154,11 @@ function mount() {
   const aura = page.querySelector<HTMLElement>('[data-music-aura]');
   const overlay = page.querySelector<HTMLElement>('[data-music-overlay]');
   const stage = page.querySelector<HTMLElement>('[data-vinyl-toggle]');
+  const rotate = page.querySelector<HTMLElement>('[data-vinyl-rotate]');
   const needle = page.querySelector<HTMLElement>('[data-vinyl-needle]');
   const cover = page.querySelector<HTMLImageElement>('[data-cover]');
   const coverBlur = page.querySelector<HTMLImageElement>('[data-cover-blur]');
-  const indicator = page.querySelector<HTMLElement>('[data-playing-indicator]');
+  const waveCanvas = page.querySelector<HTMLCanvasElement>('[data-music-wave]');
   const nowTitle = page.querySelector<HTMLElement>('[data-now-title]');
   const nowArtist = page.querySelector<HTMLElement>('[data-now-artist]');
   const nowLyric = page.querySelector<HTMLElement>('[data-now-lyric]');
@@ -247,9 +249,9 @@ function mount() {
     const playing = active && s.playing;
 
     page.classList.toggle('is-no-song', !active);
-    stage?.classList.toggle('is-playing', playing);
+    stage?.classList.toggle('playing', playing);
+    rotate?.classList.toggle('playing', playing);
     needle?.classList.toggle('needle-playing', playing);
-    if (indicator) indicator.classList.toggle('is-visible', playing);
 
     updateCover(active ? s.song!.pic || '' : '');
 
@@ -302,7 +304,11 @@ function mount() {
   const handleStage = () => togglePlayback();
   const handlePrev = () => playRelative(-1);
   const handleNext = () => playRelative(1);
-  const handleOpenList = () => document.dispatchEvent(new CustomEvent('dock:open-player'));
+  const handleOpenList = (e: Event) => {
+    e.preventDefault();
+    e.stopPropagation();
+    document.dispatchEvent(new CustomEvent('dock:open-player'));
+  };
 
   const handleSeekStart = () => { seeking = true; };
   const handleSeekEnd = () => { seeking = false; };
@@ -324,10 +330,12 @@ function mount() {
 
   applyPalette(palette);
   const unsub = bus.subscribe(render);
+  const unregisterWave = waveCanvas ? bus.registerWave(waveCanvas, 'wave') : () => {};
 
   return () => {
     disposed = true;
     unsub();
+    unregisterWave();
     toggle?.removeEventListener('click', handleToggle);
     stage?.removeEventListener('click', handleStage);
     prevBtn?.removeEventListener('click', handlePrev);
