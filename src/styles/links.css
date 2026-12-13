@@ -1,5 +1,8 @@
 .links-page {
   --link-logo-plate: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
 }
 
 .links-marquee {

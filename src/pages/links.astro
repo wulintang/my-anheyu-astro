@@ -58,7 +58,7 @@ bannerSource = bannerSource.slice(0, 30);
       )}
     </section>
 
-    <p class="mb-[var(--space-xl)] mt-[var(--space-xl)] text-step--1 text-fg-muted">共 {total} 位伙伴</p>
+    <p class="text-step--1 text-fg-muted">共 {total} 位伙伴</p>
 
     {groups.length === 0 ? (
       <p class="text-fg-muted">暂无友链分类</p>
@@ -183,7 +183,7 @@ bannerSource = bannerSource.slice(0, 30);
     </section>
 
     {site.commentEnabled && (
-      <section id="comments" class="mt-14 scroll-mt-24">
+      <section id="comments" class="scroll-mt-24">
         <AnheyuComments targetPath="/link" loginRequired={site.commentLoginRequired} />
       </section>
     )}
