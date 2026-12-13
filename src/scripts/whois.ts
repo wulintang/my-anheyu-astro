@@ -77,7 +77,8 @@ function mount(): void {
   function _pc_adapt(delta: number, numpoints: number, firsttime: boolean): number {
     let d = firsttime ? delta / 700 : delta >> 1;
     d += d / numpoints;
-    for (let k = 0; d > (36 * (26 - 1)) >> 1; k += 36) {
+    let k = 0;
+    for (; d > (36 * (26 - 1)) >> 1; k += 36) {
       d /= 36 - 1;
     }
     return Math.floor(k + (36 - 1 + 1) * d / (d + 38));
