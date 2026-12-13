@@ -46,10 +46,3 @@ document.addEventListener('click', (event) => {
   event.stopPropagation();
   goWarning(link.href);
 }, true);
-
-const state = window.__earlyNav;
-if (state) {
-  const pending = state.externalPending;
-  state.externalPending = null;
-  if (pending) goWarning(pending);
-}

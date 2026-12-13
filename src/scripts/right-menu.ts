@@ -191,14 +191,6 @@ document.addEventListener('contextmenu', (event) => {
   openMenuAt(event.clientX, event.clientY, event.target);
 });
 
-const early = (window as any).__earlyNav;
-if (early) {
-  early.ctxReady = true;
-  const pending = early.ctxPending as { x: number; y: number; target: EventTarget | null } | null;
-  early.ctxPending = null;
-  if (pending) openMenuAt(pending.x, pending.y, pending.target);
-}
-
 document.addEventListener('click', (event) => {
   if (menu && !menu.contains(event.target as Node)) hide();
 });

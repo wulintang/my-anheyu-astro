@@ -435,14 +435,6 @@ function mount(): void {
     run(r.domain);
   };
   form?.addEventListener('submit', onSubmit, { signal });
-  const early = (window as any).__earlyNav;
-  if (early) {
-    early.submitReady = true;
-    if (early.submitPending) {
-      early.submitPending = false;
-      form?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-    }
-  }
 
   document.getElementById('whoisRecentPager')?.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
