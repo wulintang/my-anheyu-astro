@@ -251,8 +251,9 @@ function mount() {
 
   const handleToggle = () => dockClick('[data-player-panel] [data-song-toggle]');
   const handleStage = () => dockClick('[data-player-panel] [data-song-toggle]');
-  const handlePrev = () => dockClick('[data-player-panel] [data-song-prev]');
-  const handleNext = () => dockClick('[data-player-panel] [data-song-next]');
+  const openPlayerPanel = () => document.dispatchEvent(new CustomEvent('dock:open-player'));
+  const handlePrev = (e: Event) => { e.stopPropagation(); dockClick('[data-player-panel] [data-song-prev]'); openPlayerPanel(); };
+  const handleNext = (e: Event) => { e.stopPropagation(); dockClick('[data-player-panel] [data-song-next]'); openPlayerPanel(); };
   const handleOpenList = (e: Event) => {
     e.preventDefault();
     e.stopPropagation();
