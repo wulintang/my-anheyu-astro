@@ -245,7 +245,10 @@ if (dock) {
   let songs: Song[] = [];
   let songIndex = -1;
   let playing = false;
-  let mode: MusicMode = 'order';
+  let mode: MusicMode = 'shuffle';
+  function pickStartIndex(): number {
+    return mode === 'shuffle' && songs.length > 0 ? Math.floor(Math.random() * songs.length) : 0;
+  }
   
   
   let oneShot = false;
@@ -571,12 +574,12 @@ if (dock) {
   }
   
   function playCurrent() {
-    const i = songIndex >= 0 ? songIndex : 0;
+    const i = songIndex >= 0 ? songIndex : pickStartIndex();
     return applySong(i, true, true);
   }
   function togglePlay() {
     if (!songs.length) return;
-    if (songIndex < 0) { wantPlaying = true; saveWantPlaying(); void applySong(0, true); return; }
+    if (songIndex < 0) { wantPlaying = true; saveWantPlaying(); void applySong(pickStartIndex(), true); return; }
     if (playing) {
       playing = false;
       wantPlaying = false;
@@ -760,8 +763,9 @@ if (dock) {
   
   function showFirstSong() {
     if (!songs.length || songIndex >= 0) return;
-    const s = songs[0];
-    songIndex = 0;
+    const i = pickStartIndex();
+    const s = songs[i];
+    songIndex = i;
     if (songTitle) songTitle.textContent = s.name || '未命名';
     if (songArtist) songArtist.textContent = s.artist || '';
     discCovers.forEach((c) => setCover(c, s.pic || ''));
