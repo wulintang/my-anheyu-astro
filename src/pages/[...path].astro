@@ -3,6 +3,7 @@ import BaseLayout from '../components/layout/BaseLayout.astro';
 import PageHeader from '../components/content/PageHeader.astro';
 import Huangli from '../components/content/Huangli.astro';
 import Daoli from '../components/content/Daoli.astro';
+import WhoIs from '../components/content/WhoIs.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
@@ -30,7 +31,8 @@ const breadcrumbs = [{ label: page?.title || path, href: `/${path}`, icon: 'luci
 const backend = apiOrigin();
 const isHuangli = path === 'huangli';
 const isDaoli = path === 'daoli';
-const isFrontendPage = isHuangli || isDaoli;
+const isWhois = path === 'whois';
+const isFrontendPage = isHuangli || isDaoli || isWhois;
 
 const customJsJson = !isFrontendPage && page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
@@ -53,6 +55,8 @@ const customJsJson = !isFrontendPage && page?.custom_js
             <Huangli />
           ) : isDaoli ? (
             <Daoli />
+          ) : isWhois ? (
+            <WhoIs />
           ) : (
             <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
           )

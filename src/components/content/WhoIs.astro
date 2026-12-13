@@ -1,0 +1,44 @@
+---
+import '../../styles/whois.css';
+---
+
+<div class="whois-wrapper" id="whois-generated">
+  <section class="whois-card">
+    <div class="whois-head">
+      <h2>whois 查询</h2>
+    </div>
+    <form class="whois-form" id="whoisForm">
+      <input class="whois-input" id="whoisInput" type="text" placeholder="请输入域名，如 dao.js.cn" autocomplete="off" />
+      <button class="whois-submit" id="whoisSubmit" type="submit">查询</button>
+    </form>
+    <div class="whois-tip">
+      <div class="whois-loading" id="whoisLoading">正在查询 WHOIS 信息…</div>
+      <div class="whois-final" id="whoisPhaseFinal"></div>
+    </div>
+  </section>
+
+  <section class="whois-card">
+    <div class="whois-head">
+      <h2>最近查询</h2>
+    </div>
+    <div class="whois-recent-list" id="whoisRecentList"></div>
+    <div class="whois-recent-pager" id="whoisRecentPager"></div>
+  </section>
+
+  <section class="whois-card">
+    <div class="whois-head">
+      <h2>重要提醒</h2>
+    </div>
+    <div class="whois-notice">
+      <ul>
+        <li>edu.cn 等需校园网查询的域名暂不提供。</li>
+        <li>本工具仅供个人学习与日常查询，请勿批量抓取或商用。</li>
+        <li>若遇无法查询的域名或后缀，请在评论区留言告知。</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+  import '../../scripts/whois.ts';
+</script>
