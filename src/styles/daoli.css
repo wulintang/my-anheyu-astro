@@ -1,11 +1,3 @@
-.daoli-wrapper {
-  --daoli-red: #D14836;
-  --daoli-gold: #f4e0a7;
-  --daoli-yuan: #2E7D32;
-  --daoli-hui: #4CAF50;
-  --daoli-la: #A5D6A7;
-}
-
 .daoli-wrapper p {
   margin: 0;
   color: var(--fg);
@@ -47,12 +39,8 @@
 #daoli-title-tao {
   font-size: 20px;
   font-weight: bold;
-  color: var(--daoli-red);
+  color: var(--accent-text);
   margin: 0;
-}
-
-.dark #daoli-title-tao {
-  color: var(--daoli-gold);
 }
 
 #daoli-title-ganzhi {
@@ -132,20 +120,20 @@
 }
 
 .daoli-day-cell:hover {
-  background: var(--daoli-red);
+  background: var(--accent);
   z-index: 10;
-  box-shadow: inset 0 0 0 2px var(--daoli-red);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .daoli-day-cell:hover .daoli-s-num,
 .daoli-day-cell:hover .daoli-l-num {
-  color: var(--daoli-gold);
+  color: var(--accent-contrast);
 }
 
 .daoli-day-cell:hover .daoli-ss-wu,
 .daoli-day-cell:hover .daoli-fest-circle {
-  background: var(--daoli-gold) !important;
-  color: var(--daoli-red) !important;
+  background: var(--accent-contrast) !important;
+  color: var(--accent) !important;
 }
 
 .daoli-ss-box {
@@ -165,24 +153,16 @@
   white-space: nowrap;
 }
 
-.daoli-ss-yuan {
-  background: var(--daoli-yuan) !important;
-  color: var(--daoli-gold) !important;
-}
-
-.daoli-ss-hui {
-  background: var(--daoli-hui) !important;
-  color: var(--daoli-gold) !important;
-}
-
+.daoli-ss-yuan,
+.daoli-ss-hui,
 .daoli-ss-la {
-  background: var(--daoli-la) !important;
-  color: var(--fg) !important;
+  background: var(--accent-bg) !important;
+  color: var(--accent-text) !important;
 }
 
 .daoli-ss-wu {
-  background: var(--daoli-red) !important;
-  color: var(--daoli-gold) !important;
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
 }
 
 .daoli-date-v-box {
@@ -208,21 +188,21 @@
 }
 
 .daoli-today {
-  background: var(--daoli-red);
+  background: var(--accent);
 }
 
 .daoli-today .daoli-s-num {
-  color: var(--daoli-gold);
+  color: var(--accent-contrast);
 }
 
 .daoli-today .daoli-l-num {
-  color: var(--daoli-gold);
+  color: var(--accent-contrast);
 }
 
 .daoli-today .daoli-ss-wu,
 .daoli-today .daoli-fest-circle {
-  background: var(--daoli-gold) !important;
-  color: var(--daoli-red) !important;
+  background: var(--accent-contrast) !important;
+  color: var(--accent) !important;
 }
 
 .daoli-fest-row {
@@ -236,8 +216,8 @@
   position: relative;
   width: 26px;
   height: 26px;
-  background: var(--daoli-red) !important;
-  color: var(--daoli-gold) !important;
+  background: var(--accent) !important;
+  color: var(--accent-contrast) !important;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -251,18 +231,18 @@
 #daoli-fest-tip {
   position: fixed;
   display: none;
-  background: rgba(30, 30, 30, 0.98);
-  color: var(--daoli-gold);
-  padding: 10px 18px;
-  border-radius: 6px;
-  font-size: 14px;
+  background: var(--canvas);
+  color: var(--fg);
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--step--1);
   white-space: pre;
   min-width: max-content;
   text-align: center;
   z-index: 10000;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-md);
   pointer-events: none;
-  line-height: 1.6;
 }
 
 @media (max-width: 768px) {
