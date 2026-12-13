@@ -19,13 +19,6 @@ interface BusState {
 }
 
 interface MusicBus {
-  command(cmd: {
-    type: 'toggle' | 'play' | 'pause' | 'seek' | 'volume' | 'mode';
-    song?: Song;
-    songId?: string;
-    value?: number;
-    mode?: string;
-  }): void;
   subscribe(fn: (state: BusState) => void): () => void;
   registerWave(canvas: HTMLCanvasElement, kind?: 'ring' | 'wave', songId?: string): () => void;
   getState(): BusState;
@@ -139,16 +132,27 @@ function extractColor(imageUrl: string): Promise<string> {
     .catch(() => fallback);
 }
 
+function toHttps(url: string): string {
+  return String(url || '').replace(/^http:\/\//i, 'https://');
+}
+
+function dockClick(selector: string) {
+  document.querySelector<HTMLElement>(selector)?.click();
+}
+
+function dockInput(selector: string, value: number) {
+  const el = document.querySelector<HTMLInputElement>(selector);
+  if (!el) return;
+  el.value = String(Math.round(value));
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 function mount() {
   const page = document.querySelector<HTMLElement>('[data-music-page]');
   if (!page) return () => {};
 
   const bus = (window as any).anheyuMusic as MusicBus | undefined;
   if (!bus) return () => {};
-
-  const base = String(page.dataset.musicBase || '').replace(/\/+$/, '');
-  let songs: Song[] = [];
-  try { songs = JSON.parse(page.dataset.songs || '[]') || []; } catch { songs = []; }
 
   const bg = page.querySelector<HTMLElement>('[data-music-bg]');
   const aura = page.querySelector<HTMLElement>('[data-music-aura]');
@@ -165,46 +169,19 @@ function mount() {
   const cur = page.querySelector<HTMLElement>('[data-cur]');
   const dur = page.querySelector<HTMLElement>('[data-dur]');
   const progress = page.querySelector<HTMLInputElement>('[data-progress]');
+  const volume = page.querySelector<HTMLInputElement>('[data-music-volume]');
   const toggle = page.querySelector<HTMLElement>('[data-toggle]');
   const toggleIcon = page.querySelector<HTMLElement>('[data-toggle-icon]');
   const prevBtn = page.querySelector<HTMLElement>('[data-prev]');
   const nextBtn = page.querySelector<HTMLElement>('[data-next]');
   const openListBtn = page.querySelector<HTMLElement>('[data-open-list]');
+  const modeBtns = Array.from(page.querySelectorAll<HTMLElement>('[data-mode]'));
 
-  const songCache = new Map<string, Song>();
   let seeking = false;
+  let seekingVolume = false;
   let disposed = false;
   let palette = buildPalette('rgb(102, 126, 234)');
   let lastPic = '';
-
-  function toHttps(url: string): string {
-    return String(url || '').replace(/^http:\/\//, 'https://');
-  }
-
-  function fetchSong(id: string): Promise<Song> {
-    const cached = songCache.get(id);
-    if (cached) return Promise.resolve(cached);
-    const q = new URLSearchParams({ url: id, level: 'exhigh', type: 'json' });
-    return fetch(`${base}/Song_V1?${q.toString()}`)
-      .then((r) => { if (!r.ok) throw new Error('song http'); return r.json(); })
-      .then((j) => {
-        const d = j?.data ?? {};
-        if (j?.status !== 200 || !d.url) throw new Error('no source');
-        const s: Song = {
-          id: String(d.id ?? id),
-          neteaseId: String(d.id ?? id),
-          name: String(d.name || '未知歌曲'),
-          artist: String(d.ar_name || '未知艺术家'),
-          pic: toHttps(d.pic || ''),
-          url: toHttps(d.url || ''),
-          lrc: String(d.lyric || ''),
-          lyric: String(d.lyric || ''),
-        };
-        songCache.set(id, s);
-        songCache.set(s.id, s);
-        return s;
-      });
-  }
 
   function applyPalette(p: Palette) {
     palette = p;
@@ -264,58 +241,39 @@ function mount() {
     if (progress && !seeking) {
       progress.value = String(active && s.duration ? Math.round((s.currentTime / s.duration) * 100) : 0);
     }
+    if (volume && !seekingVolume) volume.value = String(Math.round(s.volume * 100));
+    modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === s.mode)));
+
     if (toggleIcon) toggleIcon.setAttribute('icon', playing ? 'lucide:pause' : 'lucide:play');
     if (toggle) toggle.setAttribute('aria-label', playing ? '暂停' : '播放');
     if (stage) stage.setAttribute('aria-label', playing ? '暂停' : '播放');
   }
 
-  function tryPlay(id: string) {
-    fetchSong(id)
-      .then((s) => {
-        if (disposed) return;
-        bus.command({ type: 'play', song: s, songId: s.id });
-      })
-      .catch(() => {
-        if (disposed) return;
-        if (nowTitle) nowTitle.textContent = '该歌曲暂无可用音源';
-        if (nowArtist) nowArtist.textContent = '';
-      });
-  }
-
-  function togglePlayback() {
-    const st = bus.getState();
-    if (!st.song) {
-      if (songs.length) tryPlay(songs[0].id);
-      return;
-    }
-    if (st.playing) bus.command({ type: 'pause', songId: st.song.id });
-    else bus.command({ type: 'play', song: st.song, songId: st.song.id });
-  }
-
-  function playRelative(step: number) {
-    if (!songs.length) return;
-    const st = bus.getState();
-    const idx = songs.findIndex((x) => x.id === st.song?.id);
-    const next = ((idx + step) % songs.length + songs.length) % songs.length;
-    tryPlay(songs[next].id);
-  }
-
-  const handleToggle = () => togglePlayback();
-  const handleStage = () => togglePlayback();
-  const handlePrev = () => playRelative(-1);
-  const handleNext = () => playRelative(1);
+  const handleToggle = () => dockClick('[data-player-panel] [data-song-toggle]');
+  const handleStage = () => dockClick('[data-player-panel] [data-song-toggle]');
+  const handlePrev = () => dockClick('[data-player-panel] [data-song-prev]');
+  const handleNext = () => dockClick('[data-player-panel] [data-song-next]');
   const handleOpenList = (e: Event) => {
     e.preventDefault();
     e.stopPropagation();
     document.dispatchEvent(new CustomEvent('dock:open-player'));
+  };
+  const handleMode = (e: Event) => {
+    const mode = (e.currentTarget as HTMLElement).dataset.mode || 'order';
+    dockClick(`[data-player-panel] [data-mode="${mode}"]`);
   };
 
   const handleSeekStart = () => { seeking = true; };
   const handleSeekEnd = () => { seeking = false; };
   const handleSeek = (e: Event) => {
     seeking = true;
-    const st = bus.getState();
-    if (st.song) bus.command({ type: 'seek', song: st.song, songId: st.song.id, value: Number((e.target as HTMLInputElement).value) / 100 });
+    dockInput('[data-player-panel] [data-player-progress]', Number((e.target as HTMLInputElement).value));
+  };
+  const handleVolumeStart = () => { seekingVolume = true; };
+  const handleVolumeEnd = () => { seekingVolume = false; };
+  const handleVolume = (e: Event) => {
+    seekingVolume = true;
+    dockInput('[data-player-panel] [data-player-volume]', Number((e.target as HTMLInputElement).value));
   };
 
   toggle?.addEventListener('click', handleToggle);
@@ -323,10 +281,15 @@ function mount() {
   prevBtn?.addEventListener('click', handlePrev);
   nextBtn?.addEventListener('click', handleNext);
   openListBtn?.addEventListener('click', handleOpenList);
+  modeBtns.forEach((b) => b.addEventListener('click', handleMode));
   progress?.addEventListener('pointerdown', handleSeekStart);
   progress?.addEventListener('pointerup', handleSeekEnd);
   progress?.addEventListener('change', handleSeekEnd);
   progress?.addEventListener('input', handleSeek);
+  volume?.addEventListener('pointerdown', handleVolumeStart);
+  volume?.addEventListener('pointerup', handleVolumeEnd);
+  volume?.addEventListener('change', handleVolumeEnd);
+  volume?.addEventListener('input', handleVolume);
 
   applyPalette(palette);
   const unsub = bus.subscribe(render);
@@ -341,10 +304,15 @@ function mount() {
     prevBtn?.removeEventListener('click', handlePrev);
     nextBtn?.removeEventListener('click', handleNext);
     openListBtn?.removeEventListener('click', handleOpenList);
+    modeBtns.forEach((b) => b.removeEventListener('click', handleMode));
     progress?.removeEventListener('pointerdown', handleSeekStart);
     progress?.removeEventListener('pointerup', handleSeekEnd);
     progress?.removeEventListener('change', handleSeekEnd);
     progress?.removeEventListener('input', handleSeek);
+    volume?.removeEventListener('pointerdown', handleVolumeStart);
+    volume?.removeEventListener('pointerup', handleVolumeEnd);
+    volume?.removeEventListener('change', handleVolumeEnd);
+    volume?.removeEventListener('input', handleVolume);
   };
 }
 

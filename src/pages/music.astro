@@ -1,14 +1,13 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import PageHeader from '../components/content/PageHeader.astro';
-import { articleImage, getPage, getPlaylist, getSiteConfigRaw } from '../lib/anheyu';
+import { articleImage, getPage, getSiteConfigRaw } from '../lib/anheyu';
 import { defaultLocale } from '../config/i18n';
 import '../styles/music.css';
 
 const cfg = await getSiteConfigRaw();
 const musicCfg = cfg?.music ?? {};
 const vinyl = musicCfg?.vinyl ?? {};
-const musicBase = String(musicCfg?.api?.base_url || '').replace(/\/+$/, '');
 
 const page = await getPage('music');
 const title = page?.title || '音乐馆';
@@ -22,18 +21,10 @@ const vinylImages = {
   needle: articleImage(vinyl.needle),
   groove: articleImage(vinyl.groove),
 };
-
-const { songs } = await getPlaylist();
-const songsData = JSON.stringify(songs).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout title={title} description={description} locale={locale} toc={false}>
-  <section
-    class="music-page"
-    data-music-page
-    data-music-base={musicBase}
-    data-songs={songsData}
-  >
+  <section class="music-page" data-music-page>
     <div class="music-background" data-music-bg aria-hidden="true"></div>
     <div class="music-aura" data-music-aura aria-hidden="true"></div>
     <div class="music-overlay" data-music-overlay aria-hidden="true"></div>
@@ -83,6 +74,18 @@ const songsData = JSON.stringify(songs).replace(/</g, '\\u003c');
             <button type="button" class="music-ctrl" data-open-list aria-label="播放列表">
               <iconify-icon icon="lucide:list-music" width="20" height="20"></iconify-icon>
             </button>
+          </div>
+          <div class="music-mode-row">
+            <div class="music-modes" role="group" aria-label="播放模式">
+              <button type="button" class="music-mode" data-mode="once" aria-pressed="false" title="播完停止" aria-label="播完停止"><iconify-icon icon="lucide:square" width="16" height="16"></iconify-icon></button>
+              <button type="button" class="music-mode" data-mode="order" aria-pressed="false" title="顺序播放" aria-label="顺序播放"><iconify-icon icon="lucide:list" width="16" height="16"></iconify-icon></button>
+              <button type="button" class="music-mode" data-mode="shuffle" aria-pressed="true" title="随机播放" aria-label="随机播放"><iconify-icon icon="lucide:shuffle" width="16" height="16"></iconify-icon></button>
+              <button type="button" class="music-mode" data-mode="single" aria-pressed="false" title="单曲循环" aria-label="单曲循环"><iconify-icon icon="lucide:repeat-1" width="16" height="16"></iconify-icon></button>
+            </div>
+            <div class="music-volume">
+              <iconify-icon icon="lucide:volume-2" width="16" height="16"></iconify-icon>
+              <input type="range" min="0" max="100" value="70" class="music-range" data-music-volume aria-label="音量" />
+            </div>
           </div>
         </div>
       </div>

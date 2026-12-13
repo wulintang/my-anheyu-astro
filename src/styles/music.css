@@ -14,7 +14,6 @@
 
 .music-page {
   position: relative;
-  isolation: isolate;
   width: 100%;
   min-height: 70vh;
   color: #fff;
@@ -25,7 +24,7 @@
   position: fixed;
   top: -50%;
   left: -50%;
-  z-index: -2;
+  z-index: -3;
   display: block;
   width: 200%;
   height: 200%;
@@ -52,7 +51,7 @@
   position: fixed;
   top: -28%;
   left: -28%;
-  z-index: -1;
+  z-index: -2;
   width: 156%;
   height: 156%;
   pointer-events: none;
@@ -69,7 +68,7 @@
 .music-overlay {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(circle at 16% 22%, var(--music-overlay-soft, rgba(102, 126, 234, 0.48)) 0%, rgba(0, 0, 0, 0) 42%),
@@ -357,6 +356,55 @@
   background: #fff;
 }
 
+.music-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  margin-top: var(--space-s);
+}
+
+.music-modes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+}
+
+.music-mode {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.music-mode[aria-pressed='true'] {
+  color: #000;
+  background: rgba(255, 255, 255, 0.92);
+  border-color: #fff;
+}
+
+.music-mode:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.music-volume {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.music-volume .music-range {
+  width: 5rem;
+}
+
 @media (max-width: 768px) {
   .music-background { filter: blur(30px) brightness(0.72) saturate(1.35); }
   .music-aura { top: -18%; left: -18%; width: 136%; height: 136%; filter: blur(18px) saturate(1.28); opacity: 0.96; }
@@ -367,6 +415,8 @@
   .music-ctrl { width: 2.75rem; height: 2.75rem; }
   .music-ctrl-main { width: 3.125rem; height: 3.125rem; }
   .music-controls { gap: var(--space-s); }
+  .music-mode { width: 1.75rem; height: 1.75rem; }
+  .music-volume .music-range { width: 3.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
