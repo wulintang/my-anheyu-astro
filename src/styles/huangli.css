@@ -1,15 +1,7 @@
 .huangli-wrapper {
   --hl-yi: oklch(0.68 0.17 140);
   --hl-ji: oklch(0.64 0.2 22);
-  --hl-on-semantic: #fff;
-}
-
-.huangli-heading {
-  text-align: center;
-}
-
-.huangli-desc {
-  text-align: center;
+  --hl-on-semantic: var(--accent-contrast);
 }
 
 .huangli-card {
@@ -29,10 +21,6 @@
   line-height: inherit;
 }
 
-.huangli-wrapper b,
-.huangli-wrapper strong {
-  color: var(--hl-on-semantic);
-}
 
 .laohuangli-main {
   display: flex;
@@ -94,8 +82,8 @@
 }
 
 .laohuangli-jieri {
-  background: var(--accent-text);
-  color: var(--hl-on-semantic);
+  background: var(--accent);
+  color: var(--accent-contrast);
   padding: 1% 8px;
   font-size: 12px;
   border-radius: var(--radius-xs);
@@ -247,9 +235,9 @@
 .laohuangli-v-bar {
   width: 30px;
   height: 110px;
-  color: var(--hl-on-semantic);
+  color: var(--accent-contrast);
   text-align: center;
-  background: var(--accent-text);
+  background: var(--accent);
   border-radius: var(--radius);
   margin: 0 10px;
   font-size: 15px;
@@ -269,7 +257,7 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--accent-text);
+  background: var(--accent);
   transform: translateX(-50%);
 }
 

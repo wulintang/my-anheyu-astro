@@ -44,15 +44,12 @@ const customJsJson = !isHuangli && page?.custom_js
   {
     page ? (
       <>
+        <PageHeader title={page.title} description={page.description} locale={locale} />
         {
           isHuangli ? (
-            <Huangli title={page.title} description={page.description} />
+            <Huangli />
           ) : (
-            <>
-              <PageHeader title={page.title} description={page.description} locale={locale} />
-
-              <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
-            </>
+            <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
           )
         }
         {

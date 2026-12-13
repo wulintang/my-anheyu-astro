@@ -1,18 +1,6 @@
 ---
 import '../../styles/huangli.css';
-
-interface Props {
-  title: string;
-  description?: string;
-}
-const { title, description } = Astro.props;
-const LUNAR_SRC = 'https://img.blog.dao.js.cn/js/lunar.js';
 ---
-
-<header class="mb-[var(--space-xl)]">
-  <h1 class="huangli-heading mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
-  {description && <p class="huangli-desc mt-[var(--space-s)] max-w-2xl text-fg-muted">{description}</p>}
-</header>
 
 <div class="huangli-wrapper" id="huangli-generated">
   <div class="huangli-card">
@@ -103,17 +91,6 @@ const LUNAR_SRC = 'https://img.blog.dao.js.cn/js/lunar.js';
     </div>
   </div>
 </div>
-
-<script is:inline define:vars={{ LUNAR_SRC }}>
-  (function () {
-    if (document.getElementById('huangli-lunar-script')) return;
-    var tag = document.createElement('script');
-    tag.id = 'huangli-lunar-script';
-    tag.src = LUNAR_SRC;
-    tag.defer = true;
-    document.head.appendChild(tag);
-  })();
-</script>
 
 <script>
   import '../../scripts/huangli.ts';
