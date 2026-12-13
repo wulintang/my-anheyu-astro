@@ -1,0 +1,120 @@
+---
+import '../../styles/huangli.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const LUNAR_SRC = 'https://img.blog.dao.js.cn/js/lunar.js';
+---
+
+<header class="mb-[var(--space-xl)]">
+  <h1 class="huangli-heading mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
+  {description && <p class="huangli-desc mt-[var(--space-s)] max-w-2xl text-fg-muted">{description}</p>}
+</header>
+
+<div class="huangli-wrapper" id="huangli-generated">
+  <div class="huangli-card">
+    <div class="laohuangli-main">
+      <div class="laohuangli-side laohuangli-border-r">
+        <div class="laohuangli-row laohuangli-row-between laohuangli-border-b"><div class="laohuangli-label" id="yGZ"></div><div id="ySX"></div><div id="yNY"></div></div>
+        <div class="laohuangli-row laohuangli-row-between laohuangli-border-b"><div class="laohuangli-label" id="mGZ"></div><div id="mSX"></div><div id="mNY"></div></div>
+        <div class="laohuangli-row laohuangli-row-between laohuangli-border-b"><div class="laohuangli-label" id="dGZ"></div><div id="dSX"></div><div id="dNY"></div></div>
+        <div class="laohuangli-row laohuangli-bg-light laohuangli-border-b"><div id="pJq"></div></div>
+        <div class="laohuangli-sync-container laohuangli-border-b" id="box-yi"><div class="laohuangli-circle-icon laohuangli-yi-bg"><span>宜</span></div><ul class="laohuangli-list" id="list-yi"></ul></div>
+        <div class="laohuangli-sync-container laohuangli-border-b" id="box-jishen"><div class="laohuangli-label">吉神宜趋势</div><ul class="laohuangli-list" id="list-jishen"></ul></div>
+        <div class="laohuangli-row laohuangli-bg-light"><div class="laohuangli-label">彭祖</div><div id="pzG"></div></div>
+        <div class="laohuangli-row laohuangli-bg-light laohuangli-border-b"><div class="laohuangli-label">百忌</div><div id="pzZ"></div></div>
+        <div class="laohuangli-row laohuangli-row-between"><div class="laohuangli-label">月名</div><div id="vYM"></div></div>
+        <div class="laohuangli-row laohuangli-row-between"><div class="laohuangli-label">月相</div><div id="vYX"></div></div>
+        <div class="laohuangli-row laohuangli-row-between"><div class="laohuangli-label">物候</div><div id="vWH"></div></div>
+      </div>
+
+      <div class="laohuangli-center laohuangli-bg-light">
+        <div class="laohuangli-tao-fest-box laohuangli-border-b"><div id="taoFestList" class="laohuangli-tao-fest-list"></div></div>
+        <div class="laohuangli-border-b">
+          <div class="laohuangli-inputs-wrap">
+            <input type="number" id="inY" /><span>年</span>
+            <select id="seM"></select><span>月</span>
+            <input type="number" id="inD" /><span>日</span>
+          </div>
+          <div class="laohuangli-today-box">
+            <div id="vSolar"></div>
+            <div class="laohuangli-big-day">
+              <div class="laohuangli-arrow laohuangli-arrow-prev" id="arrowPrev"></div>
+              <span id="bigDay"></span>
+              <div class="laohuangli-arrow laohuangli-arrow-next" id="arrowNext"></div>
+            </div>
+            <div id="vTaoist" class="laohuangli-v-taoist"></div>
+          </div>
+        </div>
+        <div class="laohuangli-grid-row laohuangli-border-b laohuangli-sync-container" id="box-grid1">
+          <div class="laohuangli-grid-item laohuangli-border-r">
+            <div class="laohuangli-v-bar">财神位</div>
+            <div class="laohuangli-flex-1">
+              <div class="laohuangli-row laohuangli-row-between"><span>喜神</span><span id="pXi"></span></div>
+              <div class="laohuangli-row laohuangli-row-between"><span>福神</span><span id="pFu"></span></div>
+              <div class="laohuangli-row laohuangli-row-between"><span>财神</span><span id="pCai"></span></div>
+            </div>
+          </div>
+          <div class="laohuangli-grid-item">
+            <div class="laohuangli-v-bar">贵神位</div>
+            <div class="laohuangli-flex-1">
+              <div class="laohuangli-row laohuangli-row-between"><span>阳贵</span><span id="pYa"></span></div>
+              <div class="laohuangli-row laohuangli-row-between"><span>阴贵</span><span id="pYi"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="laohuangli-grid-row laohuangli-sync-container" id="box-grid2">
+          <div class="laohuangli-grid-item laohuangli-border-r">
+            <div class="laohuangli-v-bar">空亡值</div>
+            <div class="laohuangli-flex-1">
+              <div class="laohuangli-row laohuangli-row-between"><span>年</span><span id="kY"></span></div>
+              <div class="laohuangli-row laohuangli-row-between"><span>月</span><span id="kM"></span></div>
+              <div class="laohuangli-row laohuangli-row-between"><span>日</span><span id="kD"></span></div>
+            </div>
+          </div>
+          <div class="laohuangli-grid-item">
+            <div class="laohuangli-v-bar">九宫星</div>
+            <div class="laohuangli-flex-1">
+              <div class="laohuangli-row laohuangli-row-between"><span>九星</span><span id="vJX"></span></div>
+              <div class="laohuangli-row laohuangli-row-between"><span>二十八宿</span><span id="vXS"></span></div>
+              <div class="laohuangli-row laohuangli-row-between"><span id="vZS"></span><span id="vDJ"></span></div>
+              <div class="laohuangli-row laohuangli-row-between"><span id="vFB"></span><span id="vGT"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="laohuangli-side">
+        <div class="laohuangli-row laohuangli-row-between laohuangli-border-b"><div class="laohuangli-label">相冲</div><div id="dChong"></div></div>
+        <div class="laohuangli-row laohuangli-row-between laohuangli-border-b"><div class="laohuangli-label">值神</div><div id="dZS"></div></div>
+        <div class="laohuangli-row laohuangli-row-between laohuangli-border-b"><div class="laohuangli-label">十二神</div><div id="dTS"></div></div>
+        <div class="laohuangli-row laohuangli-bg-light laohuangli-border-b"><div id="nJq"></div></div>
+        <div class="laohuangli-sync-container laohuangli-border-b" id="box-ji"><div class="laohuangli-circle-icon laohuangli-ji-bg"><span>忌</span></div><ul class="laohuangli-list" id="list-ji"></ul></div>
+        <div class="laohuangli-sync-container laohuangli-border-b" id="box-xiongsha"><div class="laohuangli-label">凶煞宜忌</div><ul class="laohuangli-list" id="list-xiongsha"></ul></div>
+        <div class="laohuangli-row laohuangli-bg-light"><div class="laohuangli-label">本月胎神</div><div id="mTai"></div></div>
+        <div class="laohuangli-row laohuangli-bg-light laohuangli-border-b"><div class="laohuangli-label">今日胎神</div><div id="dTai"></div></div>
+        <div class="laohuangli-row laohuangli-row-between"><div class="laohuangli-label">岁煞</div><div id="dSha"></div></div>
+        <div class="laohuangli-row laohuangli-row-between"><div class="laohuangli-label">六曜</div><div id="vLY"></div></div>
+        <div class="laohuangli-row laohuangli-row-between"><div class="laohuangli-label">日禄</div><div id="dLu"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ LUNAR_SRC }}>
+  (function () {
+    if (document.getElementById('huangli-lunar-script')) return;
+    var tag = document.createElement('script');
+    tag.id = 'huangli-lunar-script';
+    tag.src = LUNAR_SRC;
+    tag.defer = true;
+    document.head.appendChild(tag);
+  })();
+</script>
+
+<script>
+  import '../../scripts/huangli.ts';
+</script>

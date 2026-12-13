@@ -1,0 +1,277 @@
+.huangli-wrapper {
+  --hl-yi: oklch(0.68 0.17 140);
+  --hl-ji: oklch(0.64 0.2 22);
+  --hl-on-semantic: #fff;
+}
+
+.huangli-heading {
+  text-align: center;
+}
+
+.huangli-desc {
+  text-align: center;
+}
+
+.huangli-card {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.huangli-wrapper p {
+  color: var(--fg);
+  text-align: inherit;
+  letter-spacing: normal;
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.huangli-wrapper b,
+.huangli-wrapper strong {
+  color: var(--hl-on-semantic);
+}
+
+.laohuangli-main {
+  display: flex;
+  flex-direction: row;
+  margin: 0 auto;
+}
+
+.laohuangli-side { flex: 1; }
+
+.laohuangli-center {
+  flex: 2;
+  border-right: 1px solid var(--border);
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .laohuangli-main { flex-direction: column; }
+  .laohuangli-side,
+  .laohuangli-center { width: 100%; border-right: none !important; }
+}
+
+.laohuangli-border-b { border-bottom: 1px solid var(--border); }
+.laohuangli-border-r { border-right: 1px solid var(--border); }
+.laohuangli-bg-light { background-color: var(--muted); }
+.laohuangli-flex-1 { flex: 1; }
+
+.laohuangli-row {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 5%;
+}
+
+.laohuangli-row-between { justify-content: space-between; }
+
+.laohuangli-label {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--accent-text);
+  width: 80px;
+  flex: none;
+}
+
+.laohuangli-tao-fest-box {
+  padding: 5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.laohuangli-tao-fest-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+  align-content: center;
+  align-items: center;
+}
+
+.laohuangli-jieri {
+  background: var(--accent-text);
+  color: var(--hl-on-semantic);
+  padding: 1% 8px;
+  font-size: 12px;
+  border-radius: var(--radius-xs);
+}
+
+.laohuangli-inputs-wrap {
+  display: flex;
+  padding: 20px 10px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.laohuangli-inputs-wrap input,
+.laohuangli-inputs-wrap select {
+  border: 1px solid var(--border);
+  padding: 0;
+  margin: 0;
+  border-radius: var(--radius);
+  width: 70px;
+  text-align: center;
+  font-size: 15px;
+  height: 30px;
+  line-height: 30px;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas);
+  color: var(--fg);
+}
+
+.laohuangli-inputs-wrap input:focus,
+.laohuangli-inputs-wrap select:focus {
+  border-color: var(--accent-text);
+}
+
+.laohuangli-inputs-wrap span {
+  font-size: 15px;
+  line-height: 30px;
+  display: inline-block;
+  height: 30px;
+  color: var(--fg);
+}
+
+.laohuangli-today-box { text-align: center; padding: 10px 0; }
+
+.laohuangli-big-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  font-size: clamp(80px, 12vw, 110px);
+  font-weight: bold;
+  color: var(--accent-text);
+}
+
+.laohuangli-v-taoist {
+  color: var(--fg);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.laohuangli-arrow {
+  width: 0;
+  height: 0;
+  border: 25px solid transparent;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.laohuangli-arrow:hover { opacity: 0.7; }
+.laohuangli-arrow-prev { border-right-color: var(--accent-text); }
+.laohuangli-arrow-next { border-left-color: var(--accent-text); }
+
+.laohuangli-sync-container {
+  padding: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.laohuangli-circle-icon {
+  margin: 5px auto 10px;
+  width: 38px;
+  height: 38px;
+  line-height: 38px;
+  text-align: center;
+  border-radius: 50%;
+  font-weight: bold;
+  box-shadow: 0 0 0 2px currentColor, 0 0 0 4px currentColor;
+  font-size: 18px;
+}
+
+.laohuangli-circle-icon span {
+  color: var(--hl-on-semantic);
+  display: block;
+}
+
+.laohuangli-yi-bg {
+  background: var(--hl-yi);
+  color: var(--hl-yi);
+}
+
+.laohuangli-ji-bg {
+  background: var(--hl-ji);
+  color: var(--hl-ji);
+}
+
+.laohuangli-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.laohuangli-list li {
+  width: 33.33%;
+  height: 30px;
+  line-height: 30px;
+  font-size: 15px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--fg);
+  padding-left: 0 !important;
+  position: static !important;
+}
+
+.laohuangli-list li::before {
+  display: none !important;
+  content: none !important;
+}
+
+.laohuangli-grid-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.laohuangli-grid-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  padding: 5px 0;
+}
+
+.laohuangli-v-bar {
+  width: 30px;
+  height: 110px;
+  color: var(--hl-on-semantic);
+  text-align: center;
+  background: var(--accent-text);
+  border-radius: var(--radius);
+  margin: 0 10px;
+  font-size: 15px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  flex: none;
+}
+
+.laohuangli-v-bar::before,
+.laohuangli-v-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  transform: translateX(-50%);
+}
+
+.laohuangli-v-bar::before { top: -7px; }
+.laohuangli-v-bar::after { bottom: -7px; }

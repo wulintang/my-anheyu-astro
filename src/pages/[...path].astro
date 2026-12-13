@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import PageHeader from '../components/content/PageHeader.astro';
+import Huangli from '../components/content/Huangli.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
@@ -26,10 +27,9 @@ const site = await getSiteSettings();
 const locale = defaultLocale;
 const breadcrumbs = [{ label: page?.title || path, href: `/${path}`, icon: 'lucide:file' }];
 const backend = apiOrigin();
+const isHuangli = path === 'huangli';
 
-
-
-const customJsJson = page?.custom_js
+const customJsJson = !isHuangli && page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
   : '';
 ---
@@ -44,9 +44,17 @@ const customJsJson = page?.custom_js
   {
     page ? (
       <>
-        <PageHeader title={page.title} description={page.description} locale={locale} />
-        
-        <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
+        {
+          isHuangli ? (
+            <Huangli title={page.title} description={page.description} />
+          ) : (
+            <>
+              <PageHeader title={page.title} description={page.description} locale={locale} />
+
+              <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
+            </>
+          )
+        }
         {
           page.show_comment && site.commentEnabled && (
             <section id="comments" class="mt-[var(--space-xl)] scroll-mt-24">
@@ -55,7 +63,7 @@ const customJsJson = page?.custom_js
             </section>
           )
         }
-        {page.custom_css && <style is:inline set:html={page.custom_css} />}
+        {!isHuangli && page.custom_css && <style is:inline set:html={page.custom_css} />}
         {customJsJson && <script type="application/json" id="custom-page-js" is:inline set:html={customJsJson} />}
       </>
     ) : (
