@@ -26,6 +26,7 @@
 :root {
    
   --layout-content-width: 56rem;
+  --content-shell-width: calc(var(--layout-content-width) - 2 * var(--space-s));
 
    
   --radius: 0.5rem;

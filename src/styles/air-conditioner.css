@@ -1,19 +1,7 @@
-.air-conditioner-container {
-  width: 100%;
-  max-width: 87.5rem;
-  padding: 0 var(--space-m) var(--space-m);
-  margin: 0 auto;
-}
-
 .air-conditioner-content {
   width: 100%;
   background: var(--canvas);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   min-height: 60vh;
-}
-
-.copyright-box a {
-  padding: 0 !important;
-  border-bottom: none !important;
 }
