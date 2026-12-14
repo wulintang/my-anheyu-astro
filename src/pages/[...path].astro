@@ -18,6 +18,10 @@ const path = raw.replace(/\/+$/, '') || 'about';
 
 
 
+if (path.startsWith('_next/') || /\.(js|mjs|cjs|css|map|ico|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|eot|otf)$/i.test(path)) {
+  return new Response(null, { status: 404 });
+}
+
 const routeAliases: Record<string, string> = {
   link: '/links/',
   album: '/albums/'

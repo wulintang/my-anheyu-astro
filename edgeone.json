@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    {
+      "source": "/_next/*",
+      "destination": "/favicon.ico",
+      "statusCode": 302
+    }
+  ]
+}
