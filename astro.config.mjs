@@ -6,7 +6,6 @@ import icon from 'astro-icon';
 import expressiveCode from 'astro-expressive-code';
 import ecConfig from './ec.config.mjs';
 import tailwindcss from '@tailwindcss/vite';
-import edgeone from '@edgeone/astro';
 import { unified } from '@astrojs/markdown-remark';
 import remarkDirective from 'remark-directive';
 import remarkMath from 'remark-math';
@@ -19,11 +18,15 @@ import { rehypeMermaid } from './src/lib/markdown/rehype-mermaid.mjs';
 
 const site = process.env.ASTRO_SITE;
 const base = process.env.ASTRO_BASE;
+const deployPlatform = process.env.DEPLOY_PLATFORM || 'edgeone';
+const adapter = deployPlatform === 'cloudflare'
+  ? (await import('@astrojs/cloudflare')).default()
+  : (await import('@edgeone/astro')).default();
 
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
-  adapter: edgeone(),
+  adapter,
   ...(site ? { site } : {}),
   ...(base ? { base } : {}),
   i18n: {
