@@ -7,6 +7,7 @@ import expressiveCode from 'astro-expressive-code';
 import ecConfig from './ec.config.mjs';
 import tailwindcss from '@tailwindcss/vite';
 import edgeone from '@edgeone/astro';
+import vercel from '@astrojs/vercel';
 import { unified } from '@astrojs/markdown-remark';
 import remarkDirective from 'remark-directive';
 import remarkMath from 'remark-math';
@@ -23,7 +24,7 @@ const base = process.env.ASTRO_BASE;
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
-  adapter: edgeone(),
+  adapter: process.env.DEPLOY_PLATFORM === 'vercel' ? vercel() : edgeone(),
   ...(site ? { site } : {}),
   ...(base ? { base } : {}),
   i18n: {
