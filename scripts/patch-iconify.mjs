@@ -3,29 +3,23 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const targets = [
-  'node_modules/@iconify/utils/lib/index.mjs',
-  'node_modules/@iconify/utils/lib/index.js',
-  'node_modules/@iconify/utils/lib/index.cjs'
-];
+const base = join(root, 'node_modules', '@iconify', 'utils', 'lib');
 
-const patterns = [
-  /^\s*import\s*\{[^}]*parseEmojiTestFile[^}]*\}\s*from\s*["'][^"']*emoji\/test\/parse[^"']*["'];?\s*$/gm,
-  /^\s*export\s*\{[^}]*parseEmojiTestFile[^}]*\}\s*from\s*["'][^"']*emoji\/test\/parse[^"']*["'];?\s*$/gm,
-  /^\s*const\s+\w+\s*=\s*require\(["'][^"']*emoji\/test\/parse[^"']*["']\);?\s*$/gm,
-  /^\s*exports\.parseEmojiTestFile\s*=.*$;?\s*$/gm,
-  /^\s*parseEmojiTestFile\s*,?\s*$/gm
-];
-
-for (const rel of targets) {
-  const file = join(root, rel);
+for (const entry of ['index.mjs', 'index.js', 'index.cjs']) {
+  const file = join(base, entry);
   if (!existsSync(file)) continue;
-  let src = readFileSync(file, 'utf8');
-  let out = src;
-  for (const re of patterns) out = out.replace(re, '');
-  out = out.replace(/,\s*,/g, ',').replace(/\{\s*,/g, '{').replace(/,\s*\}/g, ' }');
+  const src = readFileSync(file, 'utf8');
+  const out = src
+    .split('\n')
+    .filter(
+      (line) =>
+        !line.includes('emoji/test/') &&
+        !line.includes('emoji/_test/') &&
+        !/^\s*exports\.\w+\s*=\s*emoji_test_\w+\./.test(line)
+    )
+    .join('\n');
   if (out !== src) {
     writeFileSync(file, out);
-    console.log('[patch-iconify] patched', rel);
+    console.log('[patch-iconify] patched', entry);
   }
 }
