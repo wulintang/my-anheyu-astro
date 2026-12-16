@@ -93,6 +93,9 @@ export const ALL: APIRoute = async ({ request, params }) => {
   if (/(@fs\/|@id\/|\/proc\/|environ|node_modules|\.env|_next\/)/i.test(path)) {
     return new Response(null, { status: 404 });
   }
+  if (/\.(js|mjs|cjs|css|map|ico|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|eot|otf)$/i.test(path)) {
+    return new Response(null, { status: 404 });
+  }
   const url = new URL(request.url);
   const target = `${origin}/api/${path}${url.search}`;
 

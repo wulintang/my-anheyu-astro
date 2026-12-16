@@ -19,7 +19,8 @@ const path = raw.replace(/\/+$/, '') || 'about';
 
 
 const isScanner = path.startsWith('_next/') || path.includes('@fs/') || path.includes('@id/') || /\/proc\/|environ|node_modules|\.env/i.test(path);
-if (isScanner || /\.(js|mjs|cjs|css|map|ico|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|eot|otf)$/i.test(path)) {
+const isProbe = /^(js|css|static|assets|vendor|dist|build|src|node_modules|wp-admin|wp-content|admin|api|sw\.js|favicon\.ico)$/i.test(path);
+if (isScanner || isProbe || /\.(js|mjs|cjs|css|map|ico|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|eot|otf)$/i.test(path)) {
   return new Response(null, { status: 404 });
 }
 

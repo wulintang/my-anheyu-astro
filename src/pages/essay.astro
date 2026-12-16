@@ -82,11 +82,18 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       author: string;
       avatar: string;
     }
+    function mediaUrl(u: string): string {
+      if (!u) return u;
+      if (/^https?:\/\//i.test(u) || u.startsWith('data:')) return u;
+      const origin = (document.body?.dataset.backendOrigin || '').replace(/\/+$/, '');
+      return origin && u.startsWith('/') ? origin + u : u;
+    }
     function normalize(raw: any): Essay {
       const rawImgs = raw.image ?? raw.images ?? raw.image_list ?? [];
       const images = (Array.isArray(rawImgs) ? rawImgs : [])
         .map((x: any) => (typeof x === 'string' ? x : x?.url || x?.src || x?.image || ''))
-        .filter(Boolean);
+        .filter(Boolean)
+        .map(mediaUrl);
       return {
         id: raw.id ?? Math.random().toString(36).slice(2),
         content: String(raw.content ?? ''),
@@ -97,7 +104,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
         from: String(raw.from ?? ''),
         address: String(raw.address ?? ''),
         author: String(raw.author ?? raw.nickname ?? ''),
-        avatar: String(raw.avatar ?? ''),
+        avatar: mediaUrl(String(raw.avatar ?? '')),
       };
     }
     function relativeTime(s: string): string {
