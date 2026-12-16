@@ -10,8 +10,8 @@ const API_BASE = BACKEND_ORIGIN ? `${BACKEND_ORIGIN}/api` : "";
 type Envelope<T> = { code: number; message: string; data: T };
 
 
-const API_TIMEOUT_MS = 8000;
-const API_RETRIES = 2;
+const API_TIMEOUT_MS = 3000;
+const API_RETRIES = 0;
 
 const SCANNER_PATH = /(@fs\/|@id\/|\/proc\/|environ|node_modules|\.env|_next\/)/i;
 
@@ -53,7 +53,7 @@ async function api<T>(path: string): Promise<T> {
   }
   const msg = lastErr instanceof Error ? lastErr.message : String(lastErr);
   
-  console.error(`[anheyu] API ${path} 取数失败（已重试 ${API_RETRIES} 次）：${msg}`);
+  console.error(`[anheyu] API ${path} 取数失败（重试 ${API_RETRIES} 次）：${msg}`);
   throw new Error(`API ${path} 取数失败：${msg}`);
 }
 
