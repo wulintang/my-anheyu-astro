@@ -5,8 +5,19 @@ import { defaultLocale } from '../../config/i18n';
 import { getArticleList, getCategories } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
-
-
+export async function getStaticPaths() {
+  const pageSize = 12;
+  const categories = await getCategories();
+  const paths: { params: { name: string } }[] = [];
+  for (const c of categories) {
+    const slug = c.slug || c.name;
+    const first = await getArticleList({ category: slug, page: 1, pageSize });
+    const total = Math.max(1, Math.ceil(first.total / pageSize));
+    paths.push({ params: { name: slug } });
+    for (let p = 2; p <= total; p++) paths.push({ params: { name: `${slug}/page/${p}` } });
+  }
+  return paths;
+}
 
 const parts = (Astro.params.name ?? '').split('/').filter(Boolean);
 const slug = parts[0] || '';
