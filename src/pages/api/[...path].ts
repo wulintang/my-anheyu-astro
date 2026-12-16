@@ -77,13 +77,41 @@ function realClientIp(request: Request): string {
   );
 }
 
+const RATE_WINDOW_MS = 10_000;
+const RATE_MAX = 30;
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+let rateCleanupAt = 0;
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  let bucket = rateBuckets.get(ip);
+  if (!bucket || now >= bucket.resetAt) {
+    bucket = { count: 1, resetAt: now + RATE_WINDOW_MS };
+    rateBuckets.set(ip, bucket);
+  } else {
+    bucket.count += 1;
+  }
+  if (rateCleanupAt <= now) {
+    rateCleanupAt = now + RATE_WINDOW_MS;
+    for (const [key, value] of rateBuckets) {
+      if (value.resetAt <= now) rateBuckets.delete(key);
+    }
+  }
+  return bucket.count > RATE_MAX;
+}
+
 export const ALL: APIRoute = async ({ request, params }) => {
   const origin = backendOrigin();
   if (!origin) {
     return jsonResponse(500, '未配置后端地址：请在部署环境设置 PUBLIC_ANHEYU_ORIGIN 为 anheyu 后端源站地址', 500);
   }
 
-  
+  const clientIp = realClientIp(request);
+  const isRead = ['GET', 'HEAD'].includes(request.method);
+  if (clientIp && isRead && isRateLimited(clientIp)) {
+    return jsonResponse(429, '请求过于频繁，请稍后重试', 429);
+  }
+
   const selfOrigin = new URL(request.url).origin;
   if (origin === selfOrigin || origin.replace(/^https?:\/\//, '') === selfOrigin.replace(/^https?:\/\//, '')) {
     return jsonResponse(500, '后端地址配置错误：PUBLIC_ANHEYU_ORIGIN 指向了本站自己。请填写 anheyu 后端的真实源站地址（不是当前博客域名）', 500);
@@ -102,7 +130,6 @@ export const ALL: APIRoute = async ({ request, params }) => {
     if (v) headers.set(h, v);
   }
   
-  const clientIp = realClientIp(request);
   if (clientIp) {
     headers.set('x-forwarded-for', clientIp);
     headers.set('x-real-ip', clientIp);
