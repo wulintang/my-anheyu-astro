@@ -23,7 +23,7 @@ const base = process.env.ASTRO_BASE;
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'static',
+  output: 'server',
   adapter: process.env.DEPLOY_PLATFORM === 'vercel' ? vercel() : edgeone(),
   ...(site ? { site } : {}),
   ...(base ? { base } : {}),

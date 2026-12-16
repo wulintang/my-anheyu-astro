@@ -1,33 +1,6 @@
 ---
 import ArchivePage from '../../components/content/ArchivePage.astro';
-import { getAllPosts } from '../../lib/anheyu';
 
-export async function getStaticPaths() {
-  const pageSize = 12;
-  const posts = await getAllPosts();
-  const paths: { params: { slug: string } }[] = [];
-  const countFor = (year?: number, month?: number) =>
-    posts.filter((p) => {
-      const d = p.data.date;
-      if (!(d instanceof Date) || Number.isNaN(d.getTime())) return false;
-      return d.getFullYear() === year && (month === undefined || d.getMonth() + 1 === month);
-    }).length;
-
-  const pagesFor = (base: string, year?: number, month?: number, skipFirst = false) => {
-    const total = Math.max(1, Math.ceil(countFor(year, month) / pageSize));
-    if (!skipFirst && base) paths.push({ params: { slug: base } });
-    for (let p = 2; p <= total; p++) paths.push({ params: { slug: `${base ? base + '/' : ''}page/${p}` } });
-  };
-
-  pagesFor('', undefined, undefined, true);
-  const years = [...new Set(posts.map((p) => (p.data.date instanceof Date ? p.data.date.getFullYear() : NaN)).filter(Number.isFinite))];
-  for (const year of years) {
-    pagesFor(String(year), year);
-    const months = [...new Set(posts.filter((p) => p.data.date instanceof Date && p.data.date.getFullYear() === year).map((p) => (p.data.date as Date).getMonth() + 1))];
-    for (const month of months) pagesFor(`${year}/${month}`, year, month);
-  }
-  return paths;
-}
 
 const slug = Astro.params.slug ?? '';
 const parts = slug.split('/').filter(Boolean);

@@ -6,14 +6,7 @@ import PageHeader from '../../../components/content/PageHeader.astro';
 import Pagination from '../../../components/ui/Pagination.astro';
 import { siteConfig } from '../../../config/site';
 import { excludeSubposts, getLocalizedEntries, paginateEntries } from '../../../lib/content/entries';
-import { getAllPosts } from '../../../lib/anheyu';
 import { useTranslations } from '../../../i18n/utils';
-
-export async function getStaticPaths() {
-  const posts = await getAllPosts();
-  const totalPages = Math.max(1, Math.ceil(posts.length / siteConfig.list.pageSize));
-  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, i) => ({ params: { page: String(i + 2) } }));
-}
 
 const locale = defaultLocale;
 const pageNum = Math.max(2, Number(Astro.params.page) || 2);

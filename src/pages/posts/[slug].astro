@@ -16,12 +16,7 @@ import {
   relatedPosts
 } from '../../lib/content/entries';
 import { useTranslations } from '../../i18n/utils';
-import { getAllPosts, getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
-
-export async function getStaticPaths() {
-  const posts = await getAllPosts();
-  return posts.map((post) => ({ params: { slug: post.id } }));
-}
+import { getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
 
 const locale = defaultLocale;
 const slug = Astro.params.slug || '';
