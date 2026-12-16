@@ -230,13 +230,6 @@ const themeInit = `
     <ClientRouter />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(webSiteJsonLd)} />
     {articleJsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />}
-    <script is:inline>
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistrations().then(function (rs) {
-          for (var i = 0; i < rs.length; i++) rs[i].unregister();
-        }).catch(function () {});
-      }
-    </script>
     <script is:inline set:html={themeInit} />
     { }
     {site.customCss && <style is:inline set:html={site.customCss} />}

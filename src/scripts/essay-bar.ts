@@ -1,5 +1,3 @@
-import { apiUrl } from '../lib/auth';
-
 let essayBarTimer: number | undefined;
 
 function mountEssayBar() {
@@ -19,7 +17,7 @@ function mountEssayBar() {
 
   const load = async () => {
     try {
-      const r = await fetch(apiUrl(`/pro/essays?page=1&page_size=${limit}`));
+      const r = await fetch(`/api/pro/essays?page=1&page_size=${limit}`);
       if (!r.ok) throw new Error(`essay bar http ${r.status}`);
       const json = await r.json();
       const data = json?.data ?? {};

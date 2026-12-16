@@ -61,10 +61,26 @@ async function api<T>(path: string): Promise<T> {
 
 
 
+const SAME_ORIGIN_MEDIA = /^\/api\/(?:f|pro\/f|pro\/images)\//;
+
 function absUrl(url: string | undefined): string | undefined {
   if (!url) return undefined;
-  if (/^https?:\/\//.test(url)) return url;
+  if (/^https?:\/\//.test(url)) {
+    
+    try {
+      const parsed = new URL(url);
+      const backendHost = BACKEND_ORIGIN ? new URL(BACKEND_ORIGIN).host : "";
+      if (backendHost && parsed.host === backendHost && SAME_ORIGIN_MEDIA.test(parsed.pathname)) {
+        return parsed.pathname + parsed.search;
+      }
+    } catch {
+      
+    }
+    return url;
+  }
   if (url.startsWith("/")) {
+    
+    if (SAME_ORIGIN_MEDIA.test(url)) return url;
     return BACKEND_ORIGIN ? new URL(url, BACKEND_ORIGIN).toString() : url;
   }
   return url;

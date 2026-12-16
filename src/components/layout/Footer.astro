@@ -205,8 +205,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
 </style>
 
 <script>
-  import { apiUrl } from '../../lib/auth';
-
+  
   const runtimeBound = new WeakSet<HTMLElement>();
 
   function bootFooter() {
@@ -254,7 +253,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
       const num = Number(linksBox.dataset.num || 0);
       if (num <= 0) return;
       try {
-        const r = await fetch(apiUrl(`/public/links/random?num=${num}&_t=${Date.now()}`));
+        const r = await fetch(`/api/public/links/random?num=${num}&_t=${Date.now()}`);
         const j = await r.json();
         const list = j?.data || [];
         linksBox.innerHTML = list.map((l: any) =>

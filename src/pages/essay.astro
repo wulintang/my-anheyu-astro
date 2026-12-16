@@ -50,7 +50,6 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
 
 <script>
   import { mountMusicCards, musicCardPlaceholder } from '../scripts/music-cards';
-  import { apiUrl } from '../lib/auth';
   let cleanupEssayMusic: (() => void) | undefined;
   document.addEventListener('astro:before-swap', () => { cleanupEssayMusic?.(); cleanupEssayMusic = undefined; });
   document.addEventListener('astro:page-load', () => {
@@ -82,18 +81,11 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       author: string;
       avatar: string;
     }
-    function mediaUrl(u: string): string {
-      if (!u) return u;
-      if (/^https?:\/\//i.test(u) || u.startsWith('data:')) return u;
-      const origin = (document.body?.dataset.backendOrigin || '').replace(/\/+$/, '');
-      return origin && u.startsWith('/') ? origin + u : u;
-    }
     function normalize(raw: any): Essay {
       const rawImgs = raw.image ?? raw.images ?? raw.image_list ?? [];
       const images = (Array.isArray(rawImgs) ? rawImgs : [])
         .map((x: any) => (typeof x === 'string' ? x : x?.url || x?.src || x?.image || ''))
-        .filter(Boolean)
-        .map(mediaUrl);
+        .filter(Boolean);
       return {
         id: raw.id ?? Math.random().toString(36).slice(2),
         content: String(raw.content ?? ''),
@@ -104,7 +96,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
         from: String(raw.from ?? ''),
         address: String(raw.address ?? ''),
         author: String(raw.author ?? raw.nickname ?? ''),
-        avatar: mediaUrl(String(raw.avatar ?? '')),
+        avatar: String(raw.avatar ?? ''),
       };
     }
     function relativeTime(s: string): string {
@@ -195,7 +187,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
     async function load(append = false) {
       if (!append) loading.hidden = true;
       try {
-        const r = await fetch(apiUrl(`/pro/essays?page=${page}&page_size=${limit}`));
+        const r = await fetch(`/api/pro/essays?page=${page}&page_size=${limit}`);
         if (!r.ok) throw new Error(`essay http ${r.status}`);
         const j = await r.json();
         const data = j?.data ?? {};

@@ -27,20 +27,8 @@ const KEY = 'anheyu_auth';
 
 
 
-function backendOrigin(): string {
-  if (typeof document !== 'undefined') {
-    const fromDom = document.body?.dataset.backendOrigin || '';
-    if (fromDom) return fromDom.replace(/\/+$/, '');
-  }
-  return String(
-    import.meta.env.PUBLIC_ANHEYU_ORIGIN || import.meta.env.PUBLIC_ANHEYU_API_BASE || ''
-  ).replace(/\/api\/?$/, '').replace(/\/+$/, '');
-}
-
 export function apiUrl(path: string): string {
   const p = path.startsWith('/') ? path : `/${path}`;
-  const origin = backendOrigin();
-  if (origin) return `${origin}/api${p}`;
   return `/api${p}`;
 }
 
