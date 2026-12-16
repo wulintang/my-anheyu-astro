@@ -4,6 +4,33 @@
       "source": "/_next/*",
       "destination": "/favicon.ico",
       "statusCode": 302
+    },
+    {
+      "source": "/@fs/*",
+      "destination": "/favicon.ico",
+      "statusCode": 302
+    },
+    {
+      "source": "/console/@fs/*",
+      "destination": "/favicon.ico",
+      "statusCode": 302
+    },
+    {
+      "source": "/ui/@fs/*",
+      "destination": "/favicon.ico",
+      "statusCode": 302
+    },
+    {
+      "source": "/studio/@id/*",
+      "destination": "/favicon.ico",
+      "statusCode": 302
     }
-  ]
+  ],
+  "cloudFunctions": {
+    "nodejs": {
+      "includeFiles": [
+        "node_modules/@iconify/utils/lib/emoji/test/**"
+      ]
+    }
+  }
 }

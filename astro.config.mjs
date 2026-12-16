@@ -24,7 +24,9 @@ const base = process.env.ASTRO_BASE;
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
-  adapter: process.env.DEPLOY_PLATFORM === 'vercel' ? vercel() : edgeone(),
+  adapter: process.env.DEPLOY_PLATFORM === 'vercel' ? vercel() : edgeone({
+    includeFiles: ['node_modules/@iconify/utils/lib/emoji/test/**']
+  }),
   ...(site ? { site } : {}),
   ...(base ? { base } : {}),
   i18n: {

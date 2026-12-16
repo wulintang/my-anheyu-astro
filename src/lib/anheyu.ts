@@ -13,6 +13,8 @@ type Envelope<T> = { code: number; message: string; data: T };
 const API_TIMEOUT_MS = 8000;
 const API_RETRIES = 2;
 
+const SCANNER_PATH = /(@fs\/|@id\/|\/proc\/|environ|node_modules|\.env|_next\/)/i;
+
 async function apiOnce<T>(url: string): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
@@ -31,6 +33,9 @@ async function apiOnce<T>(url: string): Promise<T> {
 }
 
 async function api<T>(path: string): Promise<T> {
+  if (SCANNER_PATH.test(path)) {
+    throw new Error("拒绝请求：疑似扫描器路径");
+  }
   if (!API_BASE) {
     throw new Error("未配置后端地址：请在部署环境设置 PUBLIC_ANHEYU_ORIGIN");
   }
