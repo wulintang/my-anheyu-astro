@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import PageHeader from '../components/content/PageHeader.astro';
+import { marked } from 'marked';
+import { getChangelog, type ChangelogItem } from '../lib/changelog';
+import { getGithubCommits, type GithubCommit } from '../lib/github-commits';
+import { defaultLocale } from '../config/i18n';
+
+let backendItems: ChangelogItem[] = [];
+let backendTotal = 0;
+let backendError = '';
+try {
+  const data = await getChangelog(1, 20);
+  backendItems = data.list;
+  backendTotal = data.total;
+} catch {
+  backendError = '后端更新日志暂时无法加载，请稍后重试。';
+}
+
+let frontendItems: GithubCommit[] = [];
+let frontendHasMore = false;
+let frontendError = '';
+try {
+  const data = await getGithubCommits(1, 20);
+  frontendItems = data.list;
+  frontendHasMore = data.hasMore;
+} catch {
+  frontendError = '前端提交记录暂时无法加载，请稍后重试。';
+}
+
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}年${pad(d.getMonth() + 1)}月${pad(d.getDate())}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function renderBody(body: string): string {
+  try {
+    return marked.parse(body || '', { async: false }) as string;
+  } catch {
+    return '';
+  }
+}
+
+const backendHasMore = !backendError && backendTotal > backendItems.length;
+---
+
+<BaseLayout title="更新日志" description="每一次更新，都是一次成长。查看后端框架与前端主题的更新记录。" toc={false} locale={defaultLocale}>
+  <PageHeader title="更新日志" description="每一次更新，都是一次成长" locale={defaultLocale} />
+
+  <div class="markdown-tabs" data-tabs>
+    <div class="tabs-nav-shell">
+      <div class="tabs-nav" role="tablist" aria-label="更新类型">
+        <button class="tabs-trigger" type="button" role="tab" id="tab-backend" aria-controls="panel-backend" aria-selected="true" tabindex="0">后端更新</button>
+        <button class="tabs-trigger" type="button" role="tab" id="tab-frontend" aria-controls="panel-frontend" aria-selected="false" tabindex="-1">前端更新</button>
+      </div>
+    </div>
+    <div class="tabs-panels">
+      <div class="tabs-panel" id="panel-backend" data-tabs-panel role="tabpanel" aria-labelledby="tab-backend">
+        {backendError ? (
+          <p class="text-fg-muted">{backendError}</p>
+        ) : (
+          <div id="backend-list" class="space-y-[var(--space-xl)]">
+            {backendItems.map((it) => (
+              <article class="card p-[var(--space-m)]" data-changelog-item>
+                <div class="mb-[var(--space-s)] flex flex-wrap items-center gap-[var(--space-xs)]">
+                  <span class="rounded-full bg-accent px-[var(--space-xs)] py-1 text-step--1 font-semibold text-accent-contrast">{it.tagName}</span>
+                  {it.isLatest && <span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">最新</span>}
+                  {it.prerelease && <span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">预览版</span>}
+                  <time class="text-step--1 text-fg-muted" datetime={it.publishedAt}>{formatDate(it.publishedAt)}</time>
+                </div>
+                <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">{it.name}</h2>
+                <div class="changelog-prose prose prose-sm dark:prose-invert max-w-none" set:html={renderBody(it.body)} />
+                {it.htmlUrl && (
+                  <a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href={it.htmlUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+        {backendHasMore && (
+          <div class="mt-[var(--space-xl)] text-center">
+            <button id="backend-more" type="button" class="more-btn rounded-base border border-border bg-card px-[var(--space-m)] py-[var(--space-xs)] text-step--1 text-fg transition-colors hover:bg-muted">加载更多</button>
+          </div>
+        )}
+      </div>
+
+      <div class="tabs-panel" id="panel-frontend" data-tabs-panel role="tabpanel" aria-labelledby="tab-frontend" hidden>
+        {frontendError ? (
+          <p class="text-fg-muted">{frontendError}</p>
+        ) : (
+          <div id="frontend-list" class="space-y-[var(--space-m)]">
+            {frontendItems.map((c) => (
+              <article class="card p-[var(--space-m)]">
+                <div class="mb-[var(--space-s)] flex flex-wrap items-center gap-[var(--space-xs)]">
+                  <span class="rounded-full border border-border px-[var(--space-xs)] py-1 font-mono text-step--1 text-fg-muted">{c.shortSha}</span>
+                  <span class="text-step--1 text-fg-muted">{c.author}</span>
+                  <time class="text-step--1 text-fg-muted" datetime={c.publishedAt}>{formatDate(c.publishedAt)}</time>
+                </div>
+                <h2 class="text-step-0 font-medium leading-relaxed">{c.message}</h2>
+                {c.htmlUrl && (
+                  <a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href={c.htmlUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+        {frontendHasMore && !frontendError && (
+          <div class="mt-[var(--space-xl)] text-center">
+            <button id="frontend-more" type="button" class="more-btn rounded-base border border-border bg-card px-[var(--space-m)] py-[var(--space-xs)] text-step--1 text-fg transition-colors hover:bg-muted">加载更多</button>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  function esc(s: string): string {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+  }
+
+  function formatDate(iso: string): string {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}年${pad(d.getMonth() + 1)}月${pad(d.getDate())}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function bindMore(btnId: string, listId: string, endpoint: string, render: (it: any) => string) {
+    const btn = document.getElementById(btnId) as HTMLButtonElement | null;
+    const list = document.getElementById(listId);
+    if (!btn || !list) return;
+    let page = 1;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.textContent = '加载中...';
+      try {
+        page += 1;
+        const res = await fetch(`/api/${endpoint}?page=${page}&limit=20`);
+        const json = await res.json();
+        if (json.code !== 200) throw new Error(json.message || '加载失败');
+        const items = json.data.list || [];
+        const frag = document.createDocumentFragment();
+        for (const it of items) {
+          const el = document.createElement('article');
+          el.className = 'card p-[var(--space-m)]';
+          el.innerHTML = render(it);
+          frag.appendChild(el);
+        }
+        list.appendChild(frag);
+        const hasMore = endpoint === 'changelog' ? items.length >= 20 : Boolean(json.data.hasMore);
+        if (!hasMore) btn.remove();
+        else { btn.disabled = false; btn.textContent = '加载更多'; }
+      } catch {
+        btn.disabled = false;
+        btn.textContent = '加载失败，重试';
+      }
+    });
+  }
+
+  bindMore('backend-more', 'backend-list', 'changelog', (it) => {
+    const badge = `<span class="rounded-full bg-accent px-[var(--space-xs)] py-1 text-step--1 font-semibold text-accent-contrast">${esc(it.tagName)}</span>`;
+    const latest = it.isLatest ? '<span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">最新</span>' : '';
+    const pre = it.prerelease ? '<span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">预览版</span>' : '';
+    const time = `<time class="text-step--1 text-fg-muted" datetime="${esc(it.publishedAt)}">${esc(formatDate(it.publishedAt))}</time>`;
+    const link = it.htmlUrl ? `<a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href="${esc(it.htmlUrl)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>` : '';
+    return `<div class="mb-[var(--space-s)] flex flex-wrap items-center gap-[var(--space-xs)]">${badge}${latest}${pre}${time}</div><h2 class="mb-[var(--space-s)] text-step-1 font-semibold">${esc(it.name)}</h2><div class="changelog-prose prose prose-sm dark:prose-invert max-w-none">${it.html || ''}</div>${link}`;
+  });
+
+  bindMore('frontend-more', 'frontend-list', 'commits', (it) => {
+    const sha = `<span class="rounded-full border border-border px-[var(--space-xs)] py-1 font-mono text-step--1 text-fg-muted">${esc(it.shortSha)}</span>`;
+    const author = `<span class="text-step--1 text-fg-muted">${esc(it.author)}</span>`;
+    const time = `<time class="text-step--1 text-fg-muted" datetime="${esc(it.publishedAt)}">${esc(formatDate(it.publishedAt))}</time>`;
+    const link = it.htmlUrl ? `<a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href="${esc(it.htmlUrl)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>` : '';
+    return `<div class="mb-[var(--space-s)] flex flex-wrap items-center gap-[var(--space-xs)]">${sha}${author}${time}</div><h2 class="text-step-0 font-medium leading-relaxed">${esc(it.message)}</h2>${link}`;
+  });
+</script>

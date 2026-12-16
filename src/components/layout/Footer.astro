@@ -126,6 +126,11 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
 
     {customText && <div class="footer-custom" set:html={customText} />}
 
+    <div class="version-row" data-version-row>
+      <span class="version-item">后端构架 <a href="/update" title="查看后端版本更新">anheyu-app <b data-ver-backend></b></a></span>
+      <span class="version-item">前端主题 <a href="/update" title="查看前端提交记录">astro-narrow <b data-ver-frontend></b></a></span>
+    </div>
+
     
     {runtime?.enable && runtime?.launch_time && (
       <div class="footer-runtime" data-runtime data-launch={runtime.launch_time}
@@ -164,7 +169,11 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
    
   .site-footer .footer-divider { border: 0; border-top: 1px solid var(--border); margin: 26px 0 0; }
    
-  .site-footer .footer-runtime { display: flex; flex-direction: column; align-items: center; gap: .35rem; margin: 1rem auto 0; font-size: var(--step--1); color: var(--fg-muted); }
+  .site-footer .version-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .9rem; margin: 1rem auto 0; font-size: var(--step--1); color: var(--fg-muted); }
+  .site-footer .version-row a { color: var(--fg-muted); text-decoration: none; }
+  .site-footer .version-row b { color: var(--fg); font-weight: 600; }
+  .site-footer .version-row b:empty { display: none; }
+  .site-footer .footer-runtime { display: flex; flex-direction: column; align-items: center; gap: .35rem; margin: .35rem auto 0; font-size: var(--step--1); color: var(--fg-muted); }
   .site-footer .runtime-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem .5rem; }
    
   .site-footer .runtime-img { display: inline-flex; align-items: center; gap: .4rem; font-size: var(--step--1); }
@@ -210,6 +219,21 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
 
   function bootFooter() {
     
+    const versionRow = document.querySelector<HTMLElement>('[data-version-row]');
+    if (versionRow && !(versionRow as any)._bound) {
+      (versionRow as any)._bound = true;
+      fetch('/api/versions')
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((j) => {
+          const data = j?.data || {};
+          const be = versionRow.querySelector<HTMLElement>('[data-ver-backend]');
+          const fe = versionRow.querySelector<HTMLElement>('[data-ver-frontend]');
+          if (be && data.backend) be.textContent = data.backend;
+          if (fe && data.frontend) fe.textContent = `@${data.frontend}`;
+        })
+        .catch(() => {});
+    }
+
     document.querySelectorAll<HTMLElement>('[data-runtime]').forEach((el) => {
       const launch = el.dataset.launch;
       if (!launch) return;
