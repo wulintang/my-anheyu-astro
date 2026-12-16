@@ -28,11 +28,34 @@ try {
   frontendError = '前端提交记录暂时无法加载，请稍后重试。';
 }
 
+const pad = (n: number) => String(n).padStart(2, '0');
+
 function formatDate(iso: string): string {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}年${pad(d.getMonth() + 1)}月${pad(d.getDate())}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function dayKey(iso: string): string {
+  const ms = new Date(iso).getTime();
+  if (!Number.isFinite(ms)) return 'unknown';
+  const d = new Date(ms + 8 * 3600 * 1000);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
+function dayLabel(key: string): string {
+  if (key === 'unknown') return '未知日期';
+  const [y, m, d] = key.split('-');
+  return `${y}年${m}月${d}日`;
+}
+
+interface DayGroup { key: string; commits: GithubCommit[] }
+const frontendGroups: DayGroup[] = [];
+for (const c of frontendItems) {
+  const key = dayKey(c.publishedAt);
+  const last = frontendGroups[frontendGroups.length - 1];
+  if (last && last.key === key) last.commits.push(c);
+  else frontendGroups.push({ key, commits: [c] });
 }
 
 function renderBody(body: string): string {
@@ -61,20 +84,25 @@ const backendHasMore = !backendError && backendTotal > backendItems.length;
         {backendError ? (
           <p class="text-fg-muted">{backendError}</p>
         ) : (
-          <div id="backend-list" class="space-y-[var(--space-xl)]">
-            {backendItems.map((it) => (
-              <article class="card p-[var(--space-m)]" data-changelog-item>
-                <div class="mb-[var(--space-s)] flex flex-wrap items-center gap-[var(--space-xs)]">
-                  <span class="rounded-full bg-accent px-[var(--space-xs)] py-1 text-step--1 font-semibold text-accent-contrast">{it.tagName}</span>
-                  {it.isLatest && <span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">最新</span>}
-                  {it.prerelease && <span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">预览版</span>}
-                  <time class="text-step--1 text-fg-muted" datetime={it.publishedAt}>{formatDate(it.publishedAt)}</time>
+          <div id="backend-list" class="update-list">
+            {backendItems.map((it, i) => (
+              <article class="card update-item" data-accordion>
+                <button class="update-head" type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
+                  <span class="update-head-line">
+                    <span class="rounded-full bg-accent px-[var(--space-xs)] py-1 text-step--1 font-semibold text-accent-contrast">{it.tagName}</span>
+                    {it.isLatest && <span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">最新</span>}
+                    {it.prerelease && <span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">预览版</span>}
+                    <time class="text-step--1 text-fg-muted" datetime={it.publishedAt}>{formatDate(it.publishedAt)}</time>
+                    <span class="update-chevron" aria-hidden="true">⌄</span>
+                  </span>
+                  <span class="update-title">{it.name}</span>
+                </button>
+                <div class="update-body" hidden={i !== 0}>
+                  <div class="changelog-prose prose prose-sm dark:prose-invert max-w-none" set:html={renderBody(it.body)} />
+                  {it.htmlUrl && (
+                    <a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href={it.htmlUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>
+                  )}
                 </div>
-                <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">{it.name}</h2>
-                <div class="changelog-prose prose prose-sm dark:prose-invert max-w-none" set:html={renderBody(it.body)} />
-                {it.htmlUrl && (
-                  <a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href={it.htmlUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>
-                )}
               </article>
             ))}
           </div>
@@ -90,18 +118,33 @@ const backendHasMore = !backendError && backendTotal > backendItems.length;
         {frontendError ? (
           <p class="text-fg-muted">{frontendError}</p>
         ) : (
-          <div id="frontend-list" class="space-y-[var(--space-m)]">
-            {frontendItems.map((c) => (
-              <article class="card p-[var(--space-m)]">
-                <div class="mb-[var(--space-s)] flex flex-wrap items-center gap-[var(--space-xs)]">
-                  <span class="rounded-full border border-border px-[var(--space-xs)] py-1 font-mono text-step--1 text-fg-muted">{c.shortSha}</span>
-                  <span class="text-step--1 text-fg-muted">{c.author}</span>
-                  <time class="text-step--1 text-fg-muted" datetime={c.publishedAt}>{formatDate(c.publishedAt)}</time>
+          <div id="frontend-list" class="update-list">
+            {frontendGroups.map((g, i) => (
+              <article class="card update-item" data-accordion data-day={g.key}>
+                <button class="update-head" type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
+                  <span class="update-head-line">
+                    <span class="day-label">{dayLabel(g.key)}</span>
+                    <span class="day-count" data-day-count>{g.commits.length} 次提交</span>
+                    <span class="update-chevron" aria-hidden="true">⌄</span>
+                  </span>
+                </button>
+                <div class="update-body" hidden={i !== 0}>
+                  <ul class="update-commit-list">
+                    {g.commits.map((c) => (
+                      <li class="update-commit">
+                        <span class="update-commit-meta">
+                          <span class="rounded-full border border-border px-[var(--space-xs)] py-1 font-mono text-step--1 text-fg-muted">{c.shortSha}</span>
+                          <span class="text-step--1 text-fg-muted">{c.author}</span>
+                          {c.publishedAt && <time class="text-step--1 text-fg-muted" datetime={c.publishedAt}>{formatDate(c.publishedAt)}</time>}
+                        </span>
+                        <span class="update-commit-msg">{c.message}</span>
+                        {c.htmlUrl && (
+                          <a class="text-step--1 text-accent underline" href={c.htmlUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <h2 class="text-step-0 font-medium leading-relaxed">{c.message}</h2>
-                {c.htmlUrl && (
-                  <a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href={c.htmlUrl} target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>
-                )}
               </article>
             ))}
           </div>
@@ -116,42 +159,107 @@ const backendHasMore = !backendError && backendTotal > backendItems.length;
   </div>
 </BaseLayout>
 
+<style is:global>
+  .update-list { display: flex; flex-direction: column; gap: var(--space-s); }
+  .update-head { display: block; width: 100%; text-align: left; background: transparent; border: 0; padding: 0; cursor: pointer; color: inherit; }
+  .update-head-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); width: 100%; }
+  .update-title { display: block; margin-top: .5rem; font-weight: 600; font-size: var(--step-1); }
+  .update-chevron { margin-left: auto; color: var(--fg-muted); transition: transform 180ms ease; }
+  .update-head[aria-expanded='true'] .update-chevron { transform: rotate(180deg); }
+  .update-body { margin-top: var(--space-m); }
+  .update-body[hidden] { display: none; }
+  .day-label { font-weight: 600; font-size: var(--step-1); }
+  .day-count { color: var(--fg-muted); font-size: var(--step--1); }
+  .update-commit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
+  .update-commit { display: flex; flex-direction: column; gap: .3rem; padding-bottom: .7rem; border-bottom: 1px solid var(--border); }
+  .update-commit:last-child { border-bottom: 0; padding-bottom: 0; }
+  .update-commit-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+  .update-commit-msg { font-weight: 500; line-height: 1.5; }
+</style>
+
 <script>
   function esc(s: string): string {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
   }
 
+  function pad(n: number): string { return String(n).padStart(2, '0'); }
+
   function formatDate(iso: string): string {
     const d = new Date(iso);
     if (isNaN(d.getTime())) return '';
-    const pad = (n: number) => String(n).padStart(2, '0');
     return `${d.getFullYear()}年${pad(d.getMonth() + 1)}月${pad(d.getDate())}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  function bindMore(btnId: string, listId: string, endpoint: string, render: (it: any) => string) {
-    const btn = document.getElementById(btnId) as HTMLButtonElement | null;
-    const list = document.getElementById(listId);
-    if (!btn || !list) return;
+  function dayKey(iso: string): string {
+    const ms = new Date(iso).getTime();
+    if (!Number.isFinite(ms)) return 'unknown';
+    const d = new Date(ms + 8 * 3600 * 1000);
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  }
+
+  function dayLabel(key: string): string {
+    if (key === 'unknown') return '未知日期';
+    const [y, m, d] = key.split('-');
+    return `${y}年${m}月${d}日`;
+  }
+
+  // 手风琴：同一面板内始终只展开一个，点已展开的则收起
+  if (!(document as any)._updateAccordionBound) {
+    (document as any)._updateAccordionBound = true;
+    document.addEventListener('click', (event) => {
+    const head = (event.target as Element | null)?.closest<HTMLButtonElement>('.update-head');
+    if (!head) return;
+    const panel = head.closest<HTMLElement>('[data-tabs-panel]');
+    const wasOpen = head.getAttribute('aria-expanded') === 'true';
+    panel?.querySelectorAll<HTMLButtonElement>('.update-head').forEach((h) => {
+      h.setAttribute('aria-expanded', 'false');
+      const body = h.nextElementSibling as HTMLElement | null;
+      if (body) body.hidden = true;
+    });
+    if (!wasOpen) {
+      head.setAttribute('aria-expanded', 'true');
+      const body = head.nextElementSibling as HTMLElement | null;
+      if (body) body.hidden = false;
+    }
+    });
+  }
+
+  function commitRow(it: any): string {
+    const sha = `<span class="rounded-full border border-border px-[var(--space-xs)] py-1 font-mono text-step--1 text-fg-muted">${esc(it.shortSha)}</span>`;
+    const author = `<span class="text-step--1 text-fg-muted">${esc(it.author)}</span>`;
+    const time = it.publishedAt ? `<time class="text-step--1 text-fg-muted" datetime="${esc(it.publishedAt)}">${esc(formatDate(it.publishedAt))}</time>` : '';
+    const link = it.htmlUrl ? `<a class="text-step--1 text-accent underline" href="${esc(it.htmlUrl)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>` : '';
+    return `<li class="update-commit"><span class="update-commit-meta">${sha}${author}${time}</span><span class="update-commit-msg">${esc(it.message)}</span>${link}</li>`;
+  }
+
+  function bindBackend() {
+    const btn = document.getElementById('backend-more') as HTMLButtonElement | null;
+    const list = document.getElementById('backend-list');
+    if (!btn || !list || (btn as any)._bound) return;
+    (btn as any)._bound = true;
     let page = 1;
     btn.addEventListener('click', async () => {
       btn.disabled = true;
       btn.textContent = '加载中...';
       try {
         page += 1;
-        const res = await fetch(`/api/${endpoint}?page=${page}&limit=20`);
+        const res = await fetch(`/api/changelog?page=${page}&limit=20`);
         const json = await res.json();
         if (json.code !== 200) throw new Error(json.message || '加载失败');
         const items = json.data.list || [];
-        const frag = document.createDocumentFragment();
         for (const it of items) {
           const el = document.createElement('article');
-          el.className = 'card p-[var(--space-m)]';
-          el.innerHTML = render(it);
-          frag.appendChild(el);
+          el.className = 'card update-item';
+          el.setAttribute('data-accordion', '');
+          const badge = `<span class="rounded-full bg-accent px-[var(--space-xs)] py-1 text-step--1 font-semibold text-accent-contrast">${esc(it.tagName)}</span>`;
+          const latest = it.isLatest ? '<span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">最新</span>' : '';
+          const pre = it.prerelease ? '<span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">预览版</span>' : '';
+          const time = `<time class="text-step--1 text-fg-muted" datetime="${esc(it.publishedAt)}">${esc(formatDate(it.publishedAt))}</time>`;
+          const link = it.htmlUrl ? `<a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href="${esc(it.htmlUrl)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>` : '';
+          el.innerHTML = `<button class="update-head" type="button" aria-expanded="false"><span class="update-head-line">${badge}${latest}${pre}${time}<span class="update-chevron" aria-hidden="true">⌄</span></span><span class="update-title">${esc(it.name)}</span></button><div class="update-body" hidden><div class="changelog-prose prose prose-sm dark:prose-invert max-w-none">${it.html || ''}</div>${link}</div>`;
+          list.appendChild(el);
         }
-        list.appendChild(frag);
-        const hasMore = endpoint === 'changelog' ? items.length >= 20 : Boolean(json.data.hasMore);
-        if (!hasMore) btn.remove();
+        if (items.length < 20) btn.remove();
         else { btn.disabled = false; btn.textContent = '加载更多'; }
       } catch {
         btn.disabled = false;
@@ -160,20 +268,55 @@ const backendHasMore = !backendError && backendTotal > backendItems.length;
     });
   }
 
-  bindMore('backend-more', 'backend-list', 'changelog', (it) => {
-    const badge = `<span class="rounded-full bg-accent px-[var(--space-xs)] py-1 text-step--1 font-semibold text-accent-contrast">${esc(it.tagName)}</span>`;
-    const latest = it.isLatest ? '<span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">最新</span>' : '';
-    const pre = it.prerelease ? '<span class="rounded-full border border-border px-[var(--space-xs)] py-1 text-step--1 text-fg-muted">预览版</span>' : '';
-    const time = `<time class="text-step--1 text-fg-muted" datetime="${esc(it.publishedAt)}">${esc(formatDate(it.publishedAt))}</time>`;
-    const link = it.htmlUrl ? `<a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href="${esc(it.htmlUrl)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>` : '';
-    return `<div class="mb-[var(--space-s)] flex flex-wrap items-center gap-[var(--space-xs)]">${badge}${latest}${pre}${time}</div><h2 class="mb-[var(--space-s)] text-step-1 font-semibold">${esc(it.name)}</h2><div class="changelog-prose prose prose-sm dark:prose-invert max-w-none">${it.html || ''}</div>${link}`;
-  });
+  function bindFrontend() {
+    const btn = document.getElementById('frontend-more') as HTMLButtonElement | null;
+    const list = document.getElementById('frontend-list');
+    if (!btn || !list || (btn as any)._bound) return;
+    (btn as any)._bound = true;
+    let page = 1;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.textContent = '加载中...';
+      try {
+        page += 1;
+        const res = await fetch(`/api/commits?page=${page}&per_page=20`);
+        const json = await res.json();
+        if (json.code !== 200) throw new Error(json.message || '加载失败');
+        const items = json.data.list || [];
+        for (const it of items) {
+          const key = dayKey(it.publishedAt);
+          const cards = [...list.querySelectorAll<HTMLElement>('[data-day]')];
+          const existing = cards.find((c) => c.dataset.day === key);
+          if (existing) {
+            const ul = existing.querySelector('.update-commit-list');
+            if (ul) ul.insertAdjacentHTML('beforeend', commitRow(it));
+            const countEl = existing.querySelector('[data-day-count]');
+            if (countEl) {
+              const n = ul ? ul.children.length : 1;
+              countEl.textContent = `${n} 次提交`;
+            }
+          } else {
+            const el = document.createElement('article');
+            el.className = 'card update-item';
+            el.setAttribute('data-accordion', '');
+            el.setAttribute('data-day', key);
+            el.innerHTML = `<button class="update-head" type="button" aria-expanded="false"><span class="update-head-line"><span class="day-label">${esc(dayLabel(key))}</span><span class="day-count" data-day-count>1 次提交</span><span class="update-chevron" aria-hidden="true">⌄</span></span></button><div class="update-body" hidden><ul class="update-commit-list">${commitRow(it)}</ul></div>`;
+            list.appendChild(el);
+          }
+        }
+        if (!json.data.hasMore) btn.remove();
+        else { btn.disabled = false; btn.textContent = '加载更多'; }
+      } catch {
+        btn.disabled = false;
+        btn.textContent = '加载失败，重试';
+      }
+    });
+  }
 
-  bindMore('frontend-more', 'frontend-list', 'commits', (it) => {
-    const sha = `<span class="rounded-full border border-border px-[var(--space-xs)] py-1 font-mono text-step--1 text-fg-muted">${esc(it.shortSha)}</span>`;
-    const author = `<span class="text-step--1 text-fg-muted">${esc(it.author)}</span>`;
-    const time = `<time class="text-step--1 text-fg-muted" datetime="${esc(it.publishedAt)}">${esc(formatDate(it.publishedAt))}</time>`;
-    const link = it.htmlUrl ? `<a class="mt-[var(--space-s)] inline-block text-step--1 text-accent underline" href="${esc(it.htmlUrl)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看 →</a>` : '';
-    return `<div class="mb-[var(--space-s)] flex flex-wrap items-center gap-[var(--space-xs)]">${sha}${author}${time}</div><h2 class="text-step-0 font-medium leading-relaxed">${esc(it.message)}</h2>${link}`;
-  });
+  function boot() {
+    bindBackend();
+    bindFrontend();
+  }
+  document.addEventListener('astro:page-load', boot);
+  boot();
 </script>
