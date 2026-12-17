@@ -654,6 +654,28 @@ export async function getArticleStatistics(): Promise<ArticleStatistics | null> 
   }
 }
 
+export async function getBasicStatistics(): Promise<any | null> {
+  try {
+    return await api<any>("/public/statistics/basic");
+  } catch {
+    return null;
+  }
+}
+
+export async function getDonations(): Promise<{ list: any[]; total: number }> {
+  try {
+    const [list, total] = await Promise.all([
+      api<any>("/pro/donations"),
+      api<any>("/pro/donations/total"),
+    ]);
+    const rows = Array.isArray(list) ? list : list?.list || [];
+    const amount = Number(total?.total_amount ?? total?.total ?? 0);
+    return { list: rows, total: amount };
+  } catch {
+    return { list: [], total: 0 };
+  }
+}
+
  
 export async function getLatestComments(page = 1, pageSize = 20): Promise<Comment[]> {
   try {

@@ -98,19 +98,19 @@
 .skills-card {
   display: flex;
   flex-direction: column;
-  min-height: 22rem;
 }
 
 .skills-stage {
   position: relative;
   flex: 1;
   margin-top: var(--space-s);
-  min-height: 12rem;
 }
 
 .skills-tags {
   position: absolute;
   inset: 0;
+  display: flex;
+  align-items: center;
   overflow: hidden;
 }
 
@@ -125,8 +125,8 @@
   position: relative;
   display: flex;
   flex-shrink: 0;
-  width: 8em;
-  height: 10em;
+  width: 10em;
+  height: 13em;
 }
 
 .skills-pair .skills-icon:first-child {
@@ -137,23 +137,23 @@
 
 .skills-pair .skills-icon:last-child {
   position: absolute;
-  top: 4em;
-  left: 3.5em;
+  top: 6em;
+  left: 5em;
 }
 
 .skills-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 4em;
-  height: 4em;
+  width: 6em;
+  height: 6em;
   border-radius: var(--radius);
   box-shadow: 0 2px 12px var(--shadow-sm);
 }
 
 .skills-icon img {
-  width: 2em;
-  height: 2em;
+  width: 3em;
+  height: 3em;
   object-fit: contain;
 }
 

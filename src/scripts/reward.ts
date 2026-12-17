@@ -18,11 +18,13 @@ function bind(): void {
 
   const wechat = card.dataset.wechatQr || '';
   const alipay = card.dataset.alipayQr || '';
+  const wechatLabel = card.dataset.wechatLabel || '微信';
+  const alipayLabel = card.dataset.alipayLabel || '支付宝';
   if (titleEl) titleEl.textContent = card.dataset.rewardTitle || '打赏支持';
   if (qrs) {
     const parts: string[] = [];
-    if (wechat) parts.push(`<div class="reward-qr-item"><img src="${esc(wechat)}" alt="微信打赏" /><span class="reward-qr-label">微信</span></div>`);
-    if (alipay) parts.push(`<div class="reward-qr-item"><img src="${esc(alipay)}" alt="支付宝打赏" /><span class="reward-qr-label">支付宝</span></div>`);
+    if (wechat) parts.push(`<div class="reward-qr-item"><img src="${esc(wechat)}" alt="${esc(wechatLabel)}打赏" /><span class="reward-qr-label">${esc(wechatLabel)}</span></div>`);
+    if (alipay) parts.push(`<div class="reward-qr-item"><img src="${esc(alipay)}" alt="${esc(alipayLabel)}打赏" /><span class="reward-qr-label">${esc(alipayLabel)}</span></div>`);
     qrs.innerHTML = parts.join('') || '<p class="text-step--1 text-fg-muted">暂未配置打赏二维码</p>';
   }
 

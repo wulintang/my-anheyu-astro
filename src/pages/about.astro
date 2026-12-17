@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
-import { articleImage, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
+import { articleImage, getSiteConfigRaw, getSiteSettings, getBasicStatistics, getDonations } from '../lib/anheyu';
 import '../styles/about.css';
 
 
@@ -29,31 +29,10 @@ const creativity = parseObj((cfg as any)?.CREATIVITY);
 const creativityList: any[] = Array.isArray(creativity.creativity_list) ? creativity.creativity_list : [];
 
 
-const apiBaseUrl = (() => {
-  const origin = import.meta.env.PUBLIC_ANHEYU_ORIGIN || import.meta.env.PUBLIC_ANHEYU_API_BASE || '';
-  return String(origin).replace(/\/api\/?$/, '').replace(/\/$/, '');
-})();
-
-let stats: any = null;
-try {
-  if (apiBaseUrl) {
-    const r = await fetch(`${apiBaseUrl}/api/public/statistics/basic`, { headers: { Accept: 'application/json' } });
-    if (r.ok) { const j = await r.json(); stats = j?.data ?? null; }
-  }
-} catch { stats = null; }
-
-let donations: any[] = [];
-let donationTotal = 0;
-try {
-  if (apiBaseUrl) {
-    const [listRes, totalRes] = await Promise.all([
-      fetch(`${apiBaseUrl}/api/pro/donations`, { headers: { Accept: 'application/json' } }),
-      fetch(`${apiBaseUrl}/api/pro/donations/total`, { headers: { Accept: 'application/json' } }),
-    ]);
-    if (listRes.ok) { const j = await listRes.json(); donations = Array.isArray(j?.data?.list) ? j.data.list : []; }
-    if (totalRes.ok) { const j = await totalRes.json(); donationTotal = Number(j?.data?.total_amount ?? 0); }
-  }
-} catch { donations = []; donationTotal = 0; }
+const stats = await getBasicStatistics();
+const donationData = await getDonations();
+const donations: any[] = donationData.list;
+const donationTotal = donationData.total;
 
 const fmtDate = (s: string) => {
   const d = new Date(s);
@@ -250,9 +229,9 @@ const creativityPairs: any[][] = (() => {
               </div>
             )}
             <p class="personality-foot text-step--1 text-fg-muted">
-              在 <a href="https://www.16personalities.com/" target="_blank" rel="noopener noreferrer">16personalities</a> 了解更多关于
+              了解更多关于
               {personalities.nameUrl
-                ? <a href={personalities.nameUrl} target="_blank" rel="noopener noreferrer">{personalities.authorName}</a>
+                ? <a href={personalities.nameUrl}>{personalities.authorName}</a>
                 : <span> {personalities.authorName}</span>}
             </p>
           </section>
@@ -306,7 +285,7 @@ const creativityPairs: any[][] = (() => {
         {isOn(enable.comic) && comicList.length > 0 && (
           <section class="card">
             <p class="text-step--1 text-fg-muted">{about.comic?.tips}</p>
-            <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">追番</h2>
+            <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">{about.comic?.title || '追番'}</h2>
             <div class="grid grid-cols-3 gap-[var(--space-xs)]">
               {comicList.map((c) => (
                 <a href={c.href} target="_blank" rel="noopener noreferrer" title={c.name}>
@@ -355,6 +334,7 @@ const creativityPairs: any[][] = (() => {
     {isOn(enable.reward) && (
       <section class="card reward-card" id="reward-card"
         data-wechat-qr={wechatQr} data-alipay-qr={alipayQr}
+        data-wechat-label={rewardCfg.wechat_label || '微信'} data-alipay-label={rewardCfg.alipay_label || '支付宝'}
         data-reward-title={rewardCfg.title || '感谢你赐予我前进的力量'}>
         <p class="text-step--1 text-fg-muted">致谢</p>
         <h2 class="text-step-1 font-semibold">赞赏名单</h2>
