@@ -47,12 +47,12 @@
 
 .lianxiwo-tab:hover {
   background: var(--lxw-color);
-  color: var(--accent-contrast);
+  color: var(--color-white);
 }
 
 .lianxiwo-tab.is-active {
   background: var(--lxw-color);
-  color: var(--accent-contrast);
+  color: var(--color-white);
 }
 
 .lianxiwo-tab-icon {
@@ -72,7 +72,7 @@
   position: relative;
   overflow: hidden;
   background: var(--lxw-color);
-  color: var(--accent-contrast);
+  color: var(--color-white);
 }
 
 .lianxiwo-panels {
@@ -137,9 +137,9 @@
   height: 56px;
   flex-shrink: 0;
   border-radius: var(--radius);
-  background: color-mix(in oklch, var(--accent-contrast) 20%, transparent);
-  border: 1px solid color-mix(in oklch, var(--accent-contrast) 25%, transparent);
-  color: var(--accent-contrast);
+  background: color-mix(in oklch, var(--color-white) 20%, transparent);
+  border: 1px solid color-mix(in oklch, var(--color-white) 25%, transparent);
+  color: var(--color-white);
 }
 
 .lianxiwo-info-icon iconify-icon {
@@ -153,12 +153,12 @@
 .lianxiwo-info-title {
   font-size: var(--step-1);
   font-weight: 600;
-  color: var(--accent-contrast);
+  color: var(--color-white);
 }
 
 .lianxiwo-info-platform {
   font-size: var(--step--1);
-  color: color-mix(in oklch, var(--accent-contrast) 85%, transparent);
+  color: color-mix(in oklch, var(--color-white) 85%, transparent);
 }
 
 .lianxiwo-info-row {
@@ -169,12 +169,12 @@
 
 .lianxiwo-info-label {
   font-size: var(--step--1);
-  color: color-mix(in oklch, var(--accent-contrast) 75%, transparent);
+  color: color-mix(in oklch, var(--color-white) 75%, transparent);
 }
 
 .lianxiwo-info-value {
   font-size: var(--step-0);
-  color: var(--accent-contrast);
+  color: var(--color-white);
   word-break: break-all;
 }
 
@@ -187,16 +187,16 @@
   margin-top: var(--space-2xs);
   padding: var(--space-2xs) var(--space-s);
   border-radius: var(--radius);
-  border: 1px solid color-mix(in oklch, var(--accent-contrast) 25%, transparent);
-  background: color-mix(in oklch, var(--accent-contrast) 18%, transparent);
-  color: var(--accent-contrast);
+  border: 1px solid color-mix(in oklch, var(--color-white) 25%, transparent);
+  background: color-mix(in oklch, var(--color-white) 18%, transparent);
+  color: var(--color-white);
   font-size: var(--step-0);
   font-weight: 600;
   transition: background-color 0.2s;
 }
 
 .lianxiwo-info-link:hover {
-  background: color-mix(in oklch, var(--accent-contrast) 30%, transparent);
+  background: color-mix(in oklch, var(--color-white) 30%, transparent);
 }
 
 .lianxiwo-qr-card {
