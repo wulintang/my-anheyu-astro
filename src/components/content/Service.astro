@@ -1,0 +1,351 @@
+---
+import { Icon } from 'astro-icon/components';
+import '../../styles/service.css';
+
+const tabs = [
+  { id: 'web', label: '网站建设', icon: 'globe' },
+  { id: 'mini', label: '小程序建设', icon: 'message-circle' },
+  { id: 'app', label: 'APP建设', icon: 'smartphone' },
+  { id: 'design', label: '图文设计', icon: 'paint-bucket' }
+];
+
+const tabBase = 'inline-flex items-center gap-[var(--space-2xs)] rounded-base border px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-semibold transition';
+const tabActive = 'border-accent bg-accent text-accent-contrast';
+const tabIdle = 'border-border bg-canvas text-fg-muted hover:bg-hover hover:text-fg';
+
+const services: Record<string, Array<{ key: string; icon: string; title: string; desc: string; feats: string[] }>> = {
+  web: [
+    {
+      key: 'web-company', icon: 'monitor', title: '企业官网',
+      desc: '定制企业官方网站，展示企业信息与服务内容，提供良好的使用体验与搜索优化支持。',
+      feats: ['响应式设计，适配各类设备', 'SEO优化，便于搜索引擎收录', '丰富的展示组件与交互效果']
+    },
+    {
+      key: 'web-ecommerce', icon: 'shopping-cart', title: '电商网站',
+      desc: '功能完善的电子商务平台，支持商品展示、支付功能、订单管理等功能，便于开展线上展示与销售。',
+      feats: ['支付功能集成', '商品管理与库存跟踪', '营销工具与数据分析']
+    },
+    {
+      key: 'web-cms', icon: 'file-text', title: '内容管理网站',
+      desc: '灵活的内容管理系统，方便更新和维护网站内容，适用于新闻门户、博客、知识库等各类内容型网站。',
+      feats: ['简单易用的后台管理', '多用户权限管理', '内容分类与标签系统']
+    },
+    {
+      key: 'web-marketing', icon: 'bar-chart-3', title: '营销型网站',
+      desc: '以营销转化为目标的网站设计，优化使用体验和页面流程，支持线索收集。',
+      feats: ['转化漏斗优化设计', '线索收集与管理', 'A/B测试与数据驱动优化']
+    }
+  ],
+  mini: [
+    {
+      key: 'mini-ecommerce', icon: 'shopping-bag', title: '电商小程序',
+      desc: '轻量级电商平台，提供便捷的购物体验，支持支付功能、营销活动等功能。',
+      feats: ['加载与使用体验', '社交分享与营销活动', '会员管理与复购激励']
+    },
+    {
+      key: 'mini-appointment', icon: 'ticket', title: '服务预约小程序',
+      desc: '提供便捷的服务预约功能，支持在线选座、时间预约、支付确认等，适用于餐饮、美容、教育等服务行业。',
+      feats: ['可视化预约界面', '自动提醒与日程管理', '服务评价与反馈系统']
+    },
+    {
+      key: 'mini-content', icon: 'newspaper', title: '内容资讯小程序',
+      desc: '专注于内容传播与阅读体验，支持文章、图片、视频等多种形式的内容展示，适合媒体、自媒体等内容创作者。',
+      feats: ['个性化内容推荐', '评论与互动功能', '内容管理与会员功能']
+    },
+    {
+      key: 'mini-community', icon: 'users', title: '社区社交小程序',
+      desc: '构建用户交流社区，支持话题讨论、内容分享、用户互动等功能。',
+      feats: ['话题分类与热门推荐', '用户关系与消息通知', '内容审核与社区管理']
+    }
+  ],
+  app: [
+    {
+      key: 'app-android', icon: 'smartphone', title: 'Android应用开发',
+      desc: '为Android平台量身定制的应用程序，充分利用Android系统特性，提供流畅的使用体验和丰富的功能。',
+      feats: ['原生应用，注重性能表现', 'Google Play商店上架支持', '丰富的系统API集成']
+    },
+    {
+      key: 'app-ios', icon: 'apple', title: 'iOS应用开发',
+      desc: '针对iOS设备优化的应用程序，遵循Apple的设计规范，提供精致的界面和流畅的交互体验。',
+      feats: ['原生应用，流畅体验', 'App Store上架支持', '与Apple生态集成']
+    },
+    {
+      key: 'app-cross', icon: 'code-xml', title: '跨平台应用开发',
+      desc: '一次开发、多平台部署的应用方案，减少重复投入，保持良好的使用体验。',
+      feats: ['代码复用，高效开发', '接近原生的性能体验', '统一的用户界面设计']
+    },
+    {
+      key: 'app-backend', icon: 'cloud', title: '移动应用后端服务',
+      desc: '为移动应用提供后端支持，包括数据存储、用户认证、消息推送等功能。',
+      feats: ['可扩展的云服务架构', '实时数据同步与推送', '安全的数据存储与管理']
+    }
+  ],
+  design: [
+    {
+      key: 'design-brand', icon: 'image', title: '品牌视觉设计',
+      desc: '为企业设计品牌形象，包括标志设计、色彩系统、字体选择等，建立统一而有辨识度的品牌视觉语言。',
+      feats: ['品牌标志设计与优化', 'VI视觉识别系统设计', '品牌应用设计指南']
+    },
+    {
+      key: 'design-uiux', icon: 'monitor', title: 'UI/UX设计',
+      desc: '专注于用户体验和界面设计，创建直观、易用的产品界面。',
+      feats: ['用户体验研究与分析', '界面原型设计与交互', '视觉设计与动效实现']
+    },
+    {
+      key: 'design-marketing', icon: 'megaphone', title: '营销物料设计',
+      desc: '为市场推广活动设计宣传材料，包括海报、宣传单页、广告横幅、社交媒体配图等。',
+      feats: ['海报与宣传单页设计', '社交媒体创意设计', '广告视频与动画制作']
+    },
+    {
+      key: 'design-packaging', icon: 'book-open', title: '包装与印刷设计',
+      desc: '为产品提供包装设计，包括包装盒、包装袋、标签等，同时支持各类印刷品设计，满足多样化需求。',
+      feats: ['产品包装结构设计', '包装视觉与图案设计', '各类印刷品设计支持']
+    }
+  ]
+};
+
+const details: Array<{ key: string; title: string; highlight: string; sections: Array<{ heading: string; items: string[] }>; audience: string }> = [
+  {
+    key: 'web-company', title: '企业官网',
+    highlight: '企业官网用于展示企业形象、产品与服务内容。',
+    sections: [
+      { heading: '服务内容', items: ['响应式设计，适配 PC、平板和手机', '品牌形象与内容展示', '丰富的展示组件，包括产品展示、案例展示、团队介绍等', '搜索引擎优化(SEO)，便于搜索引擎收录', '网站性能优化，有助于提升加载速度与流畅度'] },
+      { heading: '服务优势', items: ['设计团队提供个性化方案', '完善的售后服务，包括网站维护和更新', '按需选择的方案', '按约交付，不影响企业正常运营', '符合常见设计趋势，展示品牌形象'] }
+    ],
+    audience: '各类企事业单位、政府机构、社会组织等需要建立官方网站展示形象的客户。'
+  },
+  {
+    key: 'web-ecommerce', title: '电商网站',
+    highlight: '电商网站用于搭建在线购物平台，支持商品展示与订单管理。',
+    sections: [
+      { heading: '服务内容', items: ['商品展示与管理系统', '购物车与订单管理系统', '多种支付方式集成', '会员管理与营销系统', '数据分析与报表功能', '移动端适配与优化'] },
+      { heading: '服务优势', items: ['接入常见的支付与订单管理功能', '优化的商品展示', '灵活的营销工具', '完善的物流与库存管理系统', '移动端友好设计，支持多设备访问', '提供网站维护支持'] }
+    ],
+    audience: '各类零售企业、品牌商、批发商等需要开展电子商务业务的客户。'
+  },
+  {
+    key: 'web-cms', title: '内容管理网站',
+    highlight: '内容管理网站提供灵活的内容发布和管理系统，便于更新和维护网站内容。',
+    sections: [
+      { heading: '服务内容', items: ['文章、图片、视频等多种内容类型支持', '多用户权限管理系统', '内容分类与标签系统', '评论与互动功能', '内容搜索与筛选功能', '内容发布与定时发布'] },
+      { heading: '服务优势', items: ['简单易用的后台管理界面，无需专业技术知识', '内容编辑工具，支持富文本编辑', '内容发布与审核流程管理', 'SEO友好的内容结构，便于搜索引擎收录', '可扩展的插件系统，支持功能定制', '提供数据备份与恢复功能'] }
+    ],
+    audience: '新闻媒体、博客作者、企业资讯部门、知识库管理等需要频繁更新内容的客户。'
+  },
+  {
+    key: 'web-marketing', title: '营销型网站',
+    highlight: '营销型网站以转化为目标，通过优化使用体验和页面流程，支持线索收集。',
+    sections: [
+      { heading: '服务内容', items: ['转化漏斗分析与优化', '线索收集表单设计', '行动召唤(CTA)设计与优化', 'A/B测试与数据驱动优化', '营销数据分析与报表', '与CRM系统集成'] },
+      { heading: '服务优势', items: ['基于用户行为分析的页面设计', '转化漏斗优化', '多渠道线索收集与管理', '数据驱动的持续优化', '与主流营销工具集成', '营销咨询支持'] }
+    ],
+    audience: '需要通过网站进行产品销售、服务推广、线索收集等营销活动的各类企业。'
+  },
+  {
+    key: 'mini-ecommerce', title: '电商小程序',
+    highlight: '电商小程序提供轻量级电商平台，支持线上展示与购物体验。',
+    sections: [
+      { heading: '服务内容', items: ['商品展示与搜索功能', '购物车与订单管理', '多种支付方式集成', '营销活动与优惠券系统', '会员管理与积分系统', '数据分析与运营支持'] },
+      { heading: '服务优势', items: ['加载与购物体验', '社交分享与营销活动，展示品牌形象', '个性化推荐与用户画像', '完善的数据分析与运营支持', '支持对接主流电商平台，数据同步', '减少重复投入，便于上线'] }
+    ],
+    audience: '各类零售商家、品牌商、个体经营者等需要拓展线上销售渠道的客户。'
+  },
+  {
+    key: 'mini-appointment', title: '服务预约小程序',
+    highlight: '服务预约小程序为服务行业提供在线预约功能，便于日程管理与服务反馈。',
+    sections: [
+      { heading: '服务内容', items: ['服务项目展示与介绍', '可视化预约界面，支持时间选择', '员工排班与分配系统', '预约提醒与确认功能', '服务评价与反馈系统', '数据分析与业绩统计'] },
+      { heading: '服务优势', items: ['直观的预约界面，减少用户操作难度', '自动提醒功能，减少爽约率', '员工工作量平衡', '服务数据统计与分析', '支持支付功能', '与现有系统集成，支持对接'] }
+    ],
+    audience: '美容美发、餐饮、教育、医疗、健身等需要提供预约服务的行业。'
+  },
+  {
+    key: 'mini-content', title: '内容资讯小程序',
+    highlight: '内容资讯小程序为内容创作者提供内容传播功能，专注阅读体验和内容互动。',
+    sections: [
+      { heading: '服务内容', items: ['文章、图片、视频等多形式内容展示', '个性化内容推荐系统', '用户评论与互动功能', '内容分类与标签系统', '内容管理与会员功能', '内容数据分析与优化'] },
+      { heading: '服务优势', items: ['优化的阅读体验，减少用户流失', '个性化内容推荐', '多样化的互动功能，支持用户参与', '灵活的功能配置', '内容数据分析，了解用户喜好', '多平台同步发布'] }
+    ],
+    audience: '媒体机构、自媒体创作者、内容平台、企业资讯部门等需要传播内容的客户。'
+  },
+  {
+    key: 'mini-community', title: '社区社交小程序',
+    highlight: '社区社交小程序提供互动交流平台，支持用户之间的连接和内容分享。',
+    sections: [
+      { heading: '服务内容', items: ['话题讨论与内容分享', '用户关系管理与社交功能', '消息通知与互动提醒', '内容审核与社区管理', '热门话题与活动推广', '用户数据分析与运营支持'] },
+      { heading: '服务优势', items: ['活跃的社区氛围', '用户匹配，促进互动', '完善的管理工具，维护社区秩序', '数据驱动的社区运营策略', '与品牌官方账号联动，展示品牌形象', '多样化的互动形式，支持用户参与'] }
+    ],
+    audience: '品牌商、社群运营者、兴趣社区、垂直领域社交平台等需要构建用户社区的客户。'
+  },
+  {
+    key: 'app-android', title: 'Android应用开发',
+    highlight: '面向 Android 平台的原生应用，结合 Android 系统特性，提供良好的使用体验。',
+    sections: [
+      { heading: '服务内容', items: ['原生Android应用开发', '与Android系统功能深度集成', 'Google Play商店上架支持', '应用性能优化与调试', '应用安全与数据保护', '应用更新与维护支持'] },
+      { heading: '服务优势', items: ['Android开发团队，具备项目经验', '遵循Android设计规范，提供一致的使用体验', '高效的开发流程，按约交付', '完善的测试流程', '持续的技术支持与更新维护', '优化应用在各种设备上的运行'] }
+    ],
+    audience: '需要为Android平台开发应用的各类企业、创业者和开发者。'
+  },
+  {
+    key: 'app-ios', title: 'iOS应用开发',
+    highlight: '针对 iOS 设备的原生应用，遵循 Apple 设计规范，提供良好的使用体验与性能。',
+    sections: [
+      { heading: '服务内容', items: ['原生iOS应用开发', '与iOS系统功能集成', 'App Store上架支持', '应用性能优化与调试', '应用安全与数据保护', '应用更新与维护支持'] },
+      { heading: '服务优势', items: ['iOS开发团队，熟悉Swift和Objective-C', '遵循Apple设计规范，提供精致的界面', '熟悉iOS生态系统', '参照 App Store 审核规范开发', '持续的技术支持与更新维护', '与Apple技术同步'] }
+    ],
+    audience: '需要为iOS平台开发应用的各类企业、创业者和开发者。'
+  },
+  {
+    key: 'app-cross', title: '跨平台应用开发',
+    highlight: '跨平台应用方案支持一次开发、多平台部署，减少重复投入，保持良好的使用体验。',
+    sections: [
+      { heading: '服务内容', items: ['跨平台应用框架选型与架构设计', '多平台应用开发与部署', '与原生功能集成', '应用性能优化', '代码维护与升级支持', '多平台适配与测试'] },
+      { heading: '服务优势', items: ['减少开发投入', '统一的代码库，便于维护和更新', '接近原生的性能体验', '支持多平台同时发布', '灵活的技术栈选择，根据项目需求定制', '支持集成原生功能'] }
+    ],
+    audience: '需要同时在多个平台发布应用，且希望降低开发成本的企业和创业者。'
+  },
+  {
+    key: 'app-backend', title: '移动应用后端服务',
+    highlight: '移动应用后端服务提供数据存储、用户认证、消息推送等支持。',
+    sections: [
+      { heading: '服务内容', items: ['RESTful API设计与开发', '数据库设计与管理', '用户认证与授权系统', '实时数据同步与推送', '云服务部署与扩展', '后端系统监控与优化'] },
+      { heading: '服务优势', items: ['可扩展的云服务架构，支持高并发', '安全可靠的数据存储与管理', '高效的API设计', '完善的安全机制，保护用户数据', '灵活的部署方案，满足不同需求', '运维支持与系统维护'] }
+    ],
+    audience: '需要为移动应用开发后端服务的企业和创业者，无论使用原生还是跨平台开发。'
+  },
+  {
+    key: 'design-brand', title: '品牌视觉设计',
+    highlight: '品牌视觉设计用于建立统一的品牌视觉语言，展示品牌形象。',
+    sections: [
+      { heading: '服务内容', items: ['品牌标志设计与优化', '品牌色彩系统设计', '品牌字体与排版规范', '品牌视觉元素设计', 'VI视觉识别系统设计', '品牌应用指南与规范手册'] },
+      { heading: '服务优势', items: ['设计团队，具备品牌设计经验', '基于品牌调研开展设计', '按需求进行设计', '提供完整的设计文档和应用指南', '持续的设计支持，帮助品牌成长', '根据反馈多轮修改'] }
+    ],
+    audience: '新创企业、品牌升级企业、需要统一品牌形象的企业和组织。'
+  },
+  {
+    key: 'design-uiux', title: 'UI/UX设计',
+    highlight: 'UI/UX设计专注于用户体验和界面设计，创建直观、易用的产品界面。',
+    sections: [
+      { heading: '服务内容', items: ['用户体验研究与分析', '信息架构设计', '交互设计与原型制作', '视觉设计与动效实现', '用户测试与优化', '设计系统与组件库创建'] },
+      { heading: '服务优势', items: ['以用户为中心的设计理念', '设计团队，熟悉常见设计趋势', '原型制作，便于验证设计想法', '数据驱动的设计决策', '与开发团队紧密协作', '提供完整的设计交付物，包括设计规范'] }
+    ],
+    audience: '需要设计移动应用、网站、软件界面等数字产品的企业和创业者。'
+  },
+  {
+    key: 'design-marketing', title: '营销物料设计',
+    highlight: '营销物料设计用于推广活动宣传，传达品牌信息。',
+    sections: [
+      { heading: '服务内容', items: ['海报与宣传单页设计', '广告横幅与社交媒体配图', '产品目录与宣传册设计', '广告视频与动画制作', '品牌活动视觉设计', '包装设计与印刷支持'] },
+      { heading: '服务优势', items: ['创意团队，提供新颖的设计方案', '及时响应，满足设计需求', '多种格式输出，适应不同应用场景', '与营销团队协作', '提供设计素材管理和更新服务', '提供印刷工艺建议'] }
+    ],
+    audience: '需要进行市场推广和品牌宣传的各类企业和组织。'
+  },
+  {
+    key: 'design-packaging', title: '包装与印刷设计',
+    highlight: '包装与印刷设计提供产品包装和印刷品设计，展示产品与品牌形象。',
+    sections: [
+      { heading: '服务内容', items: ['产品包装结构设计', '包装视觉与图案设计', '标签与贴纸设计', '各类印刷品设计（名片、画册等）', '印刷工艺咨询与建议', '供应商推荐与质量控制'] },
+      { heading: '服务优势', items: ['考虑产品特性和目标用户的包装设计', '符合生产工艺的结构设计，降低生产成本', '提供色彩管理建议', '提供印刷供应商推荐和质量控制', '可持续包装设计方案，减少环境影响', '从设计到生产的一站式服务'] }
+    ],
+    audience: '各类生产制造企业、品牌商、零售商等需要产品包装和印刷品设计的客户。'
+  }
+];
+---
+
+<div class="service-root" data-service-root>
+  <div class="service-tabs" role="tablist">
+    {
+      tabs.map((tab, i) => (
+        <button
+          type="button"
+          role="tab"
+          class={i === 0 ? `${tabBase} ${tabActive}` : `${tabBase} ${tabIdle}`}
+          data-tab={tab.id}
+          aria-selected={i === 0}
+        >
+          <Icon name={`lucide:${tab.icon}`} class="h-4 w-4" />
+          <span>{tab.label}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    tabs.map((tab) => (
+      <div
+        class={`service-grid grid grid-cols-1 gap-[var(--space-s)] md:grid-cols-2 ${tab.id === tabs[0].id ? '' : 'hidden'}`}
+        data-grid={tab.id}
+      >
+        {
+          services[tab.id].map((s) => (
+            <article class="service-card card transition-transform hover:-translate-y-1">
+              <div class="service-card-head">
+                <span class="service-icon"><Icon name={`lucide:${s.icon}`} class="h-5 w-5" /></span>
+                <h3 class="text-step-1 font-semibold">{s.title}</h3>
+              </div>
+              <p class="service-desc">{s.desc}</p>
+              <ul class="service-feats">
+                {
+                  s.feats.map((f) => (
+                    <li>
+                      <Icon name="lucide:circle-check" class="h-4 w-4 shrink-0" />
+                      <span>{f}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+              <button type="button" class="service-detail-btn" data-service={s.key}>了解详情</button>
+            </article>
+          ))
+        }
+      </div>
+    ))
+  }
+</div>
+
+<div id="service-overlay" class="pointer-events-none fixed inset-0 z-50 bg-canvas/70 opacity-0 backdrop-blur-sm transition-opacity"></div>
+<section
+  id="service-modal"
+  class="glass pointer-events-none fixed top-20 left-1/2 z-50 w-[calc(100%_-_2*var(--space-s))] max-w-[var(--content-shell-width)] -translate-x-1/2 scale-95 rounded-base border border-border opacity-0 transition"
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label="服务详情"
+>
+  <div class="flex items-center justify-between gap-[var(--space-xs)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)]">
+    <h2 id="service-modal-title" class="text-step-1 font-semibold text-accent-text"></h2>
+    <button id="service-modal-close" type="button" class="grid h-8 w-8 place-items-center rounded-base" aria-label="关闭">
+      <Icon name="lucide:x" class="h-4 w-4" />
+    </button>
+  </div>
+  <div id="service-modal-body" class="service-modal-body max-h-[60vh] overflow-auto p-[var(--space-s)]">
+    {
+      details.map((d) => (
+        <div class="hidden" data-detail-panel={d.key} data-detail-title={d.title}>
+          <div class="service-highlight">{d.highlight}</div>
+          {
+            d.sections.map((sec) => (
+              <div class="service-modal-section">
+                <h3>{sec.heading}</h3>
+                <ul class="service-modal-list">
+                  {sec.items.map((it) => <li>{it}</li>)}
+                </ul>
+              </div>
+            ))
+          }
+          <div class="service-modal-section">
+            <h3>适用客户</h3>
+            <p class="service-audience">{d.audience}</p>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <div class="service-modal-foot flex justify-center border-t border-border p-[var(--space-s)]">
+    <a href="/Program" class="rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-semibold text-accent-contrast">联系我们</a>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/service.ts';
+</script>

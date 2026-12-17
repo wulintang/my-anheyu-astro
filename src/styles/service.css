@@ -1,0 +1,137 @@
+.service-root {
+  margin-bottom: var(--space-xl);
+}
+
+.service-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-m);
+}
+
+.service-tab svg {
+  display: block;
+}
+
+.service-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.service-card-head h3 {
+  margin: 0;
+}
+
+.service-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75em;
+  height: 2.75em;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+
+.service-icon svg {
+  display: block;
+}
+
+.service-desc {
+  margin: 0 0 var(--space-s);
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+
+.service-feats {
+  list-style: none;
+  margin: 0 0 var(--space-s);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.service-feats li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  color: var(--fg);
+  font-size: var(--step--1);
+}
+
+.service-feats li::before,
+.service-feats li::after {
+  display: none;
+  content: none;
+}
+
+.service-feats svg {
+  color: var(--accent-text);
+  margin-top: 0.15em;
+}
+
+.service-detail-btn {
+  display: inline-block;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  padding: var(--space-2xs) var(--space-s);
+  font-size: var(--step--1);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.service-detail-btn:hover {
+  opacity: 0.88;
+}
+
+.service-highlight {
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-xs);
+  background: var(--accent-bg);
+  padding: var(--space-xs);
+  margin-bottom: var(--space-s);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.service-modal-section + .service-modal-section {
+  margin-top: var(--space-s);
+}
+
+.service-modal-section h3 {
+  margin: 0 0 var(--space-2xs);
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.service-modal-list {
+  list-style: disc;
+  margin: 0;
+  padding-left: var(--space-l);
+  color: var(--fg);
+  font-size: var(--step--1);
+}
+
+.service-modal-list li {
+  margin-bottom: var(--space-3xs);
+}
+
+.service-modal-list li::before,
+.service-modal-list li::after {
+  display: none;
+  content: none;
+}
+
+.service-audience {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--step--1);
+}

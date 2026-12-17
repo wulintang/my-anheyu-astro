@@ -7,6 +7,7 @@ import WhoIs from '../components/content/WhoIs.astro';
 import Weather from '../components/content/Weather.astro';
 import Dream from '../components/content/Dream.astro';
 import HotNews from '../components/content/HotNews.astro';
+import Service from '../components/content/Service.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
@@ -44,7 +45,8 @@ const isWhois = pageId === 24;
 const isWeather = pageId === 8;
 const isDream = pageId === 5;
 const isHotNews = pageId === 4;
-const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews;
+const isService = pageId === 18;
+const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews || isService;
 
 const customJsJson = !isFrontendPage && page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
@@ -83,6 +85,8 @@ const customJsJson = !isFrontendPage && page?.custom_js
             <Dream />
           ) : isHotNews ? (
             <HotNews />
+          ) : isService ? (
+            <Service />
           ) : (
             <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
           )
