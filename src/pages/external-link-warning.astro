@@ -57,7 +57,7 @@ const homeHref = getLocalePath(locale, '/');
       const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };
       const go = () => {
         window.clearInterval(timer);
-        window.location.href = target;
+        window.open(target, '_blank', 'noopener,noreferrer');
       };
       render();
       timer = window.setInterval(() => {

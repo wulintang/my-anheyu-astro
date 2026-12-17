@@ -1,0 +1,198 @@
+.author-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-s);
+}
+
+.author-tags {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.author-tags-left {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.author-tags-right {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.author-tag {
+  padding: var(--space-3xs) var(--space-2xs);
+  font-size: var(--step--1);
+  font-weight: 700;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  white-space: nowrap;
+}
+
+.author-avatar {
+  width: 8rem;
+  height: 8rem;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.about-map-bg-dark {
+  display: none;
+}
+
+.dark .about-map-bg {
+  display: none;
+}
+
+.dark .about-map-bg-dark {
+  display: block;
+}
+
+.about-tips-word {
+  display: block;
+  color: var(--accent-text);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.about-tips-word[data-switching] {
+  opacity: 0;
+  transform: translateY(-0.25em);
+}
+
+@media (max-width: 40rem) {
+  .author-tags {
+    display: none;
+  }
+}
+
+.reward-list {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.reward-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-block: var(--space-2xs);
+  border-bottom: 1px solid var(--border);
+}
+
+.reward-row:last-child {
+  border-bottom: none;
+}
+
+.reward-charge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.reward-charge:hover {
+  background: var(--accent-text);
+  transform: translateY(-1px);
+}
+
+.reward-charge-text {
+  font-size: var(--step-0);
+  font-weight: 700;
+}
+
+.reward-charge-count {
+  font-size: var(--step--1);
+  opacity: 0.9;
+}
+
+.reward-dialog[hidden] {
+  display: none;
+}
+
+.reward-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-s);
+}
+
+.reward-dialog-mask {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--fg) 60%, transparent);
+}
+
+.reward-dialog-box {
+  position: relative;
+  width: min(100%, 24rem);
+  padding: var(--space-s);
+}
+
+.reward-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.reward-dialog-close {
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: var(--step-2);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.reward-dialog-close:hover {
+  color: var(--fg);
+}
+
+.reward-qrs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-s);
+}
+
+.reward-qr-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.reward-qr-item img {
+  width: 10rem;
+  height: 10rem;
+  object-fit: contain;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+}
+
+.reward-qr-label {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+
+@media (max-width: 40rem) {
+  .reward-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .reward-row time {
+    grid-column: 1 / -1;
+  }
+}
