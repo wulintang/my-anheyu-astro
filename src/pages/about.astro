@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
+import { Icon } from 'astro-icon/components';
 import { articleImage, getSiteConfigRaw, getSiteSettings, getBasicStatistics, getDonations } from '../lib/anheyu';
 import '../styles/about.css';
 
@@ -27,6 +28,12 @@ const like = parseObj(about.like);
 const music = parseObj(about.music);
 const creativity = parseObj((cfg as any)?.CREATIVITY);
 const creativityList: any[] = Array.isArray(creativity.creativity_list) ? creativity.creativity_list : [];
+const creativityPairs: any[][] = (() => {
+  const doubled = [...creativityList, ...creativityList];
+  const pairs: any[][] = [];
+  for (let i = 0; i < doubled.length; i += 2) if (doubled[i + 1]) pairs.push([doubled[i], doubled[i + 1]]);
+  return pairs;
+})();
 
 
 const stats = await getBasicStatistics();
@@ -34,6 +41,7 @@ const donationData = await getDonations();
 const donations: any[] = donationData.list;
 const donationTotal = donationData.total;
 
+const fmtNum = (n: unknown) => Number(n ?? 0).toLocaleString('en-US');
 const fmtDate = (s: string) => {
   const d = new Date(s);
   if (isNaN(d.getTime())) return '';
@@ -71,7 +79,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 
     
     {(isOn(enable.page_content) || isOn(enable.custom_code)) && (
-      <div class="about-row about-row-hero">
+      <div class="about-row">
         {isOn(enable.page_content) && (
           <section class="card about-hello">
             <p class="text-step-0 opacity-80">你好，很高兴认识你👋</p>
@@ -107,9 +115,13 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
               <div class="skills-stage">
                 <div class="skills-tags">
                   <div class="skills-track">
-                    {creativityList.map((item) => (
-                      <div class="skills-icon" style={item.color ? `background:${item.color}` : undefined} title={item.name}>
-                        <img src={articleImage(item.icon)} alt={item.name} />
+                    {creativityPairs.map((pair) => (
+                      <div class="skills-pair">
+                        {pair.map((item) => (
+                          <div class="skills-icon" style={item.color ? `background:${item.color}` : undefined} title={item.name}>
+                            <img src={articleImage(item.icon)} alt={item.name} />
+                          </div>
+                        ))}
                       </div>
                     ))}
                   </div>
@@ -153,52 +165,56 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
         {isOn(enable.statistic) && about.statistics_background && (
           <section class="relative overflow-hidden card">
             <img src={articleImage(about.statistics_background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />
-            <div class="relative">
+            <div class="stat-card-body">
               <p class="text-step--1 text-fg-muted">数据</p>
-              <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">访问统计</h2>
+              <h2 class="stat-title">访问统计</h2>
               {stats ? (
-                <div class="grid grid-cols-2 gap-[var(--space-xs)] text-step--1">
-                  <div><span class="block text-step-1 font-bold text-fg">{stats.today_visitors ?? 0}</span>今日人数</div>
-                  <div><span class="block text-step-1 font-bold text-fg">{stats.today_views ?? 0}</span>今日访问</div>
-                  <div><span class="block text-step-1 font-bold text-fg">{stats.yesterday_visitors ?? 0}</span>昨日人数</div>
-                  <div><span class="block text-step-1 font-bold text-fg">{stats.yesterday_views ?? 0}</span>昨日访问</div>
-                  <div><span class="block text-step-1 font-bold text-fg">{stats.month_views ?? 0}</span>本月访问</div>
-                  <div><span class="block text-step-1 font-bold text-fg">{stats.year_views ?? 0}</span>年访问量</div>
+                <div class="stat-grid">
+                  <div class="stat-item"><span class="stat-label">今日人数</span><span class="stat-value">{fmtNum(stats.today_visitors)}</span></div>
+                  <div class="stat-item"><span class="stat-label">今日访问</span><span class="stat-value">{fmtNum(stats.today_views)}</span></div>
+                  <div class="stat-item"><span class="stat-label">昨日人数</span><span class="stat-value">{fmtNum(stats.yesterday_visitors)}</span></div>
+                  <div class="stat-item"><span class="stat-label">昨日访问</span><span class="stat-value">{fmtNum(stats.yesterday_views)}</span></div>
+                  <div class="stat-item"><span class="stat-label">本月访问</span><span class="stat-value">{fmtNum(stats.month_views)}</span></div>
+                  <div class="stat-item"><span class="stat-label">年访问量</span><span class="stat-value">{fmtNum(stats.year_views)}</span></div>
                 </div>
               ) : <p class="text-step--1 text-fg-muted">统计加载中…</p>}
               <div class="stat-footer">
-                <span class="text-step--1 text-fg-muted">数据由本站自主统计</span>
-                <a href="/article-statistics" class="text-step--1 text-accent-text">文章统计 →</a>
+                <span class="stat-footer-left"><Icon name="lucide:pie-chart" class="stat-ico" />数据由本站自主统计</span>
+                <a href="/article-statistics" class="stat-btn"><Icon name="lucide:circle-arrow-up-right-exit" class="stat-ico" />文章统计</a>
               </div>
             </div>
           </section>
         )}
         {isOn(enable.map_and_info) && (mapCfg.title || selfInfo.tips1) && (
-          <section class="card about-selfinfo">
-            {mapCfg.background && <img src={articleImage(mapCfg.background)} alt="" class="about-map-bg mb-[var(--space-s)] h-28 w-full rounded-base object-cover" />}
-            {mapCfg.backgroundDark && <img src={articleImage(mapCfg.backgroundDark)} alt="" class="about-map-bg-dark mb-[var(--space-s)] h-28 w-full rounded-base object-cover" />}
-            <p class="text-step--1 text-fg-muted">{mapCfg.title} <b class="text-fg">{mapCfg.strengthenTitle}</b></p>
-            <div class="selfinfo-row">
-              {selfInfo.tips1 && (
-                <div class="selfinfo-item">
-                  <span class="selfinfo-label">{selfInfo.tips1}</span>
-                  <span class="selfinfo-value">{selfInfo.contentYear}</span>
-                </div>
-              )}
-              {selfInfo.tips2 && (
-                <div class="selfinfo-item">
-                  <span class="selfinfo-label">{selfInfo.tips2}</span>
-                  <span class="selfinfo-value">{selfInfo.content2}</span>
-                </div>
-              )}
-              {selfInfo.tips3 && (
-                <div class="selfinfo-item">
-                  <span class="selfinfo-label">{selfInfo.tips3}</span>
-                  <span class="selfinfo-value">{selfInfo.content3}</span>
-                </div>
-              )}
-            </div>
-          </section>
+          <div class="about-selfinfo-group">
+            <section class="card about-map-card">
+              {mapCfg.background && <img src={articleImage(mapCfg.background)} alt="" class="about-map-bg about-map-img" />}
+              {mapCfg.backgroundDark && <img src={articleImage(mapCfg.backgroundDark)} alt="" class="about-map-bg-dark about-map-img" />}
+              <span class="map-title">{mapCfg.title} <b>{mapCfg.strengthenTitle}</b></span>
+            </section>
+            <section class="card about-selfinfo-card">
+              <div class="selfinfo-row">
+                {selfInfo.tips1 && (
+                  <div class="selfinfo-item">
+                    <span class="selfinfo-label">{selfInfo.tips1}</span>
+                    <span class="selfinfo-value">{selfInfo.contentYear}</span>
+                  </div>
+                )}
+                {selfInfo.tips2 && (
+                  <div class="selfinfo-item">
+                    <span class="selfinfo-label">{selfInfo.tips2}</span>
+                    <span class="selfinfo-value">{selfInfo.content2}</span>
+                  </div>
+                )}
+                {selfInfo.tips3 && (
+                  <div class="selfinfo-item">
+                    <span class="selfinfo-label">{selfInfo.tips3}</span>
+                    <span class="selfinfo-value">{selfInfo.content3}</span>
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
         )}
       </div>
     )}
@@ -261,9 +277,9 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 
     
     {(isOn(enable.game) || isOn(enable.comic)) && (
-      <div class="about-feature-row">
+      <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.game) && game.title && (
-          <section class="card about-feature-game">
+          <section class="relative overflow-hidden card about-feature-game">
             {game.background && <img src={articleImage(game.background)} alt="" class="about-feature-game-bg" />}
             <div class="about-feature-game-body">
               <p class="text-step--1 text-fg-muted">{game.tips}</p>
@@ -273,9 +289,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
           </section>
         )}
         {isOn(enable.comic) && comicList.length > 0 && (
-          <section class="card about-feature-comic">
-            <p class="text-step--1 text-fg-muted">{about.comic?.tips}</p>
-            <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">{about.comic?.title || '追番'}</h2>
+          <section class="relative overflow-hidden card about-feature-comic">
             <div class="comic-box">
               {comicList.map((c) => (
                 <a href={c.href} target="_blank" rel="noopener noreferrer" title={c.name} class="comic-item">
@@ -283,6 +297,12 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
                 </a>
               ))}
             </div>
+            {(about.comic?.tips || about.comic?.title) && (
+              <div class="comic-caption">
+                {about.comic?.tips && <p class="text-step--1 text-fg-muted">{about.comic.tips}</p>}
+                {about.comic?.title && <p class="text-step-1 font-semibold">{about.comic.title}</p>}
+              </div>
+            )}
           </section>
         )}
       </div>
