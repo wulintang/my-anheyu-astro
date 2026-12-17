@@ -14,6 +14,7 @@ function mount(): void {
 
   const tabs = [...root.querySelectorAll<HTMLElement>('[data-tab]')];
   const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+  const main = root.querySelector<HTMLElement>('[data-lianxiwo-main]');
   const qrImg = root.querySelector<HTMLImageElement>('[data-lianxiwo-qr]');
 
   const renderQr = (target: string): void => {
@@ -30,14 +31,13 @@ function mount(): void {
     tabs.forEach((tab, i) => {
       const active = i === index;
       tab.setAttribute('aria-selected', String(active));
-      tab.classList.toggle('bg-accent', active);
-      tab.classList.toggle('text-accent-contrast', active);
-      tab.classList.toggle('bg-canvas', !active);
-      tab.classList.toggle('text-fg-muted', !active);
+      tab.classList.toggle('is-active', active);
     });
     panels.forEach((panel, i) => {
       panel.classList.toggle('hidden', i !== index);
     });
+    const color = tabs[index]?.dataset.color || '';
+    if (main && color) main.style.setProperty('--lxw-color', color);
     const target = tabs[index]?.dataset.qrTarget || '';
     if (target) renderQr(target);
   };
