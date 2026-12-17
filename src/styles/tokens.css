@@ -60,6 +60,10 @@
   --space-xl: clamp(3rem, 2.85rem + 0.75vi, 3.375rem);
   --space-2xl: clamp(4rem, 3.8rem + 1vi, 4.5rem);
 
+  --size-s: clamp(12rem, 10.5rem + 6vi, 14rem);
+  --size-m: clamp(16rem, 13.5rem + 10vi, 20rem);
+  --size-l: clamp(20rem, 16rem + 16vi, 28rem);
+
    
   --paper: oklch(99.1% 0.003 95);
   --ink: oklch(23% 0.012 280);
