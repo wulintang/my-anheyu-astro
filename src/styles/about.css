@@ -269,6 +269,17 @@
   overflow: hidden;
 }
 
+@media (min-width: 48rem) {
+  .about-map-card {
+    flex: 6 1 0;
+    min-height: 0;
+  }
+
+  .about-selfinfo-card {
+    flex: 4 1 0;
+  }
+}
+
 .about-map-img {
   position: absolute;
   inset: 0;
