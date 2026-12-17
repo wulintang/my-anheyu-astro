@@ -23,6 +23,9 @@
 
 .prose p {
   margin-block: var(--space-s);
+}
+
+:where(.prose, .text-body) p {
   word-break: break-all;
   text-align: justify;
   line-height: 30px;

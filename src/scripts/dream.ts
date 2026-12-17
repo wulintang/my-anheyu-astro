@@ -81,7 +81,7 @@ function mount(): void {
       data.data.forEach((item: any) => {
         html += '<div class="meng-item">';
         html += '<h3 class="meng-item-title">' + escapeHtml(item.title || '梦境解析') + '</h3>';
-        html += '<div class="meng-item-content">';
+        html += '<div class="meng-item-content text-body">';
         if (item.res) {
           String(item.res).split('|').forEach((line) => {
             line = line.trim();

@@ -13,12 +13,8 @@
 
 .huangli-wrapper p {
   color: var(--fg);
-  text-align: inherit;
-  letter-spacing: normal;
   margin: 0;
   font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
 }
 
 

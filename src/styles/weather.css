@@ -5,11 +5,7 @@
 }
 .weather-wrapper p {
   color: var(--fg);
-  text-align: inherit;
-  letter-spacing: normal;
   margin: 0;
-  font-weight: inherit;
-  line-height: inherit;
 }
 .weather-wrapper h2,
 .weather-wrapper h3 {

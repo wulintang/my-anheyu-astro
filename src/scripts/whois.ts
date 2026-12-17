@@ -300,7 +300,7 @@ function mount(): void {
       }).join('');
       rows += '<tr><td>' + esc(cn) + '</td><td>' + joined + '</td></tr>';
     });
-    return '<table class="whois-tbl"><tbody>' + rows + '</tbody></table>';
+    return '<table class="whois-tbl text-body"><tbody>' + rows + '</tbody></table>';
   }
 
   function parseKind(html: string): string {
@@ -323,30 +323,30 @@ function mount(): void {
     const container = document.getElementById('whoisPhaseFinal');
     if (!container) return;
     if (mode === 'err') {
-      container.innerHTML = '<div class="whois-msg err">' + esc(errMsg || '接口请求失败') + '</div>';
+      container.innerHTML = '<div class="whois-msg text-body err">' + esc(errMsg || '接口请求失败') + '</div>';
       return;
     }
     if (unsupported) {
-      container.innerHTML = '<div class="whois-msg info">' + html + '</div>';
+      container.innerHTML = '<div class="whois-msg text-body info">' + html + '</div>';
       return;
     }
     if (!html) {
-      container.innerHTML = '<div class="whois-msg err">接口未返回数据，请稍后重试。</div>';
+      container.innerHTML = '<div class="whois-msg text-body err">接口未返回数据，请稍后重试。</div>';
       return;
     }
     const kind = parseKind(html);
     if (kind === 'blocked') {
-      container.innerHTML = '<div class="whois-msg info">' + html + '</div>';
+      container.innerHTML = '<div class="whois-msg text-body info">' + html + '</div>';
     } else if (kind === 'reserved') {
-      container.innerHTML = '<div class="whois-msg info">' + html + '</div>';
+      container.innerHTML = '<div class="whois-msg text-body info">' + html + '</div>';
     } else if (kind === 'nomatch') {
-      container.innerHTML = '<div class="whois-msg ok">该域名未注册。</div>';
+      container.innerHTML = '<div class="whois-msg text-body ok">该域名未注册。</div>';
     } else if (kind === 'terms') {
-      container.innerHTML = '<div class="whois-msg ok">该域名仅返回注册局条款，未包含公开注册字段。</div>';
+      container.innerHTML = '<div class="whois-msg text-body ok">该域名仅返回注册局条款，未包含公开注册字段。</div>';
     } else if (kind === 'failed') {
-      container.innerHTML = '<div class="whois-msg err">后端查询失败，请稍后重试。</div>';
+      container.innerHTML = '<div class="whois-msg text-body err">后端查询失败，请稍后重试。</div>';
     } else if (kind === 'unknown') {
-      container.innerHTML = '<div class="whois-msg info">接口返回了非标准格式，未识别到注册数据。</div>';
+      container.innerHTML = '<div class="whois-msg text-body info">接口返回了非标准格式，未识别到注册数据。</div>';
     } else {
       container.innerHTML = renderFields(html);
     }
@@ -428,7 +428,7 @@ function mount(): void {
     const r = sanitizeDomain(input ? input.value : '');
     if (!r.ok) {
       const c = document.getElementById('whoisPhaseFinal');
-      if (c) c.innerHTML = '<div class="whois-msg err">' + esc(r.msg) + '</div>';
+      if (c) c.innerHTML = '<div class="whois-msg text-body err">' + esc(r.msg) + '</div>';
       return;
     }
     if (input) input.value = r.domain;

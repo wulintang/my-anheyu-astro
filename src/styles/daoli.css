@@ -1,11 +1,7 @@
 .daoli-wrapper p {
   margin: 0;
   color: var(--fg);
-  text-align: inherit;
-  letter-spacing: normal;
   font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
 }
 
 .daoli-wrapper a,
