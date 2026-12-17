@@ -692,11 +692,38 @@
 }
 
 @media (max-width: 48rem) {
+  .skills-tags {
+    position: relative;
+  }
+
+  .comic-box {
+    position: relative;
+  }
+
+  .comic-item {
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
   .reward-charge {
     position: static;
     max-width: 100%;
     width: 100%;
+    height: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-s);
     margin-top: var(--space-s);
+  }
+
+  .reward-charge-inner,
+  .reward-tube,
+  .reward-people {
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    transform: none;
   }
 }
 

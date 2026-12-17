@@ -664,13 +664,10 @@ export async function getBasicStatistics(): Promise<any | null> {
 
 export async function getDonations(): Promise<{ list: any[]; total: number }> {
   try {
-    const [list, total] = await Promise.all([
-      api<any>("/pro/donations"),
-      api<any>("/pro/donations/total"),
-    ]);
-    const rows = Array.isArray(list) ? list : list?.list || [];
-    const amount = Number(total?.total_amount ?? total?.total ?? 0);
-    return { list: rows, total: amount };
+    const res = await api<any>("/pro/donations?page=1&pageSize=100");
+    const rows = Array.isArray(res) ? res : res?.list || [];
+    const count = Number(res?.total ?? rows.length ?? 0);
+    return { list: rows, total: count };
   } catch {
     return { list: [], total: 0 };
   }
