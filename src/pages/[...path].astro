@@ -11,6 +11,7 @@ import Service from '../components/content/Service.astro';
 import LiJiadao from '../components/content/LiJiadao.astro';
 import Lianxiwo from '../components/content/Lianxiwo.astro';
 import Pay from '../components/content/Pay.astro';
+import Zuji from '../components/content/Zuji.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
@@ -52,7 +53,8 @@ const isService = pageId === 18;
 const isLiJiadao = pageId === 11;
 const isLianxiwo = pageId === 10;
 const isPay = pageId === 12;
-const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews || isService || isLiJiadao || isLianxiwo || isPay;
+const isZuji = pageId === 25;
+const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews || isService || isLiJiadao || isLianxiwo || isPay || isZuji;
 
 const customJsJson = !isFrontendPage && page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
@@ -70,7 +72,7 @@ const customJsJson = !isFrontendPage && page?.custom_js
     page ? (
       <>
         {
-          isWeather ? (
+          isZuji ? null : isWeather ? (
             <div data-weather-page>
               <PageHeader title={page.title} description={page.description} locale={locale} />
             </div>
@@ -99,6 +101,8 @@ const customJsJson = !isFrontendPage && page?.custom_js
             <Lianxiwo />
           ) : isPay ? (
             <Pay />
+          ) : isZuji ? (
+            <Zuji />
           ) : (
             <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
           )
