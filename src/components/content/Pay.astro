@@ -1,0 +1,162 @@
+---
+import '../../styles/pay.css';
+
+interface BankCard {
+  number: string;
+  holder: string;
+  name: string;
+  color: string;
+}
+
+interface PayMethod {
+  type: string;
+  label: string;
+  icon: string;
+  title: string;
+  desc: string;
+  footer: string;
+  qrSrc?: string;
+  qrTarget?: string;
+}
+
+const bankCards: BankCard[] = [
+  { number: '6228480429010314277', holder: '李栋梁', name: '农业银行', color: '#3bbda9' },
+  { number: '6217993000334411736', holder: '李栋梁', name: '邮政储蓄', color: '#18ae66' },
+  { number: '6217856100080718254', holder: '李栋梁', name: '中国银行', color: '#a71e32' },
+  { number: '6214835133110773', holder: '李栋梁', name: '招商银行', color: '#A30030' },
+  { number: '6215340302624069677', holder: '李栋梁', name: '建设银行', color: '#0066B3' },
+  { number: '6230664231006312214', holder: '李栋梁', name: '江苏农商', color: '#f87087' },
+  { number: '6221730305009485116', holder: '李栋梁', name: '江苏银行', color: '#0066b3' },
+  { number: '6215581111008577074', holder: '李栋梁', name: '工商银行', color: '#c7000b' },
+];
+
+const payMethods: PayMethod[] = [
+  {
+    type: 'wechat',
+    label: '微信',
+    icon: 'simple-icons:wechat',
+    title: '微信收款账户',
+    desc: '微信收款码，长按可保存',
+    footer: '扫码可获取本人微信收款账户',
+    qrSrc: 'https://cdn.wulintang.net/taiji/img/weixin.png',
+  },
+  {
+    type: 'qq',
+    label: 'QQ',
+    icon: 'simple-icons:qq',
+    title: 'QQ 收款账户',
+    desc: 'QQ 钱包收款码，长按可保存',
+    footer: '扫码可获取本人 QQ 收款账户',
+    qrTarget: 'https://i.qianbao.qq.com/wallet/sqrcode.htm?m=tenpay&a=1&u=466660026',
+  },
+  {
+    type: 'alipay',
+    label: '支付宝',
+    icon: 'simple-icons:alipay',
+    title: '支付宝收款账户',
+    desc: '支付宝收款码，长按可保存',
+    footer: '扫码可获取本人支付宝收款账户',
+    qrSrc: 'https://cdn.wulintang.net/taiji/img/zhifubao.png',
+  },
+];
+
+const formatNumber = (n: string): string => n.replace(/(\d{4})/g, '$1 ').trim();
+---
+
+<section class="pay-root mb-[var(--space-xl)]" data-pay-root>
+  <div class="prose pay-statement">
+    <p>通州伍林堂网络工作室（个体工商户），依据《中华人民共和国民法典》关于个体工商户的规定、《促进个体工商户发展条例》及《中华人民共和国市场主体登记管理条例》等法律法规，为遵循市场主体信息真实、完整、公开的原则，保障财务路径的客观、真实、可核验，现就本工作室默认收款渠道予以公示。</p>
+    <p>一、本页性质。本页仅为线下交易信息的互联网公示页面，属信息公示与告知性质，不通过互联网提供商品或服务、不发生在线交易、不订立或履行任何线上合同。</p>
+    <p>二、收款渠道。本页所列收款账户为本工作室依法登记并实际使用的默认收款渠道，信息真实、有效、完整；相关款项往来均对应线下场景产生的交易或往来，并非通过本页或互联网完成。</p>
+    <p>三、业务界定。本工作室依法从事软件开发、技术开发及源码交付，此类行为系与特定客户订立并在线下履行的民事合同，受《中华人民共和国民法典》合同编保护，不属于《电信业务分类目录》所列的增值电信业务。本网站仅用于信息展示与公示，不通过互联网向公众提供有偿信息内容服务，不通过网站在线完成交易、交付或收款，不涉及需持增值电信业务许可证方可开展的经营行为。</p>
+    <p>四、真实性责任。本工作室对本页公示信息的真实性负责，接受有关职能部门依法监督与核查。</p>
+    <p>五、其他。任何资金往来须注明来意；未经本工作室书面同意，不得将本页信息用于公示核验以外的用途。不支持未成年人进行资金往来。</p>
+  </div>
+
+  <h2 class="pay-section-title">收款账户</h2>
+  <div class="card pay-qr-card">
+    <div class="pay-qr-display" data-pay-display>
+      <div class="pay-qr-title" data-pay-title>扫码获取账户信息</div>
+      <div class="pay-qr-desc" data-pay-desc>以下为本人收款账户信息，扫码可获取</div>
+      <div class="pay-qr-wrap">
+        <img class="pay-qr-img" data-pay-qr alt="收款账户二维码" />
+      </div>
+      <div class="pay-methods" data-pay-methods>
+        {
+          payMethods.map((m) => (
+            <button
+              type="button"
+              class="pay-method-btn"
+              data-pay-method
+              data-type={m.type}
+              data-title={m.title}
+              data-desc={m.desc}
+              data-footer={m.footer}
+              data-qr-src={m.qrSrc || ''}
+              data-qr-target={m.qrTarget || ''}
+              title={m.label}
+              aria-label={m.label}
+              aria-pressed="false"
+            >
+              <iconify-icon icon={m.icon} width="28" height="28" aria-hidden="true"></iconify-icon>
+            </button>
+          ))
+        }
+      </div>
+      <div class="pay-qr-footer" data-pay-footer>扫码可获取本人账户信息</div>
+    </div>
+  </div>
+
+  <h2 class="pay-section-title">银行账户</h2>
+  <div class="card pay-bank-card" data-bank-card>
+    <div class="pay-bank-tabs" role="tablist" aria-label="银行账户" data-bank-tabs>
+      {
+        bankCards.map((card, i) => (
+          <button
+            type="button"
+            role="tab"
+            class="pay-bank-tab"
+            data-bank-tab
+            data-index={i}
+            data-name={card.name}
+            data-holder={card.holder}
+            data-number={card.number}
+            data-color={card.color}
+            style={`--pay-bank-color:${card.color}`}
+            aria-selected={i === 0}
+          >
+            {card.name}
+          </button>
+        ))
+      }
+    </div>
+    <div class="pay-card-display" data-card-display style={`--pay-bank-color:${bankCards[0].color}`}>
+      <div class="pay-card-main">
+        <div class="pay-card-info">
+          <span class="pay-bank-name" data-bank-name>{bankCards[0].name}</span>
+          <span class="pay-card-holder" data-card-holder>{bankCards[0].holder}</span>
+        </div>
+        <div class="pay-card-number-wrap">
+          <span class="pay-card-number" data-card-number>{formatNumber(bankCards[0].number)}</span>
+          <button type="button" class="pay-copy-btn" data-copy-btn>复制</button>
+        </div>
+      </div>
+      <div class="pay-card-qr-wrap">
+        <img class="pay-card-qr-img" data-bank-qr alt="银行账户二维码" />
+      </div>
+    </div>
+    <div class="pay-bank-status" data-bank-status>点击银行标签查看账户</div>
+  </div>
+
+  <div class="card pay-legal-card">
+    <div class="pay-legal-title">
+      <iconify-icon icon="mdi:alert-circle-outline" width="18" height="18" aria-hidden="true"></iconify-icon>
+      <span>公示说明</span>
+    </div>
+    <p class="pay-legal-text">本页所列账户信息为本工作室依法登记并实际使用的默认收款渠道。任何款项往来均对应线下场景，须注明来意；本工作室不通过互联网提供商品或服务，不发生在线交易。不支持未成年人进行资金往来。</p>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/pay.ts';
+</script>
