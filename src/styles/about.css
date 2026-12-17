@@ -66,25 +66,12 @@
     grid-template-columns: 4fr 3fr;
   }
 
-  .about-row-personality {
-    grid-template-columns: 59fr 41fr;
-  }
 }
 
 .about-hello {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: linear-gradient(120deg, color-mix(in oklch, var(--accent) 32%, var(--canvas)), color-mix(in oklch, var(--accent-text) 24%, var(--canvas)));
-  background-size: 200%;
-  animation: about-gradient 15s ease infinite;
-  color: var(--fg);
-  min-height: 12rem;
-}
-
-@keyframes about-gradient {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
 }
 
 .about-hello-name {
@@ -135,30 +122,38 @@
 }
 
 .skills-pair {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
   flex-shrink: 0;
-  margin-right: var(--space-s);
+  width: 8em;
+  height: 10em;
 }
 
-.skills-pair .skills-icon:nth-child(even) {
-  margin-left: 2.5em;
+.skills-pair .skills-icon:first-child {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.skills-pair .skills-icon:last-child {
+  position: absolute;
+  top: 4em;
+  left: 3.5em;
 }
 
 .skills-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 5em;
-  height: 5em;
+  width: 4em;
+  height: 4em;
   border-radius: var(--radius);
   box-shadow: 0 2px 12px var(--shadow-sm);
 }
 
 .skills-icon img {
-  width: 2.5em;
-  height: 2.5em;
+  width: 2em;
+  height: 2em;
   object-fit: contain;
 }
 
@@ -212,34 +207,28 @@
 }
 
 .selfinfo-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-s);
   margin-top: var(--space-s);
 }
 
-@media (max-width: 40rem) {
-  .selfinfo-row {
-    grid-template-columns: 1fr;
-  }
-}
-
 .selfinfo-item {
   display: flex;
+  flex: 1 1 8em;
   flex-direction: column;
   gap: var(--space-2xs);
 }
 
 .selfinfo-label {
   font-size: var(--step--1);
-  line-height: 1;
   opacity: 0.8;
 }
 
 .selfinfo-value {
-  font-size: var(--step-2);
+  font-size: var(--step-1);
   font-weight: 700;
-  line-height: 1.1;
+  color: var(--accent-text);
 }
 
 .stat-footer {
@@ -351,19 +340,13 @@
 
 .reward-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: var(--space-xs);
   margin-top: var(--space-s);
   margin-bottom: var(--space-s);
 }
 
-@media (max-width: 64rem) {
-  .reward-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 48rem) {
+@media (min-width: 48rem) {
   .reward-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -387,6 +370,9 @@
   font-size: var(--step--1);
   font-weight: 600;
   color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .reward-bottom {
@@ -403,6 +389,7 @@
   color: var(--accent-contrast);
   background: var(--fg);
   border-radius: var(--radius-xs);
+  white-space: nowrap;
 }
 
 .reward-money-large {
@@ -412,6 +399,7 @@
 .reward-time {
   font-size: var(--step--1);
   color: var(--fg-muted);
+  white-space: nowrap;
 }
 
 .reward-empty {
