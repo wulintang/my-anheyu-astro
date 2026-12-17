@@ -1,3 +1,9 @@
+main:has([data-zuji-root]) {
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
 .zuji-root {
   margin-bottom: var(--space-xl);
 }
