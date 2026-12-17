@@ -1,0 +1,57 @@
+import { qrToDataUrl } from './qrcode';
+
+let mounted = false;
+let currentAbort: AbortController | null = null;
+
+function mount(): void {
+  if (mounted) return;
+  const root = document.querySelector<HTMLElement>('[data-lianxiwo-root]');
+  if (!root) return;
+  mounted = true;
+
+  const ac = new AbortController();
+  currentAbort = ac;
+
+  const tabs = [...root.querySelectorAll<HTMLElement>('[data-tab]')];
+  const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+  const qrImg = root.querySelector<HTMLImageElement>('[data-lianxiwo-qr]');
+
+  const renderQr = (target: string): void => {
+    if (!qrImg) return;
+    try {
+      qrImg.src = qrToDataUrl(target, 180);
+      qrImg.alt = '二维码';
+    } catch {
+      qrImg.alt = '二维码生成失败';
+    }
+  };
+
+  const activate = (index: number): void => {
+    tabs.forEach((tab, i) => {
+      const active = i === index;
+      tab.setAttribute('aria-selected', String(active));
+      tab.classList.toggle('bg-accent', active);
+      tab.classList.toggle('text-accent-contrast', active);
+      tab.classList.toggle('bg-canvas', !active);
+      tab.classList.toggle('text-fg-muted', !active);
+    });
+    panels.forEach((panel, i) => {
+      panel.classList.toggle('hidden', i !== index);
+    });
+    const target = tabs[index]?.dataset.qrTarget || '';
+    if (target) renderQr(target);
+  };
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => activate(i), { signal: ac.signal });
+  });
+
+  activate(0);
+}
+
+document.addEventListener('astro:page-load', mount);
+document.addEventListener('astro:before-swap', () => {
+  currentAbort?.abort();
+  currentAbort = null;
+  mounted = false;
+});

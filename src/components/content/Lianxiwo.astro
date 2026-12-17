@@ -1,0 +1,101 @@
+---
+import { Icon } from 'astro-icon/components';
+import '../../styles/lianxiwo.css';
+
+interface Contact {
+  label: string;
+  icon: string;
+  nick: string;
+  value: string;
+  link: string;
+  qr?: string;
+}
+
+const contacts: Contact[] = [
+  { label: 'QQ', icon: 'simple-icons:qq', nick: '懋和道人', value: '466660026', link: 'tencent://AddContact/?fromId=45&uin=466660026', qr: 'https://qm.qq.com/q/3ZKoy62w3m' },
+  { label: 'Facebook', icon: 'simple-icons:facebook', nick: '李懋和', value: 'wulintangos', link: 'https://www.facebook.com/wulintangos/' },
+  { label: '微博', icon: 'simple-icons:sinaweibo', nick: '懋和道人', value: '@懋和道人', link: 'https://weibo.com/csleezhichen', qr: 'http://weibo.cn/qr/userinfo?featurecode=profile_qrcode&uid=6321273419' },
+  { label: 'Telegram', icon: 'simple-icons:telegram', nick: 'Derek Li', value: '@wulintang', link: 'https://t.me/wulintang' },
+  { label: 'GitHub', icon: 'simple-icons:github', nick: '懋和道人', value: 'wulintang', link: 'https://github.com/wulintang' },
+  { label: 'Instagram', icon: 'simple-icons:instagram', nick: '懋和道人', value: 'wulintangos', link: 'https://www.instagram.com/wulintangos/' },
+  { label: '知乎', icon: 'simple-icons:zhihu', nick: '懋和道人', value: 'wulintang', link: 'https://www.zhihu.com/people/wulintang', qr: 'http://s.zhihu.com/2_1zPt5q' },
+  { label: 'YouTube', icon: 'simple-icons:youtube', nick: '懋和道人', value: '@wulintang', link: 'https://www.youtube.com/@wulintangos/', qr: 'https://youtube.com/@wulintangos?si=sgFlzsxvB_O3JtbG&cxqr=SgPp1JejS2vSXvfn3yP5Sj' },
+  { label: '百家号', icon: 'simple-icons:baidu', nick: '懋和道人', value: '1567508867852255', link: 'https://author.baidu.com/home/1567508867852255' },
+  { label: 'Mastodon', icon: 'simple-icons:mastodon', nick: '懋和道人', value: '@wulintang', link: 'https://mastodon.social/@wulintang' },
+  { label: 'Steam', icon: 'simple-icons:steam', nick: '懋和道人', value: '76561198256480377', link: 'https://steamcommunity.com/profiles/76561198256480377' },
+  { label: '微信', icon: 'simple-icons:wechat', nick: '懋和道人', value: 'wulintangGM', link: 'https://www.dao.js.cn/wechat' },
+  { label: '快手', icon: 'simple-icons:kuaishou', nick: '懋和道人', value: 'wulintangos', link: 'https://www.kuaishou.com/profile/3xnvgtm6tjc4j89', qr: 'https://v.kuaishou.com/f/YdpCMKfQk' },
+  { label: '邮箱', icon: 'lucide:mail', nick: '懋和道人', value: '466660026@qq.com', link: 'mailto:466660026@qq.com' },
+  { label: 'Bilibili', icon: 'simple-icons:bilibili', nick: '懋和道人', value: '22009684', link: 'https://space.bilibili.com/22009684', qr: 'https://b23.tv/QbddV6U' },
+  { label: 'Discord', icon: 'simple-icons:discord', nick: '懋和道人', value: '1095754555939106869', link: 'https://discordapp.com/users/1095754555939106869' },
+  { label: '头条号', icon: 'simple-icons:bytedance', nick: '懋和道人', value: '今日头条：懋和道人', link: 'https://www.toutiao.com/c/user/4303982667/' },
+  { label: '抖音', icon: 'simple-icons:tiktok', nick: '懋和道人', value: 'wulintang', link: 'https://v.douyin.com/nbFlTO-sWWw/' },
+  { label: '小红书', icon: 'simple-icons:xiaohongshu', nick: '李懋和', value: 'Taoisms', link: 'https://www.xiaohongshu.com/user/profile/6487135d0000000012034629', qr: 'http://xhslink.com/m/5qtj6D1BVUq' },
+  { label: 'Gitee', icon: 'simple-icons:gitee', nick: '懋和道人', value: 'wulintangos', link: 'https://gitee.com/wulintangos' },
+  { label: 'X.COM', icon: 'simple-icons:x', nick: '懋和道人', value: 'wulintang', link: 'https://x.com/wulintang' },
+  { label: 'WhatsApp', icon: 'simple-icons:whatsapp', nick: '李栋梁', value: '17778737273', link: 'https://wa.me/17778737273', qr: 'https://wa.me/qr/DIDGMYBXADUIM1' }
+];
+
+const tabBase = 'flex items-center justify-center rounded-base cursor-pointer transition-opacity';
+const tabActive = 'bg-accent text-accent-contrast';
+const tabIdle = 'bg-canvas text-fg-muted';
+---
+
+<section class="lianxiwo-root mb-[var(--space-xl)]" data-lianxiwo-root>
+  <div class="card overflow-hidden">
+    <div class="lianxiwo-header">
+      <p class="m-0 text-center text-step--1 text-fg-muted">选择不同方式与我们联系</p>
+    </div>
+    <div class="lianxiwo-tab-bar" role="tablist" aria-label="联系方式">
+      {
+        contacts.map((c, i) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={i === 0}
+            title={c.label}
+            data-tab
+            data-index={i}
+            data-qr-target={c.qr || c.link}
+            class:list={[tabBase, i === 0 ? tabActive : tabIdle]}
+          >
+            <span class="lianxiwo-tab-icon"><Icon name={c.icon} /></span>
+          </button>
+        ))
+      }
+    </div>
+    <div class="lianxiwo-main">
+      <div class="lianxiwo-panels">
+        {
+          contacts.map((c, i) => (
+            <div class="lianxiwo-panel" data-panel={i} class:list={[i !== 0 && 'hidden']}>
+              <div class="lianxiwo-watermark" aria-hidden="true"><Icon name={c.icon} /></div>
+              <div class="lianxiwo-info">
+                <div class="lianxiwo-info-head">
+                  <span class="lianxiwo-info-icon"><Icon name={c.icon} /></span>
+                  <div>
+                    <div class="lianxiwo-info-title">{c.nick}</div>
+                    <div class="lianxiwo-info-platform">{c.label}</div>
+                  </div>
+                </div>
+                <div class="lianxiwo-info-row">
+                  <span class="lianxiwo-info-label">账号 / 联系方式</span>
+                  <span class="lianxiwo-info-value">{c.value}</span>
+                </div>
+                <a class="lianxiwo-info-link" href={c.link} target="_blank" rel="noopener noreferrer">访问 {c.label}</a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <div class="lianxiwo-qr-card">
+        <img class="lianxiwo-qr-img" data-lianxiwo-qr alt="二维码" />
+        <p class="lianxiwo-qr-tips">扫描二维码联系我</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/lianxiwo.ts';
+</script>
