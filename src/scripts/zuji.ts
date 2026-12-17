@@ -1,5 +1,58 @@
 const EMBED_URL = 'https://ji.dao.js.cn/assets/embed.js';
 
+let linkAbort: AbortController | null = null;
+
+function closeLinkModal(): void {
+  const modal = document.querySelector<HTMLElement>('[data-zuji-link-modal]');
+  const overlay = document.querySelector<HTMLElement>('[data-zuji-link-overlay]');
+  const frame = modal?.querySelector<HTMLIFrameElement>('[data-zuji-link-frame]');
+  modal?.classList.add('pointer-events-none', 'opacity-0', 'scale-95');
+  modal?.classList.remove('opacity-100', 'scale-100');
+  modal?.setAttribute('aria-hidden', 'true');
+  overlay?.classList.add('pointer-events-none', 'opacity-0');
+  overlay?.classList.remove('opacity-100');
+  document.body.style.overflow = '';
+  if (frame) frame.removeAttribute('src');
+}
+
+document.addEventListener('click', (event) => {
+  const link = (event.target as HTMLElement | null)?.closest?.('a.footprint-popup__link') as HTMLAnchorElement | null;
+  if (!link || !link.href) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const modal = document.querySelector<HTMLElement>('[data-zuji-link-modal]');
+  const overlay = document.querySelector<HTMLElement>('[data-zuji-link-overlay]');
+  const frame = modal?.querySelector<HTMLIFrameElement>('[data-zuji-link-frame]');
+  if (!modal || !overlay || !frame) return;
+  frame.src = link.href;
+  modal.classList.remove('pointer-events-none', 'opacity-0', 'scale-95');
+  modal.classList.add('opacity-100', 'scale-100');
+  modal.setAttribute('aria-hidden', 'false');
+  overlay.classList.remove('pointer-events-none', 'opacity-0');
+  overlay.classList.add('opacity-100');
+  document.body.style.overflow = 'hidden';
+}, true);
+
+document.addEventListener('astro:page-load', () => {
+  linkAbort?.abort();
+  const ctrl = new AbortController();
+  linkAbort = ctrl;
+  const signal = ctrl.signal;
+  const closeBtn = document.querySelector<HTMLElement>('[data-zuji-link-close]');
+  const overlay = document.querySelector<HTMLElement>('[data-zuji-link-overlay]');
+  closeBtn?.addEventListener('click', closeLinkModal, { signal });
+  overlay?.addEventListener('click', closeLinkModal, { signal });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLinkModal();
+  }, { signal });
+});
+
+document.addEventListener('astro:before-swap', () => {
+  closeLinkModal();
+  linkAbort?.abort();
+  linkAbort = null;
+});
+
 declare global {
   interface Window {
     FootprintMap?: { render: () => void };
