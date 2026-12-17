@@ -57,14 +57,14 @@ const tabClass = 'lianxiwo-tab';
             style={`--lxw-color:${c.color}`}
             class:list={[tabClass, i === 0 && 'is-active']}
           >
-            <iconify-icon icon={c.icon} class="lianxiwo-tab-icon" aria-hidden="true"></iconify-icon>
+            <iconify-icon icon={c.icon} width="22" height="22" class="lianxiwo-tab-icon" aria-hidden="true"></iconify-icon>
           </button>
         ))
       }
     </div>
     <div class="lianxiwo-main" data-lianxiwo-main style={`--lxw-color:${contacts[0].color}`}>
       <div class="lianxiwo-watermark" aria-hidden="true">
-        <iconify-icon icon={contacts[0].icon} data-watermark-icon></iconify-icon>
+        <iconify-icon icon={contacts[0].icon} width="260" height="260" data-watermark-icon></iconify-icon>
       </div>
       <div class="lianxiwo-panels">
         {
@@ -73,7 +73,7 @@ const tabClass = 'lianxiwo-tab';
               <div class="lianxiwo-info">
                 <div class="lianxiwo-info-head">
                   <span class="lianxiwo-info-icon">
-                    <iconify-icon icon={c.icon} aria-hidden="true"></iconify-icon>
+                    <iconify-icon icon={c.icon} width="32" height="32" aria-hidden="true"></iconify-icon>
                   </span>
                   <div>
                     <div class="lianxiwo-info-title">{c.nick}</div>

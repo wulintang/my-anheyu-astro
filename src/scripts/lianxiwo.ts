@@ -17,6 +17,16 @@ function mount(): void {
   const main = root.querySelector<HTMLElement>('[data-lianxiwo-main]');
   const qrImg = root.querySelector<HTMLImageElement>('[data-lianxiwo-qr]');
   const watermarkIcon = root.querySelector<HTMLElement>('[data-watermark-icon]');
+  const watermark = root.querySelector<HTMLElement>('.lianxiwo-watermark');
+
+  const syncWatermarkSize = (): void => {
+    if (!watermarkIcon || !watermark) return;
+    const size = getComputedStyle(watermark).getPropertyValue('--wm-size').trim().replace('px', '');
+    if (size) {
+      watermarkIcon.setAttribute('width', size);
+      watermarkIcon.setAttribute('height', size);
+    }
+  };
 
   const renderQr = (target: string): void => {
     if (!qrImg) return;
@@ -50,6 +60,8 @@ function mount(): void {
     tab.addEventListener('click', () => activate(i), { signal: ac.signal });
   });
 
+  syncWatermarkSize();
+  window.addEventListener('resize', syncWatermarkSize, { signal: ac.signal });
   activate(0);
 }
 
