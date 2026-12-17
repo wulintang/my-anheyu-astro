@@ -24,7 +24,9 @@ document.addEventListener('click', (event) => {
   const overlay = document.querySelector<HTMLElement>('[data-zuji-link-overlay]');
   const frame = modal?.querySelector<HTMLIFrameElement>('[data-zuji-link-frame]');
   if (!modal || !overlay || !frame) return;
-  frame.src = link.href;
+  const preview = new URL(link.href, location.href);
+  if (preview.origin === location.origin) preview.searchParams.set('__zuji_embed', '1');
+  frame.src = preview.href;
   modal.classList.remove('pointer-events-none', 'opacity-0', 'scale-95');
   modal.classList.add('opacity-100', 'scale-100');
   modal.setAttribute('aria-hidden', 'false');
