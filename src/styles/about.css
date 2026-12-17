@@ -61,11 +61,6 @@
   .about-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .about-row-hero {
-    grid-template-columns: 4fr 3fr;
-  }
-
 }
 
 .about-hello {
@@ -102,53 +97,65 @@
 
 .skills-stage {
   position: relative;
-  display: grid;
+  flex: 1;
   margin-top: var(--space-s);
+  overflow: hidden;
 }
 
 .skills-tags {
-  position: relative;
-  grid-area: 1 / 1;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
 }
 
 .skills-track {
   display: flex;
-  flex-flow: row wrap;
-  gap: var(--space-s);
+  flex-flow: row nowrap;
+  width: max-content;
+  animation: skills-roll 60s linear infinite;
+}
+
+.skills-pair {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  margin-left: var(--space-s);
 }
 
 .skills-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 5em;
-  height: 5em;
+  width: 7em;
+  height: 7em;
   border-radius: var(--radius);
   box-shadow: 0 2px 12px var(--shadow-sm);
 }
 
+.skills-pair .skills-icon:nth-child(even) {
+  margin-top: var(--space-s);
+  transform: translateX(-3.5em);
+}
+
 .skills-icon img {
-  width: 2.5em;
-  height: 2.5em;
+  width: 3.5em;
+  height: 3.5em;
   object-fit: contain;
 }
 
-.about-feature-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-m);
+@keyframes skills-roll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 .about-feature-game,
 .about-feature-comic {
   position: relative;
-  flex: 1 1 20em;
   min-width: 0;
+  min-height: 16em;
   overflow: hidden;
-}
-
-.about-feature-game {
-  flex-grow: 1.5;
 }
 
 .about-feature-game-bg {
@@ -175,9 +182,10 @@
 }
 
 .comic-box {
+  position: absolute;
+  inset: 0;
   display: flex;
   gap: var(--space-3xs);
-  height: 16em;
 }
 
 .comic-item {
@@ -200,16 +208,24 @@
   object-position: center;
 }
 
-@media (max-width: 48rem) {
-  .about-feature-game,
-  .about-feature-comic {
-    flex-basis: 100%;
-  }
+.comic-caption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  padding: var(--space-xs);
+  color: var(--fg);
+  pointer-events: none;
+}
+
+.comic-caption .text-fg-muted {
+  color: var(--fg);
+  opacity: 0.85;
 }
 
 .skills-list {
-  position: relative;
-  grid-area: 1 / 1;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-flow: row wrap;
   align-content: flex-start;
@@ -251,11 +267,55 @@
   height: 1em;
 }
 
+.about-selfinfo-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.about-map-card {
+  position: relative;
+  min-height: 12em;
+  overflow: hidden;
+}
+
+.about-map-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 1s ease-in-out, object-position 1s ease-in-out;
+}
+
+.about-map-card:hover .about-map-img {
+  transform: scale(1.2);
+  object-position: 0 36%;
+}
+
+.map-title {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  padding: var(--space-2xs) var(--space-m);
+  background: color-mix(in oklch, var(--canvas) 60%, transparent);
+  backdrop-filter: blur(8px);
+  transition: transform 1s ease-in-out;
+}
+
+.about-map-card:hover .map-title {
+  transform: translateY(100%);
+}
+
 .selfinfo-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-s);
-  margin-top: var(--space-s);
 }
 
 .selfinfo-item {
@@ -276,12 +336,96 @@
   color: var(--accent-text);
 }
 
+.stat-card-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 20em;
+  height: 100%;
+  padding: var(--space-m);
+}
+
+.stat-title {
+  margin-bottom: var(--space-s);
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.stat-grid {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: var(--space-s);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 50%;
+  margin-bottom: var(--space-2xs);
+}
+
+.stat-label {
+  font-size: var(--step--1);
+  opacity: 0.8;
+}
+
+.stat-value {
+  font-size: var(--step-2);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 .stat-footer {
+  position: absolute;
+  bottom: var(--space-m);
+  left: var(--space-m);
+  right: var(--space-m);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-xs);
-  margin-top: var(--space-s);
+}
+
+.stat-footer-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  font-size: var(--step--1);
+  opacity: 0.6;
+}
+
+.stat-ico {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+.stat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  padding: var(--space-3xs) var(--space-xs);
+  font-size: var(--step--1);
+  color: var(--accent-contrast);
+  background: color-mix(in oklch, var(--fg) 60%, transparent);
+  border-radius: 2em;
+  text-decoration: none;
+}
+
+@media (max-width: 48rem) {
+  .stat-card-body {
+    min-height: 0;
+  }
+
+  .stat-footer {
+    position: static;
+    margin-top: var(--space-s);
+    flex-wrap: wrap;
+  }
 }
 
 .personality-card {
