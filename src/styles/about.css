@@ -102,69 +102,114 @@
 
 .skills-stage {
   position: relative;
-  flex: 1;
+  display: grid;
   margin-top: var(--space-s);
 }
 
 .skills-tags {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
+  position: relative;
+  grid-area: 1 / 1;
 }
 
 .skills-track {
   display: flex;
-  flex-wrap: nowrap;
-  width: max-content;
-  animation: skills-roll 60s linear infinite;
-}
-
-.skills-pair {
-  position: relative;
-  display: flex;
-  flex-shrink: 0;
-  width: 10em;
-  height: 13em;
-}
-
-.skills-pair .skills-icon:first-child {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
-.skills-pair .skills-icon:last-child {
-  position: absolute;
-  top: 6em;
-  left: 5em;
+  flex-flow: row wrap;
+  gap: var(--space-s);
 }
 
 .skills-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 6em;
-  height: 6em;
+  width: 5em;
+  height: 5em;
   border-radius: var(--radius);
   box-shadow: 0 2px 12px var(--shadow-sm);
 }
 
 .skills-icon img {
-  width: 3em;
-  height: 3em;
+  width: 2.5em;
+  height: 2.5em;
   object-fit: contain;
 }
 
-@keyframes skills-roll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+.about-feature-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+}
+
+.about-feature-game,
+.about-feature-comic {
+  position: relative;
+  flex: 1 1 20em;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.about-feature-game {
+  flex-grow: 1.5;
+}
+
+.about-feature-game-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0.28;
+}
+
+.about-feature-game-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.about-feature-game-uid {
+  margin-top: auto;
+  font-size: var(--step--1);
+  opacity: 0.8;
+}
+
+.comic-box {
+  display: flex;
+  gap: var(--space-3xs);
+  height: 16em;
+}
+
+.comic-item {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  transition: flex 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.comic-item:hover {
+  flex: 2.5;
+}
+
+.comic-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 48rem) {
+  .about-feature-game,
+  .about-feature-comic {
+    flex-basis: 100%;
+  }
 }
 
 .skills-list {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-area: 1 / 1;
   display: flex;
   flex-flow: row wrap;
   align-content: flex-start;

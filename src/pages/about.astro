@@ -49,12 +49,6 @@ const avatarSkillsRight: string[] = Array.isArray(about.avatar_skills_right) ? a
 const careerList: any[] = Array.isArray(careers.list) ? careers.list : [];
 const comicList: any[] = Array.isArray(about.comic?.list) ? about.comic.list : [];
 const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.word : [];
-const creativityPairs: any[][] = (() => {
-  const doubled = [...creativityList, ...creativityList];
-  const pairs: any[][] = [];
-  for (let i = 0; i < doubled.length; i += 2) if (doubled[i + 1]) pairs.push([doubled[i], doubled[i + 1]]);
-  return pairs;
-})();
 ---
 
 <BaseLayout title="关于" description={about.description || '关于本站'} toc={false}>
@@ -109,17 +103,13 @@ const creativityPairs: any[][] = (() => {
           <section class="card skills-card">
             <p class="text-step--1 text-fg-muted">{skillsTips.tips}</p>
             <h2 class="text-step-1 font-semibold">{skillsTips.title}</h2>
-            {creativityPairs.length > 0 && (
+            {creativityList.length > 0 && (
               <div class="skills-stage">
                 <div class="skills-tags">
                   <div class="skills-track">
-                    {creativityPairs.map((pair) => (
-                      <div class="skills-pair">
-                        {pair.map((item) => (
-                          <div class="skills-icon" style={item.color ? `background:${item.color}` : undefined} title={item.name}>
-                            <img src={articleImage(item.icon)} alt={item.name} />
-                          </div>
-                        ))}
+                    {creativityList.map((item) => (
+                      <div class="skills-icon" style={item.color ? `background:${item.color}` : undefined} title={item.name}>
+                        <img src={articleImage(item.icon)} alt={item.name} />
                       </div>
                     ))}
                   </div>
@@ -271,25 +261,25 @@ const creativityPairs: any[][] = (() => {
 
     
     {(isOn(enable.game) || isOn(enable.comic)) && (
-      <div class="grid gap-[var(--space-m)] md:grid-cols-2">
+      <div class="about-feature-row">
         {isOn(enable.game) && game.title && (
-          <section class="relative overflow-hidden card">
-            {game.background && <img src={articleImage(game.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
-            <div class="relative">
+          <section class="card about-feature-game">
+            {game.background && <img src={articleImage(game.background)} alt="" class="about-feature-game-bg" />}
+            <div class="about-feature-game-body">
               <p class="text-step--1 text-fg-muted">{game.tips}</p>
               <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{game.title}</h2>
-              {game.uid && <p class="mt-1 text-step--1 text-fg-muted">{game.uid}</p>}
+              {game.uid && <p class="about-feature-game-uid">{game.uid}</p>}
             </div>
           </section>
         )}
         {isOn(enable.comic) && comicList.length > 0 && (
-          <section class="card">
+          <section class="card about-feature-comic">
             <p class="text-step--1 text-fg-muted">{about.comic?.tips}</p>
             <h2 class="mb-[var(--space-s)] text-step-1 font-semibold">{about.comic?.title || '追番'}</h2>
-            <div class="grid grid-cols-3 gap-[var(--space-xs)]">
+            <div class="comic-box">
               {comicList.map((c) => (
-                <a href={c.href} target="_blank" rel="noopener noreferrer" title={c.name}>
-                  <img src={c.cover} alt={c.name} class="aspect-[3/4] w-full rounded-base object-cover" />
+                <a href={c.href} target="_blank" rel="noopener noreferrer" title={c.name} class="comic-item">
+                  <img src={c.cover} alt={c.name} />
                 </a>
               ))}
             </div>
