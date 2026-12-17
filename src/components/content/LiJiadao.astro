@@ -143,7 +143,17 @@ const zipai = zipaiRaw.map((z) => {
       highlightIndex = chars.slice(0, r).reduce((n, row) => n + row.length, 0) + c;
     }
   }
-  return { ...z, chars, highlightIndex };
+  const cells = chars.map((row, ri) =>
+    row.map((ch, ci) => {
+      const idx = chars.slice(0, ri).reduce((n, r) => n + r.length, 0) + ci;
+      return {
+        ch,
+        isHighlight: idx === highlightIndex,
+        isPrev: idx === highlightIndex - 1
+      };
+    })
+  );
+  return { ...z, cells };
 });
 
 const purpose = {
@@ -158,103 +168,158 @@ const disclaimer = {
   title: '免责声明',
   paragraphs: [
     '本页所列风水、算命、取名、符咒、斋醮、师承等相关内容，均为线下实体个人业务行为，仅在适当之线下场所面对面开展，不存在任何互联网（宗教）信息传播行为。本站不提供互联网宗教信息服务，本页面仅作合规化展示之用。',
-    '上述线下业务均不向未成年人提供服务。如需了解相关线下业务，可点击',
-    '与本人取得联系。'
+    '上述线下业务均不向未成年人提供服务。如需了解相关线下业务，可点击'
   ]
 };
 ---
 
 <div class="lijiadao-root" data-lijiadao-root>
-  <section class="card lijiadao-card">
-    <h2 class="lijiadao-card-title">{teachers.title}</h2>
-    <div class="lijiadao-table-scroll">
-      <table>
-        <thead>
-          <tr>{teachers.headers.map((h) => <th>{h}</th>)}</tr>
-        </thead>
-        <tbody>
-          {teachers.rows.map((row) => (
-            <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
-          ))}
-        </tbody>
-      </table>
+  <section class="card">
+    <div class="prose">
+      <h2>{teachers.title}</h2>
+      <div class="lijiadao-data">
+        <table>
+          <thead>
+            <tr>{teachers.headers.map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {teachers.rows.map((row) => (
+              <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="lijiadao-records">
+          {
+            teachers.rows.map((row) => (
+              <div class="lijiadao-record">
+                {
+                  row.map((cell, i) => (
+                    <div class="flex justify-between gap-[var(--space-xs)]">
+                      <span class="shrink-0 text-fg-muted">{teachers.headers[i]}</span>
+                      <span class="text-right">{cell}</span>
+                    </div>
+                  ))
+                }
+              </div>
+            ))
+          }
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="card lijiadao-card">
-    <h2 class="lijiadao-card-title">{rules.title}</h2>
-    {rules.items.map((item) => <p class="lijiadao-para">{item}</p>)}
-  </section>
-
-  <section class="card lijiadao-card">
-    <h2 class="lijiadao-card-title">{tenNo.title}</h2>
-    {tenNo.items.map((item) => <p class="lijiadao-para">{item}</p>)}
-    <p class="lijiadao-para">{tenNo.conclusion}</p>
-  </section>
-
-  <section class="card lijiadao-card">
-    <h2 class="lijiadao-card-title">{disciples.title}</h2>
-    <div class="lijiadao-table-scroll">
-      <table>
-        <thead>
-          <tr>{disciples.headers.map((h) => <th>{h}</th>)}</tr>
-        </thead>
-        <tbody>
-          {disciples.rows.map((row) => (
-            <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
-          ))}
-        </tbody>
-      </table>
+  <section class="card">
+    <div class="prose">
+      <h2>{rules.title}</h2>
+      {rules.items.map((item) => <p>{item}</p>)}
     </div>
   </section>
 
-  <h2 class="lijiadao-section-title">小道可传的字辈详细</h2>
+  <section class="card">
+    <div class="prose">
+      <h2>{tenNo.title}</h2>
+      {tenNo.items.map((item) => <p>{item}</p>)}
+      <p>{tenNo.conclusion}</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="prose">
+      <h2>{disciples.title}</h2>
+      <div class="lijiadao-data">
+        <table>
+          <thead>
+            <tr>{disciples.headers.map((h) => <th>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {disciples.rows.map((row) => (
+              <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="lijiadao-records">
+          {
+            disciples.rows.map((row) => (
+              <div class="lijiadao-record">
+                {
+                  row.map((cell, i) => (
+                    <div class="flex justify-between gap-[var(--space-xs)]">
+                      <span class="shrink-0 text-fg-muted">{disciples.headers[i]}</span>
+                      <span class="text-right">{cell}</span>
+                    </div>
+                  ))
+                }
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="prose">
+      <h2>小道可传的字辈详细</h2>
+    </div>
+  </section>
 
   {
     zipai.map((z) => (
-      <section class="card lijiadao-card" data-zipai={z.key}>
-        <h3 class="lijiadao-card-subtitle">{z.title}</h3>
-        <div class="lijiadao-zipai-scroll">
-          <table>
-            <tbody>
-              {
-                z.chars.map((row, ri) => (
-                  <tr>
-                    {
-                      row.map((ch, ci) => {
-                        const idx = z.chars.slice(0, ri).reduce((n, r) => n + r.length, 0) + ci;
-                        const isHighlight = idx === z.highlightIndex;
-                        const isPrev = idx === z.highlightIndex - 1;
-                        return (
-                          <td class:list={[isHighlight && 'lijiadao-highlight-cell', isPrev && 'lijiadao-prev-highlight']}>
-                            {isHighlight ? (
-                              <span class="lijiadao-highlight" data-tip-desc={z.desc}>{ch}</span>
-                            ) : ch}
+      <section class="card">
+        <div class="prose">
+          <h3>{z.title}</h3>
+          <div class="lijiadao-data lijiadao-zipai">
+            <table>
+              <tbody>
+                {
+                  z.cells.map((row) => (
+                    <tr>
+                      {
+                        row.map((cell) => (
+                          <td class:list={[cell.isHighlight && 'lijiadao-highlight-cell', cell.isPrev && 'lijiadao-prev-highlight']}>
+                            {cell.isHighlight ? <mark data-tip-desc={z.desc}>{cell.ch}</mark> : cell.ch}
                           </td>
-                        );
-                      })
+                        ))
+                      }
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+            <div class="lijiadao-records">
+              {
+                z.cells.map((row) => (
+                  <div class="lijiadao-zipai-row">
+                    {
+                      row.map((cell) => (
+                        <span class:list={[cell.isHighlight && 'lijiadao-highlight-cell', cell.isPrev && 'lijiadao-prev-highlight']}>
+                          {cell.isHighlight ? <mark data-tip-desc={z.desc}>{cell.ch}</mark> : cell.ch}
+                        </span>
+                      ))
                     }
-                  </tr>
+                  </div>
                 ))
               }
-            </tbody>
-          </table>
+            </div>
+          </div>
         </div>
       </section>
     ))
   }
 
-  <section class="card lijiadao-card">
-    <h2 class="lijiadao-card-title">{purpose.title}</h2>
-    {purpose.paragraphs.map((p) => <p class="lijiadao-para">{p}</p>)}
+  <section class="card">
+    <div class="prose">
+      <h2>{purpose.title}</h2>
+      {purpose.paragraphs.map((p) => <p>{p}</p>)}
+    </div>
   </section>
 
-  <section class="card lijiadao-card lijiadao-disclaimer">
-    <h2 class="lijiadao-card-title">{disclaimer.title}</h2>
-    <p class="lijiadao-para">{disclaimer.paragraphs[0]}</p>
-    <p class="lijiadao-para">
-      {disclaimer.paragraphs[1]}「<a class="lijiadao-link" href="/Program">联系方式</a>」{disclaimer.paragraphs[2]}
-    </p>
+  <section class="card">
+    <div class="prose">
+      <h2>{disclaimer.title}</h2>
+      <p>{disclaimer.paragraphs[0]}</p>
+      <p>{disclaimer.paragraphs[1]}「<a href="/Program">联系方式</a>」与本人取得联系。</p>
+    </div>
   </section>
 </div>
 

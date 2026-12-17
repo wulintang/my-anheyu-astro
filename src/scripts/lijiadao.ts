@@ -15,7 +15,7 @@ function mount(): void {
 
   document.addEventListener('mousemove', (e) => {
     const target = e.target as HTMLElement;
-    const highlight = target.closest<HTMLElement>('.lijiadao-highlight');
+    const highlight = target.closest<HTMLElement>('mark[data-tip-desc]');
     if (highlight && root.contains(highlight)) {
       const text = highlight.dataset.tipDesc;
       if (text) {
