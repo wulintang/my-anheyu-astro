@@ -16,6 +16,7 @@ function mount(): void {
   const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
   const main = root.querySelector<HTMLElement>('[data-lianxiwo-main]');
   const qrImg = root.querySelector<HTMLImageElement>('[data-lianxiwo-qr]');
+  const watermarkIcon = root.querySelector<HTMLElement>('[data-watermark-icon]');
 
   const renderQr = (target: string): void => {
     if (!qrImg) return;
@@ -36,8 +37,11 @@ function mount(): void {
     panels.forEach((panel, i) => {
       panel.classList.toggle('hidden', i !== index);
     });
-    const color = tabs[index]?.dataset.color || '';
+    const tab = tabs[index];
+    const color = tab?.dataset.color || '';
     if (main && color) main.style.setProperty('--lxw-color', color);
+    const icon = tab?.dataset.icon;
+    if (watermarkIcon && icon) watermarkIcon.setAttribute('icon', icon);
     const target = tabs[index]?.dataset.qrTarget || '';
     if (target) renderQr(target);
   };

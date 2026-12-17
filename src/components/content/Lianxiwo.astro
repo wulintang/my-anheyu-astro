@@ -1,10 +1,6 @@
 ---
 import '../../styles/lianxiwo.css';
 
-interface Props {
-  title: string;
-}
-
 interface Contact {
   label: string;
   icon: string;
@@ -14,8 +10,6 @@ interface Contact {
   link: string;
   qr?: string;
 }
-
-const { title } = Astro.props;
 
 const contacts: Contact[] = [
   { label: 'QQ', icon: 'simple-icons:qq', color: '#2980b9', nick: '懋和道人', value: '466660026', link: 'tencent://AddContact/?fromId=45&uin=466660026', qr: 'https://qm.qq.com/q/3ZKoy62w3m' },
@@ -47,10 +41,6 @@ const tabClass = 'lianxiwo-tab';
 
 <section class="lianxiwo-root mb-[var(--space-xl)]" data-lianxiwo-root>
   <div class="card lianxiwo-card overflow-hidden">
-    <div class="lianxiwo-header">
-      <h2 class="lianxiwo-title">{title}</h2>
-      <p class="lianxiwo-subtitle">选择不同方式与我们联系</p>
-    </div>
     <div class="lianxiwo-tab-bar" role="tablist" aria-label="联系方式">
       {
         contacts.map((c, i) => (
@@ -62,6 +52,7 @@ const tabClass = 'lianxiwo-tab';
             data-tab
             data-index={i}
             data-color={c.color}
+            data-icon={c.icon}
             data-qr-target={c.qr || c.link}
             style={`--lxw-color:${c.color}`}
             class:list={[tabClass, i === 0 && 'is-active']}
@@ -72,13 +63,13 @@ const tabClass = 'lianxiwo-tab';
       }
     </div>
     <div class="lianxiwo-main" data-lianxiwo-main style={`--lxw-color:${contacts[0].color}`}>
+      <div class="lianxiwo-watermark" aria-hidden="true">
+        <iconify-icon icon={contacts[0].icon} data-watermark-icon></iconify-icon>
+      </div>
       <div class="lianxiwo-panels">
         {
           contacts.map((c, i) => (
             <div class="lianxiwo-panel" data-panel={i} class:list={[i !== 0 && 'hidden']}>
-              <div class="lianxiwo-watermark" aria-hidden="true">
-                <iconify-icon icon={c.icon}></iconify-icon>
-              </div>
               <div class="lianxiwo-info">
                 <div class="lianxiwo-info-head">
                   <span class="lianxiwo-info-icon">

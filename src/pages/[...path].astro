@@ -94,7 +94,7 @@ const customJsJson = !isFrontendPage && page?.custom_js
           ) : isLiJiadao ? (
             <LiJiadao />
           ) : isLianxiwo ? (
-            <Lianxiwo title={page.title} />
+            <Lianxiwo />
           ) : (
             <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
           )

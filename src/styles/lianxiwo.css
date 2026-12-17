@@ -6,24 +6,6 @@
   padding: 0;
 }
 
-.lianxiwo-header {
-  padding: var(--space-m) var(--space-s) var(--space-xs);
-  text-align: center;
-  border-bottom: 1px solid var(--border);
-}
-
-.lianxiwo-title {
-  margin: 0;
-  font-size: var(--step-2);
-  font-weight: 600;
-}
-
-.lianxiwo-subtitle {
-  margin: var(--space-3xs) 0 0;
-  font-size: var(--step--1);
-  color: var(--fg-muted);
-}
-
 .lianxiwo-tab-bar {
   display: grid;
   grid-template-columns: repeat(11, minmax(0, 1fr));
@@ -95,22 +77,24 @@
 }
 
 .lianxiwo-watermark {
+  --wm-size: 260px;
   position: absolute;
   top: 50%;
   left: 50%;
-  width: var(--size-m);
-  height: var(--size-m);
+  width: var(--wm-size);
+  height: var(--wm-size);
   transform: translate(-50%, -50%);
   opacity: 0.14;
   filter: blur(2px);
   pointer-events: none;
   z-index: 0;
+  color: var(--color-white);
 }
 
 .lianxiwo-watermark iconify-icon {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: var(--wm-size);
+  height: var(--wm-size);
 }
 
 .lianxiwo-info {
@@ -231,6 +215,10 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
+  .lianxiwo-watermark {
+    --wm-size: 200px;
+  }
+
   .lianxiwo-main {
     flex-direction: column;
     align-items: center;
@@ -262,5 +250,9 @@
 @media (max-width: 30rem) {
   .lianxiwo-tab-bar {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lianxiwo-watermark {
+    --wm-size: 160px;
   }
 }
