@@ -242,8 +242,8 @@ const themeInit = `
     <main class:list={['mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-[var(--space-s)]', showContextBar ? '' : 'pt-[var(--space-m)]']}>
       <slot />
       {comments && <Comments />}
-      <Footer locale={locale} />
     </main>
+    <Footer locale={locale} />
     <template data-toc-template data-has-toc={hasToc ? 'true' : 'false'}>
       {hasToc && <TocPanel headings={headings} subposts={subposts} />}
     </template>

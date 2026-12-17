@@ -44,7 +44,7 @@ const uptimeEnabled = (uptime.enable === true || uptime.enable === 'true') && Bo
 const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
 ---
 
-<footer class="site-footer">
+<footer class="site-footer mx-auto w-full max-w-[var(--layout-content-width)] px-[var(--space-s)]">
   <div class="w-full">
     <div class="footer-project" aria-label="站点导航">
       {groups.map((g) => (
