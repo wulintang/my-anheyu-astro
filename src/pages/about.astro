@@ -21,6 +21,12 @@ const careers = parseObj(about.careers);
 const personalities = parseObj(about.personalities);
 const skillsTips = parseObj(about.skills_tips);
 const aboutSiteTips = parseObj(about.about_site_tips);
+const buff = parseObj(about.buff);
+const game = parseObj(about.game);
+const like = parseObj(about.like);
+const music = parseObj(about.music);
+const creativity = parseObj((cfg as any)?.CREATIVITY);
+const creativityList: any[] = Array.isArray(creativity.creativity_list) ? creativity.creativity_list : [];
 
 
 const apiBaseUrl = (() => {
@@ -64,6 +70,12 @@ const avatarSkillsRight: string[] = Array.isArray(about.avatar_skills_right) ? a
 const careerList: any[] = Array.isArray(careers.list) ? careers.list : [];
 const comicList: any[] = Array.isArray(about.comic?.list) ? about.comic.list : [];
 const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.word : [];
+const creativityPairs: any[][] = (() => {
+  const doubled = [...creativityList, ...creativityList];
+  const pairs: any[][] = [];
+  for (let i = 0; i < doubled.length; i += 2) if (doubled[i + 1]) pairs.push([doubled[i], doubled[i + 1]]);
+  return pairs;
+})();
 ---
 
 <BaseLayout title="关于" description={about.description || '关于本站'} toc={false}>
@@ -85,35 +97,67 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
     )}
 
     
-    {isOn(enable.page_content) && (
-      <section class="card text-center">
-        <h1 class="text-step-3 font-bold">{about.name || ''}</h1>
-        {about.subtitle && <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{about.subtitle}</p>}
-        {about.description && <p class="mt-1 text-step-0 text-fg-muted">{about.description}</p>}
-      </section>
-    )}
-
-    {isOn(enable.page_content) && (aboutSiteTips.title1 || aboutSiteTips.title2 || wordList.length > 0) && (
-      <section class="card about-tips">
-        {aboutSiteTips.tips && <p class="text-step--1 text-fg-muted">{aboutSiteTips.tips}</p>}
-        <h2 class="mt-[var(--space-xs)] text-step-2 font-semibold">
-          {aboutSiteTips.title1 && <span class="block">{aboutSiteTips.title1}</span>}
-          {aboutSiteTips.title2 && <span class="block">{aboutSiteTips.title2}</span>}
-          {wordList.length > 0 && (
-            <span class="about-tips-word" data-tips-word>{wordList[wordList.length - 1]}</span>
-          )}
-        </h2>
-        {wordList.length > 0 && <span class="hidden" data-tips-words>{JSON.stringify(wordList)}</span>}
-      </section>
+    {(isOn(enable.page_content) || isOn(enable.custom_code)) && (
+      <div class="about-row about-row-hero">
+        {isOn(enable.page_content) && (
+          <section class="card about-hello">
+            <p class="text-step-0 opacity-80">你好，很高兴认识你👋</p>
+            <p class="mt-[var(--space-2xs)] text-step-3 font-bold">我叫 <span class="about-hello-name">{about.name || ''}</span></p>
+            {about.subtitle && <p class="mt-[var(--space-2xs)] text-step-0 opacity-80">{about.subtitle}</p>}
+            {about.description && <p class="mt-[var(--space-2xs)] text-step-0 opacity-80">{about.description}</p>}
+          </section>
+        )}
+        {isOn(enable.page_content) && (aboutSiteTips.title1 || aboutSiteTips.title2 || wordList.length > 0) && (
+          <section class="card about-tips">
+            {aboutSiteTips.tips && <p class="text-step--1 text-fg-muted">{aboutSiteTips.tips}</p>}
+            <h2 class="mt-[var(--space-2xs)] text-step-3 font-bold leading-tight">
+              {aboutSiteTips.title1 && <span class="block">{aboutSiteTips.title1}</span>}
+              {aboutSiteTips.title2 && <span class="block">{aboutSiteTips.title2}</span>}
+              {wordList.length > 0 && (
+                <span class="about-tips-word" data-tips-word>{wordList[wordList.length - 1]}</span>
+              )}
+            </h2>
+            {wordList.length > 0 && <span class="hidden" data-tips-words>{JSON.stringify(wordList)}</span>}
+          </section>
+        )}
+      </div>
     )}
 
     
     {(isOn(enable.skills) || isOn(enable.careers)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.skills) && (skillsTips.title || skillsTips.tips) && (
-          <section class="card">
+          <section class="card skills-card">
             <p class="text-step--1 text-fg-muted">{skillsTips.tips}</p>
             <h2 class="text-step-1 font-semibold">{skillsTips.title}</h2>
+            {creativityPairs.length > 0 && (
+              <div class="skills-stage">
+                <div class="skills-tags">
+                  <div class="skills-track">
+                    {creativityPairs.map((pair) => (
+                      <div class="skills-pair">
+                        {pair.map((item) => (
+                          <div class="skills-icon" style={item.color ? `background:${item.color}` : undefined} title={item.name}>
+                            <img src={articleImage(item.icon)} alt={item.name} />
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div class="skills-list">
+                  {creativityList.map((item) => (
+                    <div class="skills-chip">
+                      <span class="skills-chip-icon" style={item.color ? `background:${item.color}` : undefined}>
+                        <img src={articleImage(item.icon)} alt="" />
+                      </span>
+                      <span>{item.name}</span>
+                    </div>
+                  ))}
+                  <div class="skills-chip">...</div>
+                </div>
+              </div>
+            )}
           </section>
         )}
         {isOn(enable.careers) && careerList.length > 0 && (
@@ -153,60 +197,94 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
                   <div><span class="block text-step-1 font-bold text-fg">{stats.year_views ?? 0}</span>年访问量</div>
                 </div>
               ) : <p class="text-step--1 text-fg-muted">统计加载中…</p>}
-              <p class="mt-[var(--space-s)] text-step--1 text-fg-muted">数据由本站自主统计</p>
+              <div class="stat-footer">
+                <span class="text-step--1 text-fg-muted">数据由本站自主统计</span>
+                <a href="/article-statistics" class="text-step--1 text-accent-text">文章统计 →</a>
+              </div>
             </div>
           </section>
         )}
         {isOn(enable.map_and_info) && (mapCfg.title || selfInfo.tips1) && (
-          <section class="card">
+          <section class="card about-selfinfo">
             {mapCfg.background && <img src={articleImage(mapCfg.background)} alt="" class="about-map-bg mb-[var(--space-s)] h-28 w-full rounded-base object-cover" />}
             {mapCfg.backgroundDark && <img src={articleImage(mapCfg.backgroundDark)} alt="" class="about-map-bg-dark mb-[var(--space-s)] h-28 w-full rounded-base object-cover" />}
-            <p class="text-step--1 text-fg-muted">{mapCfg.strengthenTitle || mapCfg.title}</p>
-            <ul class="mt-[var(--space-xs)] space-y-[var(--space-xs)] text-step--1">
-              {selfInfo.tips1 && <li><span class="text-fg-muted">{selfInfo.tips1}</span> — {selfInfo.contentYear}</li>}
-              {selfInfo.tips2 && <li><span class="text-fg-muted">{selfInfo.tips2}</span> — {selfInfo.content2}</li>}
-              {selfInfo.tips3 && <li><span class="text-fg-muted">{selfInfo.tips3}</span> — {selfInfo.content3}</li>}
-            </ul>
+            <p class="text-step--1 text-fg-muted">{mapCfg.title} <b class="text-fg">{mapCfg.strengthenTitle}</b></p>
+            <div class="selfinfo-row">
+              {selfInfo.tips1 && (
+                <div class="selfinfo-item">
+                  <span class="selfinfo-label">{selfInfo.tips1}</span>
+                  <span class="selfinfo-value" style="color:#43a6c6">{selfInfo.contentYear}</span>
+                </div>
+              )}
+              {selfInfo.tips2 && (
+                <div class="selfinfo-item">
+                  <span class="selfinfo-label">{selfInfo.tips2}</span>
+                  <span class="selfinfo-value" style="color:#c69043">{selfInfo.content2}</span>
+                </div>
+              )}
+              {selfInfo.tips3 && (
+                <div class="selfinfo-item">
+                  <span class="selfinfo-label">{selfInfo.tips3}</span>
+                  <span class="selfinfo-value" style="color:#b04fe6">{selfInfo.content3}</span>
+                </div>
+              )}
+            </div>
           </section>
         )}
       </div>
     )}
 
     
-    {(isOn(enable.personality) || isOn(enable.photo)) && (personalities.authorName || personalities.personalityType) && (
-      <section class="card">
-        <p class="text-step--1 text-fg-muted">{personalities.tips}</p>
-        <h2 class="text-step-1 font-semibold">
-          {personalities.authorName}
-          {personalities.personalityType && (
-            personalities.nameUrl
-              ? <a href={personalities.nameUrl} target="_blank" rel="noopener noreferrer" class="ml-2 text-step--1" style={personalities.personalityTypeColor ? `color:${personalities.personalityTypeColor}` : undefined}>{personalities.personalityType}</a>
-              : <span class="ml-2 text-step--1" style={personalities.personalityTypeColor ? `color:${personalities.personalityTypeColor}` : undefined}>{personalities.personalityType}</span>
-          )}
-        </h2>
+    {(isOn(enable.personality) || isOn(enable.photo)) && (personalities.authorName || personalities.personalityType || personalities.photoUrl) && (
+      <div class="about-row about-row-personality">
+        {isOn(enable.personality) && (personalities.authorName || personalities.personalityType) && (
+          <section class="card personality-card">
+            <p class="text-step--1 text-fg-muted">{personalities.tips}</p>
+            <p class="text-step-1 font-bold">{personalities.authorName}</p>
+            <h2 class="text-step-3 font-bold leading-tight" style={personalities.personalityTypeColor ? `color:${personalities.personalityTypeColor}` : undefined}>
+              {personalities.personalityType}
+            </h2>
+            {personalities.personalityImg && (
+              <div class="personality-image">
+                <img src={articleImage(personalities.personalityImg)} alt="人格" />
+              </div>
+            )}
+            <p class="personality-foot text-step--1 text-fg-muted">
+              在 <a href="https://www.16personalities.com/" target="_blank" rel="noopener noreferrer">16personalities</a> 了解更多关于
+              {personalities.nameUrl
+                ? <a href={personalities.nameUrl} target="_blank" rel="noopener noreferrer">{personalities.authorName}</a>
+                : <span> {personalities.authorName}</span>}
+            </p>
+          </section>
+        )}
         {isOn(enable.photo) && personalities.photoUrl && (
-          <img src={articleImage(personalities.photoUrl)} alt="照片" class="mt-[var(--space-s)] w-full rounded-base object-cover" />
+          <section class="card photo-card">
+            <img src={articleImage(personalities.photoUrl)} alt="照片" />
+          </section>
         )}
-        {isOn(enable.personality) && personalities.personalityImg && (
-          <img src={articleImage(personalities.personalityImg)} alt="性格" class="mt-[var(--space-s)] w-full rounded-base object-cover" />
-        )}
-      </section>
+      </div>
     )}
 
     
     {(isOn(enable.maxim) || isOn(enable.buff)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.maxim) && (maxim.top || maxim.bottom) && (
-          <blockquote class="card">
+          <blockquote class="card about-maxim">
             <p class="text-step--1 text-fg-muted">{maxim.tips}</p>
-            <p class="mt-[var(--space-xs)] text-step-1 font-semibold">{maxim.top}{maxim.bottom}</p>
+            <div class="maxim-title">
+              {maxim.top && <span class="opacity-60">{maxim.top}</span>}
+              {maxim.bottom && <span>{maxim.bottom}</span>}
+            </div>
           </blockquote>
         )}
-        {isOn(enable.buff) && (about.buff?.top || about.buff?.bottom) && (
-          <section class="card">
-            <p class="text-step--1 text-fg-muted">{about.buff.tips}</p>
-            <p class="mt-[var(--space-xs)] text-step-1 font-semibold">{about.buff.top}</p>
-            <p class="mt-1 text-step--1 text-fg-muted">{about.buff.bottom}</p>
+        {isOn(enable.buff) && (buff.top || buff.bottom) && (
+          <section class="card about-buff">
+            <svg class="buff-dice" viewBox="0 0 480 512" fill="currentColor" aria-hidden="true"><path d="M106.75 215.06L1.2 370.95c-3.08 5 .1 11.5 5.93 12.14l208.26 22.07zM7.41 315.43L82.7 193.08L6.06 147.1c-2.67-1.6-6.06.32-6.06 3.43v162.81c0 4.03 5.29 5.53 7.41 2.09M18.25 423.6l194.4 87.66c5.3 2.45 11.35-1.43 11.35-7.26v-65.67l-203.55-22.3c-4.45-.5-6.23 5.59-2.2 7.57m81.22-257.78L179.4 22.88c4.34-7.06-3.59-15.25-10.78-11.14L17.81 110.35c-2.47 1.62-2.39 5.26.13 6.78zM240 176h109.21L253.63 7.62C250.5 2.54 245.25 0 240 0s-10.5 2.54-13.63 7.62L130.79 176zm233.94-28.9l-76.64 45.99l75.29 122.35c2.11 3.44 7.41 1.94 7.41-2.1V150.53c0-3.11-3.39-5.03-6.06-3.43m-93.41 18.72l81.53-48.7c2.53-1.52 2.6-5.16.13-6.78l-150.81-98.6c-7.19-4.11-15.12 4.08-10.78 11.14zm79.02 250.21L256 438.32v65.67c0 5.84 6.05 9.71 11.35 7.26l194.4-87.66c4.03-1.97 2.25-8.06-2.2-7.56m-86.3-200.97l-108.63 190.1l208.26-22.07c5.83-.65 9.01-7.14 5.93-12.14zM240 208H139.57L240 383.75L340.43 208z"/></svg>
+            <p class="text-step--1 text-fg-muted">{buff.tips}</p>
+            <div class="maxim-title">
+              {buff.top && <span class="opacity-60">{buff.top}</span>}
+              {buff.bottom && <span>{buff.bottom}</span>}
+            </div>
           </section>
         )}
       </div>
@@ -215,13 +293,13 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
     
     {(isOn(enable.game) || isOn(enable.comic)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
-        {isOn(enable.game) && about.game?.title && (
+        {isOn(enable.game) && game.title && (
           <section class="relative overflow-hidden card">
-            {about.game.background && <img src={articleImage(about.game.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
+            {game.background && <img src={articleImage(game.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
             <div class="relative">
-              <p class="text-step--1 text-fg-muted">{about.game.tips}</p>
-              <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{about.game.title}</h2>
-              {about.game.uid && <p class="mt-1 text-step--1 text-fg-muted">{about.game.uid}</p>}
+              <p class="text-step--1 text-fg-muted">{game.tips}</p>
+              <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{game.title}</h2>
+              {game.uid && <p class="mt-1 text-step--1 text-fg-muted">{game.uid}</p>}
             </div>
           </section>
         )}
@@ -244,23 +322,24 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
     
     {(isOn(enable.like_tech) || isOn(enable.music)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
-        {isOn(enable.like_tech) && about.like?.title && (
+        {isOn(enable.like_tech) && like.title && (
           <section class="relative overflow-hidden card">
-            {about.like.background && <img src={articleImage(about.like.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
+            {like.background && <img src={articleImage(like.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
             <div class="relative">
-              <p class="text-step--1 text-fg-muted">{about.like.tips}</p>
-              <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{about.like.title}</h2>
-              {about.like.bottom && <p class="mt-1 text-step--1 text-fg-muted">{about.like.bottom}</p>}
+              <p class="text-step--1 text-fg-muted">{like.tips}</p>
+              <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{like.title}</h2>
+              {like.bottom && <p class="mt-1 text-step--1 text-fg-muted">{like.bottom}</p>}
             </div>
           </section>
         )}
-        {isOn(enable.music) && about.music?.title && (
+        {isOn(enable.music) && music.title && (
           <section class="relative overflow-hidden card">
-            {about.music.background && <img src={articleImage(about.music.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
+            {music.background && <img src={articleImage(music.background)} alt="" class="absolute inset-0 h-full w-full object-cover opacity-20" />}
             <div class="relative">
-              <p class="text-step--1 text-fg-muted">{about.music.tips}</p>
-              <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{about.music.title}</h2>
-              {about.music.link && <a href={about.music.link} class="mt-[var(--space-xs)] inline-block text-step--1 text-accent-text">更多推荐</a>}
+              <p class="text-step--1 text-fg-muted">{music.tips}</p>
+              <h2 class="mt-[var(--space-xs)] text-step-1 font-semibold">{music.title}</h2>
+              <p class="mt-1 text-step--1 text-fg-muted">跟 {about.name} 一起欣赏更多音乐</p>
+              {music.link && <a href={music.link} class="mt-[var(--space-xs)] inline-block text-step--1 text-accent-text">更多推荐 →</a>}
             </div>
           </section>
         )}
@@ -282,30 +361,36 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
         data-button-text={rewardCfg.button_text || '打赏作者'}>
         <p class="text-step--1 text-fg-muted">致谢</p>
         <h2 class="text-step-1 font-semibold">{rewardCfg.list_button_text || '赞赏名单'}</h2>
-        <p class="mt-[var(--space-xs)] text-step--1 text-fg-muted">{rewardCfg.list_button_desc || '感谢因为有你们，让我更加有创作的动力。'}</p>
+        <p class="reward-description">{rewardCfg.list_button_desc || '感谢因为有你们，让我更加有创作的动力。'}</p>
 
-        <div class="reward-list mt-[var(--space-s)]">
+        <div class="reward-grid">
           {sortedDonations.length > 0 ? sortedDonations.map((d) => (
-            <div class="reward-row">
-              <span class="text-step--1 text-fg">{d.name}</span>
-              <span class={`text-step--1 ${Number(d.amount) >= 50 ? 'font-bold text-accent-text' : 'text-fg-muted'}`}>
-                ¥{d.amount}{d.suffix || ''}
-              </span>
-              <time class="text-step--1 text-fg-muted">{fmtDate(d.created_at)}</time>
+            <div class="reward-item">
+              <div class="reward-name">{d.name}</div>
+              <div class="reward-bottom">
+                <span class={`reward-money ${Number(d.amount) >= 50 ? 'reward-money-large' : ''}`}>¥{d.amount}{d.suffix || ''}</span>
+                <time class="reward-time">{fmtDate(d.created_at)}</time>
+              </div>
             </div>
           )) : (
-            <p class="text-step--1 text-fg-muted">暂无打赏记录，快来成为第一个吧</p>
+            <p class="reward-empty">暂无打赏记录，快来成为第一个吧</p>
           )}
         </div>
 
         {latestDonationDate && (
-          <p class="mt-[var(--space-xs)] text-step--1 text-fg-muted">最新更新时间：<time>{latestDonationDate}</time></p>
+          <p class="reward-update">最新更新时间：<time class="font-semibold">{latestDonationDate}</time></p>
         )}
 
-        <button type="button" class="reward-charge mt-[var(--space-m)]" data-reward-open>
-          <span class="reward-charge-text">为TA充电</span>
-          <span class="reward-charge-count">共 <b>{donationTotal}</b> 人 · ¥{donationTotal}</span>
-        </button>
+        <div class="reward-charge" data-reward-open role="button" tabindex="0">
+          <div class="reward-charge-inner">
+            <div class="reward-charge-text"><span class="reward-charge-light"></span>为TA充电</div>
+          </div>
+          <div class="reward-tube">
+            <svg viewBox="0 0 1028 385" fill="none" aria-hidden="true"><path d="M1 77H234.226L307.006 24H790" stroke="currentColor" stroke-width="20"/><path d="M0 140H233.035L329.72 71H1028" stroke="currentColor" stroke-width="20"/><path d="M1 255H234.226L307.006 307H790" stroke="currentColor" stroke-width="20"/><path d="M0 305H233.035L329.72 375H1028" stroke="currentColor" stroke-width="20"/><rect y="186" width="236" height="24" fill="currentColor"/><ellipse cx="790" cy="25.5" rx="25" ry="25.5" fill="currentColor"/><circle r="14" transform="matrix(1 0 0 -1 790 25)" fill="var(--canvas)"/><ellipse cx="790" cy="307.5" rx="25" ry="25.5" fill="currentColor"/><circle r="14" transform="matrix(1 0 0 -1 790 308)" fill="var(--canvas)"/></svg>
+            <div class="reward-tube-mask"><svg viewBox="0 0 1028 385" fill="none" aria-hidden="true"><path d="M1 77H234.226L307.006 24H790" stroke="currentColor" stroke-width="20"/><path d="M0 140H233.035L329.72 71H1028" stroke="currentColor" stroke-width="20"/><path d="M1 255H234.226L307.006 307H790" stroke="currentColor" stroke-width="20"/><path d="M0 305H233.035L329.72 375H1028" stroke="currentColor" stroke-width="20"/><rect y="186" width="236" height="24" fill="currentColor"/><ellipse cx="790" cy="25.5" rx="25" ry="25.5" fill="currentColor"/><circle r="14" transform="matrix(1 0 0 -1 790 25)" fill="var(--canvas)"/><ellipse cx="790" cy="307.5" rx="25" ry="25.5" fill="currentColor"/><circle r="14" transform="matrix(1 0 0 -1 790 308)" fill="var(--canvas)"/></svg></div>
+          </div>
+          <p class="reward-people">共 <b>{donationTotal}</b> 人</p>
+        </div>
       </section>
     )}
 
