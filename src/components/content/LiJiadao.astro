@@ -1,0 +1,265 @@
+---
+import '../../styles/lijiadao.css';
+
+const teachers = {
+  title: '小道的赐名、记名、传法恩师信息',
+  headers: ['恩师道名（姓名）', '派别', '修行地', '赐道名', '拜门时间'],
+  rows: [
+    ['王益华', '上清宗清微派', '通州', '和道（四十四代）', '二〇〇七'],
+    ['张晓东', '上清宗清微派', '通州', '和道（四十四代）', '二〇〇九'],
+    ['陈继煌', '正一道天师派', '崇川', '罗枢（六十六代）', '二〇一一'],
+    ['李明道', '全真教龙门派', '鹿泉', '至臣（道）（二十一代）', '二〇一三'],
+    ['董持鸣', '上清宗茅山派', '上冈', '懋和（八十一代）', '二〇一九']
+  ]
+};
+
+const disciples = {
+  title: '历年来小道的诸位徒弟信息',
+  headers: ['道名', '派别', '籍贯', '性别', '入道时间'],
+  rows: [
+    ['邹理琳', '全真教龙门派', '房山', '女', '二〇一三'],
+    ['何理兵', '全真教龙门派', '崇川（原港闸）', '男', '二〇一三'],
+    ['候理玄', '全真教龙门派', '黑龙江', '男', '二〇一四'],
+    ['纪理澈', '全真教龙门派', '烟台', '女', '二〇一四'],
+    ['周理馨', '全真教龙门派', '武当山', '女', '二〇一四'],
+    ['许理晴', '全真教龙门派', '莆田', '女', '二〇一五'],
+    ['黄理明', '全真教龙门派', '周口', '男', '二〇一六'],
+    ['邱理心', '全真教龙门派', '徐州', '男', '二〇一六'],
+    ['韩理智', '全真教龙门派', '徐州', '男', '二〇一六'],
+    ['孙嘉宝', '上清宗茅山派', '崇川（原港闸）', '男', '二〇二〇'],
+    ['张嘉正', '上清宗茅山派', '浙江', '男', '二〇二〇'],
+    ['王嘉霓', '上清宗茅山派', '武汉', '女', '二〇二〇'],
+    ['王嘉尔', '上清宗茅山派', '哈尔滨', '女', '二〇二二']
+  ]
+};
+
+const rules = {
+  title: '小道招收清信弟子的基础规格',
+  items: [
+    '一、男道女流皆可为道者，学雷法者依律戒引，须清净涤荡洁身自好、寡欲，理应无传播疾病、犯罪历史；',
+    '二、前来拜师者，所学雷法之术，须提供籍贯所在地居委会、家长同意书及公安部门出具无犯罪记录证明、体检报告；',
+    '三、是为人者，理当自律；真实、善良、诚实地接受师父所要求的日常起居与生活规律；',
+    '四、意志坚定，道心常存、专诚不退、责任心强、不图名利，学习我道者不得参与他教文化建设、知产维护；不得背信弃义，弃道而去；以道教为首选。能发大愿，终生为弘法利生无怨无悔；',
+    '五、学雷法者应当求早不求晚，故年启髫龆岁为桃李弱冠年华最可，男道女流皆可为道者；',
+    '六、入我门者，考三载、校三秋；教授经韵、科仪、符箓、紫微閗数、风水等；若三载三秋不过之徒，不得真正雷法之机缘。'
+  ]
+};
+
+const tenNo = {
+  title: '小道的《我道十不传》',
+  items: [
+    '第一者，欲出家上不奉父母、下不及耳冠流芳，无博爱之心不仁；无民族大义不义；投降、叛逃、犯上、作乱不忠；不孝顺父母无后者为不孝，故不传真道；',
+    '第二者，执迷不误、言语轻狂、目无真道、心中无术者，不传真道；',
+    '第三者，不尊师重道，诽谤真道，招摇撞骗，以道敛财者，不传真道；',
+    '第四者，家有规、国有法、师有戒、门有律不遵者，不传真道；',
+    '第五者，心存邪念、贪财轻命、图谋不轨、见色心动、好淫乐娼者，不传真道；',
+    '第六者，爨人不正、教人淫乱、使人不轨、毁人清白、乱人心智者，不传真道；',
+    '第七者，毫无诚信、遇道不真，纠结党鹏、毁坏道德者，不传真道；',
+    '第八者，窥探他命、泄露天机、不守奥妙、怒火攻心者，不传真道；',
+    '第九者，杀害了生命、忤逆了身体，买卖了生灵、口实了五荤者，不传真道；',
+    '第十者，仇恨心重、心怀私念、不劳而获、五脏不顺、违背人伦者，不传真道。'
+  ],
+  conclusion: '上十种不传，种种不善，万不可系。吾乃三天职教，奉祖师诰命。不传六耳奥妙，以传中国道教谓之大纛，传播后世。故此十不传乃吾飞升太虚后夷不可藐视之。吾之弟子无不奉行，乃犯者，不得真道，魂归六道，不喜高登东极妙严，不见鷆鷷真容。是为我弟子者，清信者奉。赐道名者，不得再袭他流名讳。若犯者，谴捧之，此十不传者，于心柞，示遵。'
+};
+
+const zipaiRaw = [
+  {
+    title: '上清清微百字辈',
+    key: '上清清微',
+    char: '日',
+    desc: '上清宗清微派第四十五代',
+    rows: [
+      '守德崇用福一清季祖真',
+      '永高常正静圆通宗本恒',
+      '金鼎结大丹长生造化中',
+      '与天同无极法嗣继犹龙',
+      '赤明阳和日太焕碧玉宫',
+      '华夏兆臻弼彦度紫垣东',
+      '云衢听仙韵芝裔实蔚丛',
+      '千代归黄道诚维求元动',
+      '遇缘蓬莱会山人智慧兴',
+      '续传奥妙理支演万古风'
+    ]
+  },
+  {
+    title: '上清茅山字辈',
+    key: '上清茅山',
+    char: '嘉',
+    desc: '上清宗茅山派第八十二代',
+    rows: [
+      '混靖希景守汝玄志',
+      '宗道大天得性自尊',
+      '克崇祖德光绍真应',
+      '师宝友嗣永世仁昌',
+      '公存以敬有子必承',
+      '能思继本端拱一成',
+      '元复其始粹清纯如',
+      '载启先觉钦明澹支',
+      '灏演精信神涵堪时',
+      '性定龙顺念受敏持',
+      '懋嘉骈锡福广春堤',
+      '云章揖业绪悉瑶芝'
+    ]
+  },
+  {
+    title: '正一三山滴血派字辈',
+    key: '正一三山',
+    char: '三',
+    desc: '正一派天师道第六十七代',
+    rows: [
+      '守道明仁德全真复太和',
+      '至诚宣玉典忠正演金科',
+      '冲汉通元蕴高宏鼎大罗',
+      '三山裕兴振福海启洪波',
+      '穹窿扬妙法寰宇证仙都'
+    ]
+  },
+  {
+    title: '全真龙门百字辈',
+    key: '全真龙门',
+    char: '理',
+    desc: '全真教龙门派第二十二代',
+    rows: [
+      '道德通玄静真常守太清',
+      '一阳来复本合教永圆明',
+      '至理宗诚信崇高嗣法兴',
+      '世景荣惟懋希微衍自宁',
+      '未修正仁义超升云会登',
+      '大妙中黄贵圣体全用功',
+      '虚空乾坤秀金木姓相逢',
+      '山海龙虎交莲开现宝新',
+      '行满丹书诏月盈祥光生',
+      '万古续仙号三界都是亲'
+    ]
+  }
+];
+
+const zipai = zipaiRaw.map((z) => {
+  const chars = z.rows.map((row) => Array.from(row));
+  let highlightIndex = -1;
+  for (let r = 0; r < chars.length && highlightIndex < 0; r++) {
+    const c = chars[r].findIndex((ch) => ch === z.char);
+    if (c >= 0) {
+      highlightIndex = chars.slice(0, r).reduce((n, row) => n + row.length, 0) + c;
+    }
+  }
+  return { ...z, chars, highlightIndex };
+});
+
+const purpose = {
+  title: '小道公示本页面的初衷及契机',
+  paragraphs: [
+    '今兹，小道特以文告示于诸君，旨在依法合规，承续道教之正统，且建设良好之道教知识体系。道教者，华夏文化之瑰宝，其传承极为重要。然则，时逢法制日益严谨，故小道务须遵守国家宗教事务之法律及相关法规，确保道教之发展不逾法度之界限，庶几教义纯正，社会和谐。小道所行教化，皆以传授道教经典、仪式规程及修炼法门为主，均于适当之线下场所行之，绝不涉足网络平台之宗教信息服务，以免信息误传及法律风险。于此，小道严选记名弟子，端德智慧为首要，确保所教者能遵守道教规矩，传承其义。公示师承关系，旨在使道教界同仁及社会公众对小道师承体系有所明了，既为尊重道教传统，亦为遵守相关法规。此举以防因师承不明而生误解或争议，亦有助于提升道教之透明度与公信力，树立道教正统之形象。',
+    '此外，公示师承关系，尚有助于弟子之规范化建设，诸如传度、授籙、冠巾及受戒等道教仪式，皆需依既定教义规范与法律法规进行。此乃道教传统之核心，亦是弟子修道过程之重要环节。为确保此等活动之顺利与合法，小道将严格遵循道教经典与现代法规，认真开展每一项活动，务求如常行之。传度过程中，小道必依道教教义规范之要求，确保仪式之正统与合规。授籙、冠巾、受戒等仪式，亦当依道教传统程序进行，确保活动之合法性，避免任何非法或不规范操作，以护道教之尊严与纯正。道教之传承与发展，依法合规之开展各项活动，实为对道教文化之尊重，亦为社会责任之履行。愿通过公示，能够使更多道友、信士对道教之传承有更深入之理解，为道教之持续发展贡献一份绵薄之力。小道冀愿与各界同仁共谋道教之未来，谨此敬告。'
+  ]
+};
+
+const disclaimer = {
+  title: '免责声明',
+  paragraphs: [
+    '本页所列风水、算命、取名、符咒、斋醮、师承等相关内容，均为线下实体个人业务行为，仅在适当之线下场所面对面开展，不存在任何互联网（宗教）信息传播行为。本站不提供互联网宗教信息服务，本页面仅作合规化展示之用。',
+    '上述线下业务均不向未成年人提供服务。如需了解相关线下业务，可点击',
+    '与本人取得联系。'
+  ]
+};
+---
+
+<div class="lijiadao-root" data-lijiadao-root>
+  <section class="card lijiadao-card">
+    <h2 class="lijiadao-card-title">{teachers.title}</h2>
+    <div class="lijiadao-table-scroll">
+      <table>
+        <thead>
+          <tr>{teachers.headers.map((h) => <th>{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {teachers.rows.map((row) => (
+            <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card lijiadao-card">
+    <h2 class="lijiadao-card-title">{rules.title}</h2>
+    {rules.items.map((item) => <p class="lijiadao-para">{item}</p>)}
+  </section>
+
+  <section class="card lijiadao-card">
+    <h2 class="lijiadao-card-title">{tenNo.title}</h2>
+    {tenNo.items.map((item) => <p class="lijiadao-para">{item}</p>)}
+    <p class="lijiadao-para">{tenNo.conclusion}</p>
+  </section>
+
+  <section class="card lijiadao-card">
+    <h2 class="lijiadao-card-title">{disciples.title}</h2>
+    <div class="lijiadao-table-scroll">
+      <table>
+        <thead>
+          <tr>{disciples.headers.map((h) => <th>{h}</th>)}</tr>
+        </thead>
+        <tbody>
+          {disciples.rows.map((row) => (
+            <tr>{row.map((cell) => <td>{cell}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <h2 class="lijiadao-section-title">小道可传的字辈详细</h2>
+
+  {
+    zipai.map((z) => (
+      <section class="card lijiadao-card" data-zipai={z.key}>
+        <h3 class="lijiadao-card-subtitle">{z.title}</h3>
+        <div class="lijiadao-zipai-scroll">
+          <table>
+            <tbody>
+              {
+                z.chars.map((row, ri) => (
+                  <tr>
+                    {
+                      row.map((ch, ci) => {
+                        const idx = z.chars.slice(0, ri).reduce((n, r) => n + r.length, 0) + ci;
+                        const isHighlight = idx === z.highlightIndex;
+                        const isPrev = idx === z.highlightIndex - 1;
+                        return (
+                          <td class:list={[isHighlight && 'lijiadao-highlight-cell', isPrev && 'lijiadao-prev-highlight']}>
+                            {isHighlight ? (
+                              <span class="lijiadao-highlight" data-tip-desc={z.desc}>{ch}</span>
+                            ) : ch}
+                          </td>
+                        );
+                      })
+                    }
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="card lijiadao-card">
+    <h2 class="lijiadao-card-title">{purpose.title}</h2>
+    {purpose.paragraphs.map((p) => <p class="lijiadao-para">{p}</p>)}
+  </section>
+
+  <section class="card lijiadao-card lijiadao-disclaimer">
+    <h2 class="lijiadao-card-title">{disclaimer.title}</h2>
+    <p class="lijiadao-para">{disclaimer.paragraphs[0]}</p>
+    <p class="lijiadao-para">
+      {disclaimer.paragraphs[1]}「<a class="lijiadao-link" href="/Program">联系方式</a>」{disclaimer.paragraphs[2]}
+    </p>
+  </section>
+</div>
+
+<div id="lijiadao-tip" class="lijiadao-tip" role="tooltip" aria-hidden="true"></div>
+
+<script>
+  import '../../scripts/lijiadao.ts';
+</script>
