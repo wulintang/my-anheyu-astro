@@ -236,10 +236,10 @@ const themeInit = `
     {site.customJs && <script is:inline set:html={site.customJs} />}
     {site.customHeaderHtml && <Fragment set:html={site.customHeaderHtml} />}
   </head>
-  <body class="min-h-screen bg-canvas text-fg antialiased">
+  <body class="bg-canvas text-fg antialiased">
     <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
     {showContextBar && <ContextBar locale={locale} items={contextCrumbs} title={title} subposts={subposts} />}
-    <main class:list={['mx-auto min-h-screen w-full max-w-[var(--layout-content-width)] px-[var(--space-s)]', showContextBar ? '' : 'pt-[var(--space-m)]']}>
+    <main class:list={['mx-auto w-full max-w-[var(--layout-content-width)] px-[var(--space-s)]', showContextBar ? '' : 'pt-[var(--space-m)]']}>
       <slot />
       {comments && <Comments />}
     </main>

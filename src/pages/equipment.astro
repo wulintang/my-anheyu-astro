@@ -2,10 +2,16 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
-
+import '../styles/equipment.css';
 
 const site = await getSiteSettings();
 const cfg = await getSiteConfigRaw();
+const banner = cfg?.equipment?.banner ?? {};
+const bannerBg = typeof banner.background === 'string' ? banner.background : '';
+const bannerTips = typeof banner.title === 'string' && banner.title ? banner.title : '我的装备';
+const bannerTitle = typeof banner.description === 'string' && banner.description ? banner.description : 'Equipment';
+const bannerDesc = typeof banner.tip === 'string' ? banner.tip : '';
+
 const rawList = cfg?.equipment?.list;
 let categories: { title: string; description: string; items: any[] }[] = [];
 try {
@@ -25,45 +31,78 @@ try {
 ---
 
 <BaseLayout title="我的装备" description="我的装备" toc={false}>
-  <h1 class="mb-[var(--space-xl)] text-step-3 font-bold">我的装备</h1>
-
-  {cfg?.equipment?.banner?.title && (
-    <div class="mb-[var(--space-m)] card">
-      <h2 class="text-step-2 font-semibold">{cfg.equipment.banner.title}</h2>
-      {cfg.equipment.banner.description && <p class="mt-[var(--space-xs)] text-fg-muted">{cfg.equipment.banner.description}</p>}
-    </div>
-  )}
-
-  {categories.length === 0 ? (
-    <p class="text-fg-muted">后端暂未配置装备清单。</p>
-  ) : (
-    <div class="space-y-[var(--space-m)]">
-      {categories.map((cat) => (
-        <section>
-          {cat.title && <h2 class="mb-1 text-step-1 font-semibold">{cat.title}</h2>}
-          {cat.description && <p class="mb-[var(--space-s)] text-step--1 text-fg-muted">{cat.description}</p>}
-          <div class="grid grid-cols-1 gap-[var(--space-m)] sm:grid-cols-2 lg:grid-cols-3">
-            {cat.items.map((item: any) => (
-              <div class="flex gap-[var(--space-xs)] card">
-                {item.image ? <img src={item.image} alt={item.name || ''} class="h-16 w-16 shrink-0 rounded-base object-cover" /> : null}
-                <div class="min-w-0">
-                  {item.link ? <a href={item.link} target="_blank" rel="noopener noreferrer" class="font-medium ">{item.name}</a> : <p class="font-medium">{item.name}</p>}
-                  {item.specification && <p class="text-step--1 text-fg-muted">{item.specification}</p>}
-                  {item.description && <p class="mt-1 text-step--1 text-fg-muted">{item.description}</p>}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  )}
-
-  
-  {site.commentEnabled && (
-    <section id="comments" class="mt-14 scroll-mt-24">
-      <h2 class="mb-[var(--space-s)] text-step-2 font-semibold">评论</h2>
-      <AnheyuComments targetPath="/equipment" loginRequired={site.commentLoginRequired} />
+  <div data-equipment-root>
+    <section class="mb-[var(--space-m)] overflow-hidden card" style={bannerBg ? `background:${bannerBg}` : undefined}>
+      <div class="p-[var(--space-m)] sm:p-[var(--space-l)]">
+        <p class="text-step--1 text-fg-muted">{bannerTips}</p>
+        <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{bannerTitle}</h1>
+        {bannerDesc && <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{bannerDesc}</p>}
+      </div>
     </section>
-  )}
+
+    {categories.length === 0 ? (
+      <p class="text-fg-muted">后端暂未配置装备清单。</p>
+    ) : (
+      <div class="space-y-[var(--space-xl)]">
+        {categories.map((cat) => (
+          <section>
+            {cat.title && <h2 class="equipment-category-title">{cat.title}</h2>}
+            {cat.description && <p class="equipment-category-desc">{cat.description}</p>}
+            <div class="equipment-grid">
+              {cat.items.map((item: any) => (
+                <article class="card equipment-card">
+                  <div class="equipment-media">
+                    {item.image ? (
+                      <img src={item.image} alt={item.name || ''} loading="lazy" />
+                    ) : (
+                      <span class="equipment-media-fallback">{String(item.name || '?').charAt(0)}</span>
+                    )}
+                  </div>
+                  <div class="equipment-body">
+                    <h3 class="equipment-name" title={item.name || ''}>{item.name}</h3>
+                    {item.specification && <p class="equipment-spec">{item.specification}</p>}
+                    {item.description && <p class="equipment-desc">{item.description}</p>}
+                  </div>
+                  <div class="equipment-foot">
+                    {item.link ? (
+                      <a
+                        class="equipment-detail"
+                        href={item.link}
+                        target="_blank"
+                        rel="external nofollow noreferrer"
+                      >详情</a
+                      >
+                    ) : (
+                      <span></span>
+                    )}
+                    {item.description && (
+                      <button
+                        type="button"
+                        class="equipment-quote"
+                        data-equipment-quote={item.description.trim()}
+                        title="引用评论"
+                        aria-label="引用评论"
+                      >
+                        <iconify-icon icon="lucide:message-circle" width="1em" height="1em" aria-hidden="true"></iconify-icon>
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    )}
+
+    {site.commentEnabled && (
+      <section class="mt-[var(--space-xl)]">
+        <AnheyuComments targetPath="/equipment" loginRequired={site.commentLoginRequired} />
+      </section>
+    )}
+  </div>
 </BaseLayout>
+
+<script>
+  import '../scripts/equipment';
+</script>

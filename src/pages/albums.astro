@@ -9,11 +9,22 @@ const { list, total } = await getAlbums(1, 60);
 
 const albumCommentOn = cfg?.album?.enable_comment ?? cfg?.['album.enable_comment'];
 const albumCommentEnabled = albumCommentOn === true || albumCommentOn === 'true' || albumCommentOn === '1';
+const albumBanner = cfg?.album?.banner ?? {};
+const albumBg = typeof albumBanner.background === 'string' ? albumBanner.background : '';
+const albumTips = typeof albumBanner.tip === 'string' && albumBanner.tip ? albumBanner.tip : '';
+const albumTitle = typeof albumBanner.title === 'string' && albumBanner.title ? albumBanner.title : '相册';
+const albumDesc = typeof albumBanner.description === 'string' ? albumBanner.description : '';
 ---
 
 <BaseLayout title="相册" description="相册">
-  <h1 class="text-step-3 font-bold mb-[var(--space-xs)] text-fg">相册</h1>
-  <p class="text-step--1 text-fg-muted mb-[var(--space-xl)]">共 {total} 张照片</p>
+  <section class="mb-[var(--space-xl)] overflow-hidden card" style={albumBg ? `background:${albumBg}` : undefined}>
+    <div class="p-[var(--space-m)] sm:p-[var(--space-l)]">
+      {albumTips && <p class="text-step--1 text-fg-muted">{albumTips}</p>}
+      <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{albumTitle}</h1>
+      <p class="mt-[var(--space-xs)] text-step--1 text-fg-muted">共 {total} 张照片</p>
+      {albumDesc && <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{albumDesc}</p>}
+    </div>
+  </section>
 
   {list.length ? (
     <div class="columns-2 md:columns-3 gap-[var(--space-m)] space-y-[var(--space-m)]">
