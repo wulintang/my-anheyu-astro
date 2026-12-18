@@ -307,11 +307,11 @@ function mountGrid(wrap: HTMLElement, realGrid: HTMLElement): any {
     const wave1End = (cards.length - 1) * step + dur;
     for (let k = 0; k < cards.length; k++) {
       const idx = cards.length - 1 - k;
-      const delay = wave1End + gap + idx * step;
+      const delay = wave1End + gap + k * step;
       later(() => { pulse(cards[idx]); }, delay);
       if (canAudio) playSuona(freqOf(idx), base + delay / 1000, 0.18);
     }
-    const totalMs = wave1End + gap + dur + 200;
+    const totalMs = wave1End + gap + dur + (cards.length - 1) * step + 200;
     later(() => { wavePlaying = false; }, totalMs);
   }
 
@@ -895,7 +895,6 @@ function mountGrid(wrap: HTMLElement, realGrid: HTMLElement): any {
 }
 
 let gridApi: any = null;
-let cleanups: Array<() => void> = [];
 let mountTimers: number[] = [];
 let skeletonFinished = false;
 let confirmedPending = false;
@@ -965,20 +964,6 @@ function confirmAndLoad(wrap: HTMLElement): void {
   }
 }
 
-function bindEarlyGestures(): void {
-  const GESTURE_EVENTS = ['mousedown', 'touchstart', 'contextmenu', 'wheel', 'keydown'];
-  function gestureHandler(e: Event): void {
-    if (skeletonFinished) return;
-    if (e.type === 'wheel' && e.cancelable) e.preventDefault();
-    const root = document.querySelector<HTMLElement>('[data-mi-root]');
-    if (root) confirmAndLoad(root.querySelector<HTMLElement>('[data-mi-grid-wrap]') as HTMLElement);
-  }
-  GESTURE_EVENTS.forEach((ev) => {
-    document.addEventListener(ev, gestureHandler, ev === 'wheel' ? { passive: false } : false);
-    cleanups.push(() => document.removeEventListener(ev, gestureHandler, ev === 'wheel' ? { passive: false } : false));
-  });
-}
-
 function skeletonDone(wrap: HTMLElement, articleSection: HTMLElement): void {
   if (!wrap.isConnected) return;
   skeletonFinished = true;
@@ -1020,27 +1005,12 @@ function showOverlay(wrap: HTMLElement): void {
       trackTimer(() => confirmAndLoad(wrap), 4000);
     });
   }
-
-  const GESTURE_EVENTS = ['mousedown', 'touchstart', 'contextmenu', 'wheel', 'keydown'];
-  function gestureHandler(e: Event): void {
-    if (!overlay.isConnected || overlay.style.display === 'none') return;
-    const t = e.target as HTMLElement | null;
-    if (t && t.closest && t.closest('[data-mi-yes], [data-mi-no]')) return;
-    if (e.type === 'wheel' && e.cancelable) e.preventDefault();
-    confirmAndLoad(wrap);
-  }
-  GESTURE_EVENTS.forEach((ev) => {
-    document.addEventListener(ev, gestureHandler, ev === 'wheel' ? { passive: false } : false);
-    cleanups.push(() => document.removeEventListener(ev, gestureHandler, ev === 'wheel' ? { passive: false } : false));
-  });
 }
 
 function teardown(): void {
   mountTimers.forEach(clearTimeout);
   mountTimers = [];
   if (gridApi) { gridApi.destroy(); gridApi = null; }
-  cleanups.forEach((fn) => fn());
-  cleanups = [];
   skeletonFinished = false;
   confirmedPending = false;
   dataStarted = false;
@@ -1061,7 +1031,6 @@ function setup(): void {
   realGrid.innerHTML = '';
   articleSection.classList.remove('loaded');
 
-  bindEarlyGestures();
   trackTimer(() => skeletonDone(wrap, articleSection), SKELETON_MS);
 }
 
