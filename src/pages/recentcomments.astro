@@ -2,7 +2,6 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import { getLatestComments, getSiteConfigRaw } from '../lib/anheyu';
 
-
 const cfg = await getSiteConfigRaw();
 const comments = await getLatestComments(1, 30);
 const banner = cfg?.recent_comments?.banner ?? {};

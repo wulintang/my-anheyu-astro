@@ -1,7 +1,5 @@
 ---
 
-
-
 interface Props { id?: string }
 const { id = 'captcha' } = Astro.props;
 ---
@@ -92,7 +90,6 @@ const { id = 'captcha' } = Astro.props;
     refreshBtn.addEventListener('click', fetchImage);
     img.addEventListener('click', fetchImage);
 
-     
     async function initGeetest() {
       try {
         await loadScript(GEETEST_URL);
@@ -180,10 +177,6 @@ const { id = 'captcha' } = Astro.props;
       root.dispatchEvent(new CustomEvent('captcha:ready', { bubbles: true }));
     })();
 
-    
-
-
-
     async function verify(): Promise<CaptchaParams | null> {
       switch (config.provider) {
         case 'none':
@@ -211,7 +204,7 @@ const { id = 'captcha' } = Astro.props;
     }
 
     (root as any).verify = verify;
-    
+
     (root as any).getCaptchaParams = () => {
       if (config.provider === 'geetest') return Promise.resolve(gtResult);
       return verify();

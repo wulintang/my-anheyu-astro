@@ -19,8 +19,6 @@ const GRAIN_KEY = 'grain';
 const SCHEME_KEY = 'scheme';
 const DEFAULT_GLASS = 16;
 
-
-
 let sessionSeed: SeedRecipe | null = null;
 let sessionSkin: string | null = null;
 
@@ -29,7 +27,6 @@ try {
   localStorage.removeItem('appearance-skin');
 } catch {   }
 
- 
 const AUTO_THEME_KEY = 'anheyu-theme-auto-managed';
 const backendDefaultMode: ColorMode = root.dataset.defaultThemeMode === 'dark' || root.dataset.defaultThemeMode === 'light'
   ? root.dataset.defaultThemeMode as ColorMode
@@ -42,7 +39,6 @@ function toMinutes(value: string): number | null {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 }
 
- 
 function scheduledDark(): boolean {
   const lm = toMinutes(lightStart);
   const dm = toMinutes(darkStart);
@@ -72,7 +68,7 @@ function currentColorMode(): AppliedColorMode {
 
 function storedMode(): ColorMode {
   const value = localStorage.getItem('color-mode');
-  
+
   return value === 'light' || value === 'dark' ? value : backendDefaultMode;
 }
 
@@ -87,8 +83,6 @@ function syncCodeTheme() {
   });
 }
 
- 
-
 function readStoredSeed(): SeedRecipe | null {
   return sessionSeed;
 }
@@ -97,10 +91,8 @@ function writeStoredSeed(seed: SeedRecipe | null) {
   sessionSeed = seed;
 }
 
- 
 const backendSkin = root.dataset.appearanceSkin || 'brand_blue';
 
- 
 let appearanceTokens: unknown = {};
 try { appearanceTokens = JSON.parse(root.dataset.appearanceTokens || '{}'); } catch {   }
 function activeSkin(): string {
@@ -110,7 +102,6 @@ function skinRecipe(id: string, isDark: boolean): SeedRecipe {
   return skinSeed(id, appearanceTokens, isDark);
 }
 
- 
 function applySeed(seed: SeedRecipe | null) {
   const recipe = seed ?? skinRecipe(activeSkin(), currentColorMode() === 'dark');
   root.dataset.theme = seed ? 'custom' : 'skin';
@@ -124,8 +115,7 @@ function currentSeed(): SeedRecipe {
 }
 
 function syncSeedControls(seed: SeedRecipe) {
-  
-  
+
   const wheel = document.querySelector<HTMLElement>('[data-seed-wheel]');
   if (wheel) {
     const angle = (seed.h * Math.PI) / 180;
@@ -149,7 +139,6 @@ function syncSeedControls(seed: SeedRecipe) {
     if (output) output.textContent = text;
   }
 
-  
   const chosenSkin = sessionSkin || backendSkin;
   document.querySelectorAll<HTMLElement>('[data-skin-preset]').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.skinPreset === chosenSkin));
@@ -192,7 +181,6 @@ function clearSchedule() {
   if (scheduleTimer) { window.clearTimeout(scheduleTimer); scheduleTimer = 0; }
 }
 
- 
 function armSchedule() {
   clearSchedule();
   if (backendDefaultMode !== 'auto' || isAutoManaged()) return;
@@ -209,7 +197,7 @@ function applyMode(mode: ColorMode) {
   const dark = mode === 'dark' || (mode === 'auto' && (backendDefaultMode === 'dark' ? true : backendDefaultMode === 'light' ? false : scheduledDark()));
   const changed = root.classList.contains('dark') !== dark;
   root.classList.toggle('dark', dark);
-  
+
   if (!readStoredSeed()) applySeed(null);
   syncDisplayState();
   if (changed) {
@@ -224,14 +212,12 @@ function setMode(mode: ColorMode) {
     localStorage.removeItem(AUTO_THEME_KEY);
   } else {
     localStorage.setItem('color-mode', mode);
-    
+
     localStorage.setItem(AUTO_THEME_KEY, 'true');
   }
   applyMode(mode);
   armSchedule();
 }
-
-
 
 function setExpanded(button: HTMLElement | null, expanded: boolean) {
   button?.setAttribute('aria-expanded', String(expanded));
@@ -241,8 +227,6 @@ function setPanel(panel: HTMLElement | null, button: HTMLElement | null, open: b
   panel?.classList.toggle('hidden', !open);
   setExpanded(button, open);
 }
-
-
 
 function closeUserPanels() {
   document.querySelectorAll<HTMLElement>('[data-user-guest-panel], [data-user-auth-panel]')
@@ -257,8 +241,6 @@ function closeDockPanels() {
   setExpanded(document.querySelector<HTMLElement>('[data-display-menu]'), false);
   setExpanded(document.querySelector<HTMLElement>('[data-music-btn]'), false);
 }
-
-
 
 document.addEventListener('dock:open-player', () => {
   const playerPanel = document.querySelector<HTMLElement>('[data-player-panel]');
@@ -294,10 +276,9 @@ document.addEventListener('input', (event) => {
     root.style.setProperty('--grain', String(Number(grainInput.value) / 100));
   }
 });
- 
 
 function setSeed(seed: SeedRecipe) {
-  
+
   sessionSkin = null;
   writeStoredSeed(seed);
   applySeed(seed);
@@ -377,7 +358,7 @@ document.addEventListener('click', (event) => {
   }
 
   if (userTrigger) {
-    
+
     closeDockPanels();
     return;
   }
@@ -385,7 +366,7 @@ document.addEventListener('click', (event) => {
   const skinButton = target.closest<HTMLElement>('[data-skin-preset]');
   if (skinButton?.dataset.skinPreset) {
     const id = skinButton.dataset.skinPreset;
-    
+
     writeStoredSeed(null);
     sessionSkin = id === backendSkin ? null : id;
     applySeed(null);
@@ -409,13 +390,9 @@ document.addEventListener('click', (event) => {
     return;
   }
 
-  
-  
   const insideDock = !!target.closest('[data-dock]');
   if (insideDock) return;
-  
-  
-  
+
   const insideMusicCard = !!target.closest('[data-essay-music], .essay-music-player, .markdown-music-player');
   if (insideMusicCard) return;
   if (!target.closest('[data-display-panel]'))
@@ -424,12 +401,12 @@ document.addEventListener('click', (event) => {
     setPanel(menuPanel, document.querySelector('[data-menu-toggle]'), false);
   if (!target.closest('[data-player-panel]'))
     setPanel(playerPanel, document.querySelector('[data-music-btn]'), false);
-  
+
   if (!target.closest('[data-user-menu]')) closeUserPanels();
 });
 
 document.addEventListener('keydown', (event) => {
-  
+
   const wheel = (event.target as HTMLElement | null)?.closest?.<HTMLElement>('[data-seed-wheel]');
   if (wheel && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
     event.preventDefault();
@@ -460,7 +437,6 @@ syncCodeTheme();
 syncDisplayState();
 applyMode(storedMode());
 armSchedule();
-
 
 document.addEventListener('astro:page-load', () => {
   applyMode(storedMode());

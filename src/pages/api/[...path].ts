@@ -1,7 +1,5 @@
 import type { APIRoute } from 'astro';
 
-
-
 function backendOrigin(): string {
   const apiBase = import.meta.env.PUBLIC_ANHEYU_API_BASE;
   const origin = import.meta.env.PUBLIC_ANHEYU_ORIGIN;
@@ -9,9 +7,6 @@ function backendOrigin(): string {
   if (apiBase) return String(apiBase).replace(/\/api\/?$/, '').replace(/\/$/, '');
   return '';
 }
-
-
-
 
 const PASS_HEADERS = [
   'content-type',
@@ -29,7 +24,6 @@ const PASS_HEADERS = [
   'true-client-ip',
 ];
 
- 
 function isAllowedRedirect(location: string, base: string, origin: string): boolean {
   let target: URL;
   let backend: URL;
@@ -40,7 +34,7 @@ function isAllowedRedirect(location: string, base: string, origin: string): bool
     return false;
   }
   if (!['http:', 'https:'].includes(target.protocol)) return false;
-  
+
   const bareHost = backend.hostname.replace(/^api\./, '');
   return (
     target.hostname === backend.hostname ||
@@ -55,13 +49,6 @@ function jsonResponse(code: number, message: string, status: number): Response {
     headers: { 'content-type': 'application/json; charset=utf-8' },
   });
 }
-
-
-
-
-
-
-
 
 function realClientIp(request: Request): string {
   const clean = (v: string | null): string => {
@@ -129,15 +116,15 @@ export const ALL: APIRoute = async ({ request, params }) => {
     const v = request.headers.get(h);
     if (v) headers.set(h, v);
   }
-  
+
   if (clientIp) {
     headers.set('x-forwarded-for', clientIp);
     headers.set('x-real-ip', clientIp);
     headers.set('eo-connecting-ip', clientIp);
-    
+
     headers.set('x-visitor-ip', clientIp);
   }
-  
+
   if (!headers.has('referer')) headers.set('referer', `${origin}/`);
 
   const isBodyMethod = !['GET', 'HEAD'].includes(request.method);
@@ -151,12 +138,6 @@ export const ALL: APIRoute = async ({ request, params }) => {
       redirect: 'manual',
     });
 
-    
-    
-    
-    
-    
-    
     let hops = 0;
     while (res.status >= 300 && res.status < 400 && hops < 3) {
       const location = res.headers.get('location');

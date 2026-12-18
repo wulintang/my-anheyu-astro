@@ -1,8 +1,3 @@
-
-
-
-
-
 import { apiUrl } from '../lib/auth';
 import { qrToDataUrl } from './qrcode';
 
@@ -82,7 +77,6 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     cleanups.push(() => el.removeEventListener(type, fn));
   };
 
-  
   const closeReward = () => {
     if (rewardPanel) rewardPanel.hidden = true;
     if (rewardMask) rewardMask.hidden = true;
@@ -96,7 +90,6 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     if (shareMask) shareMask.hidden = true;
   };
 
-   
   if (copyright.showReward && reward.enable) {
     on(rewardBtn, 'click', (e) => {
       e.preventDefault();
@@ -110,7 +103,6 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     if (rewardClose) on(rewardClose, 'click', closeReward);
   }
 
-   
   let countdown = 0;
   const emailInput = q<HTMLInputElement>('[data-sub-email]');
   const codeInput = q<HTMLInputElement>('[data-sub-code]');
@@ -124,10 +116,6 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     subTip.dataset.ok = ok ? '1' : '0';
   };
   const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
-
-  
-
-
 
   const getCaptchaParams = async (): Promise<Record<string, string> | null> => {
     const capRoot = q<HTMLElement>('[data-captcha]');
@@ -178,7 +166,7 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     }
   });
   on(subscribeMask, 'click', closeSubscribe);
-  
+
   on(subscribeDialog, 'click', (e) => { if (e.target === subscribeDialog) closeSubscribe(); });
   q('[data-sub-close]') && on(q('[data-sub-close]'), 'click', closeSubscribe);
 
@@ -240,7 +228,6 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     }
   });
 
-   
   const posterImg = q<HTMLImageElement>('[data-poster-img]');
   const posterLoading = q<HTMLElement>('[data-poster-loading]');
   const copyInput = q<HTMLInputElement>('[data-share-url]');
@@ -328,7 +315,6 @@ export function mountPostCopyright(root: HTMLElement): () => void {
     document.body.removeChild(link);
   });
 
-  
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
     closeReward();
@@ -344,7 +330,6 @@ export function mountPostCopyright(root: HTMLElement): () => void {
   };
 }
 
- 
 interface PosterConfig {
   title: string;
   description: string;
@@ -368,11 +353,6 @@ function loadImageElement(url: string): Promise<HTMLImageElement> {
     img.src = url;
   });
 }
-
-
-
-
-
 
 function imageFetchCandidates(src: string): string[] {
   const trimmed = src.trim();
@@ -461,7 +441,6 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, width, height);
 
-  
   const coverHeight = 420;
   let coverY = 0;
   const fallbackCover = () => {
@@ -472,7 +451,7 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
     ctx.fillRect(0, 0, width, coverHeight);
     coverY = coverHeight;
   };
-  
+
   const coverSrc = cfg.coverImage.trim();
   const coverPromise = coverSrc ? loadImage(coverSrc).catch(() => null) : Promise.resolve(null);
   const avatarPromise = cfg.authorAvatar ? loadImage(cfg.authorAvatar).catch(() => null) : Promise.resolve(null);
@@ -492,7 +471,6 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, coverY, width, height - coverY);
 
-  
   ctx.fillStyle = textColor;
   ctx.font = "bold 48px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
   ctx.textAlign = 'left';
@@ -502,7 +480,6 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   const maxW = width - padding * 2;
   titleY = wrapText(ctx, cfg.title, padding, titleY, maxW, 58) + 20;
 
-  
   let descY = titleY;
   const lineY = height - 200;
   if (cfg.description) {
@@ -514,7 +491,6 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
     descY = wrapText(ctx, cfg.description, padding, descY, maxW, lh, maxLines) + 16;
   }
 
-  
   ctx.strokeStyle = '#e5e7eb';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -522,7 +498,6 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   ctx.lineTo(width - padding, lineY);
   ctx.stroke();
 
-  
   const qrSize = 120;
   const avatarSize = 50;
   const gap = 14;
@@ -544,7 +519,6 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
   const avatarY = baseAvatarY + 13;
   const qrX = startX + avatarSize + gap + leftW + sectionGap;
 
-  
   const avatar = await avatarPromise;
   if (avatar) {
     const cx = avatarX + avatarSize / 2;
@@ -566,7 +540,6 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
     ctx.fill();
   }
 
-  
   const textX = avatarX + avatarSize + gap;
   const centerY = baseAvatarY + avatarSize / 2;
   ctx.textAlign = 'left';
@@ -579,7 +552,6 @@ async function drawPoster(cfg: PosterConfig): Promise<string> {
     ctx.fillText(truncateText(ctx, subText, leftW), textX, centerY + 28);
   }
 
-  
   try {
     const qr = qrToDataUrl(cfg.articleUrl, qrSize);
     const qrImg = await loadImage(qr);

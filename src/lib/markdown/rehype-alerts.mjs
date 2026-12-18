@@ -6,7 +6,6 @@ const alertTypes = new Map([
   ['CAUTION', 'caution']
 ]);
 
-
 const alertIcons = new Map([
   [
     'note',

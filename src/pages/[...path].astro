@@ -25,9 +25,6 @@ const raw = Astro.params.path || 'about';
 
 const path = raw.replace(/\/+$/, '') || 'about';
 
-
-
-
 const isScanner = path.startsWith('_next/') || path.includes('@fs/') || path.includes('@id/') || /\/proc\/|environ|node_modules|\.env/i.test(path);
 if (isScanner || /\.(js|mjs|cjs|css|map|ico|png|jpe?g|gif|svg|webp|avif|woff2?|ttf|eot|otf)$/i.test(path)) {
   return new Response(null, { status: 404 });
@@ -40,7 +37,6 @@ const routeAliases: Record<string, string> = {
 if (routeAliases[path]) {
   return Astro.rewrite(routeAliases[path]);
 }
-
 
 const page = await getPage(path);
 const site = await getSiteSettings();

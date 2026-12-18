@@ -22,7 +22,6 @@ interface Heading {
   text: string;
 }
 
- 
 export interface ArticleSeo {
   headline: string;
   description?: string;
@@ -33,7 +32,7 @@ export interface ArticleSeo {
 }
 
 interface Props {
-   
+
   title?: string;
   description?: string;
   locale?: Locale;
@@ -42,17 +41,17 @@ interface Props {
   subposts?: TocSubposts;
   comments?: boolean;
   breadcrumbs?: Crumb[];
-   
+
   article?: ArticleSeo;
-   
+
   keywords?: string[];
-   
+
   image?: string;
-   
+
   noindex?: boolean;
-   
+
   absoluteTitle?: boolean;
-   
+
   showContextBar?: boolean;
 }
 
@@ -80,25 +79,15 @@ const headings = props.headings ?? [];
 const toc = props.toc ?? true;
 const subposts = props.subposts;
 
-
 const hasToc = toc && (headings.length > 0 || Boolean(subposts));
 const comments = props.comments ?? false;
 const breadcrumbs = props.breadcrumbs;
 
 const showContextBar = props.showContextBar ?? true;
 
-const iconUrl = site.iconUrl || `${import.meta.env.BASE_URL || '/'}favicon.svg`;
-const iconType = /\.(png|jpe?g|gif|webp|svg|ico)(\?|$)/i.exec(iconUrl)?.[1]?.toLowerCase();
-const faviconMime =
-  iconType === 'png' ? 'image/png'
-  : iconType === 'jpg' || iconType === 'jpeg' ? 'image/jpeg'
-  : iconType === 'gif' ? 'image/gif'
-  : iconType === 'webp' ? 'image/webp'
-  : iconType === 'svg' ? 'image/svg+xml'
-  : 'image/x-icon';
+const iconUrl = site.iconUrl || `${import.meta.env.BASE_URL || '/'}favicon.ico`;
 
 const t = useTranslations(locale);
-
 
 const contextCrumbs: Crumb[] = [
   { label: t('nav.home'), href: getLocalePath(locale, '/'), icon: 'lucide:home' },
@@ -108,7 +97,6 @@ const contextCrumbs: Crumb[] = [
 const pageTitle = props.absoluteTitle || title === siteName ? title : `${title} | ${siteName}`;
 const htmlLang = localeMeta[locale].htmlLang;
 
- 
 const siteUrl = site.siteUrl.replace(/\/$/, '');
 const canonicalPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonicalUrl = siteUrl ? `${siteUrl}${canonicalPath === '/' ? '/' : canonicalPath}` : canonicalPath;
@@ -225,7 +213,7 @@ const themeInit = `
     <meta name="twitter:title" content={ogTitle} />
     <meta name="twitter:description" content={description} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
-    <link rel="icon" href={iconUrl} type={faviconMime} sizes="any" />
+    <link rel="icon" href={iconUrl} type="image/x-icon" sizes="any" />
     <title>{pageTitle}</title>
     <ClientRouter />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(webSiteJsonLd)} />
@@ -289,7 +277,7 @@ const themeInit = `
       import '../../scripts/gallery.ts';
       import '../../scripts/anheyu-content.ts';
     </script>
-    
+
     {site.customFooterHtml && <Fragment set:html={site.customFooterHtml} />}
   </body>
 </html>

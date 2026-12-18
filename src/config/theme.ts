@@ -1,8 +1,3 @@
-
-
-
-
-
 export interface AppearanceSkin {
   id: string;
   name: string;
@@ -23,7 +18,6 @@ export const appearanceSkins: ReadonlyArray<AppearanceSkin> = [
 
 export const DEFAULT_APPEARANCE_SKIN = 'brand_blue';
 
- 
 export function hexToSeed(hex: string): SeedRecipe {
   const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(hex.trim());
   if (!m) return { l: 0.3, c: 0.01, h: 285 }; 
@@ -47,10 +41,6 @@ export function hexToSeed(hex: string): SeedRecipe {
   return { l: L, c: C, h: hue };
 }
 
-
-
-
-
 export function tokenPrimary(tokens: unknown, isDark: boolean): string {
   if (!tokens) return '';
   let obj: unknown = tokens;
@@ -63,33 +53,19 @@ export function tokenPrimary(tokens: unknown, isDark: boolean): string {
   return typeof primary === 'string' && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(primary.trim()) ? primary.trim() : '';
 }
 
- 
 export function skinSeed(skinId: string | undefined, tokens: unknown, isDark: boolean): SeedRecipe {
   const skin = appearanceSkins.find((s) => s.id === skinId) ?? appearanceSkins.find((s) => s.id === DEFAULT_APPEARANCE_SKIN)!;
   const override = tokenPrimary(tokens, isDark);
   return hexToSeed(override || (isDark ? skin.dark : skin.light));
 }
 
-
-
-
-
-
 export const defaultTheme = 'ink';
-
-
-
-
-
-
 
 export interface SeedRecipe {
   l: number;
   c: number;
   h: number;
 }
-
-
 
 export const seedPresets: ReadonlyArray<SeedRecipe & { id: string; name: string }> =
   [
@@ -103,25 +79,13 @@ export const seedPresets: ReadonlyArray<SeedRecipe & { id: string; name: string 
     { id: 'violet', name: '紫', l: 0.54, c: 0.18, h: 288 }
   ] as const;
 
- 
 export const inkSeed: SeedRecipe = seedPresets[0];
-
-
-
-
-
 
 export const seedLimits = {
   hue: { min: 0, max: 359 },
   chroma: { min: 0, max: 0.34 },
   lightness: { min: 0.3, max: 0.7 }
 } as const;
-
-
-
-
-
-
 
 export const defaultScheme = 'plain';
 

@@ -23,7 +23,6 @@ const LAYOUT_ICONS: Record<Layout, string> = {
   grid: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>'
 };
 
-
 const galleries = new Map<string, LightboxItem[]>();
 let currentGallery = '';
 let currentIndex = 0;
@@ -106,7 +105,6 @@ if (!keydownBound) {
     if (event.key === 'ArrowRight') showLightbox(currentIndex + 1);
   });
 }
-
 
 function aspectRatioOf(img: HTMLImageElement | null, src: string): Promise<number> {
   return new Promise((resolve) => {
@@ -205,11 +203,10 @@ async function setupGallery(gallery: HTMLElement, groupIndex: number) {
   gallery.innerHTML = '';
   gallery.appendChild(switcher);
   gallery.appendChild(host);
-  
+
   instance = createInstance(host, layout, items, galleryId);
 }
 
- 
 function setupAnheyuGallery(container: HTMLElement, groupIndex: number) {
   if (container.dataset.galleryBound === 'true') return;
   container.dataset.galleryBound = 'true';

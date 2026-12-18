@@ -1,8 +1,6 @@
 import { navigate } from 'astro:transitions/client';
 import { apiUrl } from '../lib/auth';
 
-
-
 async function openRandomFriendLink() {
   try {
     const response = await fetch(apiUrl('/public/links/random?num=1'));
@@ -33,7 +31,6 @@ document.addEventListener('click', (event) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  
   const travelLink = target.closest<HTMLAnchorElement>('[data-travelling="1"]');
   if (travelLink) {
     event.preventDefault();
@@ -44,7 +41,7 @@ document.addEventListener('click', (event) => {
     const jumpBtn = target.closest<HTMLElement>('[data-comments-jump]')!;
     const comments = document.getElementById('post-comment') || document.getElementById('comments');
     if (comments) {
-      
+
       jumpBtn.setAttribute('aria-label', '评论');
       jumpBtn.setAttribute('title', '评论');
       comments.scrollIntoView({
@@ -52,7 +49,7 @@ document.addEventListener('click', (event) => {
         block: 'start'
       });
     } else {
-      
+
       jumpBtn.setAttribute('aria-label', '留言');
       jumpBtn.setAttribute('title', '留言');
       void navigate('/about#post-comment');
@@ -66,7 +63,7 @@ document.addEventListener('click', (event) => {
     try {
       localStorage.removeItem('content-width');
     } catch {
-      
+
     }
   }
 });
@@ -104,16 +101,10 @@ if (contentWidthInput) {
       if (value === defaultWidth) localStorage.removeItem('content-width');
       else localStorage.setItem('content-width', `${value}rem`);
     } catch {
-      
+
     }
   });
 }
-
-
-
-
-
-
 
 let dock = document.querySelector<HTMLElement>('[data-dock]');
 
@@ -134,7 +125,7 @@ if (dock) {
   const setCollapsed = (value: boolean) => {
     if (!dock) return;
     const next = sideQuery.matches ? value : false;
-    
+
     if (next === collapsed && dock.dataset.collapsed === String(next)) return;
     collapsed = next;
     dock.dataset.collapsed = String(next);
@@ -146,7 +137,7 @@ if (dock) {
     dock.dataset.placement = placement;
     dock.setAttribute('aria-orientation', placement === 'side' ? 'vertical' : 'horizontal');
     setCollapsed(false);
-    
+
     document.dispatchEvent(new CustomEvent('dock:placement'));
   };
 
@@ -175,7 +166,7 @@ if (dock) {
   syncPlacement();
   sideQuery.addEventListener('change', syncPlacement);
   window.addEventListener('scroll', onDockScroll, { passive: true });
-  
+
   document.addEventListener('pointerover', (event) => {
     if ((event.target as HTMLElement)?.closest?.('[data-dock]')) setCollapsed(false);
   });
@@ -206,10 +197,6 @@ function syncDockMenuActive(): void {
 
 document.addEventListener('astro:page-load', syncDockMenuActive);
 
-
-
-
-
 (function () {
   const UI_KEY = 'anheyu-ui-store';
   type FeatureState = { isShortcutsEnabled: boolean; isCommentBarrageVisible: boolean; isMusicPlayerVisible: boolean; sidebarCollapsed: boolean };
@@ -221,7 +208,6 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
   } catch {}
   function persist() { try { localStorage.setItem(UI_KEY, JSON.stringify(state)); } catch {} }
 
-  
   document.querySelectorAll<HTMLInputElement>('[data-feature]').forEach((input) => {
     const key = input.dataset.feature;
     input.addEventListener('change', () => {
@@ -236,10 +222,9 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       persist();
     });
   });
-  
+
   document.querySelectorAll<HTMLElement>('[data-music-btn]').forEach((b) => { b.hidden = !state.isMusicPlayerVisible; });
 
-   
   const audio = document.querySelector<HTMLAudioElement>('[data-music-audio]');
   const songList = document.querySelector<HTMLElement>('[data-song-list]');
   const songTitle = document.querySelector<HTMLElement>('[data-song-title]');
@@ -267,16 +252,14 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
   function pickStartIndex(): number {
     return mode === 'shuffle' && songs.length > 0 ? Math.floor(Math.random() * songs.length) : 0;
   }
-  
-  
+
   let oneShot = false;
   let seekingPanel = false;
   const listeners = new Set<(state: MusicState) => void>();
-  
+
   const waveCanvases = new Set<{ canvas: HTMLCanvasElement; kind: 'ring' | 'wave'; songId?: string }>();
   const audioUrlCache = new Map<string, string>();
 
-  
   function toHttps(url: string): string {
     return String(url || '').replace(/^http:\/\//i, 'https://');
   }
@@ -321,7 +304,6 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     listeners.forEach((fn) => fn(snapshot));
   }
 
-   
   let audioCtx: AudioContext | null = null;
   let analyser: AnalyserNode | null = null;
   let freqData: Uint8Array | null = null;
@@ -361,7 +343,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx, w, h };
   }
-  
+
   function drawRing(canvas: HTMLCanvasElement, data: Uint8Array | null, accent: string) {
     const s = sizeCanvas(canvas);
     if (!s) return;
@@ -386,16 +368,14 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     }
     ctx.globalAlpha = 1;
   }
-  
-  
-  
+
   let wavePhase = 0;
   function drawWave(canvas: HTMLCanvasElement, data: Uint8Array | null, _accent: string) {
     const s = sizeCanvas(canvas);
     if (!s) return;
     const { ctx, w, h } = s;
     ctx.clearRect(0, 0, w, h);
-    
+
     if (!data || !data.some((v) => v > 0)) return;
     wavePhase = (wavePhase + 0.12) % (Math.PI * 2);
     const mid = h / 2;
@@ -437,7 +417,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     const accent = cssColor('--accent-text', getComputedStyle(document.body).color);
     const loop = () => {
       if (!playing) { stopWaves(); return; }
-      
+
       let data: Uint8Array | null = null;
       if (analyser && freqData) {
         analyser.getByteFrequencyData(freqData);
@@ -447,7 +427,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       discWaves.forEach((c) => drawRing(c, data, accent));
       if (playWave) drawWave(playWave, data, accent);
       waveCanvases.forEach(({ canvas, kind, songId }) => {
-        
+
         if (songId && songId !== currentId) {
           const sz = sizeCanvas(canvas);
           sz?.ctx.clearRect(0, 0, sz.w, sz.h);
@@ -487,7 +467,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       `<li><button type="button" data-song-index="${i}" class="${i === highlightIndex ? 'is-new' : ''}"><span class="num">${i + 1}</span><span class="min-w-0 flex-1 truncate">${String(s.name || '未命名').replace(/</g, '&lt;')}</span></button></li>`
     ).join('');
     songList.querySelectorAll<HTMLElement>('[data-song-index]').forEach((b) => {
-      
+
       b.addEventListener('click', () => { oneShot = false; void applySong(Number(b.dataset.songIndex), true); });
     });
     markCurrent();
@@ -507,7 +487,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     buttons.forEach((b, i) => b.classList.toggle('current', i === songIndex));
     scrollToCurrent();
   }
-  
+
   async function resolveAudioUrl(s: Song): Promise<string> {
     if (s.url && /^https?:\/\//i.test(s.url)) return toHttps(s.url);
     const key = s.neteaseId || s.id || '';
@@ -530,8 +510,6 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     const total = songs.length;
     const start = ((i % total) + total) % total;
 
-    
-    
     const candidates: number[] = [start];
     if (mode === 'shuffle') {
       const rest = Array.from({ length: total - 1 }, (_, k) => (start + k + 1) % total);
@@ -558,7 +536,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
         break;
       }
     }
-    
+
     if (!s || !url) {
       playing = false;
       renderPlaying();
@@ -577,11 +555,10 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       try {
         await audio.play();
         document.dispatchEvent(new CustomEvent('music-player-play'));
-        
+
         if (!analyser && audio.crossOrigin !== null) ensureAnalyser();
       } catch {
-        
-        
+
         try {
           if (audio.crossOrigin !== null) {
             audio.crossOrigin = null;
@@ -596,7 +573,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       }
     } else if (audio) audio.pause();
   }
-  
+
   function playCurrent() {
     const i = songIndex >= 0 ? songIndex : pickStartIndex();
     return applySong(i, true, true);
@@ -635,7 +612,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
   function registerTemporary(song: Song, idOverride = song.id): number {
     const id = idOverride || song.id || '';
     const existing = songs.findIndex((s) => s.id && s.id === id);
-    
+
     if (existing >= 0) { songIndex = existing; return existing; }
     const normalized: Song = {
       id,
@@ -668,7 +645,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     }
     if (cmd.type === 'mode') {
       mode = cmd.mode || 'order';
-      
+
       oneShot = false;
       emitState();
       return;
@@ -677,10 +654,9 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     const id = cmd.songId || song?.id || '';
     const current = songs[songIndex];
     const matches = Boolean(current && current.id === id);
-    
-    
+
     if ((cmd.type === 'play' || cmd.type === 'toggle' || cmd.type === 'seek') && id) oneShot = true;
-    
+
     if ((cmd.type === 'play' || cmd.type === 'toggle' || cmd.type === 'seek') && !matches && song) {
       registerTemporary(song, id);
       document.dispatchEvent(new CustomEvent('dock:open-player'));
@@ -704,14 +680,13 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     }
     if (cmd.type === 'toggle') {
       if (matches) { togglePlay(); return; }
-      
+
       togglePlay();
     }
   }
   function handleEnded() {
     if (!songs.length || songIndex < 0) return;
-    
-    
+
     if (oneShot) {
       oneShot = false;
       playing = false;
@@ -763,12 +738,12 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     const persistent = list.filter((s) => !s.temp);
     try { localStorage.setItem(PLAYLIST_CACHE_KEY, JSON.stringify({ data: persistent, timestamp: Date.now() })); } catch {}
   }
-  
+
   let wantPlaying = true;
   try { if (localStorage.getItem('anheyu-music-wantplaying') === '0') wantPlaying = false; } catch {}
   if (new URLSearchParams(location.search).has('__zuji_embed')) wantPlaying = false;
   function saveWantPlaying() { try { localStorage.setItem('anheyu-music-wantplaying', wantPlaying ? '1' : '0'); } catch {} }
-  
+
   let unlockBound = false;
   function armUnlock() {
     if (unlockBound) return;
@@ -785,7 +760,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     document.addEventListener('pointerdown', once, true);
     document.addEventListener('keydown', once, true);
   }
-  
+
   function showFirstSong() {
     if (!songs.length || songIndex >= 0) return;
     const i = pickStartIndex();
@@ -815,7 +790,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     }
     if (!songs.length) return;
     renderList();
-    
+
     if (wantPlaying) void playCurrent();
     else showFirstSong();
   }
@@ -854,9 +829,6 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     renderPlaying();
   });
 
-   
-  
-  
   let kbdGuide = document.querySelector<HTMLElement>('[data-shortcut-guide]');
   let shiftDown = false;
   function setKbd(show: boolean) { kbdGuide?.classList.toggle('show', show); }
@@ -890,7 +862,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     e.preventDefault();
     setKbd(false);
     if (k === 'A') {
-      
+
       const el = document.querySelector<HTMLElement>('[data-dock]');
       if (el) el.dataset.collapsed = 'false';
     }
@@ -899,14 +871,13 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       try { localStorage.setItem('color-mode', dark ? 'dark' : 'light'); } catch {}
     }
     if (k === 'S') window.dispatchEvent(new CustomEvent('frontend-open-search'));
-    
+
     if (k === 'R') void navigate('/random-post');
     if (k === 'H') void navigate('/');
     if (k === 'L') void navigate('/link');
     if (k === 'P') void navigate('/about');
     if (k === 'I') {
-      
-      
+
       const useCustom = localStorage.getItem('custom-context') !== '0';
       const next = useCustom ? '0' : '1';
       try { localStorage.setItem('custom-context', next); } catch {}
@@ -920,10 +891,6 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
   document.addEventListener('click', (e) => {
     if (!(e.target as HTMLElement)?.closest('[data-shortcut-guide]')) { shiftDown = false; setKbd(false); }
   });
-
-  
-
-
 
   let barrage = document.querySelector<HTMLElement>('[data-barrage]');
   if (barrage) {
@@ -942,7 +909,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       .catch(() => {});
 
     function refreshBarrage() {
-      
+
       barrage = document.querySelector<HTMLElement>('[data-barrage]');
       if (!barrage) return;
       currentAnchor = document.getElementById('post-comment') || document.getElementById('comments');
@@ -968,9 +935,6 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
         .then((j) => { comments = j?.data?.list || []; })
         .catch(() => {});
     }
-
-    
-
 
     const BARRAGE_SAFE_INLINE = new Set(['BR', 'STRONG', 'B', 'EM', 'I', 'SPAN', 'CODE', 'P', 'DIV', 'U', 'S', 'MARK', 'SMALL']);
     const BARRAGE_DROP = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META', 'SVG', 'FORM', 'INPUT', 'BUTTON', 'AUDIO', 'VIDEO']);
@@ -1040,7 +1004,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       const avatar = c.avatar_url || (c.email_md5 && barrageConfig.gravatarUrl
         ? `${barrageConfig.gravatarUrl.replace(/\/$/, '')}/avatar/${c.email_md5}?s=40&d=${encodeURIComponent(barrageConfig.gravatarDefault || '')}`
         : '');
-      
+
       const rawBody = c.content_html || c.content || c.text || c.body || '';
       const bodyHtml = barrageBody(rawBody);
       barrage!.innerHTML =
@@ -1054,7 +1018,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
         state.isCommentBarrageVisible = false; persist(); barrage!.hidden = true;
         document.querySelectorAll<HTMLInputElement>('[data-feature="barrage"]').forEach((i) => { i.checked = false; });
       });
-      
+
       barrage!.querySelector('[data-barrage-jump]')?.addEventListener('click', () => {
         const id = c?.id ? `comment-${c.id}` : '';
         const target = (id ? document.getElementById(id) : null) ||
@@ -1070,8 +1034,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       barrage!.setAttribute('data-hidden', rect.top < window.innerHeight && rect.bottom > 0 ? 'true' : 'false');
     }, { passive: true });
     document.addEventListener('dock:barrage', (e: any) => { barrage!.hidden = !e.detail; });
-    
-    
+
     document.addEventListener('astro:page-load', refreshBarrage);
     refreshBarrage();
   }

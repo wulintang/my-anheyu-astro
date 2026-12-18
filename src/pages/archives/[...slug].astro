@@ -1,7 +1,6 @@
 ---
 import ArchivePage from '../../components/content/ArchivePage.astro';
 
-
 const slug = Astro.params.slug ?? '';
 const parts = slug.split('/').filter(Boolean);
 const year = parts.length && /^\d{4}$/.test(parts[0]) ? Number(parts[0]) : undefined;
@@ -16,7 +15,6 @@ function parsePage(slugs: string[]): number {
   return 1;
 }
 const page = parsePage(parts);
-
 
 if (parts.length > 0 && !year && !(parts[0] === 'page' && parts[1])) {
   return Astro.rewrite('/404');

@@ -1,13 +1,4 @@
-
-
-
-
-
-
-
-
 import { navigate } from 'astro:transitions/client';
-
 
 const docRoot = () => document.documentElement;
 
@@ -17,8 +8,7 @@ interface Section { items: MenuItem[] }
 let menu: HTMLElement | null = null;
 
 function ensureMenu(): HTMLElement {
-  
-  
+
   if (menu && menu.isConnected) return menu;
   if (!document.getElementById('site-right-menu-style')) {
     const style = document.createElement('style');
@@ -41,11 +31,10 @@ function ensureMenu(): HTMLElement {
 }
 
 function shouldUse(): boolean {
-  
+
   const disabled = docRoot().dataset.disableRightMenu;
   if (disabled === '1' || disabled === 'true') return false;
-  
-  
+
   const saved = localStorage.getItem('custom-context');
   const ctx = saved ?? docRoot().getAttribute('data-custom-context');
   if (ctx === '0') return false;
@@ -53,7 +42,6 @@ function shouldUse(): boolean {
   if (window.location.pathname.startsWith('/doc/')) return false;
   return true;
 }
-
 
 document.addEventListener('astro:page-load', () => {
   const saved = localStorage.getItem('custom-context');

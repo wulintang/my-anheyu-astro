@@ -1,19 +1,8 @@
 type ColorMode = 'light' | 'dark';
 
-
-
-
-
 type Diagram = { code: string; mount: HTMLElement };
 
 const diagrams: Diagram[] = [];
-
-
-
-
-
-
-
 
 const nativeAddEventListener = EventTarget.prototype.addEventListener;
 let suppressTooltipHandlers = false;
@@ -40,7 +29,7 @@ let modeListenerBound = false;
 let rerender: ((mode: ColorMode) => void) | null = null;
 
 function scanDiagrams() {
-  
+
   document.querySelectorAll<HTMLElement>('code.language-mermaid').forEach((code) => {
     if (code.closest('.mermaid-rendered')) return;
     const block = code.querySelector<HTMLElement>('.md-editor-code-block') ?? code;
@@ -50,7 +39,6 @@ function scanDiagrams() {
     diagrams.push({ code: source, mount });
   });
 
-  
   document.querySelectorAll<HTMLElement>('div[data-mermaid-code]').forEach((div) => {
     if (div.closest('.mermaid-rendered')) return;
     const source = (div.getAttribute('data-mermaid-code') ?? '').trim();
@@ -58,7 +46,6 @@ function scanDiagrams() {
     diagrams.push({ code: source, mount: div });
   });
 
-  
   document.querySelectorAll<HTMLElement>('[data-mermaid="true"]').forEach((div) => {
     if (div.closest('.mermaid-rendered')) return;
     const source = (div.textContent ?? '').trim();
@@ -78,11 +65,11 @@ function boot() {
     const createSvgHost = (d: Diagram): HTMLElement => {
       const existing = d.mount.querySelector<HTMLElement>(':scope > .mermaid-rendered');
       if (existing) return existing;
-      
+
       const host = document.createElement('div');
       host.className = 'mermaid-rendered';
       d.mount.appendChild(host);
-      
+
       return host;
     };
 
@@ -152,7 +139,6 @@ function boot() {
     void renderDiagrams(currentMode());
   });
 }
-
 
 document.addEventListener('astro:page-load', boot);
 boot();

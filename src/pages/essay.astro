@@ -3,7 +3,6 @@ import BaseLayout from '../components/layout/BaseLayout.astro';
 import Comments from '../components/AnheyuComments.astro';
 import { getSiteConfigRaw } from '../lib/anheyu';
 
-
 const cfg = await getSiteConfigRaw();
 const essayCfg = cfg?.essay ?? {};
 const title = typeof essayCfg.title === 'string' ? essayCfg.title : '';
@@ -68,7 +67,6 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
 
     const esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
 
-    
     interface Essay {
       id: string | number;
       content: string;
@@ -110,11 +108,11 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       if (sec < 2592000) return `${Math.floor(sec / 86400)}天前`;
       return d.toLocaleDateString('zh-CN');
     }
-    
+
     const musicCards = mountMusicCards({ root: app, musicBase: app.dataset.musicBase || '' });
     cleanupEssayMusic = () => musicCards.destroy();
     function cardHtml(e: Essay): string {
-      
+
       const body = e.content;
       const imgs = e.images.length
         ? `<div class="mt-[var(--space-s)] grid grid-cols-3 gap-[var(--space-xs)]" data-lightbox-group>${e.images.map((u) => `<img src="${esc(u)}" alt="图片" class="h-32 w-full object-cover rounded-base" data-full-src="${esc(u)}" />`).join('')}${Array.from({ length: Math.max(0, 3 - e.images.length) }).map(() => '<div class="h-32"></div>').join('')}</div>`
@@ -127,7 +125,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       ].filter(Boolean).join('');
       const avatar = e.avatar ? `<img src="${esc(e.avatar)}" alt="" class="h-8 w-8 rounded-full object-cover" />` : '';
       const author = e.author ? `<span class="font-medium">${esc(e.author)}</span>` : '';
-      
+
       return `<li data-essay-id="${esc(e.id)}" class="card mb-[var(--space-m)] break-inside-avoid">
         ${avatar || author ? `<div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)] text-step--1 text-fg-muted">${avatar}${author}</div>` : ''}
         <div class="prose prose-sm max-w-none">${body}</div>

@@ -2,7 +2,7 @@ function updateProgress() {
   const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
   if (!progress) return;
   const max = document.documentElement.scrollHeight - window.innerHeight;
-  
+
   const ratio = max <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / max));
   progress.style.setProperty('--reading-progress', ratio.toFixed(4));
 }

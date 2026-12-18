@@ -11,9 +11,7 @@ type SearchItem = {
   content?: string;
 };
 
- 
 type SearchDocument = Omit<SearchItem, 'tags'> & { tags: string };
-
 
 const getModal = () => document.getElementById('search-modal');
 const getOverlay = () => document.getElementById('search-overlay');
@@ -31,11 +29,6 @@ let indexPromise: Promise<SearchItem[]> | null = null;
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const SEGMENT =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+|[\p{L}\p{N}]+/gu;
-
-
-
-
-
 
 function tokenize(text: string) {
   const tokens: string[] = [];
@@ -161,7 +154,6 @@ document.addEventListener('click', (event) => {
   if (target.closest('#search-close, #search-overlay')) closeSearch();
 });
 
-
 window.addEventListener('frontend-open-search', () => openSearch());
 
 document.addEventListener('keydown', (event) => {
@@ -171,7 +163,6 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.key === 'Escape') closeSearch();
 });
-
 
 let composing = false;
 document.addEventListener('compositionstart', (event) => {

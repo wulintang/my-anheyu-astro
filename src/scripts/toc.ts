@@ -1,17 +1,5 @@
 export {};
 
-
-
-
-
-
-
-
-
-
-
-
-
 let teardown: (() => void) | undefined;
 
 function setupToc(
@@ -22,8 +10,7 @@ function setupToc(
   const root = document.documentElement;
   const dock = document.querySelector<HTMLElement>('[data-dock]');
   const { hasItems, sidebarInput } = options;
-  
-  
+
   const closeButton = panel.querySelector<HTMLElement>('[data-toc-close]');
   const pinButton = panel.querySelector<HTMLButtonElement>('[data-toc-pin-toggle]');
   const links = [...panel.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
@@ -34,7 +21,7 @@ function setupToc(
 
   const isPinned = () => root.dataset.tocPin === 'true';
   const isSide = () => dock?.dataset.placement === 'side';
-  
+
   const sidebarOff = () => Boolean(sidebarInput && !sidebarInput.checked);
   const unavailable = () => sidebarOff() || !hasItems;
   const staysOpen = () => isSide() && isPinned() && !unavailable();
@@ -53,7 +40,7 @@ function setupToc(
   function open() {
     panel.classList.remove('hidden');
     toggle.setAttribute('aria-expanded', 'true');
-    
+
     requestAnimationFrame(revealActive);
   }
 
@@ -62,7 +49,6 @@ function setupToc(
     toggle.setAttribute('aria-expanded', 'false');
   }
 
-  
   toggle.addEventListener('click', () => {
     if (staysOpen()) return;
     isOpen() ? close() : open();
@@ -71,7 +57,6 @@ function setupToc(
     if (!staysOpen()) close();
   }, { signal });
 
-  
   document.addEventListener(
     'click',
     (event) => {
@@ -90,8 +75,6 @@ function setupToc(
     { signal }
   );
 
-  
-  
   for (const link of links) {
     link.addEventListener(
       'click',
@@ -102,8 +85,6 @@ function setupToc(
     );
   }
 
-  
-  
   function syncPin() {
     if (!pinButton) return;
     const pinned = isPinned();
@@ -126,14 +107,12 @@ function setupToc(
 
   syncPin();
 
-  
   function syncPinnedPanel() {
     if (unavailable()) return;
     if (isSide() && isPinned()) open();
     else close();
   }
 
-  
   function applyVisibility() {
     if (unavailable()) {
       close();
@@ -147,9 +126,6 @@ function setupToc(
   document.addEventListener('dock:sidebar', applyVisibility, { signal });
   document.addEventListener('dock:placement', syncPinnedPanel, { signal });
 
-  
-  
-  
   const headingElements = [
     ...new Set(
       links
@@ -174,7 +150,7 @@ function setupToc(
       if (heading.getBoundingClientRect().top > reference) break;
       current = heading;
     }
-    
+
     const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
     if (atEnd) current = headingElements[headingElements.length - 1];
     setActive(current?.id ?? '');
@@ -204,7 +180,6 @@ function mountToc() {
   const toggle = document.querySelector<HTMLElement>('[data-toc-toggle]');
   if (!panel || !toggle) return;
 
-  
   const template = document.querySelector<HTMLTemplateElement>('[data-toc-template]');
   const scroller = panel.querySelector<HTMLElement>('[data-toc-scroll]');
   if (template && scroller) scroller.innerHTML = template.innerHTML;

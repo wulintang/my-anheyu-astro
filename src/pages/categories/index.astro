@@ -6,11 +6,9 @@ import { defaultLocale } from '../../config/i18n';
 import { getCategories } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
-
 const locale = defaultLocale;
 const t = useTranslations(locale);
 const categories = await getCategories();
-
 
 const catHref = (c: { name: string; slug?: string }) => `/categories/${encodeURIComponent(c.slug || c.name)}`;
 ---

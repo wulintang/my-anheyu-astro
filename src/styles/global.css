@@ -4,13 +4,7 @@
 @import './chrome.css';
 @import './prose.css';
 
- 
 @source '../lib/markdown';
-
-
-
-
-
 
 @theme inline {
   --color-canvas: var(--canvas);
@@ -34,10 +28,6 @@
   --text-step-1: var(--step-1);
   --text-step-2: var(--step-2);
   --text-step-3: var(--step-3);
-
-  
-
-
 
   --spacing-fl-3xs: var(--space-3xs);
   --spacing-fl-2xs: var(--space-2xs);
@@ -86,13 +76,6 @@ select {
   }
 }
 
-
-
-
-
-
-
-
 .card {
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -103,11 +86,6 @@ select {
 ::selection {
   background: var(--accent-bg-hover);
 }
-
-
-
-
-
 
 html {
   scrollbar-width: thin;
@@ -131,7 +109,6 @@ html {
   background-clip: content-box;
 }
 
- 
 body::after {
   content: '';
   position: fixed;
@@ -141,11 +118,6 @@ body::after {
   opacity: var(--grain);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-
-
-
-
-
 
 .seed-slider {
   appearance: none;
@@ -178,13 +150,6 @@ body::after {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-
-
-
-
-
-
-
 
 .seed-wheel {
   position: relative;
@@ -228,7 +193,6 @@ body::after {
   pointer-events: none;
 }
 
- 
 [data-seed-l] {
   background: linear-gradient(
     to right,
@@ -237,7 +201,7 @@ body::after {
     oklch(var(--picker-lightness-max) 0 var(--seed-h))
   );
 }
- 
+
 .project-github {
   color: var(--fg-muted);
   transition:
@@ -251,7 +215,6 @@ body::after {
   }
 }
 
- 
 .markdown-tabs {
   margin-block: var(--space-m);
   overflow: hidden;
@@ -324,7 +287,6 @@ body::after {
   margin-bottom: 0;
 }
 
- 
 [data-toc-panel] a.toc-active {
   background: var(--accent-bg);
   color: var(--accent-text);

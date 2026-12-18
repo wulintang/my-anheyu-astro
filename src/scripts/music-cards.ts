@@ -1,8 +1,3 @@
-
-
-
-
-
 interface Song {
   id: string;
   neteaseId?: string;
@@ -11,7 +6,7 @@ interface Song {
   pic: string;
   url: string;
   lyric: string;
-  
+
   lrc: string;
 }
 
@@ -62,7 +57,6 @@ function lyricAt(lrc: string, time: number): string {
   return active.text;
 }
 
- 
 export function musicCardPlaceholder(id: string): string {
   return `<div class="essay-music-player mt-[var(--space-s)] rounded-base border border-border bg-hover/40 p-[var(--space-xs)] text-step--1" data-essay-music="${esc(id)}">
     <span data-music-loading class="inline-flex items-center gap-[var(--space-xs)] text-fg-muted">加载音乐中…</span>
@@ -73,11 +67,6 @@ export interface MusicCardsHandle {
   fillAll(): void;
   destroy(): void;
 }
-
-
-
-
-
 
 export function mountMusicCards(options: { root: HTMLElement; musicBase: string }): MusicCardsHandle {
   const { root } = options;
@@ -104,7 +93,7 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
           neteaseId: String(d.id ?? id),
           name: String(d.name || '未知歌曲'),
           artist: String(d.ar_name || '未知艺术家'),
-          
+
           pic: String(d.pic || '').replace(/^http:\/\//, 'https://'),
           url: String(d.url || '').replace(/^http:\/\//, 'https://'),
           lyric: lrc,
@@ -116,7 +105,6 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
       });
   }
 
-  
   function normalizeArticlePlayers() {
     root.querySelectorAll<HTMLElement>('.markdown-music-player').forEach((node) => {
       if (node.dataset.musicConverted === '1') return;
@@ -155,10 +143,10 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
       const progress = el.querySelector<HTMLInputElement>('[data-essay-progress]')!;
       const volume = el.querySelector<HTMLInputElement>('[data-essay-volume]')!;
       const canvas = el.querySelector<HTMLCanvasElement>('[data-essay-wave]')!;
-      
+
       waveUnsubs.push(bus.registerWave(canvas, 'wave', id));
       toggle.addEventListener('click', () => {
-        
+
         const st = bus.getState();
         if (st.song?.id === id && st.playing) bus.command({ type: 'pause', songId: id });
         else bus.command({ type: 'play', song: s, songId: id });
@@ -196,7 +184,7 @@ export function mountMusicCards(options: { root: HTMLElement; musicBase: string 
       const volume = el.querySelector<HTMLInputElement>('[data-essay-volume]');
       if (volume) volume.value = String(Math.round(s.volume * 100));
       const lyric = el.querySelector<HTMLElement>('[data-essay-lyric]');
-      
+
       if (lyric) lyric.textContent = active && s.song ? lyricAt(s.song.lrc || s.song.lyric || '', s.currentTime) : '';
     });
   }

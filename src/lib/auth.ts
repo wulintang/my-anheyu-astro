@@ -1,13 +1,12 @@
-
 export interface AuthUser {
   id: string;
   nickname: string;
   avatar: string;
   email: string;
   username?: string;
-   
+
   roles?: (string | number)[];
-   
+
   userGroupID?: string | number;
 }
 
@@ -16,16 +15,11 @@ export interface AuthState {
   refreshToken: string;
   expires: string;
   userInfo: AuthUser;
-   
+
   roles?: (string | number)[];
 }
 
 const KEY = 'anheyu_auth';
-
-
-
-
-
 
 export function apiUrl(path: string): string {
   const p = path.startsWith('/') ? path : `/${path}`;
@@ -55,31 +49,19 @@ export function clearAuth(): void {
   window.dispatchEvent(new CustomEvent('anheyu:auth'));
 }
 
- 
 export function authHeaders(): Record<string, string> {
   const a = getAuth();
   return a ? { Authorization: `Bearer ${a.accessToken}` } : {};
 }
 
-
-
-
-
-
 export function publicFetch(path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(apiUrl(path), init);
 }
 
- 
 export function clearExpiredAuth(): void {
   clearAuth();
   window.dispatchEvent(new CustomEvent('anheyu:auth-expired'));
 }
-
-
-
-
-
 
 export async function authFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const send = (token: string) => {
@@ -90,14 +72,13 @@ export async function authFetch(path: string, init: RequestInit = {}): Promise<R
 
   const current = getAuth();
   if (!current) {
-    
+
     return fetch(apiUrl(path), init);
   }
 
   let response = await send(current.accessToken);
   if (response.status !== 401) return response;
 
-  
   if (current.refreshToken) {
     try {
       const rr = await fetch(apiUrl('/auth/refresh-token'), {
@@ -119,7 +100,7 @@ export async function authFetch(path: string, init: RequestInit = {}): Promise<R
         }
       }
     } catch {
-      
+
     }
   }
 

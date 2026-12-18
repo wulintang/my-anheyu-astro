@@ -5,9 +5,6 @@ import { defaultLocale } from '../../config/i18n';
 import { getArticleList, getTags } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
-
-
-
 const parts = (Astro.params.name ?? '').split('/').filter(Boolean);
 const slug = parts[0] || '';
 let page = 1;

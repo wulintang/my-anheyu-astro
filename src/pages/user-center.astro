@@ -2,10 +2,6 @@
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import { getSiteConfigRaw } from '../lib/anheyu';
 
-
-
-
-
 const rawCfg = await getSiteConfigRaw();
 const multiAuthorEnabled = rawCfg?.MULTI_AUTHOR_ENABLE === true || rawCfg?.MULTI_AUTHOR_ENABLE === 'true';
 const oauthCfg: Record<string, any> = rawCfg?.oauth ?? {};
@@ -219,7 +215,6 @@ const oauthData = JSON.stringify(oauthProviders);
     a.href = backendOrigin ? `${backendOrigin}${path}` : path;
   });
 
-  
   const isAdmin = (u: AnyRecord) => {
     const roles: any[] = u?.roles || [];
     return String(u?.userGroupID) === '1' || roles.some((r) => String(r) === '1');
@@ -251,7 +246,7 @@ const oauthData = JSON.stringify(oauthProviders);
   function currentUser(): AnyRecord | null {
     const auth = getAuth() as AnyRecord | null;
     const user = auth?.userInfo || null;
-    
+
     if (user && !(user as AnyRecord).roles && Array.isArray((auth as AnyRecord)?.roles)) {
       (user as AnyRecord).roles = (auth as AnyRecord).roles;
     }
@@ -289,12 +284,12 @@ const oauthData = JSON.stringify(oauthProviders);
     const auth = getAuth() as AnyRecord | null;
     const roles: string[] = (auth as AnyRecord)?.roles || [];
     role.textContent = roles.some((r) => String(r) === '1') || String((user as AnyRecord).userGroupID) === '1' ? '管理员' : '普通用户';
-    
+
     writeLink.classList.toggle('hidden', !(isAdmin(user) || multiAuthor));
   }
 
   const TICKET_STATUS: Record<string, string> = { OPEN: '待处理', REPLIED: '已回复', CLOSED: '已关闭' };
-  
+
   const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => (
     c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;'
   ));
@@ -363,7 +358,7 @@ const oauthData = JSON.stringify(oauthProviders);
   }
 
   async function bindOAuth(provider: string) {
-    
+
     const CALLBACKS: Record<string, string> = {
       qq: '/callback/qq', logto: '/callback/openid/0', oidc: '/callback/openid/2',
       github: '/callback/github', google: '/callback/google', microsoft: '/callback/microsoft', rainbow: '/callback/rainbow',

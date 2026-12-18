@@ -36,7 +36,6 @@ const licenseCfg = typeof footerBarCfg?.cc?.text === 'string' ? footerBarCfg.cc.
 const licenseUrlCfg = typeof footerBarCfg?.cc?.link === 'string' ? footerBarCfg.cc.link : '/copyright';
 const siteUrlCfg = String(rawConfig?.SITE_URL ?? site.siteUrl ?? '/');
 
-
 if (!entry) {
   return Astro.rewrite('/404');
 }
@@ -49,9 +48,6 @@ const related = relatedPosts(listPosts, entry, siteConfig.post.relatedCount);
 const breadcrumbs = [
   { label: t('posts.title'), href: getLocalePath(locale, '/posts'), icon: 'lucide:file-text' }
 ];
-
-
-
 
 const HTML_ENTITIES: Record<string, string> = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
@@ -74,9 +70,6 @@ function decodeHeadingText(text: string): string {
     }
   );
 }
-
-
-
 
 function withHeadingIds(html: string): { html: string; headings: { depth: number; slug: string; text: string }[] } {
   let index = 0;
@@ -103,8 +96,6 @@ function withHeadingIds(html: string): { html: string; headings: { depth: number
 const contentWithIds = withHeadingIds(entry?.contentHtml ?? '');
 const headings = contentWithIds.headings;
 
-
-
 function toMusicPlaceholders(html: string): string {
   const marker = '<div class="markdown-music-player"';
   const placeholder = (id: string) =>
@@ -119,7 +110,7 @@ function toMusicPlaceholders(html: string): string {
     const openTag = html.slice(start, tagEnd + 1);
     const idMatch = openTag.match(/data-music-id="([^"]*)"/);
     const id = idMatch ? idMatch[1] : '';
-    
+
     let depth = 0;
     let i = start;
     let end = -1;
@@ -137,9 +128,6 @@ function toMusicPlaceholders(html: string): string {
   return out;
 }
 const contentHtml = toMusicPlaceholders(contentWithIds.html);
-
-
-
 
 const INLINE_DECO: Record<string, string> = {
   u: 'inline-underline',

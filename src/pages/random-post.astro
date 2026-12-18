@@ -1,7 +1,6 @@
 ---
 import { getRandomArticle } from '../lib/anheyu';
 
-
 const target = await getRandomArticle();
 const dest = target?.id
   ? `${target.is_doc ? '/doc' : '/posts'}/${encodeURIComponent(target.id)}`

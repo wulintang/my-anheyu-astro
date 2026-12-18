@@ -5,8 +5,6 @@ import { Icon } from 'astro-icon/components';
 import { articleImage, getSiteConfigRaw, getSiteSettings, getBasicStatistics, getDonations } from '../lib/anheyu';
 import '../styles/about.css';
 
-
-
 const site = await getSiteSettings();
 const cfg = await getSiteConfigRaw();
 const about = cfg?.about?.page || {};
@@ -35,7 +33,6 @@ const creativityPairs: any[][] = (() => {
   return pairs;
 })();
 
-
 const stats = await getBasicStatistics();
 const donationData = await getDonations();
 const donations: any[] = donationData.list;
@@ -62,7 +59,6 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
 <BaseLayout title="关于" description={about.description || '关于本站'} toc={false}>
   <div class="w-full space-y-[var(--space-m)]">
 
-    
     {isOn(enable.author_box) && about.avatar_img && (
       <section class="card">
         <div class="author-box">
@@ -77,7 +73,6 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </section>
     )}
 
-    
     {(isOn(enable.page_content) || isOn(enable.custom_code)) && (
       <div class="about-row">
         {isOn(enable.page_content) && (
@@ -104,7 +99,6 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    
     {(isOn(enable.skills) || isOn(enable.careers)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.skills) && (skillsTips.title || skillsTips.tips) && (
@@ -159,7 +153,6 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    
     {(isOn(enable.statistic) || isOn(enable.map_and_info)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.statistic) && about.statistics_background && (
@@ -219,7 +212,6 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    
     {(isOn(enable.personality) || isOn(enable.photo)) && (personalities.authorName || personalities.personalityType || personalities.photoUrl) && (
       <div class="about-row about-row-personality">
         {isOn(enable.personality) && (personalities.authorName || personalities.personalityType) && (
@@ -250,7 +242,6 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    
     {(isOn(enable.maxim) || isOn(enable.buff)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.maxim) && (maxim.top || maxim.bottom) && (
@@ -275,7 +266,6 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    
     {(isOn(enable.game) || isOn(enable.comic)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.game) && game.title && (
@@ -308,7 +298,6 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    
     {(isOn(enable.like_tech) || isOn(enable.music)) && (
       <div class="grid gap-[var(--space-m)] md:grid-cols-2">
         {isOn(enable.like_tech) && like.title && (
@@ -335,12 +324,10 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </div>
     )}
 
-    
     {isOn(enable.custom_code) && about.custom_code_html && (
       <div class="card" set:html={about.custom_code_html} />
     )}
 
-    
     {isOn(enable.reward) && (
       <section class="card reward-card" id="reward-card"
         data-wechat-qr={wechatQr} data-alipay-qr={alipayQr}
@@ -381,7 +368,6 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
       </section>
     )}
 
-    
     {isOn(enable.comment) && site.commentEnabled && <AnheyuComments targetPath="/about" />}
   </div>
 

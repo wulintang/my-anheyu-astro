@@ -1,55 +1,19 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 :root {
-   
+
   --layout-content-width: 56rem;
   --content-shell-width: calc(var(--layout-content-width) - 2 * var(--space-s));
 
-   
   --radius: 0.5rem;
   --radius-xs: 0.25rem;
 
-  
-
-
   --glass: 16;
   --grain: 0;
-
-  
-
-
 
   --step--1: clamp(0.8333rem, 0.8067rem + 0.1333vi, 0.9rem);
   --step-0: clamp(1rem, 0.95rem + 0.25vi, 1.125rem);
   --step-1: clamp(1.2rem, 1.1175rem + 0.4125vi, 1.4063rem);
   --step-2: clamp(1.44rem, 1.3129rem + 0.6356vi, 1.7578rem);
   --step-3: clamp(1.728rem, 1.5403rem + 0.9385vi, 2.1973rem);
-
-  
-
 
   --space-3xs: clamp(0.25rem, 0.2375rem + 0.0625vi, 0.2813rem);
   --space-2xs: clamp(0.5rem, 0.475rem + 0.125vi, 0.5625rem);
@@ -64,15 +28,8 @@
   --size-m: clamp(16rem, 13.5rem + 10vi, 20rem);
   --size-l: clamp(20rem, 16rem + 16vi, 28rem);
 
-   
   --paper: oklch(99.1% 0.003 95);
   --ink: oklch(23% 0.012 280);
-
-  
-
-
-
-
 
   --seed-recipe-l: 0.3;
   --seed-recipe-c: 0.01;
@@ -82,32 +39,17 @@
   --seed-h: var(--seed-recipe-h);
   --seed: oklch(var(--seed-l) var(--seed-c) var(--seed-h));
 
-   
   --picker-chroma-max: 0.34;
   --picker-lightness-min: 0.3;
   --picker-lightness-max: 0.7;
-   
+
   --seed-c-display: max(var(--seed-c), 0.18);
 
   --accent: var(--seed);
-   
+
   --accent-contrast: contrast-color(var(--seed));
 
-  
-
-
-
-
-
-
-
-
   --accent-text: oklch(from var(--seed) max(0.35, calc(l * 0.7)) calc(c * var(--scheme-text-c)) h);
-
-  
-
-
-
 
   --scheme-chroma: 1;  
   --scheme-wash: 2.5%;  
@@ -115,34 +57,27 @@
   --scheme-text-c: 1;  
   --scheme-accent-veil: 88%;  
 
-   
   --canvas: color-mix(in oklch, var(--paper), var(--seed) var(--scheme-wash));
   --muted: color-mix(in oklch, var(--canvas), var(--fg) 6%);
   --hover: color-mix(in oklch, var(--canvas), var(--accent-text) var(--scheme-hover));
 
-   
   --border: color-mix(in oklch, var(--canvas), var(--fg) 15%);
   --border-strong: color-mix(in oklch, var(--canvas), var(--fg) 30%);
 
-   
   --shadow-sm: color-mix(in oklch, var(--fg), var(--canvas) 88%);
   --shadow-md: color-mix(in oklch, var(--fg), var(--canvas) 86%);
   --shadow-lg: color-mix(in oklch, var(--fg), var(--canvas) 84%);
   --shadow-glow: color-mix(in oklch, var(--canvas), var(--fg) 35%);
 
-   
   --fg: color-mix(in oklch, var(--ink), var(--seed) 6%);
   --fg-muted: color-mix(in oklch, var(--fg), var(--canvas) 36%);
 
-   
   --accent-bg: color-mix(in oklch, var(--accent-text), transparent var(--scheme-accent-veil));
   --accent-bg-hover: color-mix(
     in oklch,
     var(--accent-text),
     transparent calc(var(--scheme-accent-veil) - 8%)
   );
-
-  
 
   --note-seed: var(--accent);
   --tip-seed: var(--accent);
@@ -165,20 +100,11 @@
 .dark {
   --paper: oklch(17% 0.008 280);
   --ink: oklch(92.5% 0.004 95);
-  
 
   --accent-text: oklch(
     from var(--seed) min(1, max(0.72, calc(l + 0.35))) calc(c * var(--scheme-text-c)) h
   );
 }
-
-
-
-
-
-
-
-
 
 [data-theme='ink'] {
   --seed-recipe-l: 0.3;
@@ -189,13 +115,8 @@
   --accent-text: var(--fg);
 }
 
-
-
-
-
-
 [data-scheme='tinted'] {
-   
+
   --scheme-chroma: 1.1;
   --scheme-wash: 9%;
   --scheme-hover: 12%;
@@ -204,7 +125,7 @@
 }
 
 [data-scheme='vivid'] {
-   
+
   --scheme-chroma: 1.5;
   --scheme-hover: 11%;
   --scheme-text-c: 1.35;
@@ -212,22 +133,10 @@
 }
 
 [data-scheme='soft'] {
-   
+
   --scheme-chroma: 0.5;
   --scheme-wash: 1%;
   --scheme-hover: 6%;
   --scheme-text-c: 0.55;
   --scheme-accent-veil: 92%;
 }
-
-
-
-
-
-
-
-
-
-
-
-

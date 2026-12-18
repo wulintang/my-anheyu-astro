@@ -59,9 +59,6 @@ function figureForImage(img, index = 0) {
     });
   }
 
-  
-  
-  
   return {
     type: 'element',
     tagName: 'figure',

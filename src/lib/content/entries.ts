@@ -1,4 +1,3 @@
-
 import { getAllPosts, getPost, type PostEntry } from '../anheyu';
 import { getLocalePath, localeMeta, type Locale } from '../../config/i18n';
 
@@ -31,8 +30,7 @@ export function formatDate(date: Date | undefined, locale: Locale): string {
 
 export function adjacentEntries(entries: PostEntry[], current: PostEntry) {
   const index = entries.findIndex((e) => e.id === current.id);
-  
-  
+
   return {
     previous: current.prev || (index >= 0 ? entries[index + 1] : undefined),
     next: current.next || (index > 0 ? entries[index - 1] : undefined)
@@ -49,7 +47,6 @@ export function relatedPosts(posts: PostEntry[], current: PostEntry, limit = 3) 
     .slice(0, limit)
     .map((item) => item.entry);
 }
-
 
 export function excludeSubposts(posts: PostEntry[]): PostEntry[] { return posts; }
 

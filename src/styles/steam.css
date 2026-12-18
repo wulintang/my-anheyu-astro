@@ -241,7 +241,8 @@
 }
 
 .steam-game-info {
-  padding: var(--space-s);
+  margin-inline: calc(-1 * var(--space-m));
+  padding: var(--space-s) var(--space-xs) var(--space-xs);
 }
 
 .steam-game-title {

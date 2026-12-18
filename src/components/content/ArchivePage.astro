@@ -21,7 +21,6 @@ const result = await getArticleList({ page, pageSize, year, month });
 const years = await getArchiveYears();
 const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
 
-
 function archiveHref(p: number): string {
   if (year && month) return p > 1 ? `/archives/${year}/${month}/page/${p}` : `/archives/${year}/${month}`;
   if (year) return p > 1 ? `/archives/${year}/page/${p}` : `/archives/${year}`;

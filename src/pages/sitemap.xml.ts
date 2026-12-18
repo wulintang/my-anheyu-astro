@@ -1,7 +1,5 @@
 import type { APIRoute } from 'astro';
 
-
-
 function backendOrigin(): string {
   const origin = import.meta.env.PUBLIC_ANHEYU_ORIGIN;
   const apiBase = import.meta.env.PUBLIC_ANHEYU_API_BASE;

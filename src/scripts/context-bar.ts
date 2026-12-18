@@ -1,14 +1,5 @@
-
-
-
-
-
-
-
 const COLLAPSE_AFTER = 96;
 const SCROLL_DELTA = 8;
-
-
 
 let cleanup: (() => void) | undefined;
 
@@ -31,8 +22,7 @@ function mount(): void {
 
   const measure = () => {
     bar.dataset.measuring = 'true';
-    
-    
+
     const style = shell ? getComputedStyle(shell) : null;
     const border = style
       ? Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth)
@@ -56,12 +46,6 @@ function mount(): void {
     window.requestAnimationFrame(() => {
       const y = window.scrollY;
       const height = document.documentElement.scrollHeight;
-
-      
-
-
-
-
 
       if (height !== lastHeight) {
         lastHeight = height;

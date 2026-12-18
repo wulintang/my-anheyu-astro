@@ -105,8 +105,7 @@ const site = await getSiteSettings();
     }
 
     const captchaEl = document.getElementById('auth-captcha') as any;
-    
-    
+
     function captchaParams(): Promise<Record<string, string> | null> {
       if (captchaEl && typeof captchaEl.verify === 'function') {
         return captchaEl.verify().then((v: any) => v ?? null);
@@ -159,7 +158,7 @@ const site = await getSiteSettings();
           refreshToken: data.refreshToken,
           expires: data.expires,
           userInfo: data.userInfo,
-          
+
           roles: Array.isArray(data.roles) ? data.roles : (data.userInfo?.userGroupID !== undefined ? [String(data.userInfo.userGroupID)] : []),
         });
         msg.textContent = '登录成功，正在跳转…';

@@ -1,15 +1,3 @@
-
-
-
-
-
-
-
-
-
-
-
-
 const COPY_ICON =
   '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const CHECK_ICON =
@@ -30,7 +18,6 @@ function mount(): void {
   const { signal } = ac;
   const disposers: Array<() => void> = [];
 
-   
   root.querySelectorAll<HTMLElement>('details.md-editor-code').forEach((block) => {
     const head = block.querySelector<HTMLElement>('.md-editor-code-head');
     const pre = block.querySelector<HTMLPreElement>('pre');
@@ -57,7 +44,6 @@ function mount(): void {
       });
       codeEl.replaceChildren(fragment);
     }
-
 
     if (!head.querySelector('.copy-button')) {
       const btn = document.createElement('button');
@@ -89,7 +75,6 @@ function mount(): void {
       head.appendChild(btn);
     }
 
-    
     if (!head.querySelector('.expand')) {
       const expand = document.createElement('span');
       expand.className = 'expand';
@@ -108,7 +93,6 @@ function mount(): void {
       head.insertBefore(expand, head.firstChild);
     }
 
-    
     const saved = block.getAttribute('data-collapsed');
     const codeRows = pre.querySelectorAll<HTMLElement>('.code-row');
     const content = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
@@ -140,7 +124,6 @@ function mount(): void {
     }
   });
 
-   
   root.querySelectorAll<HTMLElement>('.tabs').forEach((container) => {
     const tabs = [...container.querySelectorAll<HTMLElement>('.nav-tabs .tab')];
     const panels = [...container.querySelectorAll<HTMLElement>('.tab-contents .tab-item-content')];
@@ -159,22 +142,20 @@ function mount(): void {
     activate(activeIdx >= 0 ? activeIdx : 0);
   });
 
-   
   root.querySelectorAll<HTMLElement>('details.folding-tag').forEach((details) => {
-    
+
     const summary = details.querySelector('summary');
     if (!summary) return;
     summary.addEventListener(
       'click',
       (event) => {
-        
+
         if ((event.target as Element)?.closest('a')) event.preventDefault();
       },
       { signal }
     );
   });
 
-   
   root.querySelectorAll<HTMLElement>('.hide-button').forEach((button) => {
     const parent = button.closest<HTMLElement>('.hide-block, .hide-inline');
     if (!parent) return;
@@ -197,7 +178,6 @@ function mount(): void {
     );
   });
 
-   
   root.querySelectorAll<HTMLElement>('.anzhiyu-tip-wrapper').forEach((wrapper) => {
     const text = wrapper.querySelector<HTMLElement>('.anzhiyu-tip-text');
     const tip = wrapper.querySelector<HTMLElement>('.anzhiyu-tip');
@@ -240,41 +220,55 @@ function mount(): void {
     disposers.push(() => { window.clearTimeout(showTimer); window.clearTimeout(hideTimer); });
   });
 
-   
-  
-  
-  
   const attr = (source: string, name: string): string | null => {
     const match = source.match(new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|([^\\s}]+))`, 'i'));
     return match ? (match[1] ?? match[2] ?? match[3]) : null;
   };
   const normUrl = (value: string) =>
     value.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').toLowerCase();
-  const DEFAULT_ICON = 'lucide:link';
+  const ICON_PROXY = 'https://url.snsou.cn/';
+  const DEFAULT_ICON = '/favicon.ico';
+  const LINK_SVG_DATA = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>');
   const isUrl = (value: string): boolean => /^https?:\/\//i.test(value);
-  const setIcon = (host: HTMLElement, icon: string, className = ''): void => {
-    if (isUrl(icon)) {
-      let img = host.querySelector<HTMLImageElement>('img');
-      if (!img) {
-        host.querySelectorAll('iconify-icon, i').forEach((node) => node.remove());
-        img = document.createElement('img');
-        img.alt = '';
-        img.loading = 'eager';
-        if (className) img.className = className;
-        host.appendChild(img);
-      }
-      if (img.getAttribute('src') !== icon) img.src = icon;
+  const setIcon = (host: HTMLElement, icon: string, defaultIcon: string): void => {
+    let img = host.querySelector<HTMLImageElement>('img.tag-link-icon');
+    if (!img) {
+      host.querySelectorAll('iconify-icon, i, img').forEach((node) => node.remove());
+      img = document.createElement('img');
+      img.className = 'tag-link-icon';
+      img.alt = '';
+      img.loading = 'eager';
+      host.appendChild(img);
+    }
+    const absIcon = icon && isUrl(icon) ? icon : (icon && /^\//.test(icon) ? window.location.origin + icon : '');
+    img.dataset.origin = absIcon && isUrl(absIcon) ? absIcon : '';
+    img.dataset.default = defaultIcon || '';
+    const target = absIcon || defaultIcon || LINK_SVG_DATA;
+    if (img.getAttribute('src') !== target) img.src = target;
+  };
+
+  document.addEventListener('error', (event) => {
+    const t = event.target;
+    if (!(t instanceof HTMLImageElement) || t.className !== 'tag-link-icon') return;
+    if (t.dataset.svg === '1' || t.dataset.proxied === '1' || t.dataset.fb === '1') return;
+    const origin = t.dataset.origin;
+    if (origin && isUrl(origin)) {
+      t.dataset.proxied = '1';
+      t.src = ICON_PROXY + origin;
+      event.stopImmediatePropagation();
       return;
     }
-    let el = host.querySelector<HTMLElement>('iconify-icon');
-    if (!el) {
-      host.querySelectorAll('img, i').forEach((node) => node.remove());
-      el = document.createElement('iconify-icon');
-      if (className) el.className = className;
-      host.appendChild(el);
+    const fb = t.dataset.default;
+    if (fb) {
+      t.dataset.fb = '1';
+      t.src = /^\//.test(fb) ? window.location.origin + fb : fb;
+      event.stopImmediatePropagation();
+      return;
     }
-    if (el.getAttribute('icon') !== icon) el.setAttribute('icon', icon);
-  };
+    t.dataset.svg = '1';
+    t.src = LINK_SVG_DATA;
+    event.stopImmediatePropagation();
+  }, { capture: true, signal });
 
   const linkNodes = [
     ...root.querySelectorAll<HTMLElement>('.anzhiyu-tag-link, .md-editor-code code'),
@@ -292,23 +286,22 @@ function mount(): void {
 
     pendingCards.forEach((card, index) => {
       const href = card.querySelector<HTMLAnchorElement>('.tag-Link')?.getAttribute('href') || '';
-      
-      
+
       const matched = declarations.filter((decl) => normUrl(decl.url) === normUrl(href));
       const score = (icon: string | null) =>
         icon && isUrl(icon) ? 3 : icon && icon !== DEFAULT_ICON ? 2 : icon ? 0 : 1;
       const declared = matched.sort((a, b) => score(b.icon) - score(a.icon))[0] || declarations[index];
       const left = card.querySelector<HTMLElement>('.tag-link-left');
       if (!left) return;
-      setIcon(left, declared?.icon || DEFAULT_ICON);
+      setIcon(left, isUrl(declared?.icon || '') ? declared!.icon : '', '/favicon.ico');
     });
     pendingCards = [];
   }
-  
+
   pendingCards.forEach((card) => {
     const left = card.querySelector<HTMLElement>('.tag-link-left');
     if (!left) return;
-    setIcon(left, DEFAULT_ICON);
+    setIcon(left, '', '/favicon.ico');
   });
 
   root.querySelectorAll<HTMLElement>('.anzhiyu-tag-link .tag-Link').forEach((card) => {
@@ -324,15 +317,13 @@ function mount(): void {
     }
     const tips = card.querySelector<HTMLElement>('.tag-link-tips');
     if (tips && !(tips.textContent || '').trim()) tips.textContent = '引用站外地址';
-    if (!bottom.querySelector('.tag-link-arrow-icon')) {
-      const arrow = document.createElement('iconify-icon');
-      arrow.setAttribute('icon', 'fa6-solid:angle-right');
-      arrow.className = 'tag-link-arrow-icon';
-      bottom.appendChild(arrow);
-    }
+    bottom.querySelectorAll('.tag-link-arrow-icon').forEach((node) => node.remove());
+    const arrow = document.createElement('iconify-icon');
+    arrow.setAttribute('icon', 'fa6-solid:angle-right');
+    arrow.className = 'tag-link-arrow-icon';
+    bottom.appendChild(arrow);
   });
 
-   
   root.querySelectorAll<HTMLElement>('[data-inline-password]').forEach((pw) => {
     const toggle = () => pw.classList.toggle('revealed');
     pw.addEventListener('click', toggle, { signal });
@@ -341,7 +332,6 @@ function mount(): void {
     }, { signal });
   });
 
-   
   root.querySelectorAll<HTMLVideoElement>('.video-gallery-video').forEach((video) => {
     const seek = () => {
       try {

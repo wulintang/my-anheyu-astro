@@ -1,12 +1,5 @@
 ---
 
-
-
-
-
-
-
-
 interface Props {
   registrationEnabled: boolean;
   panel: {
@@ -99,14 +92,13 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
 </div>
 
 <style>
-  
 
   .user-menu { display: flex; }
   .user-menu-avatar { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; overflow: hidden; background: var(--muted); color: var(--fg-muted); }
   .user-menu-avatar img { width: 100%; height: 100%; object-fit: cover; }
-   
+
   .user-menu-panel { width: 100%; padding: 0.75rem; }
-   
+
   @media (min-aspect-ratio: 4 / 3) and (min-width: 75rem), (horizontal-viewport-segments: 2) {
     .user-menu-panel { width: min(20rem, calc(100vw - 2rem)); }
   }
@@ -126,7 +118,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
   .um-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
   .um-grid-item { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.5rem 0.15rem; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--fg-muted); font-size: var(--step--1); text-decoration: none; cursor: pointer; }
   .um-grid-item[hidden] { display: none; }
-   
+
   .um-grid-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius); background: var(--accent-bg); color: var(--accent-text); }
 </style>
 
@@ -149,7 +141,6 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
       const placeholder = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
       const backendOrigin = (document.documentElement.getAttribute('data-backend-origin') || '').replace(/\/$/, '');
 
-      
       root.querySelectorAll<HTMLAnchorElement>('[data-backend-path]').forEach((a) => {
         const path = a.dataset.backendPath || '/';
         a.href = backendOrigin ? `${backendOrigin}${path}` : path;
@@ -157,15 +148,12 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
         a.rel = 'noopener noreferrer';
       });
 
-      
-      
       const closePanels = () => {
         guestPanel.classList.add('hidden');
         authPanel.classList.add('hidden');
         trigger.setAttribute('aria-expanded','false');
       };
 
-      
       const isAdmin = (u: any) => {
         const roles: any[] = u?.roles || [];
         return String(u?.userGroupID) === '1' || roles.some((r) => String(r) === '1');
@@ -175,7 +163,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
         const a = getAuth() as any;
         if (a) {
           const u = (a.userInfo || {}) as any;
-          
+
           if (!u.roles && Array.isArray(a.roles)) u.roles = a.roles;
           if (u.avatar) {
             const src = String(u.avatar).replace(/"/g, '');
@@ -191,7 +179,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
           trigger.setAttribute('aria-label', '个人中心');
           trigger.setAttribute('title', '个人中心');
           guestPanel.classList.add('hidden');
-          
+
           const admin = isAdmin(u);
           root.querySelectorAll<HTMLElement>('[data-admin-only]').forEach((el) => { el.hidden = !admin; });
         } else {
@@ -217,6 +205,6 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
       render();
     });
   }
-  
+
   boot();
 </script>
