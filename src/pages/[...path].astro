@@ -12,6 +12,7 @@ import LiJiadao from '../components/content/LiJiadao.astro';
 import Lianxiwo from '../components/content/Lianxiwo.astro';
 import Pay from '../components/content/Pay.astro';
 import Zuji from '../components/content/Zuji.astro';
+import Mi from '../components/content/Mi.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
@@ -54,7 +55,8 @@ const isLiJiadao = pageId === 11;
 const isLianxiwo = pageId === 10;
 const isPay = pageId === 12;
 const isZuji = pageId === 25;
-const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews || isService || isLiJiadao || isLianxiwo || isPay || isZuji;
+const isMi = pageId === 26;
+const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews || isService || isLiJiadao || isLianxiwo || isPay || isZuji || isMi;
 
 const customJsJson = !isFrontendPage && page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
@@ -103,6 +105,8 @@ const customJsJson = !isFrontendPage && page?.custom_js
             <Pay />
           ) : isZuji ? (
             <Zuji />
+          ) : isMi ? (
+            <Mi content={page.content || page.markdown_content || ''} />
           ) : (
             <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
           )
