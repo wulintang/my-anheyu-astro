@@ -967,7 +967,6 @@ function confirmAndLoad(wrap: HTMLElement): void {
 function skeletonDone(wrap: HTMLElement, articleSection: HTMLElement): void {
   if (!wrap.isConnected) return;
   skeletonFinished = true;
-  dismissSkeleton(wrap);
   const artSk = articleSection.querySelector<HTMLElement>('[data-mi-article-skeleton]');
   if (artSk) {
     artSk.style.opacity = '0';

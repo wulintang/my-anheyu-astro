@@ -4,8 +4,14 @@
 
 .mi-grid-wrap {
   position: relative;
+  display: grid;
   overflow-x: clip;
   margin: 0 0 var(--space-m);
+}
+
+.mi-grid,
+.mi-skeleton-grid {
+  grid-area: 1 / 1;
 }
 
 .mi-grid {
@@ -277,8 +283,6 @@
 }
 
 .mi-skeleton-grid {
-  position: absolute;
-  inset: 0;
   z-index: 30;
   display: grid;
   gap: var(--space-3xs);
