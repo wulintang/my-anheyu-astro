@@ -1024,14 +1024,15 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: var(--radius);
-  background: var(--canvas);
-  color: var(--accent-text);
+  background: var(--color-white);
+  color: var(--color-black);
 }
 .prose .tag-link-left iconify-icon { width: 1.5rem; height: 1.5rem; }
+.dark .prose .tag-link-arrow-icon { color: var(--color-white); }
 .prose .tag-link-right { flex: 1; min-width: 0; }
 .prose .tag-link-title { display: block; font-weight: 600; }
 .prose .tag-link-sitename { display: block; color: var(--fg-muted); font-size: var(--step--1); }
-.prose .tag-link-arrow-icon { flex: none; color: var(--fg-muted); }
+.prose .tag-link-arrow-icon { flex: none; width: 1em; height: 1em; color: var(--fg-muted); }
 
  
 .prose .video-gallery-container {

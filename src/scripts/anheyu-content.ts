@@ -250,20 +250,30 @@ function mount(): void {
   };
   const normUrl = (value: string) =>
     value.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').toLowerCase();
-  const iconSrc = (icon: string | null): string => {
-    if (icon && /^https?:\/\//i.test(icon)) return icon;
-    const [prefix, ...rest] = (icon || 'rivet-icons:link').split(':');
-    return prefix && rest.length
-      ? `https://api.iconify.design/${prefix}/${rest.join(':')}.svg?color=currentColor`
-      : '';
-  };
-  const makeIconImg = (src: string, className = ''): HTMLImageElement => {
-    const img = document.createElement('img');
-    img.src = src;
-    img.alt = '';
-    img.loading = 'eager';
-    if (className) img.className = className;
-    return img;
+  const DEFAULT_ICON = 'lucide:link';
+  const isUrl = (value: string): boolean => /^https?:\/\//i.test(value);
+  const setIcon = (host: HTMLElement, icon: string, className = ''): void => {
+    if (isUrl(icon)) {
+      let img = host.querySelector<HTMLImageElement>('img');
+      if (!img) {
+        host.querySelectorAll('iconify-icon, i').forEach((node) => node.remove());
+        img = document.createElement('img');
+        img.alt = '';
+        img.loading = 'eager';
+        if (className) img.className = className;
+        host.appendChild(img);
+      }
+      if (img.getAttribute('src') !== icon) img.src = icon;
+      return;
+    }
+    let el = host.querySelector<HTMLElement>('iconify-icon');
+    if (!el) {
+      host.querySelectorAll('img, i').forEach((node) => node.remove());
+      el = document.createElement('iconify-icon');
+      if (className) el.className = className;
+      host.appendChild(el);
+    }
+    if (el.getAttribute('icon') !== icon) el.setAttribute('icon', icon);
   };
 
   const linkNodes = [
@@ -286,18 +296,11 @@ function mount(): void {
       
       const matched = declarations.filter((decl) => normUrl(decl.url) === normUrl(href));
       const score = (icon: string | null) =>
-        icon && /^https?:\/\//i.test(icon) ? 3 : icon && icon !== 'rivet-icons:link' ? 2 : icon ? 0 : 1;
+        icon && isUrl(icon) ? 3 : icon && icon !== DEFAULT_ICON ? 2 : icon ? 0 : 1;
       const declared = matched.sort((a, b) => score(b.icon) - score(a.icon))[0] || declarations[index];
       const left = card.querySelector<HTMLElement>('.tag-link-left');
       if (!left) return;
-      const src = iconSrc(declared?.icon ?? null);
-      if (!src) return;
-      const img = left.querySelector<HTMLImageElement>('img');
-      if (img) {
-        if (img.getAttribute('src') !== src) img.src = src;
-      } else if (!left.querySelector('i, iconify-icon')) {
-        left.appendChild(makeIconImg(src));
-      }
+      setIcon(left, declared?.icon || DEFAULT_ICON);
     });
     pendingCards = [];
   }
@@ -305,10 +308,7 @@ function mount(): void {
   pendingCards.forEach((card) => {
     const left = card.querySelector<HTMLElement>('.tag-link-left');
     if (!left) return;
-    const src = iconSrc(null);
-    const img = left.querySelector<HTMLImageElement>('img');
-    if (img && img.getAttribute('src') !== src) img.src = src;
-    else if (!img && !left.querySelector('i, iconify-icon')) left.appendChild(makeIconImg(src));
+    setIcon(left, DEFAULT_ICON);
   });
 
   root.querySelectorAll<HTMLElement>('.anzhiyu-tag-link .tag-Link').forEach((card) => {
@@ -325,7 +325,10 @@ function mount(): void {
     const tips = card.querySelector<HTMLElement>('.tag-link-tips');
     if (tips && !(tips.textContent || '').trim()) tips.textContent = '引用站外地址';
     if (!bottom.querySelector('.tag-link-arrow-icon')) {
-      bottom.appendChild(makeIconImg(iconSrc('fa6-solid:angle-right'), 'tag-link-arrow-icon'));
+      const arrow = document.createElement('iconify-icon');
+      arrow.setAttribute('icon', 'fa6-solid:angle-right');
+      arrow.className = 'tag-link-arrow-icon';
+      bottom.appendChild(arrow);
     }
   });
 
