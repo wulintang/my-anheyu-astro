@@ -135,7 +135,9 @@ if (page && !isFrontendPage) {
           ) : isDisclaimer ? (
             <Disclaimer />
           ) : (
-            <article class="prose mb-[var(--space-xl)]" data-post-content set:html={pageHtml} />
+            <div class="card mb-[var(--space-xl)]">
+              <article class="prose" data-post-content set:html={pageHtml} />
+            </div>
           )
         }
         {
