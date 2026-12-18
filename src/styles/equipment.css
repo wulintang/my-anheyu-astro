@@ -39,16 +39,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
   background: var(--muted);
 }
 
 [data-equipment-root] .equipment-media img {
-  width: 80%;
-  height: 80%;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 [data-equipment-root] .equipment-media-fallback {

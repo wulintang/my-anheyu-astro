@@ -156,7 +156,8 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
 </footer>
 
 <style is:global>
-  .site-footer { --footer-item-h: 20px; margin-top: 2rem; border-top: 1px solid var(--border); padding-top: var(--space-m, 1.5rem); padding-bottom: 2.5rem; }
+  .site-footer { --footer-item-h: 20px; margin-top: 2rem; padding-bottom: 2.5rem; }
+  .site-footer > .w-full { border-top: 1px solid var(--border); padding-top: var(--space-m, 1.5rem); }
   .site-footer .footer-project { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 12px; width: 100%; }
   .site-footer .footer-group { min-width: 0; padding: 0; text-align: center; }
   .site-footer .footer-group h3 { margin: 0 0 10px; font-size: var(--step--1); line-height: var(--footer-item-h); font-weight: 600; color: var(--fg-muted); text-align: center; }
