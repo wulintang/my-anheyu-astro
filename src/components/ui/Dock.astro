@@ -68,8 +68,8 @@ const aboutGroup = navigation.find((m) => m.type === 'dropdown' && (m.title === 
 if (aboutGroup) {
   aboutGroup.items = [
     ...(aboutGroup.items ?? []),
-    { title: '地图', href: '/sitemap.xml', icon: 'lucide:map', external: false, type: 'link' },
-    { title: '订阅', href: '/atom.xml', icon: 'lucide:rss', external: false, type: 'link' },
+    { title: '地图', href: '/sitemap.xml', icon: 'lucide:map', external: true, type: 'link' },
+    { title: '订阅', href: '/atom.xml', icon: 'lucide:rss', external: true, type: 'link' },
   ];
 }
 const currentPath = Astro.url.pathname;

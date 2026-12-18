@@ -13,6 +13,9 @@ import Lianxiwo from '../components/content/Lianxiwo.astro';
 import Pay from '../components/content/Pay.astro';
 import Zuji from '../components/content/Zuji.astro';
 import Mi from '../components/content/Mi.astro';
+import Steam from '../components/content/Steam.astro';
+import Douban from '../components/content/Douban.astro';
+import Disclaimer from '../components/content/Disclaimer.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
@@ -56,7 +59,10 @@ const isLianxiwo = pageId === 10;
 const isPay = pageId === 12;
 const isZuji = pageId === 25;
 const isMi = pageId === 26;
-const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews || isService || isLiJiadao || isLianxiwo || isPay || isZuji || isMi;
+const isSteam = pageId === 22;
+const isDouban = pageId === 23;
+const isDisclaimer = pageId === 13 || pageId === 14 || pageId === 15 || pageId === 16 || pageId === 17;
+const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews || isService || isLiJiadao || isLianxiwo || isPay || isZuji || isMi || isSteam || isDouban || isDisclaimer;
 
 const customJsJson = !isFrontendPage && page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
@@ -107,6 +113,12 @@ const customJsJson = !isFrontendPage && page?.custom_js
             <Zuji />
           ) : isMi ? (
             <Mi content={page.content || page.markdown_content || ''} />
+          ) : isSteam ? (
+            <Steam />
+          ) : isDouban ? (
+            <Douban />
+          ) : isDisclaimer ? (
+            <Disclaimer />
           ) : (
             <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
           )

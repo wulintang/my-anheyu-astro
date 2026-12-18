@@ -231,6 +231,57 @@ function setupAnheyuGallery(container: HTMLElement, groupIndex: number) {
   });
 }
 
+function fullSrcOf(img: HTMLImageElement): string {
+  return img.dataset.fullSrc || img.dataset.albumImg || img.currentSrc || img.src;
+}
+
+function isDecorativeImg(img: HTMLImageElement): boolean {
+  if (img.closest('.image-figure, .gallery-item')) return true;
+  const hint = `${img.className || ''} ${img.parentElement?.className || ''}`.toLowerCase();
+  return /avatar|logo|qrcode|qr-code|emoji|icon|music|badge/.test(hint);
+}
+
+let bareGroupSeq = 0;
+function bindBareGroup(container: HTMLElement): void {
+  if (container.dataset.bareBound === 'true') return;
+  const imgs = [...container.querySelectorAll<HTMLImageElement>('img')].filter(
+    (img) => !isDecorativeImg(img)
+  );
+  if (!imgs.length) return;
+  container.dataset.bareBound = 'true';
+  const galleryId = `bare-${bareGroupSeq++}`;
+  const items: LightboxItem[] = imgs.map((img, index) => ({
+    id: `${galleryId}-${index}`,
+    src: fullSrcOf(img),
+    alt: img.alt || '',
+    caption:
+      img.closest('figure')?.querySelector('figcaption')?.textContent?.trim() || img.alt || ''
+  }));
+  galleries.set(galleryId, items);
+  imgs.forEach((img, index) => {
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      openLightbox(galleryId, items[index].id);
+    });
+  });
+}
+
+const BARE_CONTAINER_SELECTOR = '.prose, .text-body, [data-post-content], [data-lightbox-group]';
+function mountBareImages(): void {
+  document.querySelectorAll<HTMLElement>(BARE_CONTAINER_SELECTOR).forEach((container) => {
+    bindBareGroup(container);
+  });
+}
+
+let bareObserver: MutationObserver | null = null;
+function watchBareImages(): void {
+  bareObserver?.disconnect();
+  bareObserver = new MutationObserver(() => mountBareImages());
+  bareObserver.observe(document.documentElement, { childList: true, subtree: true });
+}
+
 let pageBound = false;
 function mountPageGalleries() {
   if (pageBound) return;
@@ -257,18 +308,21 @@ function mountPageGalleries() {
   document.querySelectorAll<HTMLElement>('.gallery-container').forEach((container, index) => {
     setupAnheyuGallery(container, index);
   });
+  mountBareImages();
 }
 
 document.addEventListener('astro:page-load', () => {
   pageBound = false;
   galleries.clear();
-  
-  
+  bareGroupSeq = 0;
   root = null;
   lightboxBound = false;
   mountPageGalleries();
+  watchBareImages();
 });
 document.addEventListener('astro:before-swap', () => {
   pageBound = false;
+  bareObserver?.disconnect();
+  bareObserver = null;
   closeLightbox();
 });

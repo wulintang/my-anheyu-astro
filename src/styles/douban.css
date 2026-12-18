@@ -1,0 +1,248 @@
+[data-douban-root] {
+  margin: var(--space-m) 0;
+}
+
+[data-douban-root] [data-douban-mount]:not(.loaded) [data-douban-real] {
+  display: none;
+}
+
+[data-douban-root] [data-douban-mount].loaded [data-douban-skeleton] {
+  display: none;
+}
+
+.db-cats,
+.db-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  justify-content: center;
+  margin-bottom: var(--space-s);
+}
+
+.db-status {
+  margin-bottom: var(--space-m);
+}
+
+.db-cat,
+.db-status-item {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2xs) var(--space-s);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--fg);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.db-status-item {
+  font-size: var(--step--1);
+  padding: var(--space-3xs) var(--space-s);
+  background: transparent;
+  opacity: 0.72;
+}
+
+.db-cat:hover,
+.db-status-item:hover {
+  opacity: 1;
+}
+
+.db-cat.active,
+.db-status-item.active {
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: transparent;
+  opacity: 1;
+}
+
+.db-grid,
+[data-douban-root] [data-douban-grid] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr));
+  gap: var(--space-s);
+}
+
+.db-card {
+  display: block;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  color: inherit;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+
+.db-card:hover {
+  transform: translateY(-2px);
+}
+
+.db-card:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.db-cover-wrap {
+  position: relative;
+  background: var(--muted);
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+}
+
+.db-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  margin: 0;
+}
+
+.db-meta {
+  padding: var(--space-2xs) var(--space-s);
+}
+
+.db-title {
+  font-size: var(--step--1);
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--fg);
+}
+
+.db-sub {
+  margin-top: var(--space-3xs);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+
+.db-rating {
+  color: var(--accent-text);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.db-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+  justify-content: center;
+  margin-top: var(--space-m);
+}
+
+.db-pg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: var(--space-3xs) var(--space-2xs);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  font-size: var(--step--1);
+  color: var(--fg);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  transition: opacity 0.2s;
+}
+
+.db-pg-btn:hover {
+  opacity: 0.85;
+}
+
+.db-pg-btn.current {
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.db-pg-btn.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.db-empty,
+.db-error,
+.db-loading {
+  padding: var(--space-l);
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+
+.db-error {
+  color: var(--accent-text);
+}
+
+.db-sk {
+  background: var(--muted);
+  border-radius: var(--radius-xs);
+  animation: db-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes db-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.db-sk-cats,
+.db-sk-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  justify-content: center;
+  margin-bottom: var(--space-s);
+}
+
+.db-sk-tab {
+  width: 5.25rem;
+  height: 2.125rem;
+  border-radius: var(--radius);
+}
+
+.db-sk-stab {
+  width: 4rem;
+  height: 1.75rem;
+  border-radius: var(--radius);
+}
+
+.db-sk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr));
+  gap: var(--space-s);
+}
+
+.db-sk-card {
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.db-sk-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+}
+
+.db-sk-title {
+  display: block;
+  height: 0.875rem;
+  width: 70%;
+  margin: var(--space-2xs) var(--space-s) var(--space-3xs);
+}
+
+.db-sk-line {
+  display: block;
+  height: 0.6875rem;
+  width: 50%;
+  margin: 0 var(--space-s) var(--space-s);
+}

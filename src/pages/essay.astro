@@ -117,7 +117,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
       
       const body = e.content;
       const imgs = e.images.length
-        ? `<div class="mt-[var(--space-s)] grid grid-cols-3 gap-[var(--space-xs)]">${e.images.map((u) => `<a href="${esc(u)}" target="_blank" rel="external nofollow noreferrer" class="block overflow-hidden rounded-base"><img src="${esc(u)}" alt="图片" class="h-32 w-full object-cover" /></a>`).join('')}${Array.from({ length: Math.max(0, 3 - e.images.length) }).map(() => '<div class="h-32"></div>').join('')}</div>`
+        ? `<div class="mt-[var(--space-s)] grid grid-cols-3 gap-[var(--space-xs)]" data-lightbox-group>${e.images.map((u) => `<img src="${esc(u)}" alt="图片" class="h-32 w-full object-cover rounded-base" data-full-src="${esc(u)}" />`).join('')}${Array.from({ length: Math.max(0, 3 - e.images.length) }).map(() => '<div class="h-32"></div>').join('')}</div>`
         : '';
       const meta = [
         `<span class="inline-flex items-center gap-1"><span>◷</span><time datetime="${esc(e.createdAt)}">${esc(relativeTime(e.createdAt))}</time></span>`,

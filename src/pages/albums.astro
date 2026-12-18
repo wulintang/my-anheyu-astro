@@ -27,7 +27,7 @@ const albumDesc = typeof albumBanner.description === 'string' ? albumBanner.desc
   </section>
 
   {list.length ? (
-    <div class="columns-2 md:columns-3 gap-[var(--space-m)] space-y-[var(--space-m)]">
+    <div class="columns-2 md:columns-3 gap-[var(--space-m)] space-y-[var(--space-m)]" data-lightbox-group>
       {list.map((a) => (
         <figure class="break-inside-avoid">
           <img src={a.thumb || a.url} alt={a.title || ''}
@@ -39,12 +39,6 @@ const albumDesc = typeof albumBanner.description === 'string' ? albumBanner.desc
     </div>
   ) : <p class="text-fg-muted">暂无照片</p>}
 
-  <div data-lightbox class="hidden fixed inset-0 z-50 bg-black/90 items-center justify-center p-[var(--space-s)]" role="dialog">
-    <img data-lightbox-img src="" alt="" class="max-w-full max-h-full object-contain" />
-    <button type="button" data-lightbox-close class="absolute top-4 right-4 text-white text-step-3 leading-none">&times;</button>
-  </div>
-
-  
   {site.commentEnabled && albumCommentEnabled && (
     <section id="comments" class="mt-14 scroll-mt-24">
       <h2 class="mb-[var(--space-s)] text-step-2 font-semibold">评论</h2>
@@ -52,25 +46,3 @@ const albumDesc = typeof albumBanner.description === 'string' ? albumBanner.desc
     </section>
   )}
 </BaseLayout>
-
-<script>
-  document.addEventListener('astro:page-load', () => {
-  const box = document.querySelector<HTMLElement>('[data-lightbox]');
-  const boxImg = document.querySelector<HTMLImageElement>('[data-lightbox-img]');
-  if (!box || !boxImg) return;
-  document.querySelectorAll<HTMLImageElement>('[data-album-img]').forEach((img) => {
-    img.addEventListener('click', () => {
-      boxImg.src = img.dataset.albumImg || img.src;
-      box.classList.remove('hidden');
-      box.classList.add('flex');
-    });
-  });
-  box.querySelector('[data-lightbox-close]')!.addEventListener('click', () => {
-    box.classList.add('hidden');
-    box.classList.remove('flex');
-  });
-  box.addEventListener('click', (e) => {
-    if (e.target === box) { box.classList.add('hidden'); box.classList.remove('flex'); }
-  });
-  });
-</script>
