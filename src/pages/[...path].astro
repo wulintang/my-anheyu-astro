@@ -19,6 +19,7 @@ import Disclaimer from '../components/content/Disclaimer.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
 import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
+import { renderMarkdown } from '../lib/markdown/render.mjs';
 
 const raw = Astro.params.path || 'about';
 
@@ -67,13 +68,27 @@ const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream |
 const customJsJson = !isFrontendPage && page?.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
   : '';
+
+let pageHtml = '';
+let pageHeadings: { depth: number; slug: string; text: string }[] = [];
+if (page && !isFrontendPage) {
+  const md = page.markdown_content;
+  if (typeof md === 'string' && md.trim()) {
+    const rendered = await renderMarkdown(md);
+    pageHtml = rendered.html;
+    pageHeadings = rendered.headings;
+  } else {
+    pageHtml = page.content || '';
+  }
+}
 ---
 
 <BaseLayout
   title={page?.title || path}
   description={page?.description || site.description}
   locale={locale}
-  toc={false}
+  headings={pageHeadings}
+  toc={pageHeadings.length > 0}
   breadcrumbs={breadcrumbs}
 >
   {
@@ -120,7 +135,7 @@ const customJsJson = !isFrontendPage && page?.custom_js
           ) : isDisclaimer ? (
             <Disclaimer />
           ) : (
-            <article class="prose mb-[var(--space-xl)]" data-post-content set:html={page.content || page.markdown_content || ''} />
+            <article class="prose mb-[var(--space-xl)]" data-post-content set:html={pageHtml} />
           )
         }
         {

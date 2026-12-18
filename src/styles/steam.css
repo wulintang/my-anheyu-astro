@@ -2,14 +2,6 @@
   margin: var(--space-m) 0;
 }
 
-[data-steam-root] [data-steam-mount]:not(.loaded) [data-steam-real] {
-  display: none;
-}
-
-[data-steam-root] [data-steam-mount].loaded [data-steam-skeleton] {
-  display: none;
-}
-
 .st-player {
   display: flex;
   gap: var(--space-m);
@@ -148,7 +140,7 @@
 .st-grid,
 [data-steam-root] [data-steam-games] {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-m), 1fr));
   gap: var(--space-s);
 }
 
@@ -276,98 +268,27 @@
 
 .steam-game-link {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2xs);
   margin-top: var(--space-s);
   width: 100%;
 }
 
 .steam-game-button {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
   font-size: var(--step--1);
-  padding: var(--space-3xs) var(--space-s);
+  padding: var(--space-3xs) var(--space-2xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   color: var(--fg);
   text-decoration: none;
   background: var(--muted);
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .steam-game-button:hover {
   border-color: var(--accent-text);
   color: var(--accent-text);
-}
-
-.st-skel {
-  background: var(--muted);
-  border-radius: var(--radius-xs);
-  animation: st-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes st-pulse {
-  0%, 100% { opacity: 0.45; }
-  50% { opacity: 1; }
-}
-
-.sk-player {
-  display: flex;
-  gap: var(--space-s);
-  align-items: center;
-  padding: var(--space-m);
-}
-
-.sk-ava {
-  width: 4rem;
-  height: 4rem;
-  border-radius: var(--radius);
-  flex-shrink: 0;
-}
-
-.sk-lines {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-}
-
-.sk-line {
-  height: 0.875rem;
-}
-
-.sk-w70 { width: 70%; }
-.sk-w40 { width: 40%; }
-.sk-w50 { width: 50%; }
-
-.sk-game {
-  overflow: hidden;
-}
-
-.sk-pic {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-}
-
-.sk-ginfo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  padding: var(--space-s);
-}
-
-.sk-btns {
-  display: flex;
-  gap: var(--space-3xs);
-  margin-top: var(--space-3xs);
-}
-
-.sk-btn {
-  height: 1.5rem;
-  width: 4rem;
-  border-radius: var(--radius-xs);
 }
 
 .st-error {

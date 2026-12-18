@@ -1,5 +1,4 @@
 const API_URL = 'https://cdn.wulintang.net/steam/';
-const SKELETON_MS = 800;
 
 let liveTimer: number | null = null;
 let alive = true;
@@ -18,15 +17,6 @@ function fmtDate(t: number): string {
   if (!t) return '';
   const d = new Date(t * 1000);
   return `${d.getFullYear()}-${`0${d.getMonth() + 1}`.slice(-2)}-${`0${d.getDate()}`.slice(-2)}`;
-}
-
-function skeletonHTML(n: number): string {
-  let s = '<div class="sk-player card"><div class="st-player-left"><div class="st-skel sk-ava"></div><div class="sk-lines"><div class="st-skel sk-line sk-w50"></div><div class="st-skel sk-line sk-w70"></div><div class="st-skel sk-line sk-w40"></div></div></div><div class="st-tabs"><div class="st-skel sk-line sk-w70"></div><div class="st-skel sk-line sk-w70"></div><div class="st-skel sk-line sk-w70"></div></div></div>';
-  s += '<div data-steam-games>';
-  for (let i = 0; i < n; i++) {
-    s += '<div class="st-skel sk-game card"><div class="st-skel sk-pic"></div><div class="sk-ginfo"><div class="st-skel sk-line sk-w70"></div><div class="st-skel sk-line sk-w40"></div><div class="sk-btns"><div class="st-skel sk-btn"></div><div class="st-skel sk-btn"></div></div></div></div>';
-  }
-  return `${s}</div>`;
 }
 
 function achievementsPanel(d: any): string {
@@ -269,34 +259,24 @@ function startLivePolling(wrap: HTMLElement): void {
 }
 
 function render(wrap: HTMLElement, real: HTMLElement): void {
-  const start = Date.now();
   fetchJSON(API_URL).then((d) => {
     if (!alive) return;
     if (d && (d.ok || (d.games && d.games.length))) {
       real.innerHTML = realHTML(d);
-      const wait = Math.max(0, SKELETON_MS - (Date.now() - start));
-      setTimeout(() => {
-        if (!alive) return;
-        wrap.classList.add('loaded');
-        bindTabs(wrap);
-        bindAchievements(wrap, d);
-        loadImages(wrap);
-        refreshLive(wrap, false);
-        startLivePolling(wrap);
-      }, wait);
+      bindTabs(wrap);
+      bindAchievements(wrap, d);
+      loadImages(wrap);
+      refreshLive(wrap, false);
+      startLivePolling(wrap);
     } else {
       real.innerHTML = '<div class="st-error">Steam 数据暂不可用，请稍后刷新。</div>';
-      wrap.classList.add('loaded');
     }
   }).catch((err) => {
     if (!alive) return;
     real.innerHTML = `<div class="st-error">Steam 数据加载失败：${esc(err.message)}<br><button class="st-retry" type="button">点击重试</button></div>`;
-    wrap.classList.add('loaded');
     real.querySelector('.st-retry')?.addEventListener('click', () => {
-      wrap.innerHTML = `<div data-steam-skeleton>${skeletonHTML(6)}</div><div data-steam-real></div>`;
-      const next = wrap.querySelector<HTMLElement>('[data-steam-real]');
-      wrap.classList.remove('loaded');
-      if (next) render(wrap, next);
+      real.innerHTML = '';
+      render(wrap, real);
     });
   });
 }
@@ -306,7 +286,7 @@ function mount(): void {
   if (!wrap || wrap.dataset.ready === '1') return;
   wrap.dataset.ready = '1';
   alive = true;
-  wrap.innerHTML = `<div data-steam-skeleton>${skeletonHTML(6)}</div><div data-steam-real></div>`;
+  wrap.innerHTML = '<div data-steam-real></div>';
   const real = wrap.querySelector<HTMLElement>('[data-steam-real]');
   if (!real) return;
   render(wrap, real);

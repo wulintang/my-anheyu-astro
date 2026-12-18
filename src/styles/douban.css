@@ -2,14 +2,6 @@
   margin: var(--space-m) 0;
 }
 
-[data-douban-root] [data-douban-mount]:not(.loaded) [data-douban-real] {
-  display: none;
-}
-
-[data-douban-root] [data-douban-mount].loaded [data-douban-skeleton] {
-  display: none;
-}
-
 .db-cats,
 .db-status {
   display: flex;
@@ -67,8 +59,6 @@
 
 .db-card {
   display: block;
-  cursor: pointer;
-  user-select: none;
   text-decoration: none;
   color: inherit;
   background: var(--canvas);
@@ -80,11 +70,6 @@
 
 .db-card:hover {
   transform: translateY(-2px);
-}
-
-.db-card:focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 2px;
 }
 
 .db-cover-wrap {
@@ -100,10 +85,18 @@
   object-fit: cover;
   display: block;
   margin: 0;
+  cursor: zoom-in;
 }
 
 .db-meta {
   padding: var(--space-2xs) var(--space-s);
+  cursor: pointer;
+  user-select: none;
+}
+
+.db-meta:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
 }
 
 .db-title {
@@ -180,69 +173,4 @@
 
 .db-error {
   color: var(--accent-text);
-}
-
-.db-sk {
-  background: var(--muted);
-  border-radius: var(--radius-xs);
-  animation: db-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes db-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
-.db-sk-cats,
-.db-sk-status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2xs);
-  justify-content: center;
-  margin-bottom: var(--space-s);
-}
-
-.db-sk-tab {
-  width: 5.25rem;
-  height: 2.125rem;
-  border-radius: var(--radius);
-}
-
-.db-sk-stab {
-  width: 4rem;
-  height: 1.75rem;
-  border-radius: var(--radius);
-}
-
-.db-sk-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr));
-  gap: var(--space-s);
-}
-
-.db-sk-card {
-  background: var(--canvas);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.db-sk-cover {
-  display: block;
-  width: 100%;
-  aspect-ratio: 2 / 3;
-}
-
-.db-sk-title {
-  display: block;
-  height: 0.875rem;
-  width: 70%;
-  margin: var(--space-2xs) var(--space-s) var(--space-3xs);
-}
-
-.db-sk-line {
-  display: block;
-  height: 0.6875rem;
-  width: 50%;
-  margin: 0 var(--space-s) var(--space-s);
 }

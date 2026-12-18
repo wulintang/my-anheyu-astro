@@ -3,8 +3,6 @@ import { navigate } from 'astro:transitions/client';
 const API_URL = 'https://cdn.wulintang.net/douban';
 const MIN_CARD_W = 150;
 const GRID_GAP = 14;
-const SKELETON_MS = 800;
-const SUB_SK_MS = 400;
 
 const TYPES = ['movie', 'tv', 'music', 'book'];
 const TYPE_LABELS: Record<string, string> = { movie: '电影', tv: '电视剧', music: '音乐', book: '书籍' };
@@ -46,9 +44,9 @@ function cardHtml(it: any): string {
   const cover = absUrl(it.cover_image_url || '');
   const year = it._year || '';
   const rating = typeof it.rating === 'number' && it.rating > 0 ? it.rating.toFixed(1) : '';
-  return `<div class="db-card" role="link" tabindex="0" data-url="${esc(it.url || '#')}">`
+  return `<div class="db-card">`
     + `<div class="db-cover-wrap"><img class="db-cover" src="${esc(cover)}" loading="lazy" alt="${esc(it.title || '')}" onerror="this.remove()"></div>`
-    + `<div class="db-meta"><div class="db-title">${esc(it.title || '')}</div>`
+    + `<div class="db-meta" role="link" tabindex="0" data-url="${esc(it.url || '#')}"><div class="db-title">${esc(it.title || '')}</div>`
     + `<div class="db-sub"><span>${esc(String(year))}</span>`
     + (rating ? `<span class="db-rating">★ ${esc(rating)}</span>` : '')
     + '</div></div></div>';
@@ -98,31 +96,16 @@ function buildRealInner(wrapper: HTMLElement): string {
   if (!slice.length) {
     h += `<div class="db-empty">「${TYPE_LABELS[state.type]}·${statusLabel(state.type, state.status)}」暂无数据</div>`;
   } else {
-    h += `<div data-douban-grid>${slice.map(cardHtml).join('')}</div>`;
+    h += `<div data-douban-grid data-lightbox-group>${slice.map(cardHtml).join('')}</div>`;
     h += pagerHtml(total);
   }
   return h;
 }
 
-function skCard(): string {
-  return '<div class="db-sk-card"><span class="db-sk db-sk-cover"></span><span class="db-sk db-sk-title"></span><span class="db-sk db-sk-line"></span></div>';
-}
-
-function skeletonBody(): string {
-  let cards = '';
-  for (let i = 0; i < 8; i++) cards += skCard();
-  const cats = '<div class="db-sk-cats"><span class="db-sk db-sk-tab"></span><span class="db-sk db-sk-tab"></span><span class="db-sk db-sk-tab"></span><span class="db-sk db-sk-tab"></span></div>';
-  const statuses = '<div class="db-sk-status"><span class="db-sk db-sk-stab"></span><span class="db-sk db-sk-stab"></span></div>';
-  return `${cats}${statuses}<div class="db-sk-grid">${cards}</div>`;
-}
-
 function switchView(wrapper: HTMLElement): void {
   const real = wrapper.querySelector<HTMLElement>('[data-douban-real]');
   if (!real) return;
-  real.innerHTML = skeletonBody();
-  setTimeout(() => {
-    if (alive) real.innerHTML = buildRealInner(wrapper);
-  }, SUB_SK_MS);
+  real.innerHTML = buildRealInner(wrapper);
 }
 
 function openCard(card: HTMLElement): void {
@@ -141,9 +124,9 @@ function bindEvents(wrapper: HTMLElement): void {
   wrapper.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (!t || !t.closest) return;
-    const card = t.closest<HTMLElement>('.db-card');
-    if (card) {
-      openCard(card);
+    const meta = t.closest<HTMLElement>('.db-meta');
+    if (meta) {
+      openCard(meta);
       return;
     }
     const cat = t.closest<HTMLElement>('.db-cat');
@@ -173,16 +156,15 @@ function bindEvents(wrapper: HTMLElement): void {
   wrapper.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const target = e.target as HTMLElement;
-    const card = target.closest ? target.closest<HTMLElement>('.db-card') : null;
-    if (card) {
+    const meta = target.closest ? target.closest<HTMLElement>('.db-meta') : null;
+    if (meta) {
       e.preventDefault();
-      openCard(card);
+      openCard(meta);
     }
   });
 }
 
 function render(wrapper: HTMLElement): void {
-  const start = Date.now();
   fetch(API_URL, { cache: 'no-store' })
     .then((r) => r.json())
     .then((d) => {
@@ -190,16 +172,11 @@ function render(wrapper: HTMLElement): void {
       ALL = d;
       const real = wrapper.querySelector<HTMLElement>('[data-douban-real]');
       if (real) real.innerHTML = buildRealInner(wrapper);
-      const wait = Math.max(0, SKELETON_MS - (Date.now() - start));
-      setTimeout(() => {
-        if (alive) wrapper.classList.add('loaded');
-      }, wait);
     })
     .catch(() => {
       if (!alive) return;
       const real = wrapper.querySelector<HTMLElement>('[data-douban-real]');
       if (real) real.innerHTML = '<div class="db-error">豆瓣数据加载失败，请稍后刷新页面</div>';
-      wrapper.classList.add('loaded');
     });
 }
 
@@ -220,7 +197,7 @@ function mount(): void {
   if (!wrapper || wrapper.dataset.ready === '1') return;
   wrapper.dataset.ready = '1';
   alive = true;
-  wrapper.innerHTML = `<div data-douban-skeleton>${skeletonBody()}</div><div data-douban-real></div>`;
+  wrapper.innerHTML = '<div data-douban-real></div>';
   bindEvents(wrapper);
   lastCols = Math.max(2, Math.floor((wrapper.clientWidth + GRID_GAP) / (MIN_CARD_W + GRID_GAP)));
   render(wrapper);

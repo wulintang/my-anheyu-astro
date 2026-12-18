@@ -15,7 +15,7 @@ const labels =
 
 <div
   data-lightbox-root
-  class="invisible fixed inset-0 z-[80] grid place-items-center bg-black/80 p-[var(--space-s)] opacity-0 transition-[opacity,visibility] duration-200 [&.is-open]:visible [&.is-open]:opacity-100"
+  class="invisible fixed inset-0 z-[80] grid place-items-center bg-canvas/80 p-[var(--space-s)] opacity-0 backdrop-blur-sm transition-[opacity,visibility] duration-200 [&.is-open]:visible [&.is-open]:opacity-100"
   role="dialog"
   aria-modal="true"
   aria-label={labels.dialog}
@@ -24,7 +24,7 @@ const labels =
     type="button"
     data-lb-close
     aria-label={labels.close}
-    class="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+    class="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-muted text-fg backdrop-blur transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
   >
     <Icon name="lucide:x" class="block h-5 w-5" />
   </button>
@@ -32,7 +32,7 @@ const labels =
     type="button"
     data-lb-prev
     aria-label={labels.previous}
-    class="absolute top-1/2 left-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none disabled:opacity-30"
+    class="absolute top-1/2 left-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-muted text-fg backdrop-blur transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-30"
   >
     <Icon name="lucide:chevron-left" class="block h-5 w-5" />
   </button>
@@ -41,13 +41,13 @@ const labels =
     type="button"
     data-lb-next
     aria-label={labels.next}
-    class="absolute top-1/2 right-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none disabled:opacity-30"
+    class="absolute top-1/2 right-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-muted text-fg backdrop-blur transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-30"
   >
     <Icon name="lucide:chevron-right" class="block h-5 w-5" />
   </button>
   <div
     data-lb-caption
-    class="absolute bottom-4 left-1/2 max-w-[80vw] -translate-x-1/2 rounded-base bg-black/55 px-[var(--space-xs)] py-1.5 text-center text-sm text-white"
+    class="absolute bottom-4 left-1/2 max-w-[80vw] -translate-x-1/2 rounded-base bg-canvas/80 px-[var(--space-xs)] py-1.5 text-center text-sm text-fg backdrop-blur"
   >
   </div>
 </div>
