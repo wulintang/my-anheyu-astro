@@ -179,9 +179,7 @@
 .st-friend-name {
   font-size: var(--step--1);
   font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .st-friend-since {
@@ -201,7 +199,8 @@
 }
 
 .steam-game-picture {
-  width: 100%;
+  width: calc(100% + 2 * var(--space-m));
+  margin: calc(-1 * var(--space-m)) calc(-1 * var(--space-m)) 0;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--muted);
@@ -248,9 +247,7 @@
 .steam-game-title {
   font-size: var(--step-0);
   font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .steam-game-meta {
@@ -267,23 +264,24 @@
 }
 
 .steam-game-link {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2xs);
   margin-top: var(--space-s);
   width: 100%;
 }
 
 .steam-game-button {
-  flex: 1 1 auto;
-  font-size: var(--step--1);
-  padding: var(--space-3xs) var(--space-2xs);
+  font-size: var(--step--2);
+  padding: var(--space-3xs) var(--space-3xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
   color: var(--fg);
   text-decoration: none;
   background: var(--muted);
   text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .steam-game-button:hover {
@@ -311,9 +309,7 @@
 .st-ach-game-name {
   font-size: var(--step-0);
   font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .st-ach-count {
@@ -361,12 +357,7 @@
   margin-top: var(--space-3xs);
   color: var(--fg);
   text-align: center;
-  max-width: 4.5rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
 }
 
 .st-ach-tip {

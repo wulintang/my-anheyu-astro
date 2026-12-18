@@ -307,10 +307,12 @@
  
 
 .prose img {
-  max-width: 100%;
-  height: auto;
-  margin-inline: auto;
-  border: 0;
+  display: block;
+  max-width: 70% !important;
+  height: auto !important;
+  margin: var(--space-l) auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
 }
 
 .prose figure {
@@ -328,10 +330,6 @@
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-}
-
-.image-container img {
-  border: 0 !important;
 }
 
 .markdown-gallery .sg-item {
@@ -699,12 +697,6 @@
   min-width: 0;
 }
 
-.prose .gallery-item img {
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius-xs);
-}
-
  
 .prose .markdown-music-player {
   max-width: 100%;
@@ -715,13 +707,6 @@
 .prose :is(.anzhiyu-tag-link, .inline-password, .login-required-content) {
   max-width: 100%;
 }
-
-.prose img {
-  max-width: 100%;
-  height: auto;
-}
-
-
 
 
 
@@ -1024,10 +1009,21 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: var(--radius);
+  border: 1px solid var(--border);
   background: var(--color-white);
   color: var(--color-black);
+  overflow: hidden;
 }
 .prose .tag-link-left iconify-icon { width: 1.5rem; height: 1.5rem; }
+.prose .tag-link-left img {
+  width: 100%;
+  height: 100%;
+  max-width: none !important;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  object-fit: contain;
+}
 .dark .prose .tag-link-arrow-icon { color: var(--color-white); }
 .prose .tag-link-right { flex: 1; min-width: 0; }
 .prose .tag-link-title { display: block; font-weight: 600; }
