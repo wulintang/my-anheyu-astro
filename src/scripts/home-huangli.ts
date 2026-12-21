@@ -17,15 +17,20 @@ interface FeatureConfig {
 
 let cleanup: (() => void) | undefined;
 
-/* 页面内只注入一份 lunar.js，黄历与今夕是何年共用 */
-function ensureLunarScript(): void {
-  if (lunar.Lunar && lunar.Tao) return;
-  if (document.getElementById('home-feature-lunar-script')) return;
-  const tag = document.createElement('script');
-  tag.id = 'home-feature-lunar-script';
-  tag.src = LUNAR_SRC;
-  tag.defer = true;
-  document.body.appendChild(tag);
+/* 页面内只注入一份 lunar.js，加载完成后立即回调；已就绪则同步回调。不设超时放弃 */
+function ensureLunarScript(onReady: () => void, signal: AbortSignal): void {
+  if (lunar.Lunar && lunar.Tao) {
+    onReady();
+    return;
+  }
+  let tag = document.getElementById('home-feature-lunar-script') as HTMLScriptElement | null;
+  if (!tag) {
+    tag = document.createElement('script');
+    tag.id = 'home-feature-lunar-script';
+    tag.src = LUNAR_SRC;
+    document.body.appendChild(tag);
+  }
+  tag.addEventListener('load', onReady, { once: true, signal });
 }
 
 function readConfig(root: HTMLElement): FeatureConfig {
@@ -54,7 +59,6 @@ function mount(): void {
   if (!root) return;
 
   const config = readConfig(root);
-  ensureLunarScript();
 
   const ac = new AbortController();
   const { signal } = ac;
@@ -429,25 +433,11 @@ function mount(): void {
     void initWeather().catch(() => {});
   }
 
-  /* lunar 就绪后统一渲染黄历与今夕；天气时钟不依赖 lunar，直接启动 */
-  if (lunar.Lunar && lunar.Tao) {
+  /* lunar 就绪即渲染黄历与今夕：已就绪同步渲染，否则等脚本 load，永不放弃。天气独立启动 */
+  ensureLunarScript(() => {
     renderHuangli();
     renderXiuxing();
-  } else {
-    let tries = 0;
-    let timer = 0;
-    timer = window.setInterval(() => {
-      if (lunar.Lunar && lunar.Tao) {
-        window.clearInterval(timer);
-        renderHuangli();
-        renderXiuxing();
-      } else if (++tries > 100) {
-        window.clearInterval(timer);
-        console.error('lunar.js 未加载');
-      }
-    }, 100);
-    timers.push(timer);
-  }
+  }, signal);
   mountClock();
 
   cleanup = () => {
