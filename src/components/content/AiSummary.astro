@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import '../../styles/ai-summary.css';
 
 interface Props {
@@ -14,7 +13,7 @@ const summary = (text || '').trim();
     <section class="ai-summary" aria-label="智能摘要">
       <div class="ai-summary-title">
         <span class="ai-summary-icon">
-          <Icon name="lucide:bot" class="h-3.5 w-3.5" />
+          <iconify-icon width="14" height="14" icon="lucide:bot" class="h-3.5 w-3.5"></iconify-icon>
         </span>
         <span>智能摘要</span>
       </div>

@@ -1,6 +1,5 @@
 ---
 import type { PostEntry } from '../../lib/anheyu';
-import { Icon } from 'astro-icon/components';
 
 import { localizedEntryPath } from '../../lib/content/entries';
 import type { Locale } from '../../config/i18n';
@@ -28,7 +27,7 @@ const linkClass =
       {previous ? (
         <a href={localizedEntryPath('posts', previous)} class={linkClass}>
           <span class="flex items-center gap-[var(--space-xs)] text-step--1 text-fg-muted">
-            <Icon name="lucide:arrow-left" class="h-4 w-4" /> {previousLabel}
+            <iconify-icon width="16" height="16" icon="lucide:arrow-left" class="h-4 w-4"></iconify-icon> {previousLabel}
           </span>
           <strong class="mt-[var(--space-xs)] block font-medium">{previous.data.title}</strong>
         </a>
@@ -38,7 +37,7 @@ const linkClass =
       {next && (
         <a href={localizedEntryPath('posts', next)} class:list={[linkClass, 'text-right']}>
           <span class="flex items-center justify-end gap-[var(--space-xs)] text-step--1 text-fg-muted">
-            {nextLabel} <Icon name="lucide:arrow-right" class="h-4 w-4" />
+            {nextLabel} <iconify-icon width="16" height="16" icon="lucide:arrow-right" class="h-4 w-4"></iconify-icon>
           </span>
           <strong class="mt-[var(--space-xs)] block font-medium">{next.data.title}</strong>
         </a>

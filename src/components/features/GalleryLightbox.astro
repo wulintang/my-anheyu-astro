@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import type { Locale } from '../../config/i18n';
 
 interface Props {
@@ -26,7 +25,7 @@ const labels =
     aria-label={labels.close}
     class="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-muted text-fg backdrop-blur transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
   >
-    <Icon name="lucide:x" class="block h-5 w-5" />
+    <iconify-icon width="20" height="20" icon="lucide:x" class="block h-5 w-5"></iconify-icon>
   </button>
   <button
     type="button"
@@ -34,7 +33,7 @@ const labels =
     aria-label={labels.previous}
     class="absolute top-1/2 left-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-muted text-fg backdrop-blur transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-30"
   >
-    <Icon name="lucide:chevron-left" class="block h-5 w-5" />
+    <iconify-icon width="20" height="20" icon="lucide:chevron-left" class="block h-5 w-5"></iconify-icon>
   </button>
   <img data-lb-image alt="" class="max-h-[85vh] max-w-[92vw] rounded-base object-contain" />
   <button
@@ -43,7 +42,7 @@ const labels =
     aria-label={labels.next}
     class="absolute top-1/2 right-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-muted text-fg backdrop-blur transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-30"
   >
-    <Icon name="lucide:chevron-right" class="block h-5 w-5" />
+    <iconify-icon width="20" height="20" icon="lucide:chevron-right" class="block h-5 w-5"></iconify-icon>
   </button>
   <div
     data-lb-caption

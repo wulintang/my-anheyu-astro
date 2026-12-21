@@ -1,6 +1,5 @@
 ---
 import type { PostEntry } from '../../lib/anheyu';
-import { Icon } from 'astro-icon/components';
 
 import type { Locale } from '../../config/i18n';
 import { entryDate, formatDate, localizedEntryPath } from '../../lib/content/entries';
@@ -36,10 +35,8 @@ const t = useTranslations(locale);
                     {formatDate(date, locale)}
                   </time>
                 </div>
-                <Icon
-                  name="lucide:arrow-right"
-                  class="h-4 w-4 shrink-0 text-fg-muted transition-transform duration-200 motion-reduce:transition-none"
-                />
+                <iconify-icon width="16" height="16" icon="lucide:arrow-right"
+                  class="h-4 w-4 shrink-0 text-fg-muted transition-transform duration-200 motion-reduce:transition-none"></iconify-icon>
               </a>
             </article>
           );

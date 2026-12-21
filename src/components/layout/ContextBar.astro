@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import MenuIcon from '../ui/MenuIcon.astro';
 import type { Locale } from '../../config/i18n';
 import type { TocSubposts } from '../features/TocPanel.astro';
@@ -46,7 +45,7 @@ const badge =
               <li class="crumb-node">
                 {index > 0 && (
                   <span class="crumb-sep" aria-hidden="true">
-                    <Icon name="lucide:chevron-right" class="h-3.5 w-3.5" />
+                    <iconify-icon width="14" height="14" icon="lucide:chevron-right" class="h-3.5 w-3.5"></iconify-icon>
                   </span>
                 )}
                 {index === crumbs.length - 1 || !item.href ? (
@@ -98,12 +97,12 @@ const badge =
             aria-label={`${t('subpost.label')}: ${subposts.title}`}
           >
             <span class="text-accent-text shrink-0">
-              <Icon name="lucide:layers" class="h-4 w-4" />
+              <iconify-icon width="16" height="16" icon="lucide:layers" class="h-4 w-4"></iconify-icon>
             </span>
             <span class="subpost-trigger-title">{subposts.title}</span>
             {badge && <span class="subpost-trigger-badge tabular-nums">{badge}</span>}
             <span class="subpost-chevron" aria-hidden="true">
-              <Icon name="lucide:chevron-down" class="h-4 w-4" />
+              <iconify-icon width="16" height="16" icon="lucide:chevron-down" class="h-4 w-4"></iconify-icon>
             </span>
           </button>
 
@@ -144,11 +143,11 @@ const badge =
                 aria-label={t('subpost.previousChapter')}
                 title={`${t('subpost.previousChapter')}: ${previous.title}`}
               >
-                <Icon name="lucide:chevron-left" class="h-4 w-4" />
+                <iconify-icon width="16" height="16" icon="lucide:chevron-left" class="h-4 w-4"></iconify-icon>
               </a>
             ) : (
               <span class="subpost-step" aria-disabled="true">
-                <Icon name="lucide:chevron-left" class="h-4 w-4" />
+                <iconify-icon width="16" height="16" icon="lucide:chevron-left" class="h-4 w-4"></iconify-icon>
               </span>
             )}
             {next ? (
@@ -158,11 +157,11 @@ const badge =
                 aria-label={t('subpost.nextChapter')}
                 title={`${t('subpost.nextChapter')}: ${next.title}`}
               >
-                <Icon name="lucide:chevron-right" class="h-4 w-4" />
+                <iconify-icon width="16" height="16" icon="lucide:chevron-right" class="h-4 w-4"></iconify-icon>
               </a>
             ) : (
               <span class="subpost-step" aria-disabled="true">
-                <Icon name="lucide:chevron-right" class="h-4 w-4" />
+                <iconify-icon width="16" height="16" icon="lucide:chevron-right" class="h-4 w-4"></iconify-icon>
               </span>
             )}
           </div>
@@ -181,7 +180,7 @@ const badge =
             class="text-fg-muted transition-colors inline-flex shrink-0 items-center gap-1 text-xs"
           >
             <span>{t('subpost.label')}</span>
-            <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
+            <iconify-icon width="14" height="14" icon="lucide:arrow-right" class="h-3.5 w-3.5"></iconify-icon>
           </a>
         </div>
         <ol class="subpost-popover-list">

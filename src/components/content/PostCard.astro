@@ -1,7 +1,6 @@
 ---
 import type { PostEntry } from '../../lib/anheyu';
 import { tagHrefMap, tagLink } from '../../lib/anheyu';
-import { Icon } from 'astro-icon/components';
 
 import type { Locale } from '../../config/i18n';
 import { entryDate, formatDate, localizedEntryPath } from '../../lib/content/entries';
@@ -40,7 +39,7 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
 
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-step--1 text-fg-muted">
           <span class="inline-flex items-center gap-1.5">
-            <Icon name="lucide:calendar" class="h-4 w-4" />
+            <iconify-icon width="16" height="16" icon="lucide:calendar" class="h-4 w-4"></iconify-icon>
             <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
           </span>
           {

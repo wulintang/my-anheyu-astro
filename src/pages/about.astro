@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
-import { Icon } from 'astro-icon/components';
 import { articleImage, getSiteConfigRaw, getSiteSettings, getBasicStatistics, getDonations } from '../lib/anheyu';
 import '../styles/about.css';
 
@@ -172,8 +171,8 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
                 </div>
               ) : <p class="text-step--1 text-fg-muted">统计加载中…</p>}
               <div class="stat-footer">
-                <span class="stat-footer-left"><Icon name="lucide:pie-chart" class="stat-ico" />数据由本站自主统计</span>
-                <a href="/article-statistics" class="stat-btn"><Icon name="lucide:circle-arrow-up-right-exit" class="stat-ico" />文章统计</a>
+                <span class="stat-footer-left"><iconify-icon icon="lucide:pie-chart" class="stat-ico"></iconify-icon>数据由本站自主统计</span>
+                <a href="/article-statistics" class="stat-btn"><iconify-icon icon="lucide:circle-arrow-up-right-exit" class="stat-ico"></iconify-icon>文章统计</a>
               </div>
             </div>
           </section>

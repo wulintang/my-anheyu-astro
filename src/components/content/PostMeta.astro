@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import type { Locale } from '../../config/i18n';
 import { formatDate } from '../../lib/content/entries';
 import { tagHrefMap, tagLink } from '../../lib/anheyu';
@@ -37,7 +36,7 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
     {
       wordCount > 0 && (
         <span class="meta-item">
-          <Icon name="lucide:file-text" class="meta-ico" />
+          <iconify-icon icon="lucide:file-text" class="meta-ico"></iconify-icon>
           <span class="meta-label">字数</span>
           <span class="tabular-nums">{wordCount}</span>
         </span>
@@ -46,7 +45,7 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
     {
       readingTime > 0 && (
         <span class="meta-item">
-          <Icon name="lucide:clock" class="meta-ico" />
+          <iconify-icon icon="lucide:clock" class="meta-ico"></iconify-icon>
           <span class="meta-label">阅读约</span>
           <span class="tabular-nums">{readingTime} 分钟</span>
         </span>
@@ -55,7 +54,7 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
     {
       date && date.getTime() > 0 && (
         <span class="meta-item">
-          <Icon name="lucide:calendar" class="meta-ico" />
+          <iconify-icon icon="lucide:calendar" class="meta-ico"></iconify-icon>
           <time datetime={date.toISOString()}>{formatDate(date, locale)}</time>
         </span>
       )
@@ -63,7 +62,7 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
     {
       viewCount > 0 && (
         <span class="meta-item">
-          <Icon name="lucide:eye" class="meta-ico" />
+          <iconify-icon icon="lucide:eye" class="meta-ico"></iconify-icon>
           <span class="meta-label">浏览</span>
           <span class="tabular-nums">{viewCount}</span>
         </span>
@@ -72,7 +71,7 @@ const tagMap = tags.length > 0 ? await tagHrefMap() : undefined;
     {
       ipLocation && (
         <span class="meta-item">
-          <Icon name="lucide:map-pin" class="meta-ico" />
+          <iconify-icon icon="lucide:map-pin" class="meta-ico"></iconify-icon>
           <span class="meta-label">IP 属地</span>
           <span>{ipLocation}</span>
         </span>

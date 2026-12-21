@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import '../../styles/service.css';
 
 const tabs = [
@@ -263,7 +262,7 @@ const details: Array<{ key: string; title: string; highlight: string; sections: 
           data-tab={tab.id}
           aria-selected={i === 0}
         >
-          <Icon name={`lucide:${tab.icon}`} class="h-4 w-4" />
+          <iconify-icon width="16" height="16" icon={`lucide:${tab.icon}`} class="h-4 w-4"></iconify-icon>
           <span>{tab.label}</span>
         </button>
       ))
@@ -280,7 +279,7 @@ const details: Array<{ key: string; title: string; highlight: string; sections: 
           services[tab.id].map((s) => (
             <article class="service-card card transition-transform hover:-translate-y-1">
               <div class="service-card-head">
-                <span class="service-icon"><Icon name={`lucide:${s.icon}`} class="h-5 w-5" /></span>
+                <span class="service-icon"><iconify-icon width="20" height="20" icon={`lucide:${s.icon}`} class="h-5 w-5"></iconify-icon></span>
                 <h3 class="text-step-1 font-semibold">{s.title}</h3>
               </div>
               <p class="service-desc">{s.desc}</p>
@@ -288,7 +287,7 @@ const details: Array<{ key: string; title: string; highlight: string; sections: 
                 {
                   s.feats.map((f) => (
                     <li>
-                      <Icon name="lucide:circle-check" class="h-4 w-4 shrink-0" />
+                      <iconify-icon width="16" height="16" icon="lucide:circle-check" class="h-4 w-4 shrink-0"></iconify-icon>
                       <span>{f}</span>
                     </li>
                   ))
@@ -315,7 +314,7 @@ const details: Array<{ key: string; title: string; highlight: string; sections: 
   <div class="flex items-center justify-between gap-[var(--space-xs)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)]">
     <h2 id="service-modal-title" class="text-step-1 font-semibold text-accent-text"></h2>
     <button id="service-modal-close" type="button" class="grid h-8 w-8 place-items-center rounded-base" aria-label="关闭">
-      <Icon name="lucide:x" class="h-4 w-4" />
+      <iconify-icon width="16" height="16" icon="lucide:x" class="h-4 w-4"></iconify-icon>
     </button>
   </div>
   <div id="service-modal-body" class="service-modal-body max-h-[60vh] overflow-auto p-[var(--space-s)]">

@@ -1,8 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-import icon from 'astro-icon';
-
 import expressiveCode from 'astro-expressive-code';
 import ecConfig from './ec.config.mjs';
 import tailwindcss from '@tailwindcss/vite';
@@ -35,7 +33,7 @@ export default defineConfig({
       redirectToDefaultLocale: false
     }
   },
-  integrations: [icon(), expressiveCode(ecConfig)],
+  integrations: [expressiveCode(ecConfig)],
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, remarkDirective, remarkTabs],

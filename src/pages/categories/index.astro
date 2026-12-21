@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../components/layout/BaseLayout.astro';
 import PageHeader from '../../components/content/PageHeader.astro';
-import { Icon } from 'astro-icon/components';
 import { defaultLocale } from '../../config/i18n';
 import { getCategories } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
@@ -22,7 +21,7 @@ const catHref = (c: { name: string; slug?: string }) => `/categories/${encodeURI
       {categories.map((c) => (
         <a href={catHref(c)} class="inline-flex items-center gap-2 rounded-base border border-border bg-canvas px-[var(--space-s)] py-[var(--space-xs)] text-step--1 text-fg transition-colors "
           title={c.description || c.name}>
-          <Icon name="lucide:folder" class="h-4 w-4 shrink-0 text-accent-text" />
+          <iconify-icon width="16" height="16" icon="lucide:folder" class="h-4 w-4 shrink-0 text-accent-text"></iconify-icon>
           <span>{c.name}</span>
           {c.count > 0 && <span class="tabular-nums text-fg-muted">{c.count}</span>}
         </a>

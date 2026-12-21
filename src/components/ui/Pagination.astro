@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import type { Locale } from '../../config/i18n';
 import { postListPagePath } from '../../lib/content/entries';
 import { useTranslations } from '../../i18n/utils';
@@ -43,14 +42,14 @@ const stepClass =
           class={stepClass}
           aria-label={t('pagination.previous')}
         >
-          <Icon name="lucide:chevron-left" class="h-4 w-4" />
+          <iconify-icon width="16" height="16" icon="lucide:chevron-left" class="h-4 w-4"></iconify-icon>
         </a>
       ) : (
         <span
           class="grid h-9 min-w-9 place-items-center rounded-base px-[var(--space-xs)] text-fg-muted opacity-40"
           aria-hidden="true"
         >
-          <Icon name="lucide:chevron-left" class="h-4 w-4" />
+          <iconify-icon width="16" height="16" icon="lucide:chevron-left" class="h-4 w-4"></iconify-icon>
         </span>
       )}
 
@@ -79,14 +78,14 @@ const stepClass =
           class={stepClass}
           aria-label={t('pagination.next')}
         >
-          <Icon name="lucide:chevron-right" class="h-4 w-4" />
+          <iconify-icon width="16" height="16" icon="lucide:chevron-right" class="h-4 w-4"></iconify-icon>
         </a>
       ) : (
         <span
           class="grid h-9 min-w-9 place-items-center rounded-base px-[var(--space-xs)] text-fg-muted opacity-40"
           aria-hidden="true"
         >
-          <Icon name="lucide:chevron-right" class="h-4 w-4" />
+          <iconify-icon width="16" height="16" icon="lucide:chevron-right" class="h-4 w-4"></iconify-icon>
         </span>
       )}
     </nav>

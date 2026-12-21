@@ -1,6 +1,5 @@
 ---
 
-import { Icon } from 'astro-icon/components';
 import Captcha from '../Captcha.astro';
 import type { Locale } from '../../config/i18n';
 import { articleImage } from '../../lib/anheyu';
@@ -148,7 +147,7 @@ const avatarSrc = articleImage(avatar);
       <img class="author-avatar" src={avatarSrc} alt={author} loading="lazy" />
     ) : (
       <span class="author-avatar author-avatar-fallback">
-        <Icon name="lucide:user-round" class="h-6 w-6" />
+        <iconify-icon width="24" height="24" icon="lucide:user-round" class="h-6 w-6"></iconify-icon>
       </span>
     )
   }
@@ -178,7 +177,7 @@ const avatarSrc = articleImage(avatar);
           <div class="pc-dialog-head">
             <h3>{rewardBtnText}</h3>
             <button class="pc-close" type="button" data-reward-close aria-label="关闭">
-              <Icon name="lucide:x" class="h-5 w-5" />
+              <iconify-icon width="20" height="20" icon="lucide:x" class="h-5 w-5"></iconify-icon>
             </button>
           </div>
           <div class="pc-dialog-body">
@@ -215,7 +214,7 @@ const avatarSrc = articleImage(avatar);
           <div class="pc-dialog-head">
             <h3>{subTitle}</h3>
             <button class="pc-close" type="button" data-sub-close aria-label="关闭">
-              <Icon name="lucide:x" class="h-5 w-5" />
+              <iconify-icon width="20" height="20" icon="lucide:x" class="h-5 w-5"></iconify-icon>
             </button>
           </div>
           <div class="pc-dialog-body">
@@ -243,7 +242,7 @@ const avatarSrc = articleImage(avatar);
           <div class="pc-dialog-head">
             <h3>{zh ? '分享海报' : 'Share poster'}</h3>
             <button class="pc-close" type="button" data-share-close aria-label="关闭">
-              <Icon name="lucide:x" class="h-5 w-5" />
+              <iconify-icon width="20" height="20" icon="lucide:x" class="h-5 w-5"></iconify-icon>
             </button>
           </div>
           <div class="pc-dialog-body share-body">

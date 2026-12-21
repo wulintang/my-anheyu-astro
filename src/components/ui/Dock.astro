@@ -1,5 +1,4 @@
 ---
-import { Icon } from 'astro-icon/components';
 import { getLocalePath, type Locale } from '../../config/i18n';
 import { siteConfig } from '../../config/site';
 import { appearanceSkins, defaultScheme, hexToSeed, schemes, seedLimits } from '../../config/theme';
@@ -139,11 +138,11 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     aria-label={labels.back}
     title={labels.back}
   >
-    <Icon name="lucide:arrow-left" class="h-4 w-4" />
+    <iconify-icon width="16" height="16" icon="lucide:arrow-left" class="h-4 w-4"></iconify-icon>
   </button>
 
   <a href={homeHref} class="dock-control" aria-label={labels.home} title={labels.home}>
-    <Icon name="lucide:home" class="h-4 w-4" />
+    <iconify-icon width="16" height="16" icon="lucide:home" class="h-4 w-4"></iconify-icon>
   </a>
 
   <span class="dock-divider" aria-hidden="true"></span>
@@ -156,7 +155,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     aria-label={labels.menu}
     title={labels.menu}
   >
-    <Icon name="lucide:menu" class="h-4 w-4" />
+    <iconify-icon width="16" height="16" icon="lucide:menu" class="h-4 w-4"></iconify-icon>
   </button>
 
   <div data-menu-panel class="dock-popover glass hidden text-sm" aria-label={labels.menu}>
@@ -170,7 +169,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                 <summary class="dock-menu-summary">
                   {item.icon && <MenuIcon icon={item.icon} size={16} class="h-4 w-4" />}
                   <span class="truncate">{item.title}</span>
-                  <Icon name="lucide:chevron-down" class="dock-menu-chevron h-3.5 w-3.5" />
+                  <iconify-icon width="14" height="14" icon="lucide:chevron-down" class="dock-menu-chevron h-3.5 w-3.5"></iconify-icon>
                 </summary>
                 <div class="dock-menu-children">
                   {item.items.map((sub) => {
@@ -219,7 +218,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     aria-label={t('nav.search')}
     title={t('nav.search')}
   >
-    <Icon name="lucide:search" class="h-4 w-4" />
+    <iconify-icon width="16" height="16" icon="lucide:search" class="h-4 w-4"></iconify-icon>
   </button>
 
   <button
@@ -232,7 +231,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     aria-label={labels.toc}
     title={labels.toc}
   >
-    <Icon name="lucide:list" class="h-4 w-4" />
+    <iconify-icon width="16" height="16" icon="lucide:list" class="h-4 w-4"></iconify-icon>
   </button>
 
   <nav
@@ -254,8 +253,8 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           data-label-pin={labels.tocPin}
           data-label-unpin={labels.tocUnpin}
         >
-          <Icon name="lucide:pin" class="toc-pin-on h-3.5 w-3.5" />
-          <Icon name="lucide:pin-off" class="toc-pin-off h-3.5 w-3.5" />
+          <iconify-icon width="14" height="14" icon="lucide:pin" class="toc-pin-on h-3.5 w-3.5"></iconify-icon>
+          <iconify-icon width="14" height="14" icon="lucide:pin-off" class="toc-pin-off h-3.5 w-3.5"></iconify-icon>
         </button>
         <button
           type="button"
@@ -263,7 +262,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           class="grid h-7 w-7 cursor-pointer place-items-center rounded-xs text-fg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           aria-label={labels.tocClose}
         >
-          <Icon name="lucide:x" class="h-4 w-4" />
+          <iconify-icon width="16" height="16" icon="lucide:x" class="h-4 w-4"></iconify-icon>
         </button>
       </div>
     </div>
@@ -281,7 +280,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
         aria-label={labels.comments}
         title={labels.comments}
       >
-        <Icon name="lucide:message-circle" class="h-4 w-4" />
+        <iconify-icon width="16" height="16" icon="lucide:message-circle" class="h-4 w-4"></iconify-icon>
       </button>
     )
   }
@@ -309,9 +308,9 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
             </span>
           </div>
           <div class="mt-[var(--space-xs)] flex items-center justify-center gap-[var(--space-xs)]">
-            <button type="button" data-song-prev class="grid h-8 w-8 place-items-center rounded-full border border-border" aria-label="上一首"><Icon name="lucide:skip-back" class="h-3.5 w-3.5" /></button>
-            <button type="button" data-song-toggle class="grid h-9 w-9 place-items-center rounded-full border border-border" aria-label="播放/暂停"><Icon name="lucide:play" class="h-4 w-4" /></button>
-            <button type="button" data-song-next class="grid h-8 w-8 place-items-center rounded-full border border-border" aria-label="下一首"><Icon name="lucide:skip-forward" class="h-3.5 w-3.5" /></button>
+            <button type="button" data-song-prev class="grid h-8 w-8 place-items-center rounded-full border border-border" aria-label="上一首"><iconify-icon width="14" height="14" icon="lucide:skip-back" class="h-3.5 w-3.5"></iconify-icon></button>
+            <button type="button" data-song-toggle class="grid h-9 w-9 place-items-center rounded-full border border-border" aria-label="播放/暂停"><iconify-icon width="16" height="16" icon="lucide:play" class="h-4 w-4"></iconify-icon></button>
+            <button type="button" data-song-next class="grid h-8 w-8 place-items-center rounded-full border border-border" aria-label="下一首"><iconify-icon width="14" height="14" icon="lucide:skip-forward" class="h-3.5 w-3.5"></iconify-icon></button>
           </div>
           <canvas class="play-wave" data-play-wave aria-hidden="true"></canvas>
           <div class="flex items-center gap-[var(--space-xs)] text-step--1 text-fg-muted">
@@ -329,7 +328,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
               <button type="button" data-mode="single" aria-pressed="false" title="单曲循环" aria-label="单曲循环" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><PlayerModeIcon mode="single" /></button>
             </div>
             <div class="flex items-center gap-[var(--space-2xs)] text-fg-muted">
-              <Icon name="lucide:volume-2" class="h-3.5 w-3.5" />
+              <iconify-icon width="14" height="14" icon="lucide:volume-2" class="h-3.5 w-3.5"></iconify-icon>
               <input type="range" min="0" max="100" value="70" data-player-volume class="music-range w-12" aria-label="音量" />
             </div>
           </div>
@@ -350,7 +349,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     aria-label={labels.display}
     title={labels.display}
   >
-    <Icon name="lucide:palette" class="h-4 w-4" />
+    <iconify-icon width="16" height="16" icon="lucide:palette" class="h-4 w-4"></iconify-icon>
   </button>
 
   <div
@@ -366,7 +365,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           class="grid h-7 w-7 cursor-pointer place-items-center rounded-base text-fg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           aria-label={labels.displayClose}
         >
-          <Icon name="lucide:x" class="h-4 w-4" />
+          <iconify-icon width="16" height="16" icon="lucide:x" class="h-4 w-4"></iconify-icon>
         </button>
       </div>
 
@@ -385,7 +384,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                 aria-pressed="false"
                 class="flex cursor-pointer items-center justify-center gap-1.5 rounded-xs px-[var(--space-xs)] py-1.5 text-xs font-medium text-fg-muted transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast"
               >
-                <Icon name={scheme.icon} class="h-3.5 w-3.5" />
+                <iconify-icon width="14" height="14" icon={scheme.icon} class="h-3.5 w-3.5"></iconify-icon>
                 <span>{scheme.label}</span>
               </button>
             ))
@@ -566,7 +565,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           data-layout-width-reset
           class="flex w-full cursor-pointer items-center justify-center gap-[var(--space-xs)] rounded-base border border-border bg-muted px-[var(--space-xs)] py-[var(--space-xs)] font-medium text-fg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50"
         >
-          <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
+          <iconify-icon width="16" height="16" icon="lucide:rotate-ccw" class="h-4 w-4"></iconify-icon>
           <span>{labels.displayReset}</span>
           <span class="rounded-xs bg-canvas/70 px-1.5 py-0.5 text-xs font-normal text-fg-muted"
             >{siteConfig.contentWidth}</span
@@ -582,13 +581,13 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     aria-label={labels.top}
     title={labels.top}
   >
-    <Icon name="lucide:arrow-up" class="h-4 w-4" />
+    <iconify-icon width="16" height="16" icon="lucide:arrow-up" class="h-4 w-4"></iconify-icon>
   </button>
 </div>
 
 <div data-shortcut-guide class="shortcut-guide" aria-label="博客快捷键">
   <div class="shortcut-head">
-    <div class="shortcut-title"><Icon name="lucide:keyboard" class="h-5 w-5" />博客快捷键</div>
+    <div class="shortcut-title"><iconify-icon width="20" height="20" icon="lucide:keyboard" class="h-5 w-5"></iconify-icon>博客快捷键</div>
     <div class="shortcut-subtitle">按住 Shift 键查看可用快捷键</div>
   </div>
   <div class="shortcut-list">
