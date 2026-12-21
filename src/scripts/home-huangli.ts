@@ -159,7 +159,6 @@ function mount(): void {
       fill('taoist-hl-ji', d.getDayJi());
       fill('taoist-hl-jshen', d.getDayJiShen());
       fill('taoist-hl-xshen', d.getDayXiongSha());
-      wrapper.removeAttribute('data-pending');
     } catch (e) {
       console.error('首页黄历卡片渲染失败：', e);
     }
@@ -169,7 +168,6 @@ function mount(): void {
   function renderXiuxing(): void {
     const wrapper = root.querySelector<HTMLElement>('[data-xiuxing]');
     if (!wrapper) return;
-    const card = wrapper.closest<HTMLElement>('.hf-xiuxing');
 
     const toCN = (num: number): string => {
       const chars = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -312,7 +310,6 @@ function mount(): void {
           }
           if (barWrap) barWrap.setAttribute('data-tip-desc', cur.tip);
         });
-        card?.removeAttribute('data-pending');
       } catch (e) {
         console.error('今夕是何年卡片渲染失败：', e);
       }
