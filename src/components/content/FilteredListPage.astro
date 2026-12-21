@@ -15,10 +15,10 @@ interface Props {
   pageSize: number;
   result: ArticleListResult;
   locale: Locale;
-  terms: Array<{ name: string; slug?: string; count?: number; description?: string }>;
+  terms?: Array<{ name: string; slug?: string; count?: number; description?: string }>;
 }
 
-const { kind, slug, name, page, pageSize, result, locale, terms } = Astro.props;
+const { kind, slug, name, page, pageSize, result, locale, terms = [] } = Astro.props;
 const t = useTranslations(locale);
 const isCat = kind === 'category';
 const base = isCat ? '/categories' : '/tags';
@@ -30,9 +30,11 @@ const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
 
 <PageHeader title={title} description={isCat ? t('categories.description') : t('tags.description')} locale={locale} />
 
-<div class="mb-[var(--space-l)]">
-  <TermChips terms={terms} kind={kind} active={slug} emptyText={isCat ? t('categories.empty') : t('tags.empty')} />
-</div>
+{isCat && (
+  <div class="mb-[var(--space-l)]">
+    <TermChips terms={terms} kind="category" active={slug} emptyText={t('categories.empty')} />
+  </div>
+)}
 
 {result.list.length > 0 ? (
   <PostList posts={result.list} locale={locale} />

@@ -30,5 +30,5 @@ const result = await getArticleList({ tag: slug, page, pageSize });
     { label: displayName, href: `/tags/${encodeURIComponent(slug)}` }
   ]}>
   <FilteredListPage kind="tag" slug={slug} name={displayName} page={page} pageSize={pageSize}
-    result={result} locale={locale} terms={tags} />
+    result={result} locale={locale} />
 </BaseLayout>
