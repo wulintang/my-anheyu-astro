@@ -1,0 +1,191 @@
+---
+import '../../styles/home-feature-cards.css';
+import { getSiteConfigRaw, articleImage } from '../../lib/anheyu';
+
+const cfg = await getSiteConfigRaw();
+const wx = cfg?.sidebar?.wechat ?? {};
+const ww = cfg?.sidebar?.weather ?? {};
+
+const wxEnable = wx.enable === true || wx.enable === 'true' || wx.enable === 1 || wx.enable === '1';
+const wwEnable = ww.enable === true || ww.enable === 'true' || ww.enable === 1 || ww.enable === '1';
+
+const wechat = {
+  enable: wxEnable,
+  face: articleImage(wx.face),
+  backFace: articleImage(wx.backFace),
+  blurBackground: articleImage(wx.blurBackground),
+  link: String(wx.link || '/wechat')
+};
+
+const weather = {
+  enable: wwEnable,
+  qweatherKey: String(ww.qweather_key || ''),
+  qweatherAPIHost: String(ww.qweather_api_host || 'devapi.qweather.com'),
+  loading: articleImage(ww.loading),
+  defaultRectangle: ww.default_rectangle === true || (ww.default_rectangle as unknown) === 'true',
+  rectangle: String(ww.rectangle || '112.6534116,27.96920845')
+};
+
+const config = JSON.stringify({ wechat, weather });
+---
+
+<link rel="stylesheet" href="/fonts/qweather-icons/qweather-icons.css" />
+
+<div class="home-feature-grid" data-home-feature={config}>
+  <!-- 左列：微信 / 今夕是何年 / 天气，高度由内容自然撑开、整体与右侧黄历等高 -->
+  <div class="home-feature-side">
+    <!-- 微信二维码翻转卡，站内跳转 link -->
+    {
+      wechat.enable && (
+        <a
+          href={wechat.link}
+          class="card hf-wechat"
+          style={`--hf-wechat-blur: url("${wechat.blurBackground}")`}
+          data-tip-desc="查看微信公众号二维码"
+          aria-label="查看微信公众号二维码"
+        >
+          <div class="hf-wechat-flip">
+            <div class="hf-wechat-inner">
+              <div class="hf-wechat-face" style={`background-image:url("${wechat.face}")`}></div>
+              <div class="hf-wechat-face hf-wechat-back" style={`background-image:url("${wechat.backFace}")`}></div>
+            </div>
+          </div>
+        </a>
+      )
+    }
+
+    <!-- 今夕是何年 · 修行进度（无跳转） -->
+    <div class="card hf-xiuxing">
+      <div class="xiuxing-progress" data-xiuxing>
+        <div class="xiuxing-skeleton"><div class="xiuxing-skeleton-label"></div><div class="xiuxing-skeleton-row"><div class="xiuxing-skeleton-bar"></div><div class="xiuxing-skeleton-pct"></div></div></div>
+        <div class="xiuxing-skeleton"><div class="xiuxing-skeleton-label"></div><div class="xiuxing-skeleton-row"><div class="xiuxing-skeleton-bar"></div><div class="xiuxing-skeleton-pct"></div></div></div>
+        <div class="xiuxing-skeleton"><div class="xiuxing-skeleton-label"></div><div class="xiuxing-skeleton-row"><div class="xiuxing-skeleton-bar"></div><div class="xiuxing-skeleton-pct"></div></div></div>
+        <div class="xiuxing-skeleton"><div class="xiuxing-skeleton-label"></div><div class="xiuxing-skeleton-row"><div class="xiuxing-skeleton-bar"></div><div class="xiuxing-skeleton-pct"></div></div></div>
+        <div class="xiuxing-skeleton"><div class="xiuxing-skeleton-label"></div><div class="xiuxing-skeleton-row"><div class="xiuxing-skeleton-bar"></div><div class="xiuxing-skeleton-pct"></div></div></div>
+        <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
+        <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
+        <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
+        <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
+        <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
+      </div>
+    </div>
+
+    <!-- 天气时钟地址卡，站内跳转 /weather -->
+    {
+      weather.enable && (
+        <a href="/weather" class="card hf-clock" data-clock data-tip-desc="查看天气时钟" aria-label="查看天气时钟">
+          <div class="hf-clock-loading" data-clock-loading>
+            {weather.loading ? <img src={weather.loading} alt="加载中" /> : <span class="text-step--1 text-fg-muted">天气加载中…</span>}
+          </div>
+          <div class="hf-clock-inner" data-clock-inner hidden>
+            <div class="hf-clock-row"><span class="hf-clock-date" data-clock-date></span><span class="hf-clock-weather" data-clock-weather></span></div>
+            <div class="hf-clock-row"><span class="hf-clock-time" data-clock-time></span></div>
+            <div class="hf-clock-row hf-clock-bottom"><span class="hf-clock-location" data-clock-location></span><span class="hf-clock-period" data-clock-period></span></div>
+          </div>
+        </a>
+      )
+    }
+  </div>
+
+  <!-- 右列：黄历大卡。整卡站内跳转到 /huangli -->
+  <a
+    href="/huangli"
+    class="card home-huangli-card taoist-hl-wrapper"
+    data-home-huangli
+    data-tip-desc="查看老黄历详情"
+    aria-label="查看老黄历详情"
+  >
+    <div class="taoist-hl-skeleton">
+      <div class="taoist-hl-sk-banner"><div class="taoist-hl-sk"></div></div>
+      <div class="taoist-hl-sk-upper">
+        <div class="taoist-hl-sk-date-col">
+          <div class="taoist-hl-sk taoist-hl-sk-md"></div>
+          <div class="taoist-hl-sk taoist-hl-sk-ymd"></div>
+        </div>
+        <div class="taoist-hl-sk-info">
+          <div class="taoist-hl-sk-info-top">
+            <div class="taoist-hl-sk-row"><div class="taoist-hl-sk taoist-hl-sk-label"></div><div class="taoist-hl-sk taoist-hl-sk-value"></div></div>
+            <div class="taoist-hl-sk-row"><div class="taoist-hl-sk taoist-hl-sk-label"></div><div class="taoist-hl-sk taoist-hl-sk-value"></div></div>
+            <div class="taoist-hl-sk-row"><div class="taoist-hl-sk taoist-hl-sk-label"></div><div class="taoist-hl-sk taoist-hl-sk-value"></div></div>
+          </div>
+          <div class="taoist-hl-sk-info-bottom">
+            <div class="taoist-hl-sk-god"><div class="taoist-hl-sk taoist-hl-sk-god-label"></div><div class="taoist-hl-sk taoist-hl-sk-god-value"></div></div>
+            <div class="taoist-hl-sk-god"><div class="taoist-hl-sk taoist-hl-sk-god-label"></div><div class="taoist-hl-sk taoist-hl-sk-god-value"></div></div>
+            <div class="taoist-hl-sk-god"><div class="taoist-hl-sk taoist-hl-sk-god-label"></div><div class="taoist-hl-sk taoist-hl-sk-god-value"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="taoist-hl-sk-fest"><div class="taoist-hl-sk"></div></div>
+      <div class="taoist-hl-sk-yiji">
+        <div class="taoist-hl-sk taoist-hl-sk-circle" style="background:var(--hl-yi, oklch(0.68 0.17 140));"></div>
+        <div class="taoist-hl-sk-text-block">
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+        </div>
+      </div>
+      <div class="taoist-hl-sk-yiji">
+        <div class="taoist-hl-sk taoist-hl-sk-circle" style="background:var(--hl-ji, oklch(0.64 0.2 22));"></div>
+        <div class="taoist-hl-sk-text-block">
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+        </div>
+      </div>
+      <div class="taoist-hl-sk-shen">
+        <div class="taoist-hl-sk taoist-hl-sk-shen-label"></div>
+        <div class="taoist-hl-sk-shen-text">
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+        </div>
+      </div>
+      <div class="taoist-hl-sk-shen">
+        <div class="taoist-hl-sk taoist-hl-sk-shen-label"></div>
+        <div class="taoist-hl-sk-shen-text">
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+          <div class="taoist-hl-sk taoist-hl-sk-text-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="taoist-hl-container">
+      <div class="taoist-hl-upper">
+        <div id="taoist-hl-year-banner"></div>
+        <div class="taoist-hl-upper-content">
+          <div class="taoist-hl-date-col">
+            <div id="taoist-hl-md"></div>
+            <div id="taoist-hl-ymd"></div>
+          </div>
+          <div class="taoist-hl-info">
+            <div class="taoist-hl-info-top">
+              <div class="taoist-hl-row"><b>五行</b><i id="taoist-hl-nayin"></i></div>
+              <div class="taoist-hl-row"><b>冲煞</b><i id="taoist-hl-chongsha"></i></div>
+              <div class="taoist-hl-row"><b>彭祖</b><i id="taoist-hl-pengzu"></i></div>
+            </div>
+            <div class="taoist-hl-info-bottom">
+              <div class="taoist-hl-god"><b>喜神</b><i id="taoist-hl-xishen"></i></div>
+              <div class="taoist-hl-god"><b>福神</b><i id="taoist-hl-fushen"></i></div>
+              <div class="taoist-hl-god"><b>财神</b><i id="taoist-hl-caishen"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="taoist-hl-lower">
+        <div id="taoist-hl-fest-banner"></div>
+        <div class="taoist-hl-lower-content">
+          <div class="taoist-hl-yiji" id="taoist-hl-yi"><b>宜</b></div>
+          <div class="taoist-hl-yiji taoist-hl-ji" id="taoist-hl-ji"><b>忌</b></div>
+          <div class="taoist-hl-shen" id="taoist-hl-jshen"><b>吉神</b></div>
+          <div class="taoist-hl-shen taoist-hl-xiong" id="taoist-hl-xshen"><b>凶神</b></div>
+        </div>
+      </div>
+    </div>
+  </a>
+</div>
+
+<!-- 统一化悬浮提示（与师承页 tooltip 同范式） -->
+<div class="home-huangli-tip" data-home-huangli-tip role="tooltip" aria-hidden="true"></div>
+
+<script>
+  import '../../scripts/home-huangli.ts';
+</script>

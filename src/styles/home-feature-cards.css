@@ -1,0 +1,457 @@
+/* 首页功能卡片区：桌面左右两列（左窄列三张小卡 / 右宽列黄历大卡），手机单列同宽 */
+.home-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-m);
+  align-items: stretch;
+}
+
+@media (min-width: 48rem) {
+  .home-feature-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4.5fr);
+  }
+}
+
+/* 左列：微信 / 今夕是何年 / 天气三张卡，高度由内容自然撑开、整体与右侧黄历等高 */
+.home-feature-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  min-width: 0;
+  height: 100%;
+}
+
+/* ── 微信二维码翻转卡 ── */
+.hf-wechat.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-height: 6.875rem;
+  padding: 0;
+  overflow: hidden;
+  color: var(--fg);
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition: border-color 0.3s ease;
+}
+
+.hf-wechat::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background-image: var(--hf-wechat-blur);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  opacity: 0.55;
+  transition: 0.2s cubic-bezier(0.45, 0.04, 0.43, 1.21);
+}
+
+.dark .hf-wechat::before { filter: brightness(0.5) saturate(0.6); }
+.hf-wechat:hover::before { top: 100%; opacity: 0; transition: 0.3s ease-out; }
+
+.hf-wechat-flip {
+  position: relative;
+  z-index: 1;
+  width: min(14.6875rem, 100%);
+  height: 6.875rem;
+  perspective: 1000px;
+}
+
+.hf-wechat-inner {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.3s cubic-bezier(0, 0, 0, 1.29);
+}
+
+.hf-wechat-face {
+  position: absolute;
+  inset: 0;
+  background-size: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  backface-visibility: hidden;
+}
+
+.hf-wechat-face.hf-wechat-back { transform: rotateY(180deg); }
+.hf-wechat:hover .hf-wechat-inner { transform: rotateY(180deg); }
+
+/* ── 今夕是何年 · 修行进度 ── */
+.hf-xiuxing.card {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--space-s);
+}
+
+.xiuxing-progress {
+  font-size: var(--step--1);
+  color: var(--fg);
+}
+
+.xiuxing-item { margin-bottom: var(--space-xs); }
+.xiuxing-item:last-child { margin-bottom: 0; }
+
+.xiuxing-label {
+  font-size: var(--step--1);
+  color: var(--fg);
+  margin-bottom: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xiuxing-bar-row { display: flex; align-items: center; gap: var(--space-2xs); }
+.xiuxing-bar {
+  flex: 1;
+  height: 14px;
+  background: var(--muted);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.xiuxing-bar-fill {
+  height: 100%;
+  border-radius: 7px;
+  transition: width 0.6s ease;
+  background: var(--hl-yi, oklch(0.68 0.17 140));
+}
+.xiuxing-bar-fill.hot { background: var(--hl-ji, oklch(0.64 0.2 22)); }
+.xiuxing-pct {
+  flex-shrink: 0;
+  width: 2.5em;
+  text-align: right;
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--fg);
+}
+
+/* 今夕骨架屏 */
+.xiuxing-skeleton { margin-bottom: var(--space-xs); }
+.xiuxing-skeleton:last-child { margin-bottom: 0; }
+.xiuxing-skeleton-label { height: 14px; background: var(--muted); border-radius: var(--radius-xs); margin-bottom: 6px; }
+.xiuxing-skeleton-row { display: flex; align-items: center; gap: var(--space-2xs); }
+.xiuxing-skeleton-bar { flex: 1; height: 14px; background: var(--muted); border-radius: 7px; animation: xiuxing-pulse 1.8s ease-in-out infinite; }
+.xiuxing-skeleton-pct { width: 2.5em; height: 14px; background: var(--muted); border-radius: var(--radius-xs); }
+@keyframes xiuxing-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.xiuxing-progress.loaded .xiuxing-skeleton { display: none; }
+.xiuxing-progress:not(.loaded) .xiuxing-item { display: none; }
+
+/* ── 天气时钟地址卡 ── */
+.hf-clock.card {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 6.875rem;
+  padding: 0;
+  overflow: hidden;
+  color: var(--fg);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hf-clock-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 6.875rem;
+  padding: var(--space-s);
+}
+.hf-clock-loading img { max-height: 7.5rem; max-width: 100%; }
+
+.hf-clock-inner {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2xs) var(--space-xs);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hf-clock-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: var(--space-2xs);
+}
+.hf-clock-date { font-size: var(--step--1); text-align: left; color: var(--fg-muted); }
+.hf-clock-weather { font-size: var(--step--1); text-align: center; }
+.hf-clock-time { flex: 1; font-size: var(--step-3); font-weight: 700; text-align: center; line-height: 1.3; }
+.hf-clock-bottom { font-size: var(--step--1); color: var(--fg-muted); }
+.hf-clock-location, .hf-clock-period { text-align: center; }
+
+.hf-weather-icon { font-style: normal; }
+
+/* ── 黄历大卡 ── */
+.home-huangli-card.card {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  min-width: 0;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+/* 骨架屏 / 主内容切换 */
+.taoist-hl-wrapper:not(.loaded) .taoist-hl-container { display: none; }
+.taoist-hl-wrapper.loaded .taoist-hl-skeleton { display: none; }
+
+.taoist-hl-sk {
+  animation: taoist-hl-pulse 1.8s ease-in-out infinite;
+  background: var(--muted);
+  border-radius: var(--radius-xs);
+}
+
+@keyframes taoist-hl-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* 骨架 - 年份横幅 */
+.taoist-hl-sk-banner {
+  text-align: center;
+  padding: var(--space-xs) var(--space-s);
+  border-bottom: 1px solid var(--border);
+}
+.taoist-hl-sk-banner .taoist-hl-sk { width: 120px; height: 20px; margin: 0 auto; }
+
+/* 骨架 - 上半部分 grid */
+.taoist-hl-sk-upper {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  border-bottom: 1px solid var(--border);
+}
+/* 骨架 - 左侧日期列 */
+.taoist-hl-sk-date-col {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-s) var(--space-2xs);
+  border-right: 1px solid var(--border);
+  gap: var(--space-2xs);
+}
+.taoist-hl-sk-md { width: 18px; height: 60px; border-radius: var(--radius-xs); }
+.taoist-hl-sk-ymd { width: 14px; height: 80px; border-radius: var(--radius-xs); }
+/* 骨架 - 右侧信息 */
+.taoist-hl-sk-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding: var(--space-s) var(--space-xs);
+}
+.taoist-hl-sk-info-top { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.taoist-hl-sk-row { display: flex; align-items: center; gap: var(--space-xs); }
+.taoist-hl-sk-label { width: 36px; height: 16px; flex-shrink: 0; }
+.taoist-hl-sk-value { flex: 1; height: 16px; }
+.taoist-hl-sk-info-bottom { display: flex; gap: var(--space-2xs); }
+.taoist-hl-sk-god {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-2xs) 2px;
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.taoist-hl-sk-god-label { width: 28px; height: 14px; margin: 0 auto 4px; }
+.taoist-hl-sk-god-value { width: 36px; height: 14px; margin: 0 auto; }
+
+/* 骨架 - 节日横幅 */
+.taoist-hl-sk-fest {
+  text-align: center;
+  padding: var(--space-xs) var(--space-s);
+  border-bottom: 1px solid var(--border);
+}
+.taoist-hl-sk-fest .taoist-hl-sk { width: 180px; height: 18px; margin: 0 auto; }
+
+/* 骨架 - 宜忌行 */
+.taoist-hl-sk-yiji {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-s);
+}
+.taoist-hl-sk-yiji + .taoist-hl-sk-yiji { padding-top: 0; }
+.taoist-hl-sk-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.taoist-hl-sk-text-block { flex: 1; display: flex; flex-direction: column; gap: var(--space-2xs); margin-top: 3px; }
+.taoist-hl-sk-text-line { height: 14px; }
+.taoist-hl-sk-text-line:nth-child(1) { width: 90%; }
+.taoist-hl-sk-text-line:nth-child(2) { width: 70%; }
+.taoist-hl-sk-text-line:nth-child(3) { width: 85%; }
+
+/* 骨架 - 吉神凶神行 */
+.taoist-hl-sk-shen {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-s);
+}
+.taoist-hl-sk-shen-label { width: 36px; height: 16px; flex-shrink: 0; margin-top: 3px; }
+.taoist-hl-sk-shen-text { flex: 1; display: flex; flex-direction: column; gap: var(--space-2xs); margin-top: 3px; }
+.taoist-hl-sk-shen-text .taoist-hl-sk-text-line:nth-child(1) { width: 85%; }
+.taoist-hl-sk-shen-text .taoist-hl-sk-text-line:nth-child(2) { width: 60%; }
+
+/* ── 主内容 ── */
+.taoist-hl-container {
+  position: relative;
+  overflow: hidden;
+  font-size: var(--step--1);
+  line-height: 1.6;
+  color: var(--fg);
+}
+
+/* 年份、节日横幅 */
+#taoist-hl-year-banner,
+#taoist-hl-fest-banner {
+  text-align: center;
+  font-size: var(--step-1);
+  font-weight: 700;
+  color: var(--accent-text);
+  padding: var(--space-xs) var(--space-s);
+  border-bottom: 1px solid var(--border);
+}
+
+/* 上半部分：左侧日期 + 右侧信息 */
+.taoist-hl-upper-content {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 左侧竖排日期 */
+.taoist-hl-date-col {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-s) var(--space-2xs);
+  border-right: 1px solid var(--border);
+  gap: var(--space-2xs);
+}
+#taoist-hl-md {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-size: var(--step-2);
+  font-weight: 700;
+  color: var(--accent-text);
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+#taoist-hl-ymd {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: var(--step--1);
+  color: var(--fg);
+  line-height: 1.8;
+  white-space: nowrap;
+  letter-spacing: 0.15em;
+}
+
+/* 右侧信息 */
+.taoist-hl-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding: var(--space-s) var(--space-xs);
+}
+.taoist-hl-info-top { display: flex; flex-direction: column; gap: var(--space-2xs); }
+.taoist-hl-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  font-size: var(--step-0);
+}
+.taoist-hl-row b {
+  flex-shrink: 0;
+  width: 2.5em;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+/* 喜神 / 福神 / 财神 */
+.taoist-hl-info-bottom { display: flex; gap: var(--space-2xs); }
+.taoist-hl-god {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-2xs) 2px;
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+.taoist-hl-god b {
+  display: block;
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--accent-text);
+  margin-bottom: 2px;
+}
+.taoist-hl-god i { font-style: normal; color: var(--fg); }
+
+/* 下半部分：宜 / 忌 / 吉神 / 凶神 */
+.taoist-hl-yiji,
+.taoist-hl-shen {
+  padding: var(--space-xs) var(--space-s);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+.taoist-hl-yiji + .taoist-hl-yiji { padding-top: 0; }
+.taoist-hl-yiji b {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: var(--step-0);
+  font-weight: 700;
+  color: var(--accent-contrast);
+  background: var(--hl-yi, oklch(0.68 0.17 140));
+  border-radius: 50%;
+  margin-top: 2px;
+}
+.taoist-hl-yiji.taoist-hl-ji b { background: var(--hl-ji, oklch(0.64 0.2 22)); }
+.taoist-hl-yiji i,
+.taoist-hl-shen i {
+  flex: 1;
+  font-style: normal;
+  line-height: 1.9;
+  word-break: break-all;
+  color: var(--fg);
+  margin-top: 3px;
+}
+.taoist-hl-shen b {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--accent-text);
+  min-width: 2.5em;
+  margin-top: 3px;
+}
+
+/* 统一化悬浮提示：与师承页辈分 tooltip（.lijiadao-tip）同一套范式 */
+.home-huangli-tip {
+  position: fixed;
+  display: none;
+  z-index: 50;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas);
+  color: var(--fg);
+  font-size: var(--step--1);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+}
