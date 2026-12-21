@@ -183,7 +183,13 @@ const { targetPath, loginRequired } = Astro.props;
     0% { background-color: color-mix(in srgb, var(--accent-text) 16%, transparent); }
     100% { background-color: transparent; }
   }
-  .anheyu-comments .msg.comment--highlight { animation: anheyuCommentHighlight 2s ease-out; border-radius: var(--radius); }
+  /* 高亮背景加统一内边距：padding 与等量负 margin 抵消，内容不位移、背景向外留白 */
+  .anheyu-comments .msg.comment--highlight {
+    animation: anheyuCommentHighlight 2s ease-out;
+    border-radius: var(--radius);
+    padding: var(--space-s);
+    margin: calc(-1 * var(--space-s));
+  }
   @media (max-width: 640px) {
     .anheyu-comments .msg { max-width: 95%; }
     .anheyu-comments .thread { padding: var(--space-s) var(--space-2xs); }
@@ -193,6 +199,7 @@ const { targetPath, loginRequired } = Astro.props;
 
 <script>
   import { getAuth, publicFetch, authFetch, apiUrl } from '../lib/auth';
+  import { commentAvatarUrl } from '../lib/comment-avatar';
 
   function esc(s: string): string {
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -289,18 +296,6 @@ const { targetPath, loginRequired } = Astro.props;
     let parentID: string | null = null;
     let sort: 'new' | 'hot' = 'new';
 
-    function avatarURL(c: any): string {
-      const base = String(cfg.gravatarUrl || '').replace(/\/$/, '');
-      if (c.avatar_url) return c.avatar_url;
-      if (c.is_admin_comment && cfg.adminAvatarUrl) return cfg.adminAvatarUrl;
-      if (c.is_anonymous) return base ? `${base}/avatar/anonymous?s=140&d=mp&f=y` : '';
-      if (c.qq_number) return `https://thirdqq.qlogo.cn/g?b=sdk&nk=${c.qq_number}&s=140`;
-      if (c.email_md5 && base) {
-        return `${base}/avatar/${c.email_md5}?s=140&d=${encodeURIComponent(cfg.gravatarDefault || '')}`;
-      }
-      return '';
-    }
-
     function formatTime(c: any): string {
       const raw = c.created_at;
       if (!raw) return '';
@@ -318,7 +313,7 @@ const { targetPath, loginRequired } = Astro.props;
     function renderMsg(c: any): string {
       const nick = c.is_anonymous ? '匿名' : (c.nickname || '匿名');
       const mine = myNames().includes(c.nickname || '');
-      const avatar = avatarURL(c);
+      const avatar = commentAvatarUrl(c, cfg, 140);
       const adminTag = c.is_admin_comment ? `<span class="pill master">${esc(cfg.masterTag)}</span>` : '';
       const pinnedTag = c.pinned_at ? `<span class="pill">置顶</span>` : '';
       const region = cfg.showRegion && c.ip_location ? `<span class="pill">${esc(c.ip_location)}</span>` : '';

@@ -1,5 +1,6 @@
 import { navigate } from 'astro:transitions/client';
 import { apiUrl } from '../lib/auth';
+import { commentAvatarUrl } from '../lib/comment-avatar';
 
 async function openRandomFriendLink() {
   try {
@@ -897,7 +898,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     let comments: any[] = [];
     let ci = 0;
     let currentAnchor: HTMLElement | null = null;
-    const barrageConfig = { gravatarUrl: '', gravatarDefault: '' };
+    const barrageConfig = { gravatarUrl: '', gravatarDefault: '', adminAvatarUrl: '' };
 
     fetch(apiUrl('/public/site-config'))
       .then((r) => r.json())
@@ -905,6 +906,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
         const raw = j?.data || {};
         if (typeof raw.GRAVATAR_URL === 'string') barrageConfig.gravatarUrl = raw.GRAVATAR_URL;
         if (typeof raw.DEFAULT_GRAVATAR_TYPE === 'string') barrageConfig.gravatarDefault = raw.DEFAULT_GRAVATAR_TYPE;
+        if (typeof raw.USER_AVATAR === 'string') barrageConfig.adminAvatarUrl = raw.USER_AVATAR;
       })
       .catch(() => {});
 
@@ -1001,9 +1003,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       if (!state.isCommentBarrageVisible || !comments.length) return;
       const c = comments[ci++ % comments.length];
       const nick = c.is_anonymous ? '匿名' : (c.nickname || '匿名');
-      const avatar = c.avatar_url || (c.email_md5 && barrageConfig.gravatarUrl
-        ? `${barrageConfig.gravatarUrl.replace(/\/$/, '')}/avatar/${c.email_md5}?s=40&d=${encodeURIComponent(barrageConfig.gravatarDefault || '')}`
-        : '');
+      const avatar = commentAvatarUrl(c, barrageConfig, 40);
 
       const rawBody = c.content_html || c.content || c.text || c.body || '';
       const bodyHtml = barrageBody(rawBody);
