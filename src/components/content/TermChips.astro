@@ -1,0 +1,48 @@
+---
+interface Term {
+  name: string;
+  slug?: string;
+  count?: number;
+  description?: string;
+}
+
+interface Props {
+  terms: Term[];
+  kind: 'category' | 'tag';
+  active?: string;
+  emptyText?: string;
+}
+
+const { terms, kind, active, emptyText } = Astro.props;
+const base = kind === 'category' ? 'categories' : 'tags';
+const href = (term: Term) => `/${base}/${encodeURIComponent(term.slug || term.name)}`;
+const isActive = (term: Term) => !!active && (term.slug === active || term.name === active);
+---
+
+{terms.length > 0 ? (
+  <div class="flex flex-wrap gap-[var(--space-xs)]">
+    {terms.map((term) => (
+      <a
+        href={href(term)}
+        class:list={[
+          'inline-flex items-center border border-border bg-canvas text-step--1 text-fg transition-colors',
+          kind === 'category'
+            ? 'gap-2 rounded-base px-[var(--space-s)] py-[var(--space-xs)]'
+            : 'gap-1.5 rounded-full px-[var(--space-xs)] py-0.5',
+          isActive(term) && 'border-accent text-accent-text'
+        ]}
+        title={kind === 'category' ? (term.description || term.name) : undefined}
+      >
+        {kind === 'category' && (
+          <iconify-icon width="16" height="16" icon="lucide:folder" class="h-4 w-4 shrink-0 text-accent-text"></iconify-icon>
+        )}
+        <span>{term.name}</span>
+        {(kind === 'tag' || (term.count ?? 0) > 0) && (
+          <span class="tabular-nums text-fg-muted">{term.count}</span>
+        )}
+      </a>
+    ))}
+  </div>
+) : (
+  <div class="card text-center text-fg-muted">{emptyText}</div>
+)}

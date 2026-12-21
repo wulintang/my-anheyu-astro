@@ -165,10 +165,12 @@ async function getArticles(page = 1, pageSize = 100) {
 }
 
 let cachedPosts: PostEntry[] | null = null;
+let cachedPostsAt = 0;
+const POSTS_TTL = 30_000;
 
 export async function getAllPosts(): Promise<PostEntry[]> {
-
-  if (cachedPosts && cachedPosts.length > 0) return cachedPosts;
+  const now = Date.now();
+  if (cachedPosts && cachedPosts.length > 0 && now - cachedPostsAt < POSTS_TTL) return cachedPosts;
   try {
     const first = await getArticles(1, 100);
     const all = [...first.list];
@@ -178,10 +180,12 @@ export async function getAllPosts(): Promise<PostEntry[]> {
       all.push(...r.list);
     }
     const entries = all.map(toEntry);
-    if (entries.length > 0) cachedPosts = entries; 
+    if (entries.length > 0) {
+      cachedPosts = entries;
+      cachedPostsAt = Date.now();
+    }
     return entries;
   } catch {
-
     return cachedPosts ?? [];
   }
 }

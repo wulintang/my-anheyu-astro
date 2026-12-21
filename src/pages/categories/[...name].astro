@@ -30,5 +30,5 @@ const result = await getArticleList({ category: slug, page, pageSize });
     { label: displayName, href: `/categories/${encodeURIComponent(slug)}` }
   ]}>
   <FilteredListPage kind="category" slug={slug} name={displayName} page={page} pageSize={pageSize}
-    result={result} locale={locale} />
+    result={result} locale={locale} terms={categories} />
 </BaseLayout>

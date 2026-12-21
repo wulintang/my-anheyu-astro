@@ -1,6 +1,7 @@
 ---
 import PageHeader from './PageHeader.astro';
 import PostList from './PostList.astro';
+import TermChips from './TermChips.astro';
 import Pagination from '../ui/Pagination.astro';
 import type { Locale } from '../../config/i18n';
 import type { ArticleListResult } from '../../lib/anheyu';
@@ -14,9 +15,10 @@ interface Props {
   pageSize: number;
   result: ArticleListResult;
   locale: Locale;
+  terms: Array<{ name: string; slug?: string; count?: number; description?: string }>;
 }
 
-const { kind, slug, name, page, pageSize, result, locale } = Astro.props;
+const { kind, slug, name, page, pageSize, result, locale, terms } = Astro.props;
 const t = useTranslations(locale);
 const isCat = kind === 'category';
 const base = isCat ? '/categories' : '/tags';
@@ -27,6 +29,10 @@ const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
 ---
 
 <PageHeader title={title} description={isCat ? t('categories.description') : t('tags.description')} locale={locale} />
+
+<div class="mb-[var(--space-l)]">
+  <TermChips terms={terms} kind={kind} active={slug} emptyText={isCat ? t('categories.empty') : t('tags.empty')} />
+</div>
 
 {result.list.length > 0 ? (
   <PostList posts={result.list} locale={locale} />
