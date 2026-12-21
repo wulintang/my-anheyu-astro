@@ -1,0 +1,77 @@
+---
+import '../../styles/wechat.css';
+
+const avatar = 'https://img.blog.dao.js.cn/img/webp/tou.webp';
+
+const config = {
+  official: {
+    qr: 'https://img.blog.dao.js.cn/img/weixin/qrcode.webp',
+    tips: '使用微信扫描二维码关注公众号',
+    name: '懋和道人',
+    description: '分享道教的文化及典故',
+    buttonText: '加个人微信',
+    avatar
+  },
+  personal: {
+    qr: 'https://img.blog.dao.js.cn/img/weixin/personal_qrcode.webp',
+    tips: '使用微信扫描二维码加我微信',
+    name: '懋和道人',
+    description: '请详细备注来意',
+    buttonText: '关注公众号',
+    avatar
+  }
+};
+
+const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
+---
+
+<section class="wechat-page" data-wechat-page data-wechat-config={configJson}>
+  <div class="card wechat-card">
+    <div class="wechat-head">
+      <p class="wechat-sub">选择不同方式与我们联系</p>
+    </div>
+
+    <div class="wechat-body">
+      <div class="wechat-panel">
+        <img
+          class="wechat-qr"
+          src={config.official.qr}
+          alt={config.official.tips}
+          data-wechat-qr
+        />
+        <p class="wechat-tips" data-wechat-tips>{config.official.tips}</p>
+
+        <div class="wechat-oa">
+          <img
+            class="wechat-avatar"
+            src={config.official.avatar}
+            alt={config.official.name}
+            data-wechat-avatar
+          />
+          <div class="wechat-oa-text">
+            <div class="wechat-oa-name" data-wechat-name>{config.official.name}</div>
+            <div class="wechat-oa-desc" data-wechat-description>{config.official.description}</div>
+          </div>
+        </div>
+
+        <button class="wechat-toggle" type="button" data-wechat-toggle>
+          {config.official.buttonText}
+        </button>
+
+        <div class="wechat-foot">
+          <a
+            href="https://kf.qq.com/touch/wxappfaq/1208117b2mai141113jaqAnU.html?platform=14"
+            target="_blank"
+            rel="noopener noreferrer"
+          >如何扫码？</a>
+          <a href="https://blog.dao.js.cn/Program" target="_blank" rel="noopener noreferrer">联系道长</a>
+          <a href="https://blog.dao.js.cn/pay" target="_blank" rel="noopener noreferrer">鼓励道长</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/wechat.ts';
+</script>

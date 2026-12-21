@@ -1,0 +1,125 @@
+/* 微信扫码页：统一化自定义页样式，全部走项目 token */
+
+.wechat-page {
+  margin-bottom: var(--space-xl);
+}
+
+.wechat-card.card {
+  overflow: hidden;
+  padding: 0;
+}
+
+.wechat-head {
+  padding: var(--space-s) var(--space-m);
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.wechat-sub {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+
+.wechat-body {
+  width: 100%;
+  max-width: 22.5rem;
+  margin-inline: auto;
+  padding: var(--space-s);
+}
+
+.wechat-panel {
+  padding: var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.wechat-qr {
+  display: block;
+  width: min(12.5rem, 100%);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas);
+  object-fit: cover;
+}
+
+.wechat-tips {
+  margin-top: var(--space-xs);
+  color: var(--fg);
+  font-size: var(--step--1);
+}
+
+.wechat-oa {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: var(--space-s);
+  padding: var(--space-xs);
+  border-radius: var(--radius);
+  background: var(--muted);
+  text-align: left;
+}
+
+.wechat-avatar {
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--canvas);
+  object-fit: cover;
+}
+
+.wechat-oa-text {
+  min-width: 0;
+}
+
+.wechat-oa-name {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.wechat-oa-desc {
+  margin-top: 2px;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+
+.wechat-toggle {
+  width: 100%;
+  margin-top: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-size: var(--step-0);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.wechat-toggle:hover {
+  background: var(--accent-bg-hover, var(--accent-bg));
+  border-color: var(--accent-text);
+}
+
+.wechat-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-s);
+  margin-top: var(--space-s);
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--border);
+}
+
+.wechat-foot a {
+  color: var(--accent-text);
+  font-size: var(--step--1);
+  text-decoration: none;
+}
+
+.wechat-foot a:hover {
+  text-decoration: underline;
+}
