@@ -53,6 +53,8 @@ interface Props {
   absoluteTitle?: boolean;
 
   showContextBar?: boolean;
+
+  lunarScript?: boolean;
 }
 
 const site = await getSiteSettings();
@@ -219,7 +221,7 @@ const themeInit = `
     <script type="application/ld+json" is:inline set:html={JSON.stringify(webSiteJsonLd)} />
     {articleJsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />}
     <script is:inline set:html={themeInit} />
-    { }
+    {props.lunarScript && <script is:inline src="https://img.blog.dao.js.cn/js/lunar.js" data-astro-preserve></script>}
     {site.customCss && <style is:inline set:html={site.customCss} />}
     {site.customJs && <script is:inline set:html={site.customJs} />}
     {site.customHeaderHtml && <Fragment set:html={site.customHeaderHtml} />}

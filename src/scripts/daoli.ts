@@ -1,24 +1,12 @@
 type LunarApi = Record<string, any>;
 
 const lunar = globalThis as unknown as LunarApi;
-const LUNAR_SRC = 'https://img.blog.dao.js.cn/js/lunar.js';
 
 let cleanup: (() => void) | undefined;
-
-function ensureLunarScript(): void {
-  if (document.getElementById('daoli-lunar-script')) return;
-  const tag = document.createElement('script');
-  tag.id = 'daoli-lunar-script';
-  tag.src = LUNAR_SRC;
-  tag.defer = true;
-  document.body.appendChild(tag);
-}
 
 function mount(): void {
   const root = document.getElementById('daoli-generated');
   if (!root) return;
-
-  ensureLunarScript();
 
   const ac = new AbortController();
   const { signal } = ac;

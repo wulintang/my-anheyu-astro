@@ -1,7 +1,6 @@
 type LunarApi = Record<string, any>;
 
 const lunar = globalThis as unknown as LunarApi;
-const LUNAR_SRC = 'https://img.blog.dao.js.cn/js/lunar.js';
 
 interface FeatureConfig {
   wechat: { enable: boolean; face: string; backFace: string; blurBackground: string; link: string };
@@ -16,22 +15,6 @@ interface FeatureConfig {
 }
 
 let cleanup: (() => void) | undefined;
-
-/* 页面内只注入一份 lunar.js，加载完成后立即回调；已就绪则同步回调。不设超时放弃 */
-function ensureLunarScript(onReady: () => void, signal: AbortSignal): void {
-  if (lunar.Lunar && lunar.Tao) {
-    onReady();
-    return;
-  }
-  let tag = document.getElementById('home-feature-lunar-script') as HTMLScriptElement | null;
-  if (!tag) {
-    tag = document.createElement('script');
-    tag.id = 'home-feature-lunar-script';
-    tag.src = LUNAR_SRC;
-    document.body.appendChild(tag);
-  }
-  tag.addEventListener('load', onReady, { once: true, signal });
-}
 
 function readConfig(root: HTMLElement): FeatureConfig {
   const fallback: FeatureConfig = {
@@ -433,11 +416,9 @@ function mount(): void {
     void initWeather().catch(() => {});
   }
 
-  /* lunar 就绪即渲染黄历与今夕：已就绪同步渲染，否则等脚本 load，永不放弃。天气独立启动 */
-  ensureLunarScript(() => {
-    renderHuangli();
-    renderXiuxing();
-  }, signal);
+  /* lunar.js 已在本页 head 首要加载，就绪即同步渲染；天气时钟独立启动 */
+  renderHuangli();
+  renderXiuxing();
   mountClock();
 
   cleanup = () => {
