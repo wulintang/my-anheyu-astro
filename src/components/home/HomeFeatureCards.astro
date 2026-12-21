@@ -55,8 +55,8 @@ const config = JSON.stringify({ wechat, weather });
     }
 
     <!-- 今夕是何年 · 修行进度（无跳转） -->
-    <div class="card hf-xiuxing">
-      <div class="xiuxing-progress" data-xiuxing data-pending>
+    <div class="card hf-xiuxing" data-pending>
+      <div class="xiuxing-progress" data-xiuxing>
         <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
         <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
         <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
@@ -68,7 +68,7 @@ const config = JSON.stringify({ wechat, weather });
     <!-- 天气时钟地址卡，站内跳转 /weather -->
     {
       weather.enable && (
-        <a href="/weather" class="card hf-clock" data-clock data-pending data-tip-desc="查看详细天气" aria-label="查看详细天气">
+        <a href="/weather" class="card hf-clock" data-clock data-tip-desc="查看详细天气" aria-label="查看详细天气">
           <div class="hf-clock-loading" data-clock-loading>
             {weather.loading ? <img src={weather.loading} alt="加载中" /> : <span class="text-step--1 text-fg-muted">天气加载中…</span>}
           </div>

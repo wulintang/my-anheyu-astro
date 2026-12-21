@@ -166,6 +166,8 @@
   gap: 2px;
   font-variant-numeric: tabular-nums;
 }
+/* display:flex 会盖过原生 hidden 的 UA 样式，加载期间需显式隐藏真实内容 */
+.hf-clock-inner[hidden] { display: none; }
 
 .hf-clock-row {
   display: flex;

@@ -169,6 +169,7 @@ function mount(): void {
   function renderXiuxing(): void {
     const wrapper = root.querySelector<HTMLElement>('[data-xiuxing]');
     if (!wrapper) return;
+    const card = wrapper.closest<HTMLElement>('.hf-xiuxing');
 
     const toCN = (num: number): string => {
       const chars = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -311,7 +312,7 @@ function mount(): void {
           }
           if (barWrap) barWrap.setAttribute('data-tip-desc', cur.tip);
         });
-        wrapper.removeAttribute('data-pending');
+        card?.removeAttribute('data-pending');
       } catch (e) {
         console.error('今夕是何年卡片渲染失败：', e);
       }
@@ -366,7 +367,6 @@ function mount(): void {
         const color = colorMap[icon] || 'var(--accent-text)';
         weatherEl.innerHTML = `${icon ? `<i class="qi-${icon} hf-weather-icon" style="color:${color}"></i> ` : ''}${now.text || ''} <span style="font-size:var(--step--1)">${now.temp || ''}°C</span>`;
       }
-      card.removeAttribute('data-pending');
       return true;
     };
 
