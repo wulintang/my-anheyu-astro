@@ -127,17 +127,6 @@
   color: var(--fg);
 }
 
-/* 今夕骨架屏 */
-.xiuxing-skeleton { margin-bottom: var(--space-xs); }
-.xiuxing-skeleton:last-child { margin-bottom: 0; }
-.xiuxing-skeleton-label { height: 14px; background: var(--muted); border-radius: var(--radius-xs); margin-bottom: 6px; }
-.xiuxing-skeleton-row { display: flex; align-items: center; gap: var(--space-2xs); }
-.xiuxing-skeleton-bar { flex: 1; height: 14px; background: var(--muted); border-radius: 7px; animation: xiuxing-pulse 1.8s ease-in-out infinite; }
-.xiuxing-skeleton-pct { width: 2.5em; height: 14px; background: var(--muted); border-radius: var(--radius-xs); }
-@keyframes xiuxing-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-.xiuxing-progress.loaded .xiuxing-skeleton { display: none; }
-.xiuxing-progress:not(.loaded) .xiuxing-item { display: none; }
-
 /* ── 天气时钟地址卡 ── */
 .hf-clock.card {
   position: relative;
@@ -197,111 +186,6 @@
   color: var(--fg);
   text-decoration: none;
 }
-
-/* 骨架屏 / 主内容切换 */
-.taoist-hl-wrapper:not(.loaded) .taoist-hl-container { display: none; }
-.taoist-hl-wrapper.loaded .taoist-hl-skeleton { display: none; }
-
-.taoist-hl-sk {
-  animation: taoist-hl-pulse 1.8s ease-in-out infinite;
-  background: var(--muted);
-  border-radius: var(--radius-xs);
-}
-
-@keyframes taoist-hl-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-/* 骨架 - 年份横幅 */
-.taoist-hl-sk-banner {
-  text-align: center;
-  padding: var(--space-xs) var(--space-s);
-  border-bottom: 1px solid var(--border);
-}
-.taoist-hl-sk-banner .taoist-hl-sk { width: 120px; height: 20px; margin: 0 auto; }
-
-/* 骨架 - 上半部分 grid */
-.taoist-hl-sk-upper {
-  display: grid;
-  grid-template-columns: 92px 1fr;
-  border-bottom: 1px solid var(--border);
-}
-/* 骨架 - 左侧日期列 */
-.taoist-hl-sk-date-col {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-s) var(--space-2xs);
-  border-right: 1px solid var(--border);
-  gap: var(--space-2xs);
-}
-.taoist-hl-sk-md { width: 18px; height: 60px; border-radius: var(--radius-xs); }
-.taoist-hl-sk-ymd { width: 14px; height: 80px; border-radius: var(--radius-xs); }
-/* 骨架 - 右侧信息 */
-.taoist-hl-sk-info {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-m);
-  padding: var(--space-s) var(--space-xs);
-}
-.taoist-hl-sk-info-top { display: flex; flex-direction: column; gap: var(--space-2xs); }
-.taoist-hl-sk-row { display: flex; align-items: center; gap: var(--space-xs); }
-.taoist-hl-sk-label { width: 36px; height: 16px; flex-shrink: 0; }
-.taoist-hl-sk-value { flex: 1; height: 16px; }
-.taoist-hl-sk-info-bottom { display: flex; gap: var(--space-2xs); }
-.taoist-hl-sk-god {
-  flex: 1;
-  text-align: center;
-  padding: var(--space-2xs) 2px;
-  border-radius: var(--radius);
-  background: var(--muted);
-}
-.taoist-hl-sk-god-label { width: 28px; height: 14px; margin: 0 auto 4px; }
-.taoist-hl-sk-god-value { width: 36px; height: 14px; margin: 0 auto; }
-
-/* 骨架 - 节日横幅 */
-.taoist-hl-sk-fest {
-  text-align: center;
-  padding: var(--space-xs) var(--space-s);
-  border-bottom: 1px solid var(--border);
-}
-.taoist-hl-sk-fest .taoist-hl-sk { width: 180px; height: 18px; margin: 0 auto; }
-
-/* 骨架 - 宜忌行 */
-.taoist-hl-sk-yiji {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-s);
-}
-.taoist-hl-sk-yiji + .taoist-hl-sk-yiji { padding-top: 0; }
-.taoist-hl-sk-circle {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-.taoist-hl-sk-text-block { flex: 1; display: flex; flex-direction: column; gap: var(--space-2xs); margin-top: 3px; }
-.taoist-hl-sk-text-line { height: 14px; }
-.taoist-hl-sk-text-line:nth-child(1) { width: 90%; }
-.taoist-hl-sk-text-line:nth-child(2) { width: 70%; }
-.taoist-hl-sk-text-line:nth-child(3) { width: 85%; }
-
-/* 骨架 - 吉神凶神行 */
-.taoist-hl-sk-shen {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  padding: var(--space-xs) var(--space-s);
-}
-.taoist-hl-sk-shen-label { width: 36px; height: 16px; flex-shrink: 0; margin-top: 3px; }
-.taoist-hl-sk-shen-text { flex: 1; display: flex; flex-direction: column; gap: var(--space-2xs); margin-top: 3px; }
-.taoist-hl-sk-shen-text .taoist-hl-sk-text-line:nth-child(1) { width: 85%; }
-.taoist-hl-sk-shen-text .taoist-hl-sk-text-line:nth-child(2) { width: 60%; }
 
 /* ── 主内容 ── */
 .taoist-hl-container {
@@ -397,7 +281,8 @@
   color: var(--accent-text);
   margin-bottom: 2px;
 }
-.taoist-hl-god i { font-style: normal; color: var(--fg); }
+.taoist-hl-god i,
+.taoist-hl-row i { font-style: normal; color: var(--fg); }
 
 /* 下半部分：宜 / 忌 / 吉神 / 凶神 */
 .taoist-hl-yiji,

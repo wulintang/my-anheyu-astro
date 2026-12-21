@@ -10,7 +10,6 @@ interface FeatureConfig {
     qweatherKey: string;
     qweatherAPIHost: string;
     loading: string;
-    defaultRectangle: boolean;
     rectangle: string;
   };
 }
@@ -32,7 +31,7 @@ function readConfig(root: HTMLElement): FeatureConfig {
     wechat: { enable: false, face: '', backFace: '', blurBackground: '', link: '/wechat' },
     weather: {
       enable: false, qweatherKey: '', qweatherAPIHost: 'devapi.qweather.com',
-      loading: '', defaultRectangle: false, rectangle: '112.6534116,27.96920845'
+      loading: '', rectangle: '112.6534116,27.96920845'
     }
   };
   try {
@@ -57,7 +56,6 @@ function mount(): void {
 
   const ac = new AbortController();
   const { signal } = ac;
-  const startedAt = Date.now();
   const timers: number[] = [];
 
   /* ── 统一化悬浮提示：与师承页辈分 data-tip-desc 同一套范式 ── */
@@ -159,9 +157,6 @@ function mount(): void {
       fill('taoist-hl-ji', d.getDayJi());
       fill('taoist-hl-jshen', d.getDayJiShen());
       fill('taoist-hl-xshen', d.getDayXiongSha());
-
-      const delay = Math.max(0, 800 - (Date.now() - startedAt));
-      timers.push(window.setTimeout(() => wrapper.classList.add('loaded'), delay));
     } catch (e) {
       console.error('首页黄历卡片渲染失败：', e);
     }
@@ -313,9 +308,6 @@ function mount(): void {
           }
           if (barWrap) barWrap.setAttribute('data-tip-desc', cur.tip);
         });
-
-        const delay = Math.max(0, 800 - (Date.now() - startedAt));
-        timers.push(window.setTimeout(() => wrapper.classList.add('loaded'), delay));
       } catch (e) {
         console.error('今夕是何年卡片渲染失败：', e);
       }
@@ -379,29 +371,29 @@ function mount(): void {
       }
     };
 
+    /* 位置优先级与 weather 页一致：先取访客 IP 经纬度；失败/局域网才回退后台固定坐标 */
     const initWeather = async () => {
       let location = cfg.rectangle;
       let city = '未知';
-      if (cfg.defaultRectangle) {
-        city = await fetchCity(location);
-      } else {
-        try {
-          const res = await fetch('/api/public/weather/ip-location', { signal });
-          const result = await res.json();
-          if (result.code === 200 && result.data) {
-            city = result.data.city || result.data.province || result.data.country || '未知';
-            if (result.data.longitude && result.data.latitude) {
-              location = `${result.data.longitude},${result.data.latitude}`;
-            } else if (result.default_rectangle) {
-              location = result.default_rectangle;
-            }
-          } else {
-            city = await fetchCity(location);
+
+      try {
+        const res = await fetch('/api/public/weather/ip-location', { signal });
+        const result = await res.json();
+        const info = result?.data;
+        if (result?.code === 200 && info) {
+          city = info.city || info.province || info.country || '未知';
+          if (info.longitude && info.latitude) {
+            location = `${info.longitude},${info.latitude}`;
+          } else if (result.default_rectangle) {
+            location = result.default_rectangle;
           }
-        } catch {
-          city = await fetchCity(location);
         }
+      } catch {
+        // 静默回退到固定坐标
       }
+
+      // 没拿到城市名时，用最终坐标反查一次
+      if (city === '未知') city = await fetchCity(location);
       if (locationEl) locationEl.textContent = city;
       await fetchWeather(location);
       if (loadingEl) loadingEl.style.display = 'none';
