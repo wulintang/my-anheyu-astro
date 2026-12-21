@@ -42,7 +42,7 @@ const { targetPath, loginRequired } = Astro.props;
       <div class="quote-preview" data-quote-preview hidden>
         <div class="quote-preview-head">
           <span>❝ 正在引用</span>
-          <button type="button" class="quote-preview-close" data-quote-clear title="取消引用" aria-label="取消引用">✕</button>
+          <button type="button" class="quote-preview-close" data-quote-clear data-tip-desc="取消引用" aria-label="取消引用">✕</button>
         </div>
         <div class="quote-preview-content" data-quote-text></div>
       </div>
@@ -50,15 +50,15 @@ const { targetPath, loginRequired } = Astro.props;
       <div class="editor-bar">
         <div class="editor-tools">
           <div class="emoji-wrap" data-emoji-wrap>
-            <button type="button" data-emoji title="表情" aria-label="表情">☺</button>
+            <button type="button" data-emoji data-tip-desc="表情" aria-label="表情">☺</button>
             <div class="emoji-panel" data-emoji-panel hidden>
               <div class="emoji-tabs" data-emoji-tabs></div>
               <div class="emoji-grid" data-emoji-grid></div>
             </div>
           </div>
-          <button type="button" data-praise title="随机夸夸" aria-label="随机夸夸" hidden>✦</button>
-          <button type="button" data-upload title="上传图片" aria-label="上传图片" hidden>▣</button>
-          <button type="button" data-preview title="预览" aria-label="预览">◉</button>
+          <button type="button" data-praise data-tip-desc="随机夸夸" aria-label="随机夸夸" hidden>✦</button>
+          <button type="button" data-upload data-tip-desc="上传图片" aria-label="上传图片" hidden>▣</button>
+          <button type="button" data-preview data-tip-desc="预览" aria-label="预览">◉</button>
         </div>
         <span class="editor-count" data-count-text>0 / 10000</span>
       </div>
@@ -486,7 +486,7 @@ const { targetPath, loginRequired } = Astro.props;
       const paint = (idx: number) => {
         const list = emojiPackages[idx]?.items || [];
         grid.innerHTML = list.map((e, i) =>
-          `<button type="button" data-emoji-item="${i}" title="${esc(e.text)}"><img src="${esc(e.icon)}" alt="${esc(e.text)}" /></button>`
+          `<button type="button" data-emoji-item="${i}" data-tip-desc="${esc(e.text)}"><img src="${esc(e.icon)}" alt="${esc(e.text)}" /></button>`
         ).join('');
       };
       paint(0);

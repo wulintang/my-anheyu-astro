@@ -44,7 +44,7 @@ bannerSource = bannerSource.slice(0, 30);
             {[0, 1].map((copy) => (
               <div class="links-marquee-group">
                 {bannerSource.map((l) => (
-                  <a href={l.url} target="_blank" rel="external nofollow" title={l.name} class="links-avatar-chip">
+                  <a href={l.url} target="_blank" rel="external nofollow" data-tip-desc={l.name} class="links-avatar-chip">
                     <span class={l.logo ? 'links-logo-plate' : 'links-logo-placeholder'}>
                       {l.logo ? <img src={l.logo} alt="" /> : <span>{(l.name || '?').slice(0, 1)}</span>}
                     </span>
@@ -84,13 +84,13 @@ bannerSource = bannerSource.slice(0, 30);
                     {l.tag && (
                       <span class="absolute left-0 top-0 z-10 rounded-br px-1.5 py-0.5 text-[10px] text-white" style={`background:${l.tag.color}`}>{l.tag.name}</span>
                     )}
-                    <a href={l.url} rel="external nofollow" title={l.name} target="_blank" class="flex min-w-0 flex-1 items-center gap-[var(--space-xs)]">
+                    <a href={l.url} rel="external nofollow" data-tip-desc={l.name} target="_blank" class="flex min-w-0 flex-1 items-center gap-[var(--space-xs)]">
                       <span class={l.logo ? 'links-logo-plate' : 'links-logo-placeholder'}>
                         {l.logo ? <img src={l.logo} alt="" /> : <span>{(l.name || '?').slice(0, 1)}</span>}
                       </span>
                       <span class="min-w-0">
                         <span class="block truncate font-medium text-fg">{l.name}</span>
-                        {l.description && <span class="block truncate text-step--1 text-fg-muted" title={l.description}>{l.description}</span>}
+                        {l.description && <span class="block truncate text-step--1 text-fg-muted" data-tip-desc={l.description}>{l.description}</span>}
                       </span>
                     </a>
                   </div>
@@ -103,20 +103,20 @@ bannerSource = bannerSource.slice(0, 30);
                     {l.tag && (
                       <span class="site-card-tag" style={`background:${l.tag.color}`}>{l.tag.name}</span>
                     )}
-                    <a class="site-card-shot" target="_blank" title={l.name} href={l.url} rel="external nofollow">
+                    <a class="site-card-shot" target="_blank" data-tip-desc={l.name} href={l.url} rel="external nofollow">
                       <img
                         src={l.siteshot || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}
                         alt={l.name}
                         loading="lazy"
                       />
                     </a>
-                    <a class="site-card-info" target="_blank" title={l.name} href={l.url} rel="external nofollow">
+                    <a class="site-card-info" target="_blank" data-tip-desc={l.name} href={l.url} rel="external nofollow">
                       <span class={l.logo ? 'links-logo-plate' : 'links-logo-placeholder'}>
                         {l.logo ? <img src={l.logo} alt="" /> : <span>{(l.name || '?').slice(0, 1)}</span>}
                       </span>
                       <span class="site-card-text">
                         <span class="title block">{l.name}</span>
-                        {l.description && <span class="desc block" title={l.description}>{l.description}</span>}
+                        {l.description && <span class="desc block" data-tip-desc={l.description}>{l.description}</span>}
                       </span>
                     </a>
                   </div>

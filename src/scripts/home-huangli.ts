@@ -47,41 +47,6 @@ function mount(): void {
   const { signal } = ac;
   const timers: number[] = [];
 
-  /* ── 统一化悬浮提示：与师承页辈分 data-tip-desc 同一套范式 ── */
-  const tip = document.querySelector<HTMLElement>('[data-home-huangli-tip]');
-  let active = false;
-  if (tip) {
-    document.addEventListener('mousemove', (e) => {
-      const target = e.target as HTMLElement;
-      const host = target.closest<HTMLElement>('[data-tip-desc]');
-      if (host && root.contains(host) && host.dataset.tipDesc) {
-        tip.textContent = host.dataset.tipDesc;
-        tip.style.display = 'block';
-        tip.setAttribute('aria-hidden', 'false');
-        active = true;
-        const rect = tip.getBoundingClientRect();
-        let left = e.clientX - rect.width / 2;
-        let top = e.clientY - rect.height - 12;
-        if (left < 5) left = 5;
-        if (left + rect.width > window.innerWidth - 5) left = window.innerWidth - rect.width - 5;
-        if (top < 5) top = e.clientY + 20;
-        tip.style.left = `${left}px`;
-        tip.style.top = `${top}px`;
-        return;
-      }
-      if (active) {
-        tip.style.display = 'none';
-        tip.setAttribute('aria-hidden', 'true');
-        active = false;
-      }
-    }, { signal });
-    document.addEventListener('mouseout', () => {
-      tip.style.display = 'none';
-      tip.setAttribute('aria-hidden', 'true');
-      active = false;
-    }, { signal });
-  }
-
   const daoFix = (s: string) => String(s || '').replace(/太乙/g, '太一').replace(/歳/g, '嵗');
 
   /* ── 黄历大卡 ── */

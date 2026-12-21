@@ -22,7 +22,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
   data-panel={JSON.stringify(panel)}>
 
   <button type="button" class="dock-control" data-user-menu-trigger
-    aria-expanded="false" aria-haspopup="true" aria-label="登录" title="登录">
+    aria-expanded="false" aria-haspopup="true" aria-label="登录" data-tip-desc="登录">
     <span class="user-menu-avatar" data-user-menu-avatar>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </span>
@@ -177,7 +177,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
           nickname.textContent = u.nickname || u.username || '';
           email.textContent = u.email || '';
           trigger.setAttribute('aria-label', '个人中心');
-          trigger.setAttribute('title', '个人中心');
+          trigger.setAttribute('data-tip-desc', '个人中心');
           guestPanel.classList.add('hidden');
 
           const admin = isAdmin(u);
@@ -185,7 +185,7 @@ const { registrationEnabled, panel, gravatarUrl, defaultGravatarType } = Astro.p
         } else {
           avatarSlot.innerHTML = placeholder;
           trigger.setAttribute('aria-label', '登录');
-          trigger.setAttribute('title', '登录');
+          trigger.setAttribute('data-tip-desc', '登录');
           authPanel.classList.add('hidden');
         }
       };

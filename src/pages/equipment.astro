@@ -54,7 +54,7 @@ try {
                     )}
                   </div>
                   <div class="equipment-body">
-                    <h3 class="equipment-name" title={item.name || ''}>{item.name}</h3>
+                    <h3 class="equipment-name" data-tip-desc={item.name || ''}>{item.name}</h3>
                     {item.specification && <p class="equipment-spec">{item.specification}</p>}
                     {item.description && <p class="equipment-desc">{item.description}</p>}
                   </div>
@@ -69,7 +69,7 @@ try {
                         type="button"
                         class="equipment-quote"
                         data-equipment-quote={item.description.trim()}
-                        title="引用评论"
+                        data-tip-desc="引用评论"
                         aria-label="引用评论"
                       >
                         <iconify-icon icon="lucide:message-circle" width="1em" height="1em" aria-hidden="true"></iconify-icon>

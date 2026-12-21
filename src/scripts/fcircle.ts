@@ -88,7 +88,7 @@ document.addEventListener('astro:page-load', () => {
         : `<span class="moments-logo-placeholder">${esc(name.slice(0, 1))}</span>`;
       const items = (Array.isArray(group.items) ? group.items : []).map((item) => {
         const date = item.published_at || item.created_at || item.fetched_at;
-        return `<li class="flex items-center gap-[var(--space-xs)] py-[var(--space-xs)]"><a href="${esc(item.post_url || group.link_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg" title="${esc(item.post_title)}">${esc(item.post_title)}</a><time datetime="${esc(date)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(date)}</time></li>`;
+        return `<li class="flex items-center gap-[var(--space-xs)] py-[var(--space-xs)]"><a href="${esc(item.post_url || group.link_url)}" target="_blank" rel="external nofollow" class="min-w-0 flex-1 truncate text-step-0 text-fg" data-tip-desc="${esc(item.post_title)}">${esc(item.post_title)}</a><time datetime="${esc(date)}" class="shrink-0 text-step--1 text-fg-muted">${fmt(date)}</time></li>`;
       }).join('');
       return `<article class="overflow-hidden card">
         <div class="flex items-center gap-[var(--space-xs)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)]">${avatar}<span class="min-w-0 block truncate font-semibold text-fg">${esc(name)}</span><span class="ml-auto shrink-0 text-step--1 text-fg-muted">最新 ${(group.items || []).length} 篇</span></div>

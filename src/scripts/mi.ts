@@ -66,7 +66,7 @@ function buildGrid(arr: any[]): string {
     const icon = String(it.icon || '');
     const show = SHORT_MAP[full] || full;
     const nameT = '<div class="mi-name"><div class="mi-name-t" data-text="' + esc(show) + '">' + esc(show) + '</div></div>';
-    return '<div class="mi-card' + (idx === 0 ? ' edge-left' : '') + '" data-index="' + idx + '" data-link="' + esc(link) + '" title="' + esc(full) + '">' +
+    return '<div class="mi-card' + (idx === 0 ? ' edge-left' : '') + '" data-index="' + idx + '" data-link="' + esc(link) + '" data-tip-desc="' + esc(full) + '">' +
       '<div class="mi-collapsed">' + iconHtml(icon) + nameT + '</div>' +
       '<div class="mi-expanded"><div class="mi-intro">' +
       '<div class="mi-linkbar" role="button" tabindex="0"><div class="mi-linkbar-t"></div><div class="mi-linkbar-arrow">→</div></div>' +
@@ -362,7 +362,7 @@ function mountGrid(wrap: HTMLElement, realGrid: HTMLElement): any {
       linkbarT.innerHTML = '';
       const s = document.createElement('span');
       s.className = 'ch';
-      s.textContent = card.getAttribute('title') || '';
+      s.textContent = card.getAttribute('data-tip-desc') || '';
       linkbarT.appendChild(s);
       linkbarT.style.justifyContent = 'flex-end';
     }
@@ -598,7 +598,7 @@ function mountGrid(wrap: HTMLElement, realGrid: HTMLElement): any {
       ? playSuona(freqOf(idx), actx.currentTime + 0.02, NOTE.suona)
       : audioNow() + NOTE.suona;
     void suonaEnd;
-    const full = card.getAttribute('title') || '';
+    const full = card.getAttribute('data-tip-desc') || '';
     const text = SHORT_MAP[full] || nameT.getAttribute('data-text') || full;
     const chars = text.split('');
     const n = chars.length;
@@ -629,7 +629,7 @@ function mountGrid(wrap: HTMLElement, realGrid: HTMLElement): any {
     if (!nameT) return;
     const w = card.closest<HTMLElement>('.mi-grid-wrap');
     if (!w) return;
-    const full = card.getAttribute('title') || '';
+    const full = card.getAttribute('data-tip-desc') || '';
     const chars = full.split('');
     const n = chars.length;
     if (!n) return;
@@ -724,7 +724,7 @@ function mountGrid(wrap: HTMLElement, realGrid: HTMLElement): any {
     const charW = 9;
     fly.style.transition = 'background 400ms ease, border-color 400ms ease, opacity 300ms ease';
     later(() => { fly.style.background = 'transparent'; fly.style.borderColor = 'transparent'; }, 120);
-    const isLong = !!SHORT_MAP[card.getAttribute('title') || ''];
+    const isLong = !!SHORT_MAP[card.getAttribute('data-tip-desc') || ''];
     const flyStagger = isLong ? 10 : charStep(NOTE.key);
     const flyDurMs = isLong ? 70 : charStep(NOTE.key);
     spans.forEach((span, i) => {
@@ -757,7 +757,7 @@ function mountGrid(wrap: HTMLElement, realGrid: HTMLElement): any {
     const boundW = lbParent
       ? (lbParent.clientWidth - (lbArrow ? lbArrow.offsetWidth : 0) - 8)
       : linkbarT.clientWidth;
-    const full = card.getAttribute('title') || '';
+    const full = card.getAttribute('data-tip-desc') || '';
     const chars = full.split('');
     const n = chars.length;
     if (!n) { step6(card); return; }
@@ -802,7 +802,7 @@ function mountGrid(wrap: HTMLElement, realGrid: HTMLElement): any {
     if (linkbar) {
       linkbar.classList.add('flashing');
       const nameT2 = card.querySelector<HTMLElement>('.mi-collapsed .mi-name-t');
-      const full2 = card.getAttribute('title') || '';
+      const full2 = card.getAttribute('data-tip-desc') || '';
       const short2 = SHORT_MAP[full2];
       const linkbarT2 = card.querySelector<HTMLElement>('.mi-linkbar-t');
       if (nameT2 && linkbarT2 && short2) {

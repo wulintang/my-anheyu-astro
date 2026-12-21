@@ -31,7 +31,7 @@ const isActive = (term: Term) => !!active && (term.slug === active || term.name 
             : 'gap-1.5 rounded-full px-[var(--space-xs)] py-0.5',
           isActive(term) && 'border-accent text-accent-text'
         ]}
-        title={kind === 'category' ? (term.description || term.name) : undefined}
+        data-tip-desc={kind === 'category' ? (term.description || term.name) : undefined}
       >
         {kind === 'category' && (
           <iconify-icon width="16" height="16" icon="lucide:folder" class="h-4 w-4 shrink-0 text-accent-text"></iconify-icon>

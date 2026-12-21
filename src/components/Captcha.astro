@@ -8,7 +8,7 @@ const { id = 'captcha' } = Astro.props;
   <div class="text-xs text-fg-muted" data-captcha-none hidden>无需验证</div>
 
   <div class="flex gap-[var(--space-xs)] items-center" data-captcha-image hidden>
-    <img data-captcha-img src="" alt="验证码" class="h-11 rounded-base border border-border cursor-pointer" title="点击刷新" />
+    <img data-captcha-img src="" alt="验证码" class="h-11 rounded-base border border-border cursor-pointer" data-tip-desc="点击刷新" />
     <input type="text" data-captcha-answer maxlength="8" placeholder="输入验证码"
       class="flex-1 rounded-base border border-border bg-canvas px-[var(--space-xs)] py-[var(--space-xs)] text-fg text-sm outline-none focus:border-accent" />
     <button type="button" data-captcha-refresh class="rounded-base border border-border px-[var(--space-xs)] py-[var(--space-xs)] text-sm">刷新</button>

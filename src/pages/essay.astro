@@ -126,7 +126,7 @@ const page = Number.isFinite(pageParam) && pageParam > 0 ? Math.floor(pageParam)
         <hr class="my-4 border-border" />
         <div class="flex flex-wrap items-center justify-between gap-[var(--space-xs)] text-step--1 text-fg-muted">
           <div class="flex flex-wrap items-center gap-[var(--space-s)]">${meta}</div>
-          <button type="button" data-essay-comment="${esc(e.id)}" title="引用这条说说发表评论" aria-label="评论">💬 评论</button>
+          <button type="button" data-essay-comment="${esc(e.id)}" data-tip-desc="引用这条说说发表评论" aria-label="评论">💬 评论</button>
         </div>
       </li>`;
     }

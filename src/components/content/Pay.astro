@@ -85,7 +85,7 @@ const formatNumber = (n: string): string => n.replace(/(\d{4})/g, '$1 ').trim();
               data-footer={m.footer}
               data-qr-src={m.qrSrc || ''}
               data-qr-target={m.qrTarget || ''}
-              title={m.label}
+              data-tip-desc={m.label}
               aria-label={m.label}
               aria-pressed="false"
             >

@@ -1,0 +1,17 @@
+.site-tooltip {
+  position: fixed;
+  display: none;
+  z-index: 50;
+  max-width: calc(100vw - 1rem);
+  padding: var(--space-2xs) var(--space-xs);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas);
+  color: var(--fg);
+  font-size: var(--step--1);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+}

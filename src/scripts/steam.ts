@@ -27,7 +27,7 @@ function achievementsPanel(d: any): string {
     const got = g.achievements.filter((a: any) => a.achieved);
     if (!got.length) return;
     html += `<div class="st-ach-game card" data-appid="${escAttr(String(g.appid))}">`;
-    html += `<div class="st-ach-head st-ach-toggle"><span class="st-ach-game-name">${esc(g.name)}</span><span class="st-ach-right"><span class="st-ach-count">${got.length} / ${g.achievements.length} 已解锁</span><button class="st-ach-refresh" type="button" data-appid="${escAttr(String(g.appid))}" title="刷新图标" aria-label="刷新图标"><iconify-icon icon="lucide:refresh-cw" width="0.875em" height="0.875em" aria-hidden="true"></iconify-icon></button><span class="st-ach-caret">▸</span></span></div>`;
+    html += `<div class="st-ach-head st-ach-toggle"><span class="st-ach-game-name">${esc(g.name)}</span><span class="st-ach-right"><span class="st-ach-count">${got.length} / ${g.achievements.length} 已解锁</span><button class="st-ach-refresh" type="button" data-appid="${escAttr(String(g.appid))}" data-tip-desc="刷新图标" aria-label="刷新图标"><iconify-icon icon="lucide:refresh-cw" width="0.875em" height="0.875em" aria-hidden="true"></iconify-icon></button><span class="st-ach-caret">▸</span></span></div>`;
     html += '<div class="st-ach-body" data-done="0" style="display:none"></div>';
     html += '</div>';
   });
@@ -56,7 +56,7 @@ function realHTML(d: any): string {
     html += `<div class="st-player-status"><span class="st-dot ${p.online ? 'on' : 'off'}"></span> ${p.online ? (p.game ? `游戏中：${esc(p.game)}` : '在线') : '离线'}</div>`;
     const yrs = p.created ? ((Date.now() / 1000 - p.created) / 31557600).toFixed(1) : '';
     const meta: string[] = [];
-    if (p.created) meta.push(`<span title="加入 Steam ${yrs} 年">注册于 ${fmtDate(p.created)}</span>`);
+    if (p.created) meta.push(`<span data-tip-desc="加入 Steam ${yrs} 年">注册于 ${fmtDate(p.created)}</span>`);
     if (p.country) meta.push(`地区 ${esc(p.country)}`);
     if (meta.length) html += `<div class="st-player-meta">${meta.join(' · ')}</div>`;
     html += '</div></div>';
@@ -96,7 +96,7 @@ function realHTML(d: any): string {
   } else {
     html += '<div class="st-grid">';
     (d.friends || []).forEach((f: any) => {
-      html += `<div class="st-friend-item card"><div class="st-friend-ava"><img data-url="${escAttr(f.avatar || '')}" alt=""></div><div class="st-friend-name" title="${esc(f.name || '')}">${esc(f.name || f.steamid)}</div><div class="st-friend-since">${f.since ? `加友 ${fmtDate(f.since)}` : ''}</div></div>`;
+      html += `<div class="st-friend-item card"><div class="st-friend-ava"><img data-url="${escAttr(f.avatar || '')}" alt=""></div><div class="st-friend-name" data-tip-desc="${esc(f.name || '')}">${esc(f.name || f.steamid)}</div><div class="st-friend-since">${f.since ? `加友 ${fmtDate(f.since)}` : ''}</div></div>`;
     });
     html += '</div>';
   }

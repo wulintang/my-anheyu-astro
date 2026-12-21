@@ -1,5 +1,6 @@
 ---
 import '../../styles/global.css';
+import '../../styles/tooltip.css';
 import { ClientRouter } from 'astro:transitions';
 import { defaultLocale, getLocalePath, localeMeta, type Locale } from '../../config/i18n';
 import { siteConfig } from '../../config/site';
@@ -265,6 +266,7 @@ const themeInit = `
     }
     <SearchModal locale={locale} />
     <GalleryLightbox locale={locale} />
+    <div class="site-tooltip" data-site-tooltip role="tooltip" aria-hidden="true"></div>
     <script>
       import 'iconify-icon';
       import '../../scripts/theme-controls.ts';
@@ -278,6 +280,7 @@ const themeInit = `
       import '../../scripts/tabs.ts';
       import '../../scripts/gallery.ts';
       import '../../scripts/anheyu-content.ts';
+      import '../../scripts/tooltip.ts';
     </script>
 
     {site.customFooterHtml && <Fragment set:html={site.customFooterHtml} />}

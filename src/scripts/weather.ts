@@ -90,7 +90,7 @@ function mount(): void {
   function updateWelcome(): void {
     const el = byId('welcome-message');
     if (!el) return;
-    el.innerHTML = `欢迎属地为：<span title="IP地址为：${visitor.ip}">「${visitor.address}」</span>的网友访问懋和道人个人博客，这里是通过<a title="和风天气API服务" href="https://dev.qweather.com/" target="_blank">「和风天气」</a>实现的天气预报页面。`;
+    el.innerHTML = `欢迎属地为：<span data-tip-desc="IP地址为：${visitor.ip}">「${visitor.address}」</span>的网友访问懋和道人个人博客，这里是通过<a data-tip-desc="和风天气API服务" href="https://dev.qweather.com/" target="_blank">「和风天气」</a>实现的天气预报页面。`;
   }
 
   function getVisitorInfo(): Promise<void> {
@@ -138,7 +138,7 @@ function mount(): void {
     container.classList.remove('weather-hidden');
     container.innerHTML = warnings.map((w) => {
       const color = getWarningColor(w.level);
-      return `<span class="weather-warning-pill" data-detail="warning" title="气象预警详情" style="background-color:${color}22;border-color:${color};color:${color};"><i class="qi-350 warning-icon-sm"></i><strong>${w.title}</strong></span>`;
+      return `<span class="weather-warning-pill" data-detail="warning" data-tip-desc="气象预警详情" style="background-color:${color}22;border-color:${color};color:${color};"><i class="qi-350 warning-icon-sm"></i><strong>${w.title}</strong></span>`;
     }).join('');
   }
 
@@ -148,7 +148,7 @@ function mount(): void {
     if (summary) summary.textContent = `今日${data[0].textDay || '--'}，气温 ${data[0].tempMin || '--'}° ~ ${data[0].tempMax || '--'}°。`;
     const list = byId('daily-forecast');
     if (list) {
-      list.innerHTML = data.map((d) => `<div class="weather-forecast-row" data-detail="daily" title="7天天气趋势详情"><span class="weather-forecast-date">${d.fxDate ? d.fxDate.substring(5) : '--'}</span><div class="weather-forecast-icon-box"><i class="qi-${d.iconDay || '100'}"></i></div><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div>`).join('');
+      list.innerHTML = data.map((d) => `<div class="weather-forecast-row" data-detail="daily" data-tip-desc="7天天气趋势详情"><span class="weather-forecast-date">${d.fxDate ? d.fxDate.substring(5) : '--'}</span><div class="weather-forecast-icon-box"><i class="qi-${d.iconDay || '100'}"></i></div><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div>`).join('');
     }
     const first = data[0];
     const sunrise = byId('now-sunrise'); if (sunrise) sunrise.textContent = first.sunrise || '--';
@@ -161,7 +161,7 @@ function mount(): void {
     if (!data || data.length === 0) return;
     const container = byId('indices-container');
     if (!container) return;
-    container.innerHTML = data.map((i) => `<div class="weather-index-item" data-detail="indices" title="生活指数详情"><div class="weather-index-top"><span class="weather-index-name">${i.name || '--'}</span><span class="weather-index-cat">${i.category || '--'}</span></div><p class="weather-index-text">${i.text || '--'}</p></div>`).join('');
+    container.innerHTML = data.map((i) => `<div class="weather-index-item" data-detail="indices" data-tip-desc="生活指数详情"><div class="weather-index-top"><span class="weather-index-name">${i.name || '--'}</span><span class="weather-index-cat">${i.category || '--'}</span></div><p class="weather-index-text">${i.text || '--'}</p></div>`).join('');
   }
 
   function renderAir(d: any): void {
@@ -305,7 +305,7 @@ function mount(): void {
       requestApi(`${API_BASE}?action=city_lookup&location=${encodeURIComponent(val)}`, { signal: searchAbort.signal })
         .then((res) => {
           if (res && res.code === '200' && res.location && results) {
-            results.innerHTML = res.location.map((l: any) => `<div class="weather-search-item" data-city-id="${l.id}" data-city-name="${l.name}" title="切换至${l.name}天气">${l.name} - ${l.adm2 || ''}, ${l.adm1}</div>`).join('');
+            results.innerHTML = res.location.map((l: any) => `<div class="weather-search-item" data-city-id="${l.id}" data-city-name="${l.name}" data-tip-desc="切换至${l.name}天气">${l.name} - ${l.adm2 || ''}, ${l.adm1}</div>`).join('');
           }
         }).catch(() => {});
     }, 400), { signal });

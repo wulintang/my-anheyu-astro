@@ -52,7 +52,7 @@ const badge =
                   <span
                     class="crumb-current"
                     aria-current={index === crumbs.length - 1 ? 'page' : undefined}
-                    title={item.label}
+                    data-tip-desc={item.label}
                   >
                     <span class="crumb-label">{item.label}</span>
                   </span>
@@ -60,7 +60,7 @@ const badge =
                   <a
                     href={item.href}
                     class="crumb"
-                    title={item.label}
+                    data-tip-desc={item.label}
                     aria-label={index === 0 ? item.label : undefined}
                   >
                     {item.icon ? <MenuIcon icon={item.icon} size={14} class="h-3.5 w-3.5" /> : null}
@@ -78,7 +78,7 @@ const badge =
         type="button"
         class="context-pill"
         aria-label={`${t('nav.breadcrumb')}: ${title}`}
-        title={title}
+        data-tip-desc={title}
       >
         <span class="context-pill-title">{title}</span>
         {badge && <span class="context-pill-badge tabular-nums">{badge}</span>}
@@ -127,7 +127,7 @@ const badge =
                   ]}
                   aria-current={item.current ? 'page' : undefined}
                   aria-label={`${index}. ${item.title}`}
-                  title={item.title}
+                  data-tip-desc={item.title}
                 >
                   <span>{index}</span>
                 </a>
@@ -141,7 +141,7 @@ const badge =
                 href={previous.href}
                 class="subpost-step"
                 aria-label={t('subpost.previousChapter')}
-                title={`${t('subpost.previousChapter')}: ${previous.title}`}
+                data-tip-desc={`${t('subpost.previousChapter')}: ${previous.title}`}
               >
                 <iconify-icon width="16" height="16" icon="lucide:chevron-left" class="h-4 w-4"></iconify-icon>
               </a>
@@ -155,7 +155,7 @@ const badge =
                 href={next.href}
                 class="subpost-step"
                 aria-label={t('subpost.nextChapter')}
-                title={`${t('subpost.nextChapter')}: ${next.title}`}
+                data-tip-desc={`${t('subpost.nextChapter')}: ${next.title}`}
               >
                 <iconify-icon width="16" height="16" icon="lucide:chevron-right" class="h-4 w-4"></iconify-icon>
               </a>

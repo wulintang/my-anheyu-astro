@@ -44,7 +44,7 @@ document.addEventListener('click', (event) => {
     if (comments) {
 
       jumpBtn.setAttribute('aria-label', '评论');
-      jumpBtn.setAttribute('title', '评论');
+      jumpBtn.setAttribute('data-tip-desc', '评论');
       comments.scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
         block: 'start'
@@ -52,7 +52,7 @@ document.addEventListener('click', (event) => {
     } else {
 
       jumpBtn.setAttribute('aria-label', '留言');
-      jumpBtn.setAttribute('title', '留言');
+      jumpBtn.setAttribute('data-tip-desc', '留言');
       void navigate('/about#post-comment');
     }
   }

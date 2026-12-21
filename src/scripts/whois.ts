@@ -162,7 +162,7 @@ function mount(): void {
       const time = it.time ? esc(it.time) : '';
       const ip = it.ip ? esc(it.ip) : '';
       const title = ip ? 'IP: ' + ip : '未知 IP';
-      html += '<div class="whois-recent-item"><span class="r-text">来自&nbsp;<code title="' + title + '">' + region + '</code>&nbsp;的道友，查询了&nbsp;<a href="' + link + '">' + d + '</a>。</span>' + (time ? '<span class="whois-recent-time">' + time + '</span>' : '') + '</div>';
+      html += '<div class="whois-recent-item"><span class="r-text">来自&nbsp;<code data-tip-desc="' + title + '">' + region + '</code>&nbsp;的道友，查询了&nbsp;<a href="' + link + '">' + d + '</a>。</span>' + (time ? '<span class="whois-recent-time">' + time + '</span>' : '') + '</div>';
     });
     el.innerHTML = html;
   }

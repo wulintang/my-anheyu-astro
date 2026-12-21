@@ -66,7 +66,7 @@ function formatTime(raw: string): string {
               <div class="rc-bubble">
                 <div class="prose rc-content" set:html={c.content} />
                 {c.target_path && (
-                  <a class="rc-source" href={`${c.target_path}#comment-${c.id}`} title={`查看原文：${c.target_title || c.target_path}`}>
+                  <a class="rc-source" href={`${c.target_path}#comment-${c.id}`} data-tip-desc={`查看原文：${c.target_title || c.target_path}`}>
                     <iconify-icon icon="lucide:arrow-up-right-from-square" width="12" height="12" aria-hidden="true"></iconify-icon>
                     <span>{c.target_title || c.target_path}</span>
                   </a>

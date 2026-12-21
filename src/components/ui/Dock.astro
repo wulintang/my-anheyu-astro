@@ -136,12 +136,12 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     data-fallback={homeHref}
     class="dock-control"
     aria-label={labels.back}
-    title={labels.back}
+    data-tip-desc={labels.back}
   >
     <iconify-icon width="16" height="16" icon="lucide:arrow-left" class="h-4 w-4"></iconify-icon>
   </button>
 
-  <a href={homeHref} class="dock-control" aria-label={labels.home} title={labels.home}>
+  <a href={homeHref} class="dock-control" aria-label={labels.home} data-tip-desc={labels.home}>
     <iconify-icon width="16" height="16" icon="lucide:home" class="h-4 w-4"></iconify-icon>
   </a>
 
@@ -153,7 +153,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     aria-expanded="false"
     class="dock-control"
     aria-label={labels.menu}
-    title={labels.menu}
+    data-tip-desc={labels.menu}
   >
     <iconify-icon width="16" height="16" icon="lucide:menu" class="h-4 w-4"></iconify-icon>
   </button>
@@ -216,7 +216,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     data-search-open
     class="dock-control"
     aria-label={t('nav.search')}
-    title={t('nav.search')}
+    data-tip-desc={t('nav.search')}
   >
     <iconify-icon width="16" height="16" icon="lucide:search" class="h-4 w-4"></iconify-icon>
   </button>
@@ -229,7 +229,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     aria-controls="toc-panel"
     class="dock-control"
     aria-label={labels.toc}
-    title={labels.toc}
+    data-tip-desc={labels.toc}
   >
     <iconify-icon width="16" height="16" icon="lucide:list" class="h-4 w-4"></iconify-icon>
   </button>
@@ -249,7 +249,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           class="dock-toc-pin"
           aria-pressed="true"
           aria-label={labels.tocUnpin}
-          title={labels.tocUnpin}
+          data-tip-desc={labels.tocUnpin}
           data-label-pin={labels.tocPin}
           data-label-unpin={labels.tocUnpin}
         >
@@ -278,7 +278,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
         data-comments-jump
         class="dock-control"
         aria-label={labels.comments}
-        title={labels.comments}
+        data-tip-desc={labels.comments}
       >
         <iconify-icon width="16" height="16" icon="lucide:message-circle" class="h-4 w-4"></iconify-icon>
       </button>
@@ -294,7 +294,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           class="dock-control dock-music-btn"
           aria-expanded="false"
           aria-label="音乐"
-          title="音乐"
+          data-tip-desc="音乐"
         >
           <span class="disc-cover" data-disc-cover><span class="disc-hole"></span><canvas class="disc-wave" data-disc-wave aria-hidden="true"></canvas></span>
         </button>
@@ -320,12 +320,12 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
           </div>
           <div class="mt-[var(--space-2xs)] flex items-center justify-between gap-[var(--space-xs)]">
             <div class="flex items-center gap-[var(--space-2xs)]" role="group" aria-label="播放模式">
-              <button type="button" data-mode="once" aria-pressed="false" title="播完停止" aria-label="播完停止" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text">
+              <button type="button" data-mode="once" aria-pressed="false" data-tip-desc="播完停止" aria-label="播完停止" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text">
                 <PlayerModeIcon mode="once" />
               </button>
-              <button type="button" data-mode="order" aria-pressed="false" title="顺序播放" aria-label="顺序播放" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><PlayerModeIcon mode="order" /></button>
-              <button type="button" data-mode="shuffle" aria-pressed="true" title="随机播放" aria-label="随机播放" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><PlayerModeIcon mode="shuffle" /></button>
-              <button type="button" data-mode="single" aria-pressed="false" title="单曲循环" aria-label="单曲循环" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><PlayerModeIcon mode="single" /></button>
+              <button type="button" data-mode="order" aria-pressed="false" data-tip-desc="顺序播放" aria-label="顺序播放" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><PlayerModeIcon mode="order" /></button>
+              <button type="button" data-mode="shuffle" aria-pressed="true" data-tip-desc="随机播放" aria-label="随机播放" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><PlayerModeIcon mode="shuffle" /></button>
+              <button type="button" data-mode="single" aria-pressed="false" data-tip-desc="单曲循环" aria-label="单曲循环" class="grid h-7 w-7 place-items-center rounded-xs border border-border text-fg-muted transition-colors aria-pressed:border-accent aria-pressed:bg-accent-bg aria-pressed:text-accent-text"><PlayerModeIcon mode="single" /></button>
             </div>
             <div class="flex items-center gap-[var(--space-2xs)] text-fg-muted">
               <iconify-icon width="14" height="14" icon="lucide:volume-2" class="h-3.5 w-3.5"></iconify-icon>
@@ -347,7 +347,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     aria-expanded="false"
     class="dock-control"
     aria-label={labels.display}
-    title={labels.display}
+    data-tip-desc={labels.display}
   >
     <iconify-icon width="16" height="16" icon="lucide:palette" class="h-4 w-4"></iconify-icon>
   </button>
@@ -405,7 +405,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
                   data-skin-preset={skin.id}
                   aria-pressed="false"
                   aria-label={skin.name}
-                  title={skin.name}
+                  data-tip-desc={skin.name}
                   class="h-6 w-6 cursor-pointer rounded-full border border-border transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:ring-2 aria-pressed:ring-accent aria-pressed:ring-offset-2 aria-pressed:ring-offset-canvas"
                   style={`background: ${skin.light}`}
                 />
@@ -579,7 +579,7 @@ const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
     data-back-top
     class="dock-control"
     aria-label={labels.top}
-    title={labels.top}
+    data-tip-desc={labels.top}
   >
     <iconify-icon width="16" height="16" icon="lucide:arrow-up" class="h-4 w-4"></iconify-icon>
   </button>

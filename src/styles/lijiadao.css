@@ -83,21 +83,6 @@
   pointer-events: none;
 }
 
-.lijiadao-tip {
-  position: fixed;
-  display: none;
-  z-index: 50;
-  padding: var(--space-2xs) var(--space-xs);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--canvas);
-  color: var(--fg);
-  font-size: var(--step--1);
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: var(--shadow-md);
-}
-
 @media (max-width: 48rem) {
   .lijiadao-root {
     gap: var(--space-s);

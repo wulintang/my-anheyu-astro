@@ -63,7 +63,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
         <nav class="footer-group">
           <div class="group-head">
             <h3>友链</h3>
-            <button type="button" class="refresh" data-random-refresh title="换一批友情链接" aria-label="换一批友情链接">
+            <button type="button" class="refresh" data-random-refresh data-tip-desc="换一批友情链接" aria-label="换一批友情链接">
               <MenuIcon icon="lucide:refresh-cw" size={14} />
             </button>
           </div>
@@ -104,12 +104,12 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
     {(badges.length > 0 || runtimeEnabled) && (
       <div class="badges" aria-label="徽章">
         {badges.map((b) => (
-          <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" title={b.message} class="badge">
+          <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" data-tip-desc={b.message} class="badge">
             <img src={b.shields} alt={b.message} />
           </a>
         ))}
         {runtimeEnabled && (
-          <span class="runtime-img" data-runtime-img title={runtime.work_description || ''}>
+          <span class="runtime-img" data-runtime-img data-tip-desc={runtime.work_description || ''}>
             <img data-runtime-img-el src={runtime.work_img || ''} alt="" />
           </span>
         )}
@@ -119,8 +119,8 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
     {customText && <div class="footer-custom" set:html={customText} />}
 
     <div class="version-row" data-version-row>
-      <span class="version-item">后端构架 <a href="/update" title="查看后端版本更新">anheyu-app <b data-ver-backend></b></a></span>
-      <span class="version-item">前端主题 <a href="/update" title="查看前端提交记录">astro-narrow <b data-ver-frontend></b></a></span>
+      <span class="version-item">后端构架 <a href="/update" data-tip-desc="查看后端版本更新">anheyu-app <b data-ver-backend></b></a></span>
+      <span class="version-item">前端主题 <a href="/update" data-tip-desc="查看前端提交记录">astro-narrow <b data-ver-frontend></b></a></span>
     </div>
 
     {runtime?.enable && runtime?.launch_time && (
@@ -136,7 +136,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
           {uptimeEnabled && (
             <a class="status-pill" data-uptime href={uptime.page_url || '#'}
               data-api={uptimeMatch?.[1]} data-slug={uptimeMatch?.[2]}
-              target="_blank" rel="noopener" title="查看服务状态 (Uptime Kuma)">
+              target="_blank" rel="noopener" data-tip-desc="查看服务状态 (Uptime Kuma)">
               <span class="dot"></span><span data-uptime-text>状态检测中…</span>
             </a>
           )}
@@ -253,7 +253,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
         const img = isWorking ? (workImg || offImg) : (offImg || workImg);
 
         const imgWrap = document.querySelector<HTMLElement>('[data-runtime-img]');
-        if (imgWrap && desc && imgWrap.getAttribute('title') !== desc) imgWrap.setAttribute('title', desc);
+        if (imgWrap && desc && imgWrap.getAttribute('data-tip-desc') !== desc) imgWrap.setAttribute('data-tip-desc', desc);
         if (imgEl && img && imgEl.getAttribute('src') !== img) imgEl.setAttribute('src', img);
         if (daysEl) daysEl.textContent = `本站居然运行了 ${days} 天`;
         if (clockEl) clockEl.textContent = `${h} 小时 ${m} 分 ${s} 秒`;
@@ -273,7 +273,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
         const list = j?.data || [];
         linksBox.innerHTML = list.map((l: any) =>
           `<li><a href="${String(l.url || '').replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">${String(l.name || '').replace(/</g, '&lt;')}</a></li>`
-        ).join('') + '<li><a href="/link" title="更多友情链接">更多</a></li>';
+        ).join('') + '<li><a href="/link" data-tip-desc="更多友情链接">更多</a></li>';
       } catch {}
     }
     loadRandomFriends();

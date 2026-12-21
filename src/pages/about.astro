@@ -111,7 +111,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
                     {creativityPairs.map((pair) => (
                       <div class="skills-pair">
                         {pair.map((item) => (
-                          <div class="skills-icon" style={item.color ? `background:${item.color}` : undefined} title={item.name}>
+                          <div class="skills-icon" style={item.color ? `background:${item.color}` : undefined} data-tip-desc={item.name}>
                             <img src={articleImage(item.icon)} alt={item.name} />
                           </div>
                         ))}
@@ -281,7 +281,7 @@ const wordList: string[] = Array.isArray(aboutSiteTips.word) ? aboutSiteTips.wor
           <section class="relative overflow-hidden card about-feature-comic">
             <div class="comic-box">
               {comicList.map((c) => (
-                <a href={c.href} target="_blank" rel="noopener noreferrer" title={c.name} class="comic-item">
+                <a href={c.href} target="_blank" rel="noopener noreferrer" data-tip-desc={c.name} class="comic-item">
                   <img src={c.cover} alt={c.name} />
                 </a>
               ))}
