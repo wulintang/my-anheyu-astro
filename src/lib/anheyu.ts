@@ -637,7 +637,23 @@ export async function getDonations(): Promise<{ list: any[]; total: number }> {
   }
 }
 
-export async function getLatestComments(page = 1, pageSize = 20): Promise<Comment[]> {
+export interface LatestComment {
+  id: string;
+  nickname: string;
+  content: string;
+  created_at: string;
+  avatar?: string;
+  is_admin: boolean;
+  reply_to?: string;
+  children: any[];
+  like_count: number;
+  /** 评论所属页面路径，用于跳回原文并定位到 #comment-{id} */
+  target_path: string;
+  /** 评论所属页面标题，作为来源链接的默认文字 */
+  target_title: string;
+}
+
+export async function getLatestComments(page = 1, pageSize = 20): Promise<LatestComment[]> {
   try {
     const d = await api<any>(`/public/comments/latest?page=${page}&pageSize=${pageSize}`);
     const list = Array.isArray(d) ? d : d?.list || d?.comments || [];
@@ -651,6 +667,8 @@ export async function getLatestComments(page = 1, pageSize = 20): Promise<Commen
       reply_to: c.reply_to,
       children: c.children || [],
       like_count: c.like_count || 0,
+      target_path: typeof c.target_path === "string" ? c.target_path : "",
+      target_title: typeof c.target_title === "string" ? c.target_title : "",
     }));
   } catch {
     return [];

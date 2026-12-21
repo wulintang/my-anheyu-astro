@@ -4,19 +4,8 @@ import BannerCard from '../components/content/BannerCard.astro';
 import { getLatestComments, getSiteConfigRaw } from '../lib/anheyu';
 import '../styles/recent-comments.css';
 
-interface RecentComment {
-  id: string;
-  nickname: string;
-  content: string;
-  created_at: string;
-  avatar?: string;
-  is_admin: boolean;
-  reply_to?: string;
-  like_count: number;
-}
-
 const cfg = await getSiteConfigRaw();
-const comments = (await getLatestComments(1, 30)) as RecentComment[];
+const comments = await getLatestComments(1, 30);
 const banner = cfg?.recent_comments?.banner ?? {};
 const bannerBg = typeof banner.background === 'string' ? banner.background : '';
 // 对齐后端原版 recentcomments/BannerCard：title→小字、description→大标题、tip→副标题
@@ -76,6 +65,12 @@ function formatTime(raw: string): string {
               </div>
               <div class="rc-bubble">
                 <div class="prose rc-content" set:html={c.content} />
+                {c.target_path && (
+                  <a class="rc-source" href={`${c.target_path}#comment-${c.id}`} title={`查看原文：${c.target_title || c.target_path}`}>
+                    <iconify-icon icon="lucide:arrow-up-right-from-square" width="12" height="12" aria-hidden="true"></iconify-icon>
+                    <span>{c.target_title || c.target_path}</span>
+                  </a>
+                )}
                 {c.like_count > 0 && (
                   <div class="rc-foot">
                     <span class="rc-like">

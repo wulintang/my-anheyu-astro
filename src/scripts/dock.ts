@@ -1021,8 +1021,14 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
 
       barrage!.querySelector('[data-barrage-jump]')?.addEventListener('click', () => {
         const id = c?.id ? `comment-${c.id}` : '';
-        const target = (id ? document.getElementById(id) : null) ||
-          currentAnchor || document.getElementById('post-comment');
+        const commentEl = id ? document.getElementById(id) : null;
+        const target = commentEl || currentAnchor || document.getElementById('post-comment');
+        if (commentEl) {
+          commentEl.classList.remove('comment--highlight');
+          void commentEl.offsetWidth; // 重置动画，重复点击也能重新高亮
+          commentEl.classList.add('comment--highlight');
+          window.setTimeout(() => commentEl.classList.remove('comment--highlight'), 2000);
+        }
         target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     }

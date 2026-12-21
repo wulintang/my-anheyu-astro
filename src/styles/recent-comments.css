@@ -116,6 +116,25 @@
   margin-block: var(--space-s);
 }
 
+/* 出处链接：跳回评论所属页面并定位到 #comment-{id} */
+.rc-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: var(--space-xs);
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  text-decoration: none;
+  transition: color 0.18s ease;
+  overflow-wrap: anywhere;
+}
+.rc-source iconify-icon {
+  flex: none;
+}
+.rc-source:hover {
+  color: var(--accent-text);
+}
+
 /* 底部点赞 */
 .rc-foot {
   margin-top: var(--space-s);

@@ -131,7 +131,7 @@ const { targetPath, loginRequired } = Astro.props;
 
   .anheyu-comments .thread { display: flex; flex-direction: column; gap: var(--space-s); padding: var(--space-s); border: 1px solid var(--border); border-radius: var(--radius); background: var(--canvas); transition: background 150ms ease; }
   .anheyu-comments .thread:hover { background: var(--hover); }
-  .anheyu-comments .msg { display: flex; gap: var(--space-2xs); max-width: 88%; min-width: 0; }
+  .anheyu-comments .msg { display: flex; gap: var(--space-2xs); max-width: 88%; min-width: 0; scroll-margin-top: 6.5rem; }
   .anheyu-comments .msg.mine { align-self: flex-end; flex-direction: row-reverse; }
   .anheyu-comments .msg.other { align-self: flex-start; flex-direction: row; }
   .anheyu-comments .msg .avatar { flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--fg-muted); font-size: .8rem; overflow: hidden; }
@@ -177,6 +177,13 @@ const { targetPath, loginRequired } = Astro.props;
   .anheyu-comments .skeleton { padding: var(--space-s); border: 1px solid var(--border); border-radius: var(--radius); color: var(--fg-muted); font-size: var(--step--1); }
   .anheyu-comments .spin { display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border: 2px solid var(--border); border-top-color: var(--accent-text); border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -1px; }
   @keyframes sp { to { transform: rotate(360deg); } }
+
+  /* 从出处跳转定位到某条评论时的高亮过渡（2s 淡出，使用强调色 token） */
+  @keyframes anheyuCommentHighlight {
+    0% { background-color: color-mix(in srgb, var(--accent-text) 16%, transparent); }
+    100% { background-color: transparent; }
+  }
+  .anheyu-comments .msg.comment--highlight { animation: anheyuCommentHighlight 2s ease-out; border-radius: var(--radius); }
   @media (max-width: 640px) {
     .anheyu-comments .msg { max-width: 95%; }
     .anheyu-comments .thread { padding: var(--space-s) var(--space-2xs); }
@@ -371,6 +378,34 @@ const { targetPath, loginRequired } = Astro.props;
       }
     }
 
+    // 从出处（最新评论 / 弹幕）跳转到某条评论：滚动定位 + 高亮 2s 后淡出
+    function scrollToComment(id: string): boolean {
+      const el = document.getElementById(id);
+      if (!el || !root.contains(el)) return false;
+      el.classList.remove('comment--highlight');
+      void el.offsetWidth; // 重置动画，保证重复定位也能重新触发
+      el.classList.add('comment--highlight');
+      window.setTimeout(() => el.classList.remove('comment--highlight'), 2000);
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+
+    async function revealFromHash() {
+      if (!document.contains(root)) return;
+      let raw = '';
+      try { raw = decodeURIComponent(window.location.hash.slice(1)); } catch { raw = window.location.hash.slice(1); }
+      if (!raw.startsWith('comment-')) return;
+      if (scrollToComment(raw)) return;
+      // 评论是分页异步渲染的：目标不在已加载页时，逐页加载直到命中（最多 20 页，避免失控）
+      let guard = 0;
+      while (hasMore && guard < 20 && document.contains(root)) {
+        guard++;
+        page += 1;
+        await load(false);
+        if (scrollToComment(raw)) return;
+      }
+    }
+
     function renderAuth() {
       const a = getAuth();
       if (a) {
@@ -424,7 +459,7 @@ const { targetPath, loginRequired } = Astro.props;
       root.querySelector<HTMLElement>('[data-praise]')!.hidden = !cfg.randomPraise;
       renderAuth();
       renderList();
-      load(true);
+      load(true).then(() => void revealFromHash());
     }
 
     input.addEventListener('input', () => {
@@ -653,6 +688,7 @@ const { targetPath, loginRequired } = Astro.props;
       setQuote(text);
     });
 
+    window.addEventListener('hashchange', () => void revealFromHash());
     loadConfig();
     window.addEventListener('anheyu:auth', renderAuth);
   }
