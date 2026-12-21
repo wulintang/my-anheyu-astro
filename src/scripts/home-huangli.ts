@@ -10,6 +10,7 @@ interface FeatureConfig {
     qweatherKey: string;
     qweatherAPIHost: string;
     loading: string;
+    defaultRectangle: boolean;
     rectangle: string;
   };
 }
@@ -18,6 +19,7 @@ let cleanup: (() => void) | undefined;
 
 /* 页面内只注入一份 lunar.js，黄历与今夕是何年共用 */
 function ensureLunarScript(): void {
+  if (lunar.Lunar && lunar.Tao) return;
   if (document.getElementById('home-feature-lunar-script')) return;
   const tag = document.createElement('script');
   tag.id = 'home-feature-lunar-script';
@@ -31,7 +33,7 @@ function readConfig(root: HTMLElement): FeatureConfig {
     wechat: { enable: false, face: '', backFace: '', blurBackground: '', link: '/wechat' },
     weather: {
       enable: false, qweatherKey: '', qweatherAPIHost: 'devapi.qweather.com',
-      loading: '', rectangle: '112.6534116,27.96920845'
+      loading: '', defaultRectangle: false, rectangle: '112.6534116,27.96920845'
     }
   };
   try {
@@ -157,6 +159,7 @@ function mount(): void {
       fill('taoist-hl-ji', d.getDayJi());
       fill('taoist-hl-jshen', d.getDayJiShen());
       fill('taoist-hl-xshen', d.getDayXiongSha());
+      wrapper.removeAttribute('data-pending');
     } catch (e) {
       console.error('首页黄历卡片渲染失败：', e);
     }
@@ -308,6 +311,7 @@ function mount(): void {
           }
           if (barWrap) barWrap.setAttribute('data-tip-desc', cur.tip);
         });
+        wrapper.removeAttribute('data-pending');
       } catch (e) {
         console.error('今夕是何年卡片渲染失败：', e);
       }
@@ -320,7 +324,7 @@ function mount(): void {
   /* ── 天气时钟地址卡 ── */
   function mountClock(): void {
     const card = root.querySelector<HTMLElement>('[data-clock]');
-    if (!card || !config.weather.enable || !config.weather.qweatherKey) return;
+    if (!card || !config.weather.enable) return;
 
     const loadingEl = card.querySelector<HTMLElement>('[data-clock-loading]');
     const innerEl = card.querySelector<HTMLElement>('[data-clock-inner]');
@@ -331,8 +335,9 @@ function mount(): void {
     const periodEl = card.querySelector<HTMLElement>('[data-clock-period]');
     const cfg = config.weather;
 
+    const API_BASE = 'https://cdn.wulintang.net/api/weather_api.php';
     const zero = (n: number, d = 2) => String(n).padStart(d, '0');
-    const weekNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const weekNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
     const colorMap: Record<string, string> = {
       '100': '#fdcc45', '101': '#fe6976', '102': '#fe7f5b', '103': '#fe7f5b', '104': '#2152d1',
       '300': '#49b1f5', '301': '#49b1f5', '302': '#fdcc46', '303': '#fdcc46', '304': '#fdcc46',
@@ -343,66 +348,88 @@ function mount(): void {
       const now = new Date();
       if (dateEl) dateEl.textContent = `${zero(now.getFullYear(), 4)}-${zero(now.getMonth() + 1)}-${zero(now.getDate())} ${weekNames[now.getDay()]}`;
       if (timeEl) timeEl.textContent = `${zero(now.getHours())}:${zero(now.getMinutes())}:${zero(now.getSeconds())}`;
-      if (periodEl) periodEl.textContent = now.getHours() >= 12 ? 'PM' : 'AM';
+      if (periodEl) periodEl.textContent = now.getHours() >= 12 ? '下午' : '上午';
     };
 
-    const fetchCity = async (location: string): Promise<string> => {
+    const request = async (params: string) => {
+      const res = await fetch(`${API_BASE}?${params}`, { signal });
+      return res.json();
+    };
+
+    const reveal = (cityName: string, now: any): boolean => {
+      if (!cityName || !now) return false;
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (innerEl) innerEl.hidden = false;
+      if (locationEl) locationEl.textContent = cityName;
+      if (weatherEl) {
+        const icon = String(now.icon || '').trim();
+        const color = colorMap[icon] || 'var(--accent-text)';
+        weatherEl.innerHTML = `${icon ? `<i class="qi-${icon} hf-weather-icon" style="color:${color}"></i> ` : ''}${now.text || ''} <span style="font-size:var(--step--1)">${now.temp || ''}°C</span>`;
+      }
+      card.removeAttribute('data-pending');
+      return true;
+    };
+
+    /* 第一优先：与 weather 页同宗的 visitor_info → city_lookup → 城市名与实况 */
+    const fromWeatherPage = async (): Promise<boolean> => {
       try {
-        const res = await fetch(`https://geoapi.qweather.com/v2/city/lookup?location=${encodeURIComponent(location)}&key=${encodeURIComponent(cfg.qweatherKey)}`, { signal });
-        const data = await res.json();
-        return data.code === '200' && data.location?.length ? data.location[0].name || '未知' : '未知';
+        const visitorRes = await request('action=visitor_info');
+        if (visitorRes?.code !== '200' || !visitorRes.data?.latitude || !visitorRes.data?.longitude) return false;
+
+        const { latitude, longitude } = visitorRes.data;
+        const lookupRes = await request(`action=city_lookup&location=${encodeURIComponent(`${longitude},${latitude}`)}&type=1`);
+        if (lookupRes?.code !== '200') return false;
+        const cityId = lookupRes.location?.[0]?.id;
+        if (!cityId) return false;
+
+        const [nameRes, nowRes] = await Promise.all([
+          request(`action=city_lookup&location=${encodeURIComponent(cityId)}`),
+          request(`action=weather_now&location=${encodeURIComponent(cityId)}`)
+        ]);
+        if (nameRes?.code !== '200' || nowRes?.code !== '200') return false;
+        return reveal(nameRes.location?.[0]?.name || '', nowRes.now);
       } catch {
-        return '未知';
+        return false;
       }
     };
 
-    const fetchWeather = async (location: string) => {
+    /* 次级：后台固定坐标 / 后台 IP 定位 + 后台和风密钥，仍只在拿到真实天气后才显示 */
+    const fromBackend = async (): Promise<boolean> => {
       try {
-        const host = cfg.qweatherAPIHost.replace(/^https?:\/\//, '').replace(/\/$/, '');
-        const res = await fetch(`https://${host}/v7/weather/now?location=${encodeURIComponent(location)}&key=${encodeURIComponent(cfg.qweatherKey)}`, { signal });
-        const data = await res.json();
-        if (data.code === '200' && data.now && weatherEl) {
-          const icon = String(data.now.icon || '').trim();
-          const color = colorMap[icon] || 'var(--accent-text)';
-          weatherEl.innerHTML = `${icon ? `<i class="qi-${icon} hf-weather-icon" style="color:${color}"></i> ` : ''}${data.now.text || ''} <span style="font-size:var(--step--1)">${data.now.temp || ''}°C</span>`;
-        }
-      } catch {
-        // 静默失败
-      }
-    };
+        if (!cfg.qweatherKey) return false;
 
-    /* 位置优先级与 weather 页一致：先取访客 IP 经纬度；失败/局域网才回退后台固定坐标 */
-    const initWeather = async () => {
-      let location = cfg.rectangle;
-      let city = '未知';
-
-      try {
-        const res = await fetch('/api/public/weather/ip-location', { signal });
-        const result = await res.json();
-        const info = result?.data;
-        if (result?.code === 200 && info) {
-          city = info.city || info.province || info.country || '未知';
-          if (info.longitude && info.latitude) {
+        let location = cfg.rectangle;
+        if (!cfg.defaultRectangle) {
+          const res = await fetch('/api/public/weather/ip-location', { signal });
+          const result = await res.json();
+          const info = result?.data;
+          if (result?.code === 200 && info?.longitude && info?.latitude) {
             location = `${info.longitude},${info.latitude}`;
-          } else if (result.default_rectangle) {
+          } else if (result?.default_rectangle) {
             location = result.default_rectangle;
           }
         }
-      } catch {
-        // 静默回退到固定坐标
-      }
 
-      // 没拿到城市名时，用最终坐标反查一次
-      if (city === '未知') city = await fetchCity(location);
-      if (locationEl) locationEl.textContent = city;
-      await fetchWeather(location);
-      if (loadingEl) loadingEl.style.display = 'none';
-      if (innerEl) innerEl.hidden = false;
+        const host = cfg.qweatherAPIHost.replace(/^https?:\/\//, '').replace(/\/$/, '');
+        const [nameRes, nowRes] = await Promise.all([
+          fetch(`https://geoapi.qweather.com/v2/city/lookup?location=${encodeURIComponent(location)}&key=${encodeURIComponent(cfg.qweatherKey)}`, { signal }).then((r) => r.json()),
+          fetch(`https://${host}/v7/weather/now?location=${encodeURIComponent(location)}&key=${encodeURIComponent(cfg.qweatherKey)}`, { signal }).then((r) => r.json())
+        ]);
+        if (nameRes?.code !== '200' || nowRes?.code !== '200') return false;
+        return reveal(nameRes.location?.[0]?.name || '', nowRes.now);
+      } catch {
+        return false;
+      }
+    };
+
+    const initWeather = async () => {
+      if (await fromWeatherPage()) return;
+      await fromBackend();
     };
 
     updateTime();
     timers.push(window.setInterval(updateTime, 1000) as unknown as number);
-    void initWeather();
+    void initWeather().catch(() => {});
   }
 
   /* lunar 就绪后统一渲染黄历与今夕；天气时钟不依赖 lunar，直接启动 */

@@ -22,6 +22,7 @@ const weather = {
   qweatherKey: String(ww.qweather_key || ''),
   qweatherAPIHost: String(ww.qweather_api_host || 'devapi.qweather.com'),
   loading: articleImage(ww.loading),
+  defaultRectangle: ww.default_rectangle === true || (ww.default_rectangle as unknown) === 'true',
   rectangle: String(ww.rectangle || '112.6534116,27.96920845')
 };
 
@@ -55,7 +56,7 @@ const config = JSON.stringify({ wechat, weather });
 
     <!-- 今夕是何年 · 修行进度（无跳转） -->
     <div class="card hf-xiuxing">
-      <div class="xiuxing-progress" data-xiuxing>
+      <div class="xiuxing-progress" data-xiuxing data-pending>
         <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
         <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
         <div class="xiuxing-item"><div class="xiuxing-label"></div><div class="xiuxing-bar-row"><div class="xiuxing-bar"><div class="xiuxing-bar-fill"></div></div><span class="xiuxing-pct"></span></div></div>
@@ -67,7 +68,7 @@ const config = JSON.stringify({ wechat, weather });
     <!-- 天气时钟地址卡，站内跳转 /weather -->
     {
       weather.enable && (
-        <a href="/weather" class="card hf-clock" data-clock data-tip-desc="查看天气时钟" aria-label="查看天气时钟">
+        <a href="/weather" class="card hf-clock" data-clock data-pending data-tip-desc="查看天气时钟" aria-label="查看天气时钟">
           <div class="hf-clock-loading" data-clock-loading>
             {weather.loading ? <img src={weather.loading} alt="加载中" /> : <span class="text-step--1 text-fg-muted">天气加载中…</span>}
           </div>
@@ -86,6 +87,7 @@ const config = JSON.stringify({ wechat, weather });
     href="/huangli"
     class="card home-huangli-card taoist-hl-wrapper"
     data-home-huangli
+    data-pending
     data-tip-desc="查看老黄历详情"
     aria-label="查看老黄历详情"
   >
