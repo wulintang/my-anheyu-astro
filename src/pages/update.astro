@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
-import PageHeader from '../components/content/PageHeader.astro';
+import BannerCard from '../components/content/BannerCard.astro';
 import { marked } from 'marked';
 import { getChangelog, type ChangelogItem } from '../lib/changelog';
 import { getGithubCommits, type GithubCommit } from '../lib/github-commits';
@@ -70,7 +70,7 @@ const backendHasMore = !backendError && backendTotal > backendItems.length;
 ---
 
 <BaseLayout title="更新日志" description="每一次更新，都是一次成长。查看后端框架与前端主题的更新记录。" toc={false} locale={defaultLocale}>
-  <PageHeader title="更新日志" description="每一次更新，都是一次成长" locale={defaultLocale} />
+  <BannerCard tips="CHANGELOG" title="更新日志" description="每一次更新，都是一次成长" />
 
   <div class="markdown-tabs" data-tabs>
     <div class="tabs-nav-shell">

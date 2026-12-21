@@ -154,7 +154,20 @@ const { targetPath, loginRequired } = Astro.props;
   .anheyu-comments .bubble p:first-child { margin-top: 0; }
   .anheyu-comments .bubble p:last-child { margin-bottom: 0; }
   .anheyu-comments .bubble code { padding: .1rem .3rem; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--muted); font-size: .85em; }
-  .anheyu-comments .bubble .emotion { display: inline; width: 2.6rem; height: auto; margin: 0; vertical-align: middle; }
+  /* 表情是行内小图：不居中、不放大、不描边，混在文字中（与最新评论处理一致） */
+  .anheyu-comments .bubble img[alt^='heo-'],
+  .anheyu-comments .bubble .emotion {
+    display: inline !important;
+    width: auto !important;
+    height: 1.5em !important;
+    max-width: none !important;
+    margin: 0 0.12em !important;
+    vertical-align: -0.35em;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  /* 真正的正文配图仍走站内统一格式，只收紧外层间距 */
+  .anheyu-comments .bubble img:not([alt^='heo-']):not(.emotion) { max-width: 70% !important; height: auto !important; }
   .anheyu-comments .bubble a { color: var(--accent-text); text-decoration: underline; }
   .anheyu-comments .actions { display: flex; gap: var(--space-2xs); font-size: .72rem; }
   .anheyu-comments .actions button, .anheyu-comments .actions a { padding: 0; border: 0; background: transparent; color: var(--fg-muted); font-size: .72rem; cursor: pointer; }

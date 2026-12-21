@@ -1,0 +1,40 @@
+---
+interface Props {
+  tips?: string;
+  title: string;
+  meta?: string;
+  description?: string;
+  background?: string;
+  buttonText?: string;
+  buttonLink?: string;
+  label?: string;
+}
+
+const { tips, title, meta, description, background, buttonText, buttonLink, label } = Astro.props;
+const hasButton = Boolean(buttonText && buttonLink);
+const hasAside = Astro.slots.has('aside');
+const hasExtra = Astro.slots.has('extra');
+---
+
+<section class="mb-[var(--space-m)] overflow-hidden card" aria-label={label} style={background ? `background:${background}` : undefined}>
+  <div class="flex flex-wrap items-end justify-between gap-[var(--space-s)] p-[var(--space-m)] sm:p-[var(--space-l)]">
+    <div>
+      {tips && <p class="text-step--1 text-fg-muted">{tips}</p>}
+      <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
+      {meta && <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{meta}</p>}
+      {description && <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{description}</p>}
+      {
+        hasButton && (
+          <a
+            href={buttonLink}
+            class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium text-accent-contrast transition-colors"
+          >
+            {buttonText}
+          </a>
+        )
+      }
+    </div>
+    {hasAside && <div class="flex flex-wrap gap-[var(--space-xs)]"><slot name="aside" /></div>}
+  </div>
+  {hasExtra && <slot name="extra" />}
+</section>

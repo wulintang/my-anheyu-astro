@@ -1,0 +1,138 @@
+/* 评论列表：聊天框布局，访客左、博主右，气泡背景区分身份 */
+.rc-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+.rc-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-s);
+  max-width: 100%;
+}
+.rc-msg-admin {
+  flex-direction: row-reverse;
+}
+.rc-avatar-wrap {
+  flex: none;
+}
+.rc-avatar {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  object-fit: cover;
+  background: var(--canvas);
+}
+.rc-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-muted);
+}
+.rc-msg-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: min(100%, 42rem);
+}
+.rc-msg-admin .rc-msg-body {
+  align-items: flex-end;
+}
+
+/* 昵称 / 徽章 / 回复对象 / 时间 */
+.rc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+.rc-msg-admin .rc-meta {
+  flex-direction: row-reverse;
+}
+.rc-name {
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+.rc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-xs);
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+.rc-reply-to {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+.rc-reply-name {
+  color: var(--accent-text);
+}
+.rc-time {
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 气泡：统一边线 + 圆角，博主仅靠底色区分身份，无箭头 */
+.rc-bubble {
+  min-width: 0;
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--canvas);
+}
+.rc-msg-admin .rc-bubble {
+  background: var(--accent-bg);
+}
+
+/* 正文：沿用站内 .prose 排版，但修正表情与图片 */
+.rc-content {
+  font-size: var(--step-0);
+}
+.rc-content > :first-child {
+  margin-top: 0;
+}
+.rc-content > :last-child {
+  margin-bottom: 0;
+}
+/* heo 表情是行内小图：不居中、不放大、不描边，混在文字中 */
+.rc-content img[alt^='heo-'] {
+  display: inline !important;
+  width: auto !important;
+  height: 1.5em !important;
+  max-width: none !important;
+  margin: 0 0.12em !important;
+  vertical-align: -0.35em;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+/* 真正的正文配图仍走站内统一格式（70% / 居中 / 圆角 / 描边），只收紧外层间距 */
+.rc-content img:not([alt^='heo-']) {
+  margin-block: var(--space-s);
+}
+
+/* 底部点赞 */
+.rc-foot {
+  margin-top: var(--space-s);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--border);
+}
+.rc-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 640px) {
+  .rc-bubble {
+    padding: var(--space-m) var(--space-l);
+  }
+}

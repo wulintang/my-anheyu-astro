@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import BannerCard from '../components/content/BannerCard.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
 import '../styles/equipment.css';
@@ -32,13 +33,7 @@ try {
 
 <BaseLayout title="我的装备" description="我的装备" toc={false}>
   <div data-equipment-root>
-    <section class="mb-[var(--space-m)] overflow-hidden card" style={bannerBg ? `background:${bannerBg}` : undefined}>
-      <div class="p-[var(--space-m)] sm:p-[var(--space-l)]">
-        <p class="text-step--1 text-fg-muted">{bannerTips}</p>
-        <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{bannerTitle}</h1>
-        {bannerDesc && <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{bannerDesc}</p>}
-      </div>
-    </section>
+    <BannerCard tips={bannerTips} title={bannerTitle} description={bannerDesc} background={bannerBg} />
 
     {categories.length === 0 ? (
       <p class="text-fg-muted">后端暂未配置装备清单。</p>

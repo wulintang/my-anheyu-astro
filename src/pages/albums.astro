@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import BannerCard from '../components/content/BannerCard.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { getAlbums, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
 
@@ -17,14 +18,7 @@ const albumDesc = typeof albumBanner.description === 'string' ? albumBanner.desc
 ---
 
 <BaseLayout title="相册" description="相册">
-  <section class="mb-[var(--space-xl)] overflow-hidden card" style={albumBg ? `background:${albumBg}` : undefined}>
-    <div class="p-[var(--space-m)] sm:p-[var(--space-l)]">
-      {albumTips && <p class="text-step--1 text-fg-muted">{albumTips}</p>}
-      <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{albumTitle}</h1>
-      <p class="mt-[var(--space-xs)] text-step--1 text-fg-muted">共 {total} 张照片</p>
-      {albumDesc && <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{albumDesc}</p>}
-    </div>
-  </section>
+  <BannerCard tips={albumTips} title={albumTitle} meta={`共 ${total} 张照片`} description={albumDesc} background={albumBg} />
 
   {list.length ? (
     <div class="columns-2 md:columns-3 gap-[var(--space-m)] space-y-[var(--space-m)]" data-lightbox-group>

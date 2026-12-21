@@ -1,40 +1,94 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import BannerCard from '../components/content/BannerCard.astro';
 import { getLatestComments, getSiteConfigRaw } from '../lib/anheyu';
+import '../styles/recent-comments.css';
+
+interface RecentComment {
+  id: string;
+  nickname: string;
+  content: string;
+  created_at: string;
+  avatar?: string;
+  is_admin: boolean;
+  reply_to?: string;
+  like_count: number;
+}
 
 const cfg = await getSiteConfigRaw();
-const comments = await getLatestComments(1, 30);
+const comments = (await getLatestComments(1, 30)) as RecentComment[];
 const banner = cfg?.recent_comments?.banner ?? {};
 const bannerBg = typeof banner.background === 'string' ? banner.background : '';
+// 对齐后端原版 recentcomments/BannerCard：title→小字、description→大标题、tip→副标题
 const bannerTips = typeof banner.title === 'string' && banner.title ? banner.title : '最近评论';
 const bannerTitle = typeof banner.description === 'string' && banner.description ? banner.description : 'Recent Comments';
 const bannerDesc = typeof banner.tip === 'string' ? banner.tip : '';
+
+function formatTime(raw: string): string {
+  if (!raw) return '';
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw;
+  return new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  }).format(d);
+}
 ---
 
 <BaseLayout title="最近评论" description="最近评论" toc={false}>
-  <section class="mb-[var(--space-xl)] overflow-hidden card" style={bannerBg ? `background:${bannerBg}` : undefined}>
-    <div class="p-[var(--space-m)] sm:p-[var(--space-l)]">
-      <p class="text-step--1 text-fg-muted">{bannerTips}</p>
-      <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{bannerTitle}</h1>
-      {bannerDesc && <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{bannerDesc}</p>}
-    </div>
-  </section>
+  <div>
+    <BannerCard tips={bannerTips} title={bannerTitle} description={bannerDesc} background={bannerBg} />
 
-  {comments.length === 0 ? (
-    <p class="text-fg-muted">暂无评论</p>
-  ) : (
-    <div class="space-y-[var(--space-m)]">
-      {comments.map((c) => (
-        <article class="card">
-          <div class="mb-[var(--space-xs)] flex items-center gap-[var(--space-xs)]">
-            {c.avatar ? <img src={c.avatar} alt="" class="h-9 w-9 rounded-full object-cover" /> : <span class="flex h-9 w-9 items-center justify-center rounded-full bg-muted">🙂</span>}
-            <span class="font-medium">{c.nickname}</span>
-            {c.is_admin && <span class="rounded bg-accent px-1.5 py-0.5 text-step--1 text-accent-contrast">博主</span>}
-            <time class="ml-auto text-step--1 text-fg-muted">{c.created_at}</time>
-          </div>
-          <div class="prose prose-sm max-w-none" set:html={c.content} />
-        </article>
-      ))}
-    </div>
-  )}
+    {comments.length === 0 ? (
+      <section class="card flex flex-col items-center justify-center gap-[var(--space-s)] p-[var(--space-xl)] text-fg-muted">
+        <iconify-icon icon="lucide:message-circle" width="40" height="40" aria-hidden="true"></iconify-icon>
+        <p class="text-step-0">暂无评论</p>
+      </section>
+    ) : (
+      <div class="rc-chat">
+        {comments.map((c) => (
+          <article class:list={['rc-msg', c.is_admin && 'rc-msg-admin']}>
+            <div class="rc-avatar-wrap">
+              {c.avatar ? (
+                <img src={c.avatar} alt="" class="rc-avatar" loading="lazy" />
+              ) : (
+                <span class="rc-avatar rc-avatar-fallback">
+                  <iconify-icon icon="lucide:user-round" width="20" height="20" aria-hidden="true"></iconify-icon>
+                </span>
+              )}
+            </div>
+            <div class="rc-msg-body">
+              <div class="rc-meta">
+                <span class="rc-name">{c.nickname}</span>
+                {c.is_admin && (
+                  <span class="rc-badge">
+                    <iconify-icon icon="lucide:check" width="11" height="11" aria-hidden="true"></iconify-icon>博主
+                  </span>
+                )}
+                {c.reply_to && (
+                  <span class="rc-reply-to">回复 <span class="rc-reply-name">@{c.reply_to}</span></span>
+                )}
+                <time class="rc-time" datetime={c.created_at}>{formatTime(c.created_at)}</time>
+              </div>
+              <div class="rc-bubble">
+                <div class="prose rc-content" set:html={c.content} />
+                {c.like_count > 0 && (
+                  <div class="rc-foot">
+                    <span class="rc-like">
+                      <iconify-icon icon="lucide:heart" width="14" height="14" aria-hidden="true"></iconify-icon>
+                      {c.like_count}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    )}
+  </div>
 </BaseLayout>

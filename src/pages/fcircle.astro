@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
+import BannerCard from '../components/content/BannerCard.astro';
 import { getSiteConfigRaw } from '../lib/anheyu';
 import '../styles/fcircle.css';
 
@@ -15,16 +16,7 @@ const buttonLink = typeof momentsCfg.button_link === 'string' ? momentsCfg.butto
 
 <BaseLayout title={title} description={subtitle}>
   <div>
-    <section class="mb-[var(--space-m)] overflow-hidden card" style={momentsCfg.top_background ? `background:${momentsCfg.top_background}` : undefined}>
-      <div class="p-[var(--space-m)] sm:p-[var(--space-l)]">
-        <p class="text-step--1 text-fg-muted">{tips}</p>
-        <h1 class="mt-[var(--space-xs)] text-step-3 font-bold tracking-tight">{title}</h1>
-        <p class="mt-[var(--space-xs)] text-step-0 text-fg-muted">{subtitle}</p>
-        <a href={buttonLink} class="mt-[var(--space-s)] inline-flex items-center rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 font-medium text-accent-contrast transition-colors">
-          {buttonText}
-        </a>
-      </div>
-    </section>
+    <BannerCard tips={tips} title={title} description={subtitle} background={momentsCfg.top_background} buttonText={buttonText} buttonLink={buttonLink} />
 
     {!enabled ? (
       <section class="card text-center text-fg-muted">朋友圈功能已在后台关闭。</section>
