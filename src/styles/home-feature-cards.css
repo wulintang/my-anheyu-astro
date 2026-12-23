@@ -31,6 +31,7 @@
   min-height: 6.875rem;
   padding: 0;
   overflow: hidden;
+  background: var(--accent);
   color: var(--fg);
   text-decoration: none;
   border-radius: var(--radius);
@@ -46,10 +47,10 @@
   background-position: center;
   background-size: cover;
   opacity: 0.55;
+  filter: brightness(0.5) saturate(0.6);
   transition: 0.2s cubic-bezier(0.45, 0.04, 0.43, 1.21);
 }
 
-.dark .hf-wechat::before { filter: brightness(0.5) saturate(0.6); }
 .hf-wechat:hover::before { top: 100%; opacity: 0; transition: 0.3s ease-out; }
 
 .hf-wechat-flip {
