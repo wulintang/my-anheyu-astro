@@ -43,7 +43,7 @@ function formatTime(raw: string): string {
           <article class:list={['rc-msg', c.is_admin && 'rc-msg-admin']}>
             <div class="rc-avatar-wrap">
               {c.avatar ? (
-                <img src={c.avatar} alt="" class="rc-avatar" loading="lazy" />
+                <img src={c.avatar} alt="" class="rc-avatar" />
               ) : (
                 <span class="rc-avatar rc-avatar-fallback">
                   <iconify-icon icon="lucide:user-round" width="20" height="20" aria-hidden="true"></iconify-icon>

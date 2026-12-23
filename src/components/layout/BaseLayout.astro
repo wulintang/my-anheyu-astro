@@ -56,6 +56,8 @@ interface Props {
   showContextBar?: boolean;
 
   lunarScript?: boolean;
+
+  preloadImage?: string;
 }
 
 const site = await getSiteSettings();
@@ -217,6 +219,7 @@ const themeInit = `
     <meta name="twitter:description" content={description} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
     <link rel="icon" href={iconUrl} type="image/x-icon" sizes="any" />
+    {props.preloadImage && <link rel="preload" as="image" href={props.preloadImage} />}
     <title>{pageTitle}</title>
     <ClientRouter />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(webSiteJsonLd)} />

@@ -48,7 +48,7 @@ try {
                 <article class="card equipment-card">
                   <div class="equipment-media">
                     {item.image ? (
-                      <img src={item.image} alt={item.name || ''} loading="lazy" />
+                      <img src={item.image} alt={item.name || ''} />
                     ) : (
                       <span class="equipment-media-fallback">{String(item.name || '?').charAt(0)}</span>
                     )}

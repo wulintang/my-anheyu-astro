@@ -3,17 +3,21 @@ import BaseLayout from '../components/layout/BaseLayout.astro';
 import HomePage from '../components/home/HomePage.astro';
 import { defaultLocale } from '../config/i18n';
 import { siteConfig } from '../config/site';
-import { excludeSubposts, getLocalizedEntries } from '../lib/content/entries';
-import { getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
+import { articleImage, getArticleList, getSiteConfigRaw, getSiteSettings } from '../lib/anheyu';
 
 const locale = defaultLocale;
-const site = await getSiteSettings();
 const { recentPosts } = siteConfig.home;
-const posts = recentPosts.enabled
-  ? excludeSubposts(await getLocalizedEntries('posts', locale)).slice(0, recentPosts.limit)
-  : [];
-
-const rawConfig = await getSiteConfigRaw();
+const [site, rawConfig, articleList] = await Promise.all([
+  getSiteSettings(),
+  getSiteConfigRaw(),
+  recentPosts.enabled
+    ? getArticleList({ page: 1, pageSize: recentPosts.limit })
+    : Promise.resolve({ list: [], total: 0, page: 1, pageSize: recentPosts.limit })
+]);
+const posts = articleList.list;
+const wx = rawConfig?.sidebar?.wechat ?? {};
+const wxEnable = wx.enable === true || wx.enable === 'true' || wx.enable === 1 || wx.enable === '1';
+const preloadImage = wxEnable ? articleImage(wx.blurBackground) || undefined : undefined;
 const essayCfg = rawConfig?.essay ?? {};
 const essayHomeEnabled = essayCfg.home_enable === true || essayCfg.home_enable === 'true' || essayCfg.home_enable === 1 || essayCfg.home_enable === '1';
 const essayLimit = Math.max(1, Number(essayCfg.limit || 5));
@@ -26,6 +30,7 @@ const essayLimit = Math.max(1, Number(essayCfg.limit || 5));
   absoluteTitle={true}
   showContextBar={false}
   lunarScript={true}
+  preloadImage={preloadImage}
 >
   <HomePage locale={locale} recentPosts={posts} essayHomeEnabled={essayHomeEnabled} essayLimit={essayLimit} />
 </BaseLayout>

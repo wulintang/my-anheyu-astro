@@ -5,17 +5,19 @@ import PageHeader from '../../components/content/PageHeader.astro';
 import Pagination from '../../components/ui/Pagination.astro';
 import { defaultLocale } from '../../config/i18n';
 import { siteConfig } from '../../config/site';
-import { excludeSubposts, getLocalizedEntries, paginateEntries } from '../../lib/content/entries';
+import { getArticleList } from '../../lib/anheyu';
 import { useTranslations } from '../../i18n/utils';
 
 const locale = defaultLocale;
-const posts = excludeSubposts(await getLocalizedEntries('posts', locale));
-const pages = paginateEntries(posts, siteConfig.list.pageSize);
+const pageSize = siteConfig.list.pageSize;
+const data = await getArticleList({ page: 1, pageSize });
+const posts = data.list;
+const totalPages = Math.max(1, Math.ceil(data.total / pageSize));
 const t = useTranslations(locale);
 ---
 
 <BaseLayout title={t('posts.title')} description={t('posts.description')} locale={locale}>
   <PageHeader title={t('posts.title')} description={t('posts.description')} locale={locale} />
-  <PostList posts={pages[0]} locale={locale} />
-  <Pagination current={1} total={pages.length} locale={locale} />
+  <PostList posts={posts} locale={locale} />
+  <Pagination current={1} total={totalPages} locale={locale} />
 </BaseLayout>

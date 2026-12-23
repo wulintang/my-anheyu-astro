@@ -45,7 +45,7 @@ function cardHtml(it: any): string {
   const year = it._year || '';
   const rating = typeof it.rating === 'number' && it.rating > 0 ? it.rating.toFixed(1) : '';
   return `<div class="db-card">`
-    + `<div class="db-cover-wrap"><img class="db-cover" src="${esc(cover)}" loading="lazy" alt="${esc(it.title || '')}" onerror="this.remove()"></div>`
+    + `<div class="db-cover-wrap"><img class="db-cover" src="${esc(cover)}" alt="${esc(it.title || '')}" onerror="this.remove()"></div>`
     + `<div class="db-meta" role="link" tabindex="0" data-url="${esc(it.url || '#')}"><div class="db-title">${esc(it.title || '')}</div>`
     + `<div class="db-sub"><span>${esc(String(year))}</span>`
     + (rating ? `<span class="db-rating">★ ${esc(rating)}</span>` : '')

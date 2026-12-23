@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
 const BACKEND_ORIGIN = String(
   import.meta.env.PUBLIC_ANHEYU_ORIGIN || import.meta.env.PUBLIC_ANHEYU_API_BASE || ""
 ).replace(/\/api\/?$/, "").replace(/\/$/, "");
@@ -173,12 +175,11 @@ export async function getAllPosts(): Promise<PostEntry[]> {
   if (cachedPosts && cachedPosts.length > 0 && now - cachedPostsAt < POSTS_TTL) return cachedPosts;
   try {
     const first = await getArticles(1, 100);
-    const all = [...first.list];
     const totalPages = Math.ceil(first.total / first.pageSize);
-    for (let p = 2; p <= totalPages; p++) {
-      const r = await getArticles(p, 100);
-      all.push(...r.list);
-    }
+    const rest = totalPages > 1
+      ? await Promise.all(Array.from({ length: totalPages - 1 }, (_, i) => getArticles(i + 2, 100)))
+      : [];
+    const all = [first, ...rest].flatMap((r) => r.list);
     const entries = all.map(toEntry);
     if (entries.length > 0) {
       cachedPosts = entries;
@@ -288,23 +289,39 @@ function asBool(v: unknown, fallback = false): boolean {
   return fallback;
 }
 
+interface ConfigScope {
+  inflight: Promise<any> | null;
+}
+
+const configScope = new AsyncLocalStorage<ConfigScope>();
 let configInflight: Promise<any> | null = null;
 let lastGoodConfig: any = null;
 
-function fetchSiteConfigRaw(): Promise<any> {
-  if (configInflight) return configInflight;
-  configInflight = (async () => {
-    try {
-      const cfg = await api<any>("/public/site-config");
-      if (cfg && typeof cfg === "object") lastGoodConfig = cfg;
-      return cfg;
-    } catch {
+export function runWithConfigScope<T>(fn: () => T): T {
+  const scope: ConfigScope = { inflight: null };
+  return configScope.run(scope, fn);
+}
 
-      return lastGoodConfig ?? {};
-    } finally {
-      configInflight = null;
-    }
-  })();
+async function loadSiteConfig(): Promise<any> {
+  try {
+    const cfg = await api<any>("/public/site-config");
+    if (cfg && typeof cfg === "object") lastGoodConfig = cfg;
+    return cfg;
+  } catch {
+    return lastGoodConfig ?? {};
+  } finally {
+    configInflight = null;
+  }
+}
+
+function fetchSiteConfigRaw(): Promise<any> {
+  const scope = configScope.getStore();
+  if (scope) {
+    if (!scope.inflight) scope.inflight = loadSiteConfig();
+    return scope.inflight;
+  }
+  if (configInflight) return configInflight;
+  configInflight = loadSiteConfig();
   return configInflight;
 }
 

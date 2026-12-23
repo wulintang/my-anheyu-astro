@@ -144,7 +144,7 @@ const avatarSrc = articleImage(avatar);
 >
   {
     avatarSrc ? (
-      <img class="author-avatar" src={avatarSrc} alt={author} loading="lazy" />
+      <img class="author-avatar" src={avatarSrc} alt={author} />
     ) : (
       <span class="author-avatar author-avatar-fallback">
         <iconify-icon width="24" height="24" icon="lucide:user-round" class="h-6 w-6"></iconify-icon>
@@ -185,13 +185,13 @@ const avatarSrc = articleImage(avatar);
             <ul class="reward-group">
               {reward.wechat_enable !== false && rewardWxQr && (
                 <li class="reward-item">
-                  <img src={rewardWxQr} alt={rewardWxLabel} loading="lazy" />
+                  <img src={rewardWxQr} alt={rewardWxLabel} />
                   <div class="reward-label">{rewardWxLabel}</div>
                 </li>
               )}
               {reward.alipay_enable !== false && rewardAliQr && (
                 <li class="reward-item">
-                  <img src={rewardAliQr} alt={rewardAliLabel} loading="lazy" />
+                  <img src={rewardAliQr} alt={rewardAliLabel} />
                   <div class="reward-label">{rewardAliLabel}</div>
                 </li>
               )}

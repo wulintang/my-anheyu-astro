@@ -64,6 +64,8 @@ function realClientIp(request: Request): string {
   );
 }
 
+const STATIC_MEDIA = /^(?:pro\/images|f|pro\/f)\//;
+
 const RATE_WINDOW_MS = 10_000;
 const RATE_MAX = 30;
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -95,7 +97,8 @@ export const ALL: APIRoute = async ({ request, params }) => {
 
   const clientIp = realClientIp(request);
   const isRead = ['GET', 'HEAD'].includes(request.method);
-  if (clientIp && isRead && isRateLimited(clientIp)) {
+  const isMedia = STATIC_MEDIA.test(params.path || '');
+  if (clientIp && isRead && !isMedia && isRateLimited(clientIp)) {
     return jsonResponse(429, '请求过于频繁，请稍后重试', 429);
   }
 
@@ -159,7 +162,7 @@ export const ALL: APIRoute = async ({ request, params }) => {
     const out = new Headers();
     const ct = res.headers.get('content-type');
     if (ct) out.set('content-type', ct);
-    out.set('cache-control', 'no-store');
+    out.set('cache-control', isMedia && isRead ? 'public, max-age=31536000, immutable' : 'no-store');
     return new Response(res.body, { status: res.status, headers: out });
   } catch (e: any) {
     return jsonResponse(502, `代理失败: ${e.message}`, 502);
