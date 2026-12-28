@@ -1,5 +1,44 @@
-.welcome-info-card {
+.home-author-card {
+  position: relative;
+}
+
+.welcome-info-wrap {
+  position: absolute;
+  top: var(--space-s);
+  right: var(--space-s);
+  z-index: 55;
+}
+
+.welcome-info-trigger {
+  padding: var(--space-3xs) var(--space-2xs);
+  background: var(--muted);
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--step--1);
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.welcome-info-trigger:hover,
+.welcome-info-wrap:focus-within .welcome-info-trigger {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.card.welcome-info-popover {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: min(22rem, calc(100vw - 2 * var(--space-s)));
   padding: var(--space-s);
+  text-align: left;
+}
+
+.welcome-info-wrap:hover .welcome-info-popover,
+.welcome-info-wrap:focus-within .welcome-info-popover {
+  display: block;
 }
 
 .welcome-info-list {
@@ -54,17 +93,44 @@
   border-top: 1px dashed var(--border);
 }
 
-.welcome-info-hitokoto {
-  margin-top: var(--space-xs);
-  padding: var(--space-xs);
-  background: var(--muted);
-  border-radius: var(--radius-xs);
+.welcome-info-consent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
   font-size: var(--step--1);
-  color: var(--fg);
+  color: var(--fg-muted);
 }
 
-.welcome-info-hitokoto[hidden] {
-  display: none;
+.welcome-info-consent-actions {
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.welcome-info-btn {
+  flex: 1;
+  padding: var(--space-2xs);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  color: var(--fg);
+  font-size: var(--step--1);
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.welcome-info-btn:hover {
+  background: var(--hover);
+}
+
+.welcome-info-btn-primary {
+  background: var(--accent-text);
+  color: var(--accent-contrast);
+  border-color: var(--accent-text);
+}
+
+.welcome-info-btn-primary:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
 }
 
 .welcome-info-detail-panel {

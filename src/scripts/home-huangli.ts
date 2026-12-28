@@ -68,7 +68,7 @@ function mount(): void {
       const ymd = $('taoist-hl-ymd');
       if (ymd) {
         ymd.innerHTML =
-          d.getYearGan() + d.getYearZhi() + d.getYearShengXiao() + '年 ' +
+          d.getYearGanByLiChun() + d.getYearZhiByLiChun() + d.getYearShengXiaoByLiChun() + '年 ' +
           d.getMonthInGanZhi() + '月 ' +
           d.getDayInGanZhi() + '日 ' +
           '星期' + d.getSolar().getWeekInChinese();

@@ -2,13 +2,6 @@ const API_BASE = 'https://cdn.wulintang.net/api/weather_api.php';
 const BLOG_LAT = 32.124452;
 const BLOG_LNG = 120.932663;
 
-interface WelcomeConfig {
-  hitokoto: boolean;
-  hitokotoApi: string;
-  typingEffect: boolean;
-  typingSpeed: number;
-}
-
 interface VisitorInfo {
   ip: string;
   address: string;
@@ -176,10 +169,30 @@ function parseAddress(address: string): { country: string; province: string; cit
   return { country, province, city };
 }
 
-function renderDynamic(root: HTMLElement, visitor: VisitorInfo): void {
-  const target = root.querySelector<HTMLElement>('[data-welcome-dynamic]');
-  if (!target) return;
+function renderConsent(target: HTMLElement, allow: () => void, deny: () => void): void {
+  target.innerHTML =
+    '<div class="welcome-info-consent">' +
+      '<p>是否允许获取你的网络位置，以显示你与博主的距离和专属城市问候？</p>' +
+      '<div class="welcome-info-consent-actions">' +
+        '<button type="button" class="welcome-info-btn welcome-info-btn-primary" data-welcome-allow>允许</button>' +
+        '<button type="button" class="welcome-info-btn" data-welcome-deny>暂不</button>' +
+      '</div>' +
+    '</div>';
+  const allowBtn = target.querySelector<HTMLButtonElement>('[data-welcome-allow]');
+  const denyBtn = target.querySelector<HTMLButtonElement>('[data-welcome-deny]');
+  allowBtn?.addEventListener('click', allow);
+  denyBtn?.addEventListener('click', deny);
+}
 
+function renderDenied(target: HTMLElement): void {
+  target.innerHTML = '<div class="welcome-info-consent"><p>未授权位置信息。</p></div>';
+}
+
+function renderPending(target: HTMLElement): void {
+  target.innerHTML = '<div class="welcome-info-consent"><p>等待位置授权…</p></div>';
+}
+
+function renderDynamic(target: HTMLElement, visitor: VisitorInfo): void {
   const parsed = parseAddress(visitor.address);
   const location = parsed.province
     ? [parsed.province, parsed.city].filter(Boolean).join(' ')
@@ -256,61 +269,39 @@ async function fetchVisitor(ac: AbortController): Promise<VisitorInfo> {
 function mount(): void {
   const root = document.querySelector<HTMLElement>('[data-welcome-info]');
   if (!root) return;
-
-  let raw = '{}';
-  try {
-    raw = root.dataset.welcomeInfo || '{}';
-  } catch {
-    raw = '{}';
-  }
-  let cfg: WelcomeConfig = { hitokoto: false, hitokotoApi: '', typingEffect: false, typingSpeed: 100 };
-  try {
-    cfg = { ...cfg, ...JSON.parse(raw) };
-  } catch {
-    cfg = { hitokoto: false, hitokotoApi: '', typingEffect: false, typingSpeed: 100 };
-  }
+  const target = root.querySelector<HTMLElement>('[data-welcome-dynamic]');
+  if (!target) return;
 
   const ac = new AbortController();
-  const timers: number[] = [];
 
-  renderDynamic(root, { ip: '未知', address: '', latitude: '', longitude: '' });
+  const allow = () => {
+    if (!navigator.geolocation) {
+      renderDenied(target);
+      return;
+    }
+    renderPending(target);
+    navigator.geolocation.getCurrentPosition(
+      () => {
+        if (ac.signal.aborted) return;
+        fetchVisitor(ac).then((visitor) => {
+          if (!ac.signal.aborted) renderDynamic(target, visitor);
+        }).catch(() => {});
+      },
+      () => {
+        if (!ac.signal.aborted) renderDenied(target);
+      },
+      { timeout: 8000 }
+    );
+  };
 
-  fetchVisitor(ac).then((visitor) => {
-    if (!ac.signal.aborted) renderDynamic(root, visitor);
-  }).catch(() => {});
+  const deny = () => {
+    renderDenied(target);
+  };
 
-  const hitokotoEl = root.querySelector<HTMLElement>('[data-welcome-hitokoto]');
-  if (cfg.hitokoto && cfg.hitokotoApi && hitokotoEl) {
-    fetch(cfg.hitokotoApi, { signal: ac.signal })
-      .then((r) => r.json())
-      .then((data) => {
-        const text = String(data?.hitokoto || '');
-        if (!text || ac.signal.aborted) return;
-        hitokotoEl.hidden = false;
-        if (!cfg.typingEffect) {
-          hitokotoEl.textContent = text;
-          return;
-        }
-        const chars = Array.from(text);
-        let index = 0;
-        hitokotoEl.textContent = '';
-        const speed = Math.max(10, Number(cfg.typingSpeed) || 100);
-        const timer = window.setInterval(() => {
-          if (ac.signal.aborted || index >= chars.length) {
-            window.clearInterval(timer);
-            return;
-          }
-          hitokotoEl.textContent += chars[index];
-          index += 1;
-        }, speed);
-        timers.push(timer);
-      })
-      .catch(() => {});
-  }
+  renderConsent(target, allow, deny);
 
   cleanup = () => {
     ac.abort();
-    timers.forEach((id) => window.clearInterval(id));
   };
 }
 

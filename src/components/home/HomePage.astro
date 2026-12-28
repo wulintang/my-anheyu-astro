@@ -34,7 +34,8 @@ const author = {
 ---
 
 <div class="space-y-[var(--space-m)]">
-  <section class="card">
+  <section class="card home-author-card">
+    <WelcomeInfo />
     <div class="flex flex-col items-center gap-[var(--space-m)] text-center md:flex-row md:items-start md:text-left">
       <img
         src={author.avatar}
@@ -68,8 +69,6 @@ const author = {
       </div>
     </div>
   </section>
-
-  <WelcomeInfo />
 
   {essayHomeEnabled && <EssayBar limit={essayLimit} />}
 

@@ -37,7 +37,7 @@ function mount(): void {
     const titleTao = document.getElementById('daoli-title-tao');
     if (titleTao) titleTao.textContent = `道历${taoYearHan}年`;
     const titleGanzhi = document.getElementById('daoli-title-ganzhi');
-    if (titleGanzhi) titleGanzhi.textContent = daoFix(`${firstDL.getYearInGanZhi()}年 ${firstDL.getMonthInChinese()}月`);
+    if (titleGanzhi) titleGanzhi.textContent = daoFix(`${firstDL.getYearInGanZhiByLiChun()}年 ${firstDL.getMonthInChinese()}月`);
     const titleSolar = document.getElementById('daoli-title-solar');
     if (titleSolar) titleSolar.textContent = `${current.getYear()}年${current.getMonth()}月`;
 

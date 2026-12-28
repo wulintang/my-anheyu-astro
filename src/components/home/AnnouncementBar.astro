@@ -4,10 +4,11 @@ import { getSiteConfigRaw } from '../../lib/anheyu';
 
 const rawCfg = await getSiteConfigRaw();
 const html = typeof rawCfg?.SITE_ANNOUNCEMENT === 'string' ? rawCfg.SITE_ANNOUNCEMENT.trim() : '';
-const titles = Array.from(html.matchAll(/<h[1-5]\b[^>]*>([\s\S]*?)<\/h[1-5]>/gi))
-  .map((m) => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
-  .filter(Boolean);
-const titleText = titles.join(' · ');
+let titleText = '';
+for (let level = 1; level <= 5 && !titleText; level++) {
+  const m = html.match(new RegExp(`<h${level}\\b[^>]*>([\\s\\S]*?)<\\/h${level}>`, 'i'));
+  if (m) titleText = m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
 const summary = titleText.length > 60 ? `${titleText.slice(0, 60)}…` : titleText;
 ---
 

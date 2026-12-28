@@ -105,9 +105,10 @@ function mount(): void {
     setText('bigDay', String(cur.d));
     setText('vSolar', `公历 ${cur.y}年${cur.m}月${cur.d}日 星期${sol.getWeekInChinese()} ${sol.getXingZuo()}座`);
 
-    setText('yGZ', `${lun.getYearInGanZhi()}年`);
-    setText('ySX', `属${lun.getYearShengXiao()}`);
-    setText('yNY', lun.getYearNaYin());
+    const yearGanZhiByLiChun = lun.getYearInGanZhiByLiChun();
+    setText('yGZ', `${yearGanZhiByLiChun}年`);
+    setText('ySX', `属${lun.getYearShengXiaoByLiChun()}`);
+    setText('yNY', lunar.LunarUtil?.NAYIN?.[yearGanZhiByLiChun] || lun.getYearNaYin());
     setText('mGZ', `${lun.getMonthInGanZhi()}月`);
     setText('mSX', `属${lun.getMonthShengXiao()}`);
     setText('mNY', lun.getMonthNaYin());
@@ -137,7 +138,7 @@ function mount(): void {
     setText('pYa', lun.getPositionYangGuiDesc());
     setText('pYi', lun.getPositionYinGuiDesc());
 
-    setText('kY', lun.getYearXunKong());
+    setText('kY', lun.getYearXunKongByLiChun() || lun.getYearXunKong());
     setText('kM', lun.getMonthXunKong());
     setText('kD', lun.getDayXunKong());
 
