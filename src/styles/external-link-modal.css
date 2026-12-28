@@ -33,7 +33,7 @@
   transform: translateX(-50%) scale(1);
 }
 
-.ext-link-modal iframe {
+.ext-link-modal iframe:not([hidden]) {
   display: block;
   width: 100%;
   height: 70vh;

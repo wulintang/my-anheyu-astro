@@ -762,10 +762,10 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
   window.addEventListener('play', (event) => {
     if (event.target instanceof HTMLVideoElement) pauseForMedia();
   }, true);
-  window.addEventListener('pointerdown', (event) => {
-    const target = event.target;
-    if (target instanceof Element && target.closest('.video-tag-link iframe')) pauseForMedia();
-  }, true);
+  window.addEventListener('blur', () => {
+    const active = document.activeElement;
+    if (active instanceof HTMLIFrameElement && active.closest('.video-tag-link')) pauseForMedia();
+  });
   pauseForEmbed();
   function saveWantPlaying() { try { localStorage.setItem('anheyu-music-wantplaying', wantPlaying ? '1' : '0'); } catch {} }
 

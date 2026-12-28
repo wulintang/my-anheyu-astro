@@ -1,67 +1,97 @@
-const overlay = document.querySelector<HTMLElement>('[data-ext-link-overlay]');
-const modal = document.querySelector<HTMLElement>('[data-ext-link-modal]');
-const frame = modal?.querySelector<HTMLIFrameElement>('[data-ext-link-frame]');
-const titleEl = modal?.querySelector<HTMLElement>('[data-ext-link-title]');
-const newTabBtn = modal?.querySelector<HTMLButtonElement>('[data-ext-link-newtab]');
-const closeBtn = modal?.querySelector<HTMLButtonElement>('[data-ext-link-close]');
-
 let currentTarget = '';
 let isOpen = false;
 let prevOverflow = '';
+let timer = 0;
 
-function warningHref(url: string): string {
-  return `/external-link-warning?url=${encodeURIComponent(url)}&__ext_embed=1`;
+function getModalParts() {
+  const overlay = document.querySelector<HTMLElement>('[data-ext-link-overlay]');
+  const modal = document.querySelector<HTMLElement>('[data-ext-link-modal]');
+  return {
+    overlay,
+    modal,
+    frame: modal?.querySelector<HTMLIFrameElement>('[data-ext-link-frame]'),
+    titleEl: modal?.querySelector<HTMLElement>('[data-ext-link-title]'),
+    warningEl: modal?.querySelector<HTMLElement>('[data-ext-link-warning]'),
+    urlEl: modal?.querySelector<HTMLElement>('[data-ext-link-url]'),
+    countEl: modal?.querySelector<HTMLElement>('[data-ext-link-countdown]'),
+    newTabBtn: modal?.querySelector<HTMLButtonElement>('[data-ext-link-newtab]')
+  };
 }
 
-export function openExternalLink(url: string): void {
-  if (!overlay || !modal || !frame || !url) return;
-  currentTarget = url;
-  if (titleEl) titleEl.textContent = url;
-  if (newTabBtn) newTabBtn.hidden = true;
-  if (!isOpen) prevOverflow = document.body.style.overflow;
-  frame.src = warningHref(url);
-  isOpen = true;
-  overlay.dataset.open = 'true';
-  modal.dataset.open = 'true';
-  modal.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
-  window.dispatchEvent(new CustomEvent('external-link-modal:open'));
-  document.querySelectorAll('video').forEach((video) => video.pause());
+function clearTimer(): void {
+  window.clearInterval(timer);
+  timer = 0;
 }
 
 export function closeExternalLink(): void {
-  if (!overlay || !modal || !frame) return;
+  const { overlay, modal, frame, newTabBtn } = getModalParts();
+  if (!overlay || !modal) return;
+  clearTimer();
   isOpen = false;
   overlay.dataset.open = 'false';
   modal.dataset.open = 'false';
   modal.setAttribute('aria-hidden', 'true');
-  frame.removeAttribute('src');
-  frame.src = 'about:blank';
+  if (frame) {
+    frame.hidden = true;
+    frame.removeAttribute('src');
+    frame.src = 'about:blank';
+  }
   currentTarget = '';
   if (newTabBtn) newTabBtn.hidden = true;
   document.body.style.overflow = prevOverflow;
 }
 
 function loadTarget(): void {
+  const { frame, warningEl, newTabBtn } = getModalParts();
   if (!frame || !currentTarget) return;
+  clearTimer();
+  if (warningEl) warningEl.hidden = true;
+  frame.hidden = false;
   frame.src = currentTarget;
   if (newTabBtn) newTabBtn.hidden = false;
 }
 
-window.addEventListener('message', (event) => {
-  if (!isOpen || !frame || event.source !== frame.contentWindow) return;
-  if (event.origin !== window.location.origin) return;
-  const type = (event.data as { type?: string } | null)?.type;
-  if (type === 'external-link-warning:continue') loadTarget();
-  if (type === 'external-link-warning:close') closeExternalLink();
-});
+export function openExternalLink(url: string): void {
+  const { overlay, modal, frame, titleEl, warningEl, urlEl, countEl, newTabBtn } = getModalParts();
+  if (!overlay || !modal || !frame || !url) return;
+  closeExternalLink();
+  currentTarget = url;
+  if (titleEl) titleEl.textContent = url;
+  if (urlEl) urlEl.textContent = url;
+  if (warningEl) warningEl.hidden = false;
+  frame.hidden = true;
+  frame.removeAttribute('src');
+  if (newTabBtn) newTabBtn.hidden = true;
+  prevOverflow = document.body.style.overflow;
+  isOpen = true;
+  overlay.dataset.open = 'true';
+  modal.dataset.open = 'true';
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  window.dispatchEvent(new CustomEvent('external-link-modal:open'));
 
-newTabBtn?.addEventListener('click', () => {
-  if (currentTarget) window.open(currentTarget, '_blank', 'noopener,noreferrer');
+  let left = 15;
+  const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };
+  render();
+  timer = window.setInterval(() => {
+    left -= 1;
+    if (left <= 0) { loadTarget(); return; }
+    render();
+  }, 1000);
+}
+
+document.addEventListener('click', (event) => {
+  const target = event.target as Element | null;
+  if (!target) return;
+  if (target.closest('[data-ext-link-continue]')) { loadTarget(); return; }
+  if (target.closest('[data-ext-link-newtab]')) {
+    if (currentTarget) window.open(currentTarget, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  if (target.closest('[data-ext-link-close]') || target.closest('[data-ext-link-overlay]')) closeExternalLink();
 });
-closeBtn?.addEventListener('click', closeExternalLink);
-overlay?.addEventListener('click', closeExternalLink);
 document.addEventListener('keydown', (event) => {
   if (isOpen && event.key === 'Escape') closeExternalLink();
 });
+document.addEventListener('astro:page-load', closeExternalLink);
 document.addEventListener('astro:before-swap', closeExternalLink);

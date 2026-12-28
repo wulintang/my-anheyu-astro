@@ -39,7 +39,22 @@ const t = useTranslations(defaultLocale);
       </button>
     </div>
   </div>
-  <iframe data-ext-link-frame title={t('externalWarning.title')} allow="autoplay 'none'"></iframe>
+  <div class="w-full px-[var(--space-m)] py-[var(--space-m)]" data-ext-link-warning>
+    <div class="flex items-center gap-[var(--space-xs)]">
+      <iconify-icon icon="lucide:info" width="24" height="24" class="shrink-0 text-fg" aria-hidden="true"></iconify-icon>
+      <h2 class="text-step-2 font-bold text-fg">{t('externalWarning.title')}</h2>
+    </div>
+    <p class="mt-[var(--space-m)] text-step--1 text-fg-muted">
+      尊敬的用户，您即将离开《<a href="https://imgurl.dao.js.cn">懋和道人</a>》站点，跳转后打开的页面与本站不存在法律裙带关系。
+    </p>
+    <p class="mt-[var(--space-s)] text-step--1">
+      <span data-ext-link-url class="break-all"></span>
+    </p>
+    <p class="mt-[var(--space-m)] text-right text-step--1">
+      <span data-ext-link-countdown class="text-fg-muted"></span>&nbsp;&nbsp;{t('externalWarning.choose')}&nbsp;&nbsp;<button type="button" rel="nofollow" data-ext-link-continue class="cursor-pointer rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">{t('externalWarning.continue')}</button>
+    </p>
+  </div>
+  <iframe data-ext-link-frame title={t('externalWarning.title')} allow="autoplay 'none'" hidden></iframe>
 </section>
 
 <script>
