@@ -747,20 +747,26 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     const params = new URLSearchParams(window.location.search);
     return params.has('__zuji_embed') || params.has('__ext_embed');
   }
-  function pauseForEmbed() {
-    if (!isEmbeddedView()) return;
+  function pauseForMedia() {
+    if (!playing && !wantPlaying) return;
     wantPlaying = false;
     playing = false;
+    saveWantPlaying();
     renderPlaying();
     audio?.pause();
   }
-  window.addEventListener('external-link-modal:open', () => {
-    wantPlaying = false;
-    playing = false;
-    renderPlaying();
-    audio?.pause();
-  });
-  if (isEmbeddedView()) wantPlaying = false;
+  function pauseForEmbed() {
+    if (isEmbeddedView()) pauseForMedia();
+  }
+  window.addEventListener('external-link-modal:open', pauseForMedia);
+  window.addEventListener('play', (event) => {
+    if (event.target instanceof HTMLVideoElement) pauseForMedia();
+  }, true);
+  window.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest('.video-tag-link iframe')) pauseForMedia();
+  }, true);
+  pauseForEmbed();
   function saveWantPlaying() { try { localStorage.setItem('anheyu-music-wantplaying', wantPlaying ? '1' : '0'); } catch {} }
 
   let unlockBound = false;

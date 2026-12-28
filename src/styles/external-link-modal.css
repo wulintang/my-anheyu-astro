@@ -33,6 +33,13 @@
   transform: translateX(-50%) scale(1);
 }
 
+.ext-link-modal iframe {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  border: 0;
+}
+
 .ext-link-action:hover {
   background: var(--hover);
 }

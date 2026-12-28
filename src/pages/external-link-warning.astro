@@ -10,7 +10,7 @@ const homeHref = getLocalePath(locale, '/');
 
 <BaseLayout title={t('externalWarning.title')} description={t('externalWarning.description')} locale={locale}>
   <div class="w-full">
-    <section class="card" data-warning-home={homeHref}>
+    <section class="card" data-warning-home={homeHref} data-warning-embed={Astro.url.searchParams.has('__ext_embed') ? 'true' : undefined}>
       <div class="flex items-center gap-[var(--space-xs)]">
         <iconify-icon icon="lucide:info" width="24" height="24" class="shrink-0 text-fg" aria-hidden="true"></iconify-icon>
         <h1 class="text-step-2 font-bold text-fg">{t('externalWarning.title')}</h1>
@@ -22,7 +22,7 @@ const homeHref = getLocalePath(locale, '/');
         <span data-warning-url class="break-all"></span>
       </p>
       <p class="mt-[var(--space-m)] text-right text-step--1">
-        {t('externalWarning.choose')}&nbsp;&nbsp;<button type="button" rel="nofollow" data-warning-continue class="cursor-pointer rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">{t('externalWarning.continue')}</button>
+        <span data-warning-countdown class="text-fg-muted"></span>&nbsp;&nbsp;{t('externalWarning.choose')}&nbsp;&nbsp;<button type="button" rel="nofollow" data-warning-continue class="cursor-pointer rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">{t('externalWarning.continue')}</button>
       </p>
     </section>
   </div>
@@ -30,11 +30,13 @@ const homeHref = getLocalePath(locale, '/');
   <script>
     import { navigate } from 'astro:transitions/client';
 
+    let timer = 0;
     let cleanup: (() => void) | undefined;
 
     function mount(): void {
       cleanup?.();
       cleanup = undefined;
+      window.clearInterval(timer);
 
       const section = document.querySelector<HTMLElement>('[data-warning-home]');
       if (!section) return;
@@ -42,27 +44,47 @@ const homeHref = getLocalePath(locale, '/');
       const params = new URLSearchParams(window.location.search);
       const raw = params.get('url');
       const target = raw ? decodeURIComponent(raw) : '';
+      const embedded = params.has('__ext_embed') && window.parent !== window;
       const urlEl = section.querySelector<HTMLElement>('[data-warning-url]');
+      const countEl = section.querySelector<HTMLElement>('[data-warning-countdown]');
       const continueEl = section.querySelector<HTMLElement>('[data-warning-continue]');
 
       if (!target) {
-        void navigate(section.dataset.warningHome || '/', { history: 'replace' });
+        if (embedded) window.parent.postMessage({ type: 'external-link-warning:close' }, window.location.origin);
+        else void navigate(section.dataset.warningHome || '/', { history: 'replace' });
         return;
       }
       if (urlEl) urlEl.textContent = target;
 
-      const onClick = () => {
-        window.open(target, '_blank', 'noopener,noreferrer');
+      let left = 15;
+      const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };
+      const go = () => {
+        window.clearInterval(timer);
+        if (embedded) window.parent.postMessage({ type: 'external-link-warning:continue' }, window.location.origin);
+        else window.open(target, '_blank', 'noopener,noreferrer');
+      };
+      render();
+      timer = window.setInterval(() => {
+        left -= 1;
+        if (left <= 0) { go(); return; }
+        render();
+      }, 1000);
+
+      const onClick = (event: Event) => {
+        event.preventDefault();
+        go();
       };
       continueEl?.addEventListener('click', onClick);
 
       cleanup = () => {
+        window.clearInterval(timer);
         continueEl?.removeEventListener('click', onClick);
       };
     }
 
     document.addEventListener('astro:page-load', mount);
     document.addEventListener('astro:before-swap', () => {
+      window.clearInterval(timer);
       cleanup?.();
       cleanup = undefined;
     });

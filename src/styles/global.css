@@ -83,6 +83,10 @@ select {
   padding: var(--space-m);
 }
 
+.card[data-warning-embed='true'] {
+  border: 0;
+}
+
 ::selection {
   background: var(--accent-bg-hover);
 }
