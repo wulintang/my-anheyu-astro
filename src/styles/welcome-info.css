@@ -43,12 +43,11 @@
 
 @media (max-width: 767px) {
   .welcome-info-wrap {
-    left: calc(-1 * var(--space-m));
-    right: calc(-1 * var(--space-m));
-  }
-
-  .welcome-info-trigger {
-    margin-left: auto;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding-right: var(--space-s);
   }
 
   .card.welcome-info-popover {
