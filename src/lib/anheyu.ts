@@ -192,17 +192,18 @@ export async function getAllPosts(): Promise<PostEntry[]> {
 }
 
 export async function getPost(slug: string): Promise<PostEntry | null> {
-  try {
-    const a = await api<AnheyuArticle>(`/public/articles/${encodeURIComponent(slug)}`);
-    const post = toEntry(a);
-    post.prev = a.prev_article ? toEntry(a.prev_article) : null;
-    post.next = a.next_article ? toEntry(a.next_article) : null;
-    return post;
-  } catch {
-
-    const posts = await getAllPosts();
-    return posts.find((p) => p.id === slug) || null;
-  }
+  return cachedContent(`post:${slug}`, async () => {
+    try {
+      const a = await api<AnheyuArticle>(`/public/articles/${encodeURIComponent(slug)}`);
+      const post = toEntry(a);
+      post.prev = a.prev_article ? toEntry(a.prev_article) : null;
+      post.next = a.next_article ? toEntry(a.next_article) : null;
+      return post;
+    } catch {
+      const posts = await getAllPosts();
+      return posts.find((p) => p.id === slug) || null;
+    }
+  });
 }
 
 export interface MenuEntry {
@@ -485,14 +486,16 @@ export interface AnheyuPage {
 }
 
 export async function getPage(path: string): Promise<AnheyuPage | null> {
-  try {
-    const p = path.startsWith("/") ? path : `/${path}`;
-    return await api<AnheyuPage>(
-      `/public/pages/${p.split("/").filter(Boolean).map(encodeURIComponent).join("/")}`
-    );
-  } catch {
-    return null;
-  }
+  return cachedContent(`page:${path}`, async () => {
+    try {
+      const p = path.startsWith("/") ? path : `/${path}`;
+      return await api<AnheyuPage>(
+        `/public/pages/${p.split("/").filter(Boolean).map(encodeURIComponent).join("/")}`
+      );
+    } catch {
+      return null;
+    }
+  });
 }
 
 export interface Link {
@@ -537,6 +540,7 @@ function mapLink(l: any): Link {
 }
 
 export async function getLinkGroups(): Promise<LinkGroup[]> {
+  return cachedContent("link-groups", async () => {
   let categories: LinkCategory[] = [];
   try {
     const list = await api<any[]>("/public/link-categories");
@@ -580,6 +584,7 @@ export async function getLinkGroups(): Promise<LinkGroup[]> {
   );
 
   return groups;
+  });
 }
 
 export interface AlbumItem {
@@ -590,23 +595,25 @@ export interface AlbumItem {
   description?: string;
 }
 export async function getAlbums(page = 1, pageSize = 30) {
-  try {
-    const d = await api<{ list: any[]; total: number }>(
-      `/public/albums?page=${page}&pageSize=${pageSize}`
-    );
-    return {
-      list: (d.list || []).map((a) => ({
-        id: String(a.id),
-        title: a.title || a.name || "",
-        url: absUrl(a.url || a.src || a.file_url || "") || "",
-        thumb: absUrl(a.thumb_url || a.thumbnail || a.url),
-        description: a.description || "",
-      })) as AlbumItem[],
-      total: d.total || 0,
-    };
-  } catch {
-    return { list: [] as AlbumItem[], total: 0 };
-  }
+  return cachedContent(`albums:${page}:${pageSize}`, async () => {
+    try {
+      const d = await api<{ list: any[]; total: number }>(
+        `/public/albums?page=${page}&pageSize=${pageSize}`
+      );
+      return {
+        list: (d.list || []).map((a) => ({
+          id: String(a.id),
+          title: a.title || a.name || "",
+          url: absUrl(a.url || a.src || a.file_url || "") || "",
+          thumb: absUrl(a.thumb_url || a.thumbnail || a.url),
+          description: a.description || "",
+        })) as AlbumItem[],
+        total: d.total || 0,
+      };
+    } catch {
+      return { list: [] as AlbumItem[], total: 0 };
+    }
+  });
 }
 
 export interface Song {
@@ -619,12 +626,14 @@ export interface Song {
   lrc: string;
 }
 export async function getPlaylist(): Promise<{ songs: Song[]; total: number }> {
-  try {
-    const d = await api<any>("/public/music/playlist");
-    return { songs: d?.songs || [], total: Number(d?.total || 0) };
-  } catch {
-    return { songs: [], total: 0 };
-  }
+  return cachedContent("playlist", async () => {
+    try {
+      const d = await api<any>("/public/music/playlist");
+      return { songs: d?.songs || [], total: Number(d?.total || 0) };
+    } catch {
+      return { songs: [], total: 0 };
+    }
+  });
 }
 
 export interface ArticleStatistics {
@@ -638,30 +647,36 @@ export interface ArticleStatistics {
   publish_trend: { month: string; count: number }[];
 }
 export async function getArticleStatistics(): Promise<ArticleStatistics | null> {
-  try {
-    return await api<ArticleStatistics>("/public/articles/statistics");
-  } catch {
-    return null;
-  }
+  return cachedContent("articles-statistics", async () => {
+    try {
+      return await api<ArticleStatistics>("/public/articles/statistics");
+    } catch {
+      return null;
+    }
+  });
 }
 
 export async function getBasicStatistics(): Promise<any | null> {
-  try {
-    return await api<any>("/public/statistics/basic");
-  } catch {
-    return null;
-  }
+  return cachedContent("statistics-basic", async () => {
+    try {
+      return await api<any>("/public/statistics/basic");
+    } catch {
+      return null;
+    }
+  });
 }
 
 export async function getDonations(): Promise<{ list: any[]; total: number }> {
-  try {
-    const res = await api<any>("/pro/donations?page=1&pageSize=100");
-    const rows = Array.isArray(res) ? res : res?.list || [];
-    const count = Number(res?.total ?? rows.length ?? 0);
-    return { list: rows, total: count };
-  } catch {
-    return { list: [], total: 0 };
-  }
+  return cachedContent("donations", async () => {
+    try {
+      const res = await api<any>("/pro/donations?page=1&pageSize=100");
+      const rows = Array.isArray(res) ? res : res?.list || [];
+      const count = Number(res?.total ?? rows.length ?? 0);
+      return { list: rows, total: count };
+    } catch {
+      return { list: [], total: 0 };
+    }
+  });
 }
 
 export interface LatestComment {
@@ -681,25 +696,27 @@ export interface LatestComment {
 }
 
 export async function getLatestComments(page = 1, pageSize = 20): Promise<LatestComment[]> {
-  try {
-    const d = await api<any>(`/public/comments/latest?page=${page}&pageSize=${pageSize}`);
-    const list = Array.isArray(d) ? d : d?.list || d?.comments || [];
-    return list.map((c: any) => ({
-      id: String(c.id),
-      nickname: c.nickname || c.author || "匿名",
-      content: typeof c.content_html === "string" ? c.content_html : (c.content || ""),
-      created_at: c.created_at || "",
-      avatar: absUrl(c.avatar || c.avatar_url),
-      is_admin: Boolean(c.is_admin || c.is_author || c.is_admin_comment),
-      reply_to: c.reply_to,
-      children: c.children || [],
-      like_count: c.like_count || 0,
-      target_path: typeof c.target_path === "string" ? c.target_path : "",
-      target_title: typeof c.target_title === "string" ? c.target_title : "",
-    }));
-  } catch {
-    return [];
-  }
+  return cachedContent(`latest-comments:${page}:${pageSize}`, async () => {
+    try {
+      const d = await api<any>(`/public/comments/latest?page=${page}&pageSize=${pageSize}`);
+      const list = Array.isArray(d) ? d : d?.list || d?.comments || [];
+      return list.map((c: any) => ({
+        id: String(c.id),
+        nickname: c.nickname || c.author || "匿名",
+        content: typeof c.content_html === "string" ? c.content_html : (c.content || ""),
+        created_at: c.created_at || "",
+        avatar: absUrl(c.avatar || c.avatar_url),
+        is_admin: Boolean(c.is_admin || c.is_author || c.is_admin_comment),
+        reply_to: c.reply_to,
+        children: c.children || [],
+        like_count: c.like_count || 0,
+        target_path: typeof c.target_path === "string" ? c.target_path : "",
+        target_title: typeof c.target_title === "string" ? c.target_title : "",
+      }));
+    } catch {
+      return [];
+    }
+  });
 }
 
 export async function getRandomArticle(): Promise<{ id: string; is_doc: boolean } | null> {

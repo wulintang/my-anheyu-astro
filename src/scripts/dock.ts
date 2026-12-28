@@ -3,6 +3,16 @@ import { openExternalLink } from './external-link-modal';
 import { apiUrl } from '../lib/auth';
 import { commentAvatarUrl } from '../lib/comment-avatar';
 
+const dockCache = new Map<string, { at: number; value: unknown }>();
+function getDockCached<T>(key: string, load: () => Promise<T>, ttl = 30_000): Promise<T> {
+  const hit = dockCache.get(key);
+  if (hit && Date.now() - hit.at < ttl) return Promise.resolve(hit.value as T);
+  return load().then((value) => {
+    dockCache.set(key, { at: Date.now(), value });
+    return value;
+  });
+}
+
 async function openRandomFriendLink() {
   try {
     const response = await fetch(apiUrl('/public/links/random?num=1'));
@@ -929,9 +939,8 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     let currentAnchor: HTMLElement | null = null;
     const barrageConfig = { gravatarUrl: '', gravatarDefault: '', adminAvatarUrl: '' };
 
-    fetch(apiUrl('/public/site-config'))
-      .then((r) => r.json())
-      .then((j) => {
+    getDockCached('barrage-site-config', () => fetch(apiUrl('/public/site-config')).then((r) => r.json()), 60_000)
+      .then((j: any) => {
         const raw = j?.data || {};
         if (typeof raw.GRAVATAR_URL === 'string') barrageConfig.gravatarUrl = raw.GRAVATAR_URL;
         if (typeof raw.DEFAULT_GRAVATAR_TYPE === 'string') barrageConfig.gravatarDefault = raw.DEFAULT_GRAVATAR_TYPE;
@@ -961,9 +970,11 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
         return;
       }
       barrage!.hidden = !state.isCommentBarrageVisible;
-      fetch(apiUrl(`/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=20`))
-        .then((r) => r.json())
-        .then((j) => { comments = j?.data?.list || []; })
+      getDockCached(`barrage-comments:${targetPath}`, () =>
+          fetch(apiUrl(`/public/comments?target_path=${encodeURIComponent(targetPath)}&page=1&pageSize=20`))
+            .then((r) => r.json())
+        )
+        .then((j: any) => { comments = j?.data?.list || []; })
         .catch(() => {});
     }
 

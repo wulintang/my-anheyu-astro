@@ -208,15 +208,25 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
 <script>
 
   const runtimeBound = new WeakSet<HTMLElement>();
+  const clientCache = new Map<string, { at: number; value: unknown }>();
+  const CLIENT_TTL = 30_000;
+
+  function getCached<T>(key: string, load: () => Promise<T>, ttl = CLIENT_TTL): Promise<T> {
+    const hit = clientCache.get(key);
+    if (hit && Date.now() - hit.at < ttl) return Promise.resolve(hit.value as T);
+    return load().then((value) => {
+      clientCache.set(key, { at: Date.now(), value });
+      return value;
+    });
+  }
 
   function bootFooter() {
 
     const versionRow = document.querySelector<HTMLElement>('[data-version-row]');
     if (versionRow && !(versionRow as any)._bound) {
       (versionRow as any)._bound = true;
-      fetch('/api/versions')
-        .then((r) => (r.ok ? r.json() : Promise.reject()))
-        .then((j) => {
+      getCached('versions', () => fetch('/api/versions').then((r) => (r.ok ? r.json() : Promise.reject())), 60_000)
+        .then((j: any) => {
           const data = j?.data || {};
           const be = versionRow.querySelector<HTMLElement>('[data-ver-backend]');
           const fe = versionRow.querySelector<HTMLElement>('[data-ver-frontend]');
@@ -263,13 +273,19 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
     });
 
     const linksBox = document.querySelector<HTMLElement>('[data-random-links]');
-    async function loadRandomFriends() {
+    async function loadRandomFriends(force = false) {
       if (!linksBox) return;
       const num = Number(linksBox.dataset.num || 0);
       if (num <= 0) return;
       try {
-        const r = await fetch(`/api/public/links/random?num=${num}&_t=${Date.now()}`);
-        const j = await r.json();
+        const key = `random-links:${num}`;
+        const j = force
+          ? await fetch(`/api/public/links/random?num=${num}&_t=${Date.now()}`).then(async (r) => {
+              const data = await r.json();
+              clientCache.set(key, { at: Date.now(), value: data });
+              return data;
+            })
+          : await getCached(key, () => fetch(`/api/public/links/random?num=${num}`).then((r) => r.json()));
         const list = j?.data || [];
         linksBox.innerHTML = list.map((l: any) =>
           `<li><a href="${String(l.url || '').replace(/"/g, '')}" target="_blank" rel="noopener noreferrer">${String(l.name || '').replace(/</g, '&lt;')}</a></li>`
@@ -280,7 +296,7 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
     const refreshBtn = document.querySelector('[data-random-refresh]');
     if (refreshBtn && !(refreshBtn as any)._bound) {
       (refreshBtn as any)._bound = true;
-      refreshBtn.addEventListener('click', loadRandomFriends);
+      refreshBtn.addEventListener('click', () => loadRandomFriends(true));
     }
 
     document.querySelectorAll<HTMLElement>('[data-uptime]').forEach((el) => {
@@ -296,9 +312,11 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
         pill.className = `status-pill ${cls}`;
         if (text) text.textContent = label;
       };
-      fetch(`${api.replace(/\/$/, '')}/api/status-page/heartbeat/${slug}`)
-        .then((r) => { if (!r.ok) throw new Error('http'); return r.json(); })
-        .then((j) => {
+      getCached(`uptime:${api}|${slug}`, () =>
+          fetch(`${api.replace(/\/$/, '')}/api/status-page/heartbeat/${slug}`)
+            .then((r) => { if (!r.ok) throw new Error('http'); return r.json(); })
+        )
+        .then((j: any) => {
           const monitors = Object.values(j?.heartbeatList || {}) as any[][];
           let hasDown = false;
           for (const heartbeats of monitors) {
