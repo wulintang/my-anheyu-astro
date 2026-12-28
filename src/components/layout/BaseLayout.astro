@@ -14,6 +14,7 @@ import TocPanel from '../features/TocPanel.astro';
 import type { TocSubposts } from '../features/TocPanel.astro';
 import Comments from '../features/Comments.astro';
 import GalleryLightbox from '../features/GalleryLightbox.astro';
+import ExternalLinkModal from '../features/ExternalLinkModal.astro';
 import { useTranslations } from '../../i18n/utils';
 import { apiOrigin, getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
 
@@ -269,6 +270,7 @@ const themeInit = `
     }
     <SearchModal locale={locale} />
     <GalleryLightbox locale={locale} />
+    <ExternalLinkModal />
     <div class="site-tooltip" data-site-tooltip role="tooltip" aria-hidden="true"></div>
     <script>
       import 'iconify-icon';

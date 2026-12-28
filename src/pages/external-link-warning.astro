@@ -22,7 +22,7 @@ const homeHref = getLocalePath(locale, '/');
         <span data-warning-url class="break-all"></span>
       </p>
       <p class="mt-[var(--space-m)] text-right text-step--1">
-        <span data-warning-countdown class="text-fg-muted"></span>&nbsp;&nbsp;{t('externalWarning.choose')}&nbsp;&nbsp;<a href="#" rel="nofollow" data-warning-continue><button type="button" class="cursor-pointer rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">{t('externalWarning.continue')}</button></a>
+        <span data-warning-countdown class="text-fg-muted"></span>&nbsp;&nbsp;{t('externalWarning.choose')}&nbsp;&nbsp;<button type="button" rel="nofollow" data-warning-continue class="cursor-pointer rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">{t('externalWarning.continue')}</button>
       </p>
     </section>
   </div>
@@ -41,14 +41,17 @@ const homeHref = getLocalePath(locale, '/');
       const section = document.querySelector<HTMLElement>('[data-warning-home]');
       if (!section) return;
 
-      const raw = new URLSearchParams(window.location.search).get('url');
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('url');
       const target = raw ? decodeURIComponent(raw) : '';
+      const embedded = params.has('__ext_embed') && window.parent !== window;
       const urlEl = section.querySelector<HTMLElement>('[data-warning-url]');
       const countEl = section.querySelector<HTMLElement>('[data-warning-countdown]');
       const continueEl = section.querySelector<HTMLElement>('[data-warning-continue]');
 
       if (!target) {
-        void navigate(section.dataset.warningHome || '/', { history: 'replace' });
+        if (embedded) window.parent.postMessage({ type: 'external-link-warning:close' }, window.location.origin);
+        else void navigate(section.dataset.warningHome || '/', { history: 'replace' });
         return;
       }
       if (urlEl) urlEl.textContent = target;
@@ -57,7 +60,8 @@ const homeHref = getLocalePath(locale, '/');
       const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };
       const go = () => {
         window.clearInterval(timer);
-        window.open(target, '_blank', 'noopener,noreferrer');
+        if (embedded) window.parent.postMessage({ type: 'external-link-warning:continue' }, window.location.origin);
+        else window.open(target, '_blank', 'noopener,noreferrer');
       };
       render();
       timer = window.setInterval(() => {

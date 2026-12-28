@@ -1,0 +1,45 @@
+.ext-link-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in oklab, var(--canvas) 70%, transparent);
+  backdrop-filter: blur(calc(var(--glass) * 1px));
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.ext-link-overlay[data-open='true'] {
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.ext-link-modal {
+  pointer-events: none;
+  position: fixed;
+  top: var(--space-xl);
+  left: 50%;
+  z-index: 61;
+  width: calc(100% - 2 * var(--space-s));
+  max-width: var(--content-shell-width);
+  transform: translateX(-50%) scale(.95);
+  opacity: 0;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+.ext-link-modal[data-open='true'] {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+.ext-link-modal iframe {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  border: 0;
+}
+
+.ext-link-action:hover {
+  background: var(--hover);
+}

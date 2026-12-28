@@ -1,4 +1,5 @@
 import { navigate } from 'astro:transitions/client';
+import { openExternalLink } from './external-link-modal';
 import { apiUrl } from '../lib/auth';
 import { commentAvatarUrl } from '../lib/comment-avatar';
 
@@ -9,7 +10,7 @@ async function openRandomFriendLink() {
     const json = await response.json();
     const links = json?.data;
     if (Array.isArray(links) && links.length > 0 && links[0]?.url) {
-      void navigate(`/external-link-warning?url=${encodeURIComponent(links[0].url)}`, { history: 'auto' });
+      openExternalLink(links[0].url);
     }
   } catch (error) {
     console.error('获取随机友链失败:', error);
@@ -742,7 +743,18 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
 
   let wantPlaying = true;
   try { if (localStorage.getItem('anheyu-music-wantplaying') === '0') wantPlaying = false; } catch {}
-  if (new URLSearchParams(location.search).has('__zuji_embed')) wantPlaying = false;
+  function isEmbeddedView(): boolean {
+    const params = new URLSearchParams(window.location.search);
+    return params.has('__zuji_embed') || params.has('__ext_embed');
+  }
+  function pauseForEmbed() {
+    if (!isEmbeddedView()) return;
+    wantPlaying = false;
+    playing = false;
+    renderPlaying();
+    audio?.pause();
+  }
+  if (isEmbeddedView()) wantPlaying = false;
   function saveWantPlaying() { try { localStorage.setItem('anheyu-music-wantplaying', wantPlaying ? '1' : '0'); } catch {} }
 
   let unlockBound = false;
@@ -820,6 +832,8 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
       wasHidden = isHidden;
     }).observe(playerPanelEl, { attributes: true, attributeFilter: ['class'] });
   }
+  document.addEventListener('astro:page-load', () => { pauseForEmbed(); });
+  pauseForEmbed();
   document.addEventListener('dock:open-player', () => { requestAnimationFrame(() => scrollToCurrent()); });
   window.addEventListener('essay-music-play', () => {
     if (!playing) return;
@@ -1045,3 +1059,13 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     refreshBarrage();
   }
 })();
+
+document.addEventListener('astro:page-load', () => {
+  document.querySelectorAll<HTMLElement>('[data-dock] iconify-icon').forEach((icon) => {
+    const value = icon.getAttribute('icon');
+    if (!value) return;
+    const shadow = icon.shadowRoot;
+    if (shadow && shadow.childNodes.length > 0) return;
+    icon.setAttribute('icon', value);
+  });
+});

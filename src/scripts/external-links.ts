@@ -1,6 +1,4 @@
-import { navigate } from 'astro:transitions/client';
-
-const root = document.documentElement;
+import { openExternalLink } from './external-link-modal';
 
 function isExternal(url: string): boolean {
   if (!url) return false;
@@ -15,12 +13,8 @@ function isExternal(url: string): boolean {
   }
 }
 
-function goWarning(url: string): void {
-  void navigate(`/external-link-warning?url=${encodeURIComponent(url)}`, { history: 'auto' });
-}
-
 document.addEventListener('click', (event) => {
-  if (root.dataset.enableExternalWarning !== '1') return;
+  if (document.documentElement.dataset.enableExternalWarning !== '1') return;
   const mouse = event as MouseEvent;
   if (mouse.ctrlKey || mouse.metaKey || mouse.shiftKey || mouse.altKey) return;
 
@@ -31,9 +25,10 @@ document.addEventListener('click', (event) => {
   }
   const link = node as HTMLAnchorElement | null;
   if (!link || !link.href || link.download) return;
+  if (link.closest('[data-ext-link-modal], [data-zuji-link-modal]')) return;
   if (!isExternal(link.href)) return;
 
   event.preventDefault();
   event.stopPropagation();
-  goWarning(link.href);
+  openExternalLink(link.href);
 }, true);

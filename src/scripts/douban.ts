@@ -1,4 +1,4 @@
-import { navigate } from 'astro:transitions/client';
+import { openExternalLink } from './external-link-modal';
 
 const API_URL = 'https://cdn.wulintang.net/douban';
 const MIN_CARD_W = 150;
@@ -114,7 +114,7 @@ function openCard(card: HTMLElement): void {
   const warning = document.documentElement.dataset.enableExternalWarning === '1';
   const isExternal = /^https?:\/\//.test(u) && new URL(u).host !== location.host;
   if (isExternal && warning) {
-    void navigate(`/external-link-warning?url=${encodeURIComponent(u)}`, { history: 'auto' });
+    openExternalLink(u);
   } else {
     window.open(u, '_blank', 'noopener,noreferrer');
   }

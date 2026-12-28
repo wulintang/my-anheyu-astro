@@ -1,5 +1,5 @@
-import { navigate } from 'astro:transitions/client';
 import { apiUrl } from '../lib/auth';
+import { openExternalLink } from './external-link-modal';
 
 document.addEventListener('astro:page-load', () => {
   const form = document.querySelector<HTMLFormElement>('[data-link-apply]');
@@ -34,7 +34,7 @@ document.addEventListener('astro:page-load', () => {
       const json = await response.json();
       const link = json?.data?.[0];
       if (link?.url) {
-        void navigate(`/external-link-warning?url=${encodeURIComponent(link.url)}`, { history: 'auto' });
+        openExternalLink(link.url);
       }
     } catch {}
   });
