@@ -766,6 +766,10 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     const active = document.activeElement;
     if (active instanceof HTMLIFrameElement && active.closest('.video-tag-link')) pauseForMedia();
   });
+  window.addEventListener('pointerover', (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest('.video-tag-link iframe')) pauseForMedia();
+  }, true);
   pauseForEmbed();
   function saveWantPlaying() { try { localStorage.setItem('anheyu-music-wantplaying', wantPlaying ? '1' : '0'); } catch {} }
 

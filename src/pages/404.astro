@@ -9,14 +9,19 @@ const homeHref = getLocalePath(locale, '/');
 ---
 
 <BaseLayout title="404" description={t('notFound.title')} locale={locale}>
-  <section class="py-20">
-    <p class="text-step--1 font-medium text-accent-text">404</p>
-    <h1 class="mt-[var(--space-xs)] text-step-3 font-bold">{t('notFound.title')}</h1>
-    <p class="mt-[var(--space-s)] text-fg-muted">{t('notFound.description')}</p>
-    <a
-      href={homeHref}
-      class="mt-[var(--space-xl)] inline-flex rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-accent-contrast"
-      >{t('notFound.action')}</a
-    >
-  </section>
+  <div class="w-full">
+    <section class="card">
+      <div class="flex items-center gap-[var(--space-xs)]">
+        <iconify-icon icon="lucide:search" width="1.5em" height="1.5em" class="shrink-0 text-fg" aria-hidden="true"></iconify-icon>
+        <h1 class="text-step-2 font-bold text-fg">404 · {t('notFound.title')}</h1>
+      </div>
+      <hr class="my-4 border-border" />
+      <p class="text-step--1 text-fg-muted">{t('notFound.description')}</p>
+      <p class="mt-[var(--space-m)] text-right text-step--1">
+        <a href={homeHref} class="inline-flex items-center gap-[var(--space-xs)] rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">
+          <iconify-icon icon="lucide:home" width="1em" height="1em" aria-hidden="true"></iconify-icon>{t('notFound.action')}
+        </a>
+      </p>
+    </section>
+  </div>
 </BaseLayout>

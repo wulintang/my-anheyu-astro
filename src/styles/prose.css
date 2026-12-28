@@ -961,6 +961,8 @@
 .prose .tag-link-title { display: block; font-weight: 600; }
 .prose .tag-link-sitename { display: block; color: var(--fg-muted); font-size: var(--step--1); }
 .prose .tag-link-arrow-icon { flex: none; width: 1em; height: 1em; color: var(--fg-muted); }
+.prose .anzhiyu-tag-link.tag-link-missing .tag-Link { border-style: dashed; }
+.prose .anzhiyu-tag-link.tag-link-missing .tag-link-title { color: var(--fg-muted); text-decoration: line-through; }
 
 .prose .video-tag-link .tag-Link:hover {
   transform: none;
