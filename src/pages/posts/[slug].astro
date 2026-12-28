@@ -16,7 +16,7 @@ import {
   relatedPosts
 } from '../../lib/content/entries';
 import { useTranslations } from '../../i18n/utils';
-import { getSiteConfigRaw, getSiteSettings } from '../../lib/anheyu';
+import { getPage, getSiteConfigRaw, getSiteSettings, type MenuEntry } from '../../lib/anheyu';
 
 const locale = defaultLocale;
 const slug = Astro.params.slug || '';
@@ -154,24 +154,62 @@ function withInlineDecorations(html: string): string {
 function escapeLinkText(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
+const decoratedHtml = withInlineDecorations(contentHtml);
+const titleByPath = new Map<string, string>();
+function collectMenuTitles(items: MenuEntry[]): void {
+  for (const item of items) {
+    if (item.href && !item.external && /^\/(?!\/)/.test(item.href) && item.title) {
+      titleByPath.set(item.href.split(/[?#]/)[0].replace(/\/+$/, '') || '/', item.title);
+    }
+    if (item.items) collectMenuTitles(item.items);
+  }
+}
+collectMenuTitles(site.menu);
+titleByPath.set('/', site.title);
+for (const [id, title] of postTitleById) titleByPath.set(`/posts/${id}`, title);
+
+function isPathAnchor(inner: string, rawPath: string): boolean {
+  const plain = decodeHeadingText(inner.replace(/<[^>]+>/g, '')).trim();
+  const norm = rawPath.replace(/\/+$/, '') || '/';
+  return plain === rawPath || plain === norm || (norm !== '/' && plain === norm + '/');
+}
+
+const ANCHOR_RE = /<a\b([^>]*\bhref=["']([^"']+)["'][^>]*)>([\s\S]*?)<\/a>/gi;
+const unknownPaths = new Set<string>();
+let anchorMatch: RegExpExecArray | null;
+ANCHOR_RE.lastIndex = 0;
+while ((anchorMatch = ANCHOR_RE.exec(decoratedHtml))) {
+  const href = anchorMatch[2];
+  if (!/^\/(?!\/)/.test(href)) continue;
+  const rawPath = href.split(/[?#]/)[0];
+  if (!isPathAnchor(anchorMatch[3], rawPath)) continue;
+  const key = rawPath.replace(/\/+$/, '') || '/';
+  if (!titleByPath.has(key)) unknownPaths.add(key);
+}
+await Promise.all(Array.from(unknownPaths).map(async (path) => {
+  const page = path === '/' ? null : await getPage(path);
+  if (page?.title) titleByPath.set(path, page.title);
+}));
+
 function withResolvedPostTitles(html: string): string {
   return html.replace(
-    /<a\b([^>]*\bhref=["']\/posts\/([^/?#'"<>]+)\/?(?:[?#][^"']*)?["'][^>]*)>([\s\S]*?)<\/a>/gi,
-    (full: string, attrs: string, id: string, inner: string) => {
-      const title = postTitleById.get(id);
+    /<a\b([^>]*\bhref=["']([^"']+)["'][^>]*)>([\s\S]*?)<\/a>/gi,
+    (full: string, attrs: string, href: string, inner: string) => {
+      if (!/^\/(?!\/)/.test(href)) return full;
+      const rawPath = href.split(/[?#]/)[0];
+      if (!isPathAnchor(inner, rawPath)) return full;
+      const title = titleByPath.get(rawPath.replace(/\/+$/, '') || '/');
       if (!title) {
-        if (postTitleById.size > 0 && !/\bdata-missing-page=/.test(attrs)) {
+        if (/^\/posts\//.test(rawPath) && postTitleById.size > 0 && !/\bdata-missing-page=/.test(attrs)) {
           return `<a${attrs} data-missing-page="true">${inner}</a>`;
         }
         return full;
       }
-      const plain = decodeHeadingText(inner.replace(/<[^>]+>/g, '')).trim();
-      if (plain !== `/posts/${id}` && plain !== `/posts/${id}/`) return full;
       return `<a${attrs}>${escapeLinkText(title)}</a>`;
     }
   );
 }
-const finalHtml = withResolvedPostTitles(withInlineDecorations(contentHtml));
+const finalHtml = withResolvedPostTitles(decoratedHtml);
 ---
 
 <BaseLayout
