@@ -2,32 +2,20 @@
 import '../../styles/announcement.css';
 import { getSiteConfigRaw } from '../../lib/anheyu';
 
-function cleanAnnouncement(raw: unknown): string {
-  if (typeof raw !== 'string') return '';
-  return raw
-    .replace(/<\?xml[\s\S]*?\?>/gi, '')
-    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
-    .replace(/<style\b[\s\S]*?<\/style>/gi, '')
-    .replace(/<iframe\b[\s\S]*?<\/iframe>/gi, '')
-    .replace(/\s+style\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .trim();
-}
-
 const rawCfg = await getSiteConfigRaw();
-const html = cleanAnnouncement(rawCfg?.SITE_ANNOUNCEMENT);
-const plain = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-const summary = plain.length > 60 ? `${plain.slice(0, 60)}…` : plain;
+const html = typeof rawCfg?.SITE_ANNOUNCEMENT === 'string' ? rawCfg.SITE_ANNOUNCEMENT.trim() : '';
+const titles = Array.from(html.matchAll(/<h[1-5]\b[^>]*>([\s\S]*?)<\/h[1-5]>/gi))
+  .map((m) => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+  .filter(Boolean);
+const titleText = titles.join(' · ');
+const summary = titleText.length > 60 ? `${titleText.slice(0, 60)}…` : titleText;
 ---
 
 {
   html && (
     <>
       <button type="button" class="card essay-bar announcement-bar" data-announcement-open>
-        <span class="announcement-bar-icon">
-          <iconify-icon icon="lucide:megaphone" aria-hidden="true"></iconify-icon>
-        </span>
-        <span class="essay-bar-label text-step-0 font-semibold">站点公告</span>
+        <span class="essay-bar-label text-step-0 font-semibold">公告</span>
         <span class="essay-bar-text text-step-0">{summary}</span>
         <iconify-icon icon="lucide:arrow-right" class="essay-bar-arrow" aria-hidden="true"></iconify-icon>
       </button>
@@ -38,10 +26,10 @@ const summary = plain.length > 60 ? `${plain.slice(0, 60)}…` : plain;
         role="dialog"
         aria-modal="true"
         aria-hidden="true"
-        aria-label="站点公告"
+        aria-label="公告"
       >
         <div class="flex items-center justify-between gap-[var(--space-xs)] border-b border-border px-[var(--space-xs)] py-[var(--space-xs)]">
-          <span class="truncate text-step-0 text-fg">站点公告</span>
+          <span class="truncate text-step-0 text-fg">公告</span>
           <button
             type="button"
             class="ext-link-action grid h-8 w-8 shrink-0 place-items-center rounded-base"

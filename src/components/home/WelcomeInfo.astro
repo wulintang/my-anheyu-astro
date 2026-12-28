@@ -1,0 +1,34 @@
+---
+import '../../styles/welcome-info.css';
+import { getSiteConfigRaw } from '../../lib/anheyu';
+
+const cfg = await getSiteConfigRaw();
+const oneImage = cfg?.page?.one_image ?? {};
+const home = oneImage.config?.home ?? {};
+const flag = (v: unknown) => v === true || v === 'true' || v === 1 || v === '1';
+
+const welcomeConfig = {
+  hitokoto: flag(home.hitokoto),
+  hitokotoApi: String(oneImage.hitokoto_api || ''),
+  typingEffect: flag(home.typingEffect),
+  typingSpeed: Number(oneImage.typing_speed || 100)
+};
+---
+
+<section class="card welcome-info-card" data-welcome-info={JSON.stringify(welcomeConfig)}>
+  <div class="welcome-info-list">
+    <div class="welcome-info-item"><span class="welcome-info-emoji">👋🏻</span><span>欢迎访问懋和道人个人博客</span></div>
+    <div class="welcome-info-item"><span class="welcome-info-emoji">❓</span><span>如有问题欢迎评论区交流！</span></div>
+    <div class="welcome-info-item"><span class="welcome-info-emoji">😫</span><span>页面异常？试试 <span class="welcome-info-kbd">Ctrl</span>+<span class="welcome-info-kbd">F5</span></span></div>
+  </div>
+
+  <hr class="my-4 border-border" />
+
+  <div data-welcome-dynamic></div>
+
+  <p class="welcome-info-hitokoto" data-welcome-hitokoto hidden></p>
+</section>
+
+<script>
+  import '../../scripts/welcome-info.ts';
+</script>

@@ -8,6 +8,7 @@ import PostList from '../content/PostList.astro';
 import ViewAll from '../ui/ViewAll.astro';
 import MenuIcon from '../ui/MenuIcon.astro';
 import EssayBar from '../content/EssayBar.astro';
+import WelcomeInfo from './WelcomeInfo.astro';
 import AnnouncementBar from './AnnouncementBar.astro';
 import HomeFeatureCards from './HomeFeatureCards.astro';
 
@@ -67,6 +68,8 @@ const author = {
       </div>
     </div>
   </section>
+
+  <WelcomeInfo />
 
   {essayHomeEnabled && <EssayBar limit={essayLimit} />}
 

@@ -5,13 +5,6 @@
   cursor: pointer;
 }
 
-.announcement-bar-icon {
-  flex-shrink: 0;
-  display: inline-flex;
-  color: var(--accent-text);
-}
-
-.announcement-bar-icon iconify-icon,
 .announcement-bar .essay-bar-arrow {
   width: 1.125em;
   height: 1.125em;
