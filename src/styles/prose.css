@@ -962,6 +962,47 @@
 .prose .tag-link-sitename { display: block; color: var(--fg-muted); font-size: var(--step--1); }
 .prose .tag-link-arrow-icon { flex: none; width: 1em; height: 1em; color: var(--fg-muted); }
 
+.prose .video-tag-link .tag-Link:hover {
+  transform: none;
+}
+.prose .tag-link-video-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--muted);
+}
+.prose .tag-link-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+.prose .video-source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border-top: 1px solid var(--border);
+  background: var(--canvas);
+  color: var(--fg-muted);
+  font-size: var(--step--1);
+}
+.prose .video-source-platform {
+  flex: none;
+  color: var(--fg);
+  font-weight: 600;
+}
+.prose .video-source-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prose .video-source-open {
+  flex: none;
+}
+
 .prose .video-gallery-container {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
