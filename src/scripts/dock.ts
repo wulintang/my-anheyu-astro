@@ -754,6 +754,12 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
     renderPlaying();
     audio?.pause();
   }
+  window.addEventListener('external-link-modal:open', () => {
+    wantPlaying = false;
+    playing = false;
+    renderPlaying();
+    audio?.pause();
+  });
   if (isEmbeddedView()) wantPlaying = false;
   function saveWantPlaying() { try { localStorage.setItem('anheyu-music-wantplaying', wantPlaying ? '1' : '0'); } catch {} }
 

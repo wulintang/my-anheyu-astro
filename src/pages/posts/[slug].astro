@@ -41,6 +41,8 @@ if (!entry) {
 }
 
 const posts = await getLocalizedEntries('posts', locale);
+const postTitleById = new Map<string, string>();
+for (const p of posts) postTitleById.set(String(p.id), p.data.title);
 const listPosts = excludeSubposts(posts);
 const t = useTranslations(locale);
 const adjacent = adjacentEntries(listPosts, entry);
@@ -149,7 +151,22 @@ function withInlineDecorations(html: string): string {
     }
   );
 }
-const finalHtml = withInlineDecorations(contentHtml);
+function escapeLinkText(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function withResolvedPostTitles(html: string): string {
+  return html.replace(
+    /<a\b([^>]*\bhref=["']\/posts\/(\d+)\/?(?:[?#][^"']*)?["'][^>]*)>([\s\S]*?)<\/a>/gi,
+    (full: string, attrs: string, id: string, inner: string) => {
+      const title = postTitleById.get(id);
+      if (!title) return full;
+      const plain = decodeHeadingText(inner.replace(/<[^>]+>/g, '')).trim();
+      if (plain !== `/posts/${id}` && plain !== `/posts/${id}/`) return full;
+      return `<a${attrs}>${escapeLinkText(title)}</a>`;
+    }
+  );
+}
+const finalHtml = withResolvedPostTitles(withInlineDecorations(contentHtml));
 ---
 
 <BaseLayout

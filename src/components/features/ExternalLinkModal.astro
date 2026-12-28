@@ -1,5 +1,9 @@
 ---
 import '../../styles/external-link-modal.css';
+import { defaultLocale } from '../../config/i18n';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations(defaultLocale);
 ---
 
 <div class="ext-link-overlay" data-ext-link-overlay></div>
@@ -9,10 +13,10 @@ import '../../styles/external-link-modal.css';
   role="dialog"
   aria-modal="true"
   aria-hidden="true"
-  aria-label="外部链接"
+  aria-label={t('externalWarning.title')}
 >
   <div class="flex items-center justify-between gap-[var(--space-xs)] border-b border-border px-[var(--space-xs)] py-[var(--space-xs)]">
-    <span class="truncate text-step-0 text-fg" data-ext-link-title>外部链接</span>
+    <span class="truncate text-step-0 text-fg" data-ext-link-title>{t('externalWarning.title')}</span>
     <div class="flex items-center gap-[var(--space-3xs)]">
       <button
         type="button"
@@ -35,7 +39,23 @@ import '../../styles/external-link-modal.css';
       </button>
     </div>
   </div>
-  <iframe data-ext-link-frame title="外部链接" allow="autoplay 'none'"></iframe>
+  <div class="w-full">
+    <section class="card" data-ext-link-warning>
+      <div class="flex items-center gap-[var(--space-xs)]">
+        <iconify-icon icon="lucide:info" width="24" height="24" class="shrink-0 text-fg" aria-hidden="true"></iconify-icon>
+        <h2 class="text-step-2 font-bold text-fg">{t('externalWarning.title')}</h2>
+      </div>
+      <p class="mt-[var(--space-m)] text-step--1 text-fg-muted">
+        尊敬的用户，您即将离开《<a href="https://imgurl.dao.js.cn">懋和道人</a>》站点，跳转后打开的页面与本站不存在法律裙带关系。
+      </p>
+      <p class="mt-[var(--space-s)] text-step--1">
+        <span data-ext-link-url class="break-all"></span>
+      </p>
+      <p class="mt-[var(--space-m)] text-right text-step--1">
+        {t('externalWarning.choose')}&nbsp;&nbsp;<button type="button" rel="nofollow" data-ext-link-continue class="cursor-pointer rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">{t('externalWarning.continue')}</button>
+      </p>
+    </section>
+  </div>
 </section>
 
 <script>

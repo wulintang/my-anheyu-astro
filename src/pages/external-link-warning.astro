@@ -22,7 +22,7 @@ const homeHref = getLocalePath(locale, '/');
         <span data-warning-url class="break-all"></span>
       </p>
       <p class="mt-[var(--space-m)] text-right text-step--1">
-        <span data-warning-countdown class="text-fg-muted"></span>&nbsp;&nbsp;{t('externalWarning.choose')}&nbsp;&nbsp;<button type="button" rel="nofollow" data-warning-continue class="cursor-pointer rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">{t('externalWarning.continue')}</button>
+        {t('externalWarning.choose')}&nbsp;&nbsp;<button type="button" rel="nofollow" data-warning-continue class="cursor-pointer rounded-base border border-border px-[var(--space-s)] py-[var(--space-2xs)] text-step--1 text-fg transition-colors hover:bg-hover">{t('externalWarning.continue')}</button>
       </p>
     </section>
   </div>
@@ -30,13 +30,11 @@ const homeHref = getLocalePath(locale, '/');
   <script>
     import { navigate } from 'astro:transitions/client';
 
-    let timer = 0;
     let cleanup: (() => void) | undefined;
 
     function mount(): void {
       cleanup?.();
       cleanup = undefined;
-      window.clearInterval(timer);
 
       const section = document.querySelector<HTMLElement>('[data-warning-home]');
       if (!section) return;
@@ -44,47 +42,27 @@ const homeHref = getLocalePath(locale, '/');
       const params = new URLSearchParams(window.location.search);
       const raw = params.get('url');
       const target = raw ? decodeURIComponent(raw) : '';
-      const embedded = params.has('__ext_embed') && window.parent !== window;
       const urlEl = section.querySelector<HTMLElement>('[data-warning-url]');
-      const countEl = section.querySelector<HTMLElement>('[data-warning-countdown]');
       const continueEl = section.querySelector<HTMLElement>('[data-warning-continue]');
 
       if (!target) {
-        if (embedded) window.parent.postMessage({ type: 'external-link-warning:close' }, window.location.origin);
-        else void navigate(section.dataset.warningHome || '/', { history: 'replace' });
+        void navigate(section.dataset.warningHome || '/', { history: 'replace' });
         return;
       }
       if (urlEl) urlEl.textContent = target;
 
-      let left = 5;
-      const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };
-      const go = () => {
-        window.clearInterval(timer);
-        if (embedded) window.parent.postMessage({ type: 'external-link-warning:continue' }, window.location.origin);
-        else window.open(target, '_blank', 'noopener,noreferrer');
-      };
-      render();
-      timer = window.setInterval(() => {
-        left -= 1;
-        if (left <= 0) { go(); return; }
-        render();
-      }, 1000);
-
-      const onClick = (event: Event) => {
-        event.preventDefault();
-        go();
+      const onClick = () => {
+        window.open(target, '_blank', 'noopener,noreferrer');
       };
       continueEl?.addEventListener('click', onClick);
 
       cleanup = () => {
-        window.clearInterval(timer);
         continueEl?.removeEventListener('click', onClick);
       };
     }
 
     document.addEventListener('astro:page-load', mount);
     document.addEventListener('astro:before-swap', () => {
-      window.clearInterval(timer);
       cleanup?.();
       cleanup = undefined;
     });
