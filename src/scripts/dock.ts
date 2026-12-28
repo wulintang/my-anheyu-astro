@@ -758,7 +758,6 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
   function pauseForEmbed() {
     if (isEmbeddedView()) pauseForMedia();
   }
-  window.addEventListener('external-link-modal:open', pauseForMedia);
   window.addEventListener('play', (event) => {
     if (event.target instanceof HTMLVideoElement) pauseForMedia();
   }, true);

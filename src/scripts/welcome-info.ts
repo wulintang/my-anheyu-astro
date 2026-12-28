@@ -1,6 +1,7 @@
 const API_BASE = 'https://cdn.wulintang.net/api/weather_api.php';
 const BLOG_LAT = 32.124452;
 const BLOG_LNG = 120.932663;
+const CONSENT_COOKIE = 'welcome_geo_consent';
 
 interface VisitorInfo {
   ip: string;
@@ -266,6 +267,14 @@ async function fetchVisitor(ac: AbortController): Promise<VisitorInfo> {
   return { ip: '未知', address: '', latitude: '', longitude: '' };
 }
 
+function hasSessionConsent(): boolean {
+  return document.cookie.split(';').some((item) => item.trim() === `${CONSENT_COOKIE}=1`);
+}
+
+function setSessionConsent(): void {
+  document.cookie = `${CONSENT_COOKIE}=1; path=/; SameSite=Lax`;
+}
+
 function mount(): void {
   const root = document.querySelector<HTMLElement>('[data-welcome-info]');
   if (!root) return;
@@ -283,6 +292,7 @@ function mount(): void {
     navigator.geolocation.getCurrentPosition(
       () => {
         if (ac.signal.aborted) return;
+        setSessionConsent();
         fetchVisitor(ac).then((visitor) => {
           if (!ac.signal.aborted) renderDynamic(target, visitor);
         }).catch(() => {});
@@ -298,7 +308,26 @@ function mount(): void {
     renderDenied(target);
   };
 
-  renderConsent(target, allow, deny);
+  const init = async () => {
+    let state: PermissionState | 'unsupported' = 'unsupported';
+    try {
+      state = (await navigator.permissions.query({ name: 'geolocation' })).state;
+    } catch {
+      state = 'unsupported';
+    }
+    if (ac.signal.aborted) return;
+    if (state === 'granted' || (state !== 'denied' && hasSessionConsent())) {
+      allow();
+      return;
+    }
+    if (state === 'denied') {
+      renderDenied(target);
+      return;
+    }
+    renderConsent(target, allow, deny);
+  };
+
+  void init();
 
   cleanup = () => {
     ac.abort();

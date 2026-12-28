@@ -296,6 +296,8 @@ interface ConfigScope {
 const configScope = new AsyncLocalStorage<ConfigScope>();
 let configInflight: Promise<any> | null = null;
 let lastGoodConfig: any = null;
+let lastGoodConfigAt = 0;
+const CONFIG_TTL = 30_000;
 
 export function runWithConfigScope<T>(fn: () => T): T {
   const scope: ConfigScope = { inflight: null };
@@ -303,9 +305,13 @@ export function runWithConfigScope<T>(fn: () => T): T {
 }
 
 async function loadSiteConfig(): Promise<any> {
+  if (lastGoodConfig && Date.now() - lastGoodConfigAt < CONFIG_TTL) return lastGoodConfig;
   try {
     const cfg = await api<any>("/public/site-config");
-    if (cfg && typeof cfg === "object") lastGoodConfig = cfg;
+    if (cfg && typeof cfg === "object") {
+      lastGoodConfig = cfg;
+      lastGoodConfigAt = Date.now();
+    }
     return cfg;
   } catch {
     return lastGoodConfig ?? {};

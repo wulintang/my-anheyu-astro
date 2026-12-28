@@ -68,7 +68,6 @@ export function openExternalLink(url: string): void {
   modal.dataset.open = 'true';
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  window.dispatchEvent(new CustomEvent('external-link-modal:open'));
 
   let left = 15;
   const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };

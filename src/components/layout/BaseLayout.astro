@@ -177,6 +177,7 @@ const themeInit = `
   }
 })();
 `;
+const iconifyProviders = `window.IconifyProviders = { '': { resources: [window.location.origin, 'https://api.iconify.design'], path: '/api/icons/', rotate: 1000 } };`;
 ---
 
 <!doctype html>
@@ -226,6 +227,7 @@ const themeInit = `
     <script type="application/ld+json" is:inline set:html={JSON.stringify(webSiteJsonLd)} />
     {articleJsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />}
     <script is:inline set:html={themeInit} />
+    <script is:inline set:html={iconifyProviders} />
     {props.lunarScript && <script is:inline src="https://img.blog.dao.js.cn/js/lunar.js" data-astro-preserve></script>}
     {site.customCss && <style is:inline set:html={site.customCss} />}
     {site.customJs && <script is:inline set:html={site.customJs} />}

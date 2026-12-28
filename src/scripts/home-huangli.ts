@@ -15,6 +15,8 @@ interface FeatureConfig {
 }
 
 let cleanup: (() => void) | undefined;
+let weatherCache: { at: number; city: string; now: any } | null = null;
+const WEATHER_TTL = 60_000;
 
 function readConfig(root: HTMLElement): FeatureConfig {
   const fallback: FeatureConfig = {
@@ -308,6 +310,7 @@ function mount(): void {
 
     const reveal = (cityName: string, now: any): boolean => {
       if (!cityName || !now) return false;
+      weatherCache = { at: Date.now(), city: cityName, now };
       if (loadingEl) loadingEl.style.display = 'none';
       if (innerEl) innerEl.hidden = false;
       if (locationEl) locationEl.textContent = cityName;
@@ -328,15 +331,14 @@ function mount(): void {
         const { latitude, longitude } = visitorRes.data;
         const lookupRes = await request(`action=city_lookup&location=${encodeURIComponent(`${longitude},${latitude}`)}&type=1`);
         if (lookupRes?.code !== '200') return false;
-        const cityId = lookupRes.location?.[0]?.id;
+        const first = lookupRes.location?.[0];
+        const cityId = first?.id;
         if (!cityId) return false;
 
-        const [nameRes, nowRes] = await Promise.all([
-          request(`action=city_lookup&location=${encodeURIComponent(cityId)}`),
-          request(`action=weather_now&location=${encodeURIComponent(cityId)}`)
-        ]);
-        if (nameRes?.code !== '200' || nowRes?.code !== '200') return false;
-        return reveal(nameRes.location?.[0]?.name || '', nowRes.now);
+        const nowRes = await request(`action=weather_now&location=${encodeURIComponent(cityId)}`);
+        if (nowRes?.code !== '200') return false;
+        const cityName = first.name || (await request(`action=city_lookup&location=${encodeURIComponent(cityId)}`)).location?.[0]?.name || '';
+        return reveal(cityName, nowRes.now);
       } catch {
         return false;
       }
@@ -372,6 +374,10 @@ function mount(): void {
     };
 
     const initWeather = async () => {
+      if (weatherCache && Date.now() - weatherCache.at < WEATHER_TTL) {
+        reveal(weatherCache.city, weatherCache.now);
+        return;
+      }
       if (await fromWeatherPage()) return;
       await fromBackend();
     };

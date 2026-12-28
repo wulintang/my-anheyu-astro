@@ -1,4 +1,7 @@
 let essayBarTimer: number | undefined;
+let essayCacheTexts: string[] | null = null;
+let essayCacheAt = 0;
+const ESSAY_TTL = 30_000;
 
 function mountEssayBar() {
   clearTimeout(essayBarTimer);
@@ -15,7 +18,23 @@ function mountEssayBar() {
     return (tpl.content.textContent || '').trim();
   };
 
+  const render = (texts: string[]) => {
+    if (texts.length === 0) return;
+    let index = 0;
+    textEl.textContent = texts[0];
+    if (texts.length > 1) {
+      essayBarTimer = window.setInterval(() => {
+        index = (index + 1) % texts.length;
+        textEl.textContent = texts[index];
+      }, 4000);
+    }
+  };
+
   const load = async () => {
+    if (essayCacheTexts && Date.now() - essayCacheAt < ESSAY_TTL) {
+      render(essayCacheTexts);
+      return;
+    }
     try {
       const r = await fetch(`/api/pro/essays?page=1&page_size=${limit}`);
       if (!r.ok) throw new Error(`essay bar http ${r.status}`);
@@ -27,15 +46,9 @@ function mountEssayBar() {
         .map((x: any) => plain(String(x.content ?? '')))
         .filter(Boolean);
       if (texts.length === 0) return;
-
-      let index = 0;
-      textEl.textContent = texts[0];
-      if (texts.length > 1) {
-        essayBarTimer = window.setInterval(() => {
-          index = (index + 1) % texts.length;
-          textEl.textContent = texts[index];
-        }, 4000);
-      }
+      essayCacheTexts = texts;
+      essayCacheAt = Date.now();
+      render(texts);
     } catch {
       textEl.textContent = '';
     }
