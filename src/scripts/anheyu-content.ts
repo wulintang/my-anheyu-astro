@@ -227,11 +227,9 @@ function mount(): void {
   const normUrl = (value: string) =>
     value.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, '').toLowerCase();
   const ICON_PROXY = 'https://url.snsou.cn/';
-  const CARD_API = 'https://url.dao.js.cn/api/url-card?defaultIcon=1';
-  const LINK_SVG_DATA = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>');
+  const DEFAULT_ICON = '/favicon.ico';
+  const CARD_SHIELD_API = 'https://url.dao.js.cn/api/url-card?defaultIcon=1';
   const isUrl = (value: string): boolean => /^https?:\/\//i.test(value);
-  let siteDefaultIcon = '';
-
   const absUrl = (value: string): string => {
     if (!value) return '';
     if (isUrl(value)) return value;
@@ -241,32 +239,55 @@ function mount(): void {
     return '';
   };
   const isLocalIcon = (value: string): boolean => /\/api\/upload(?:\?|$)/.test(value);
+  let siteDefaultIcon = '';
 
-  const iconTarget = (icon: string, def: string) => {
+  const setIcon = (host: HTMLElement, icon: string, defaultIcon: string, internal: boolean): void => {
+    let img = host.querySelector<HTMLImageElement>('img.tag-link-icon');
+    if (!img) {
+      host.querySelectorAll('iconify-icon, i, img').forEach((node) => node.remove());
+      img = document.createElement('img');
+      img.className = 'tag-link-icon';
+      img.alt = '';
+      img.loading = 'eager';
+      host.appendChild(img);
+    }
     const origin = absUrl(icon);
-    const fallback = absUrl(def || siteDefaultIcon);
-    if (origin && !isLocalIcon(origin)) return { origin, fallback, src: ICON_PROXY + origin, stage: 'proxy' };
-    if (origin) return { origin, fallback, src: origin, stage: 'origin' };
-    if (fallback) return { origin: '', fallback, src: fallback, stage: 'default' };
-    return { origin: '', fallback, src: LINK_SVG_DATA, stage: 'svg' };
-  };
-
-  const applyIcon = (img: HTMLImageElement, icon: string, def: string): void => {
-    const t = iconTarget(icon, def);
-    img.dataset.cardIcon = '1';
-    img.dataset.stage = t.stage;
-    img.dataset.origin = t.origin;
-    img.dataset.default = t.fallback;
-    if (img.getAttribute('src') !== t.src) img.src = t.src;
+    const def = absUrl(defaultIcon);
+    const shield = internal ? '' : absUrl(siteDefaultIcon);
+    let src = '';
+    let stage = 'none';
+    if (origin === window.location.origin + DEFAULT_ICON) {
+      src = origin; stage = 'origin';
+    } else if (origin && !isLocalIcon(origin)) {
+      src = ICON_PROXY + origin; stage = 'proxy';
+    } else if (origin) {
+      src = origin; stage = 'origin';
+    } else if (def) {
+      src = def; stage = 'default';
+    } else if (shield) {
+      src = shield; stage = 'shield';
+    }
+    img.dataset.anheyuIcon = '1';
+    img.dataset.origin = origin;
+    img.dataset.default = def;
+    img.dataset.shield = shield;
+    img.dataset.stage = stage;
+    img.dataset.failed = '';
+    if (src) {
+      if (img.getAttribute('src') !== src) img.src = src;
+    } else {
+      img.removeAttribute('src');
+    }
   };
 
   document.addEventListener('error', (event) => {
     const t = event.target;
-    if (!(t instanceof HTMLImageElement) || t.getAttribute('data-card-icon') !== '1') return;
-    if (t.dataset.stage === 'svg') return;
+    if (!(t instanceof HTMLImageElement) || t.dataset.anheyuIcon !== '1') return;
+    if (t.dataset.failed === '1') return;
     const stage = t.dataset.stage || '';
     const origin = t.dataset.origin || '';
     const def = t.dataset.default || '';
+    const shield = t.dataset.shield || '';
     if (stage === 'proxy' && isUrl(origin)) {
       t.dataset.stage = 'origin';
       t.src = origin;
@@ -277,32 +298,27 @@ function mount(): void {
       t.src = def;
       return;
     }
-    t.dataset.stage = 'svg';
-    t.src = LINK_SVG_DATA;
+    if (isUrl(shield) && stage !== 'shield') {
+      t.dataset.stage = 'shield';
+      t.src = shield;
+      return;
+    }
+    t.dataset.failed = '1';
   }, { capture: true, signal });
 
-  void fetch(CARD_API).then((r) => r.ok ? r.json() : null).then((d) => {
+  void fetch(CARD_SHIELD_API).then((r) => r.ok ? r.json() : null).then((d) => {
     if (!d || !isUrl(d.defaultIcon)) return;
     siteDefaultIcon = d.defaultIcon;
-    root.querySelectorAll<HTMLImageElement>('.anzhiyu-tag-link .tag-link-left img.tag-link-icon').forEach((img) => {
-      if (img.getAttribute('src') === '/favicon.ico' || (!img.dataset.origin && !img.dataset.default)) {
-        applyIcon(img, '', siteDefaultIcon);
+    root.querySelectorAll<HTMLImageElement>('img.tag-link-icon[data-anheyu-icon="1"]').forEach((img) => {
+      const stage = img.dataset.stage || '';
+      if (stage === 'shield') return;
+      img.dataset.shield = siteDefaultIcon;
+      if (stage === 'none') {
+        img.dataset.stage = 'shield';
+        img.src = siteDefaultIcon;
       }
     });
   }).catch(() => {});
-
-  const setIcon = (host: HTMLElement, icon: string, defaultIcon: string): void => {
-    let img = host.querySelector<HTMLImageElement>('img.tag-link-icon');
-    if (!img) {
-      host.querySelectorAll('iconify-icon, i, img').forEach((node) => node.remove());
-      img = document.createElement('img');
-      img.className = 'tag-link-icon';
-      img.alt = '';
-      img.loading = 'eager';
-      host.appendChild(img);
-    }
-    applyIcon(img, icon, defaultIcon);
-  };
 
   const linkNodes = [
     ...root.querySelectorAll<HTMLElement>('.anzhiyu-tag-link, .md-editor-code code'),
@@ -321,16 +337,29 @@ function mount(): void {
     pendingCards.forEach((card, index) => {
       const href = card.querySelector<HTMLAnchorElement>('.tag-Link')?.getAttribute('href') || '';
       const matched = declarations.filter((decl) => normUrl(decl.url) === normUrl(href));
-      const score = (icon: string | null) => icon && isUrl(icon) ? 3 : icon ? 1 : 0;
+      const score = (icon: string | null) =>
+        icon && isUrl(icon) ? 3 : icon && icon !== DEFAULT_ICON ? 2 : icon ? 0 : 1;
       const declared = matched.sort((a, b) => score(b.icon) - score(a.icon))[0] || declarations[index];
       const declaredIcon = isUrl(declared?.icon || '') ? declared!.icon : '';
       if (!declaredIcon) return;
       const left = card.querySelector<HTMLElement>('.tag-link-left');
       if (!left) return;
-      setIcon(left, declaredIcon, siteDefaultIcon);
+      let internal = false;
+      try { internal = new URL(href, window.location.href).origin === window.location.origin; } catch { internal = false; }
+      setIcon(left, declaredIcon, '', internal);
     });
     pendingCards = [];
   }
+
+  pendingCards.forEach((card) => {
+    const href = card.querySelector<HTMLAnchorElement>('.tag-Link')?.getAttribute('href') || '';
+    let internal = false;
+    try { internal = new URL(href, window.location.href).origin === window.location.origin; } catch { internal = false; }
+    if (!internal) return;
+    const left = card.querySelector<HTMLElement>('.tag-link-left');
+    if (!left) return;
+    setIcon(left, '', DEFAULT_ICON, true);
+  });
 
   root.querySelectorAll<HTMLElement>('.anzhiyu-tag-link .tag-Link').forEach((card) => {
     const bottom = card.querySelector<HTMLElement>('.tag-link-bottom');
