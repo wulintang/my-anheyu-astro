@@ -41,6 +41,24 @@
   display: block;
 }
 
+@media (max-width: 767px) {
+  .welcome-info-wrap {
+    left: calc(-1 * var(--space-m));
+    right: calc(-1 * var(--space-m));
+  }
+
+  .welcome-info-trigger {
+    margin-left: auto;
+  }
+
+  .card.welcome-info-popover {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+  }
+}
+
 .welcome-info-list {
   display: flex;
   flex-direction: column;
