@@ -8,6 +8,7 @@ import PostList from '../content/PostList.astro';
 import ViewAll from '../ui/ViewAll.astro';
 import MenuIcon from '../ui/MenuIcon.astro';
 import EssayBar from '../content/EssayBar.astro';
+import AnnouncementBar from './AnnouncementBar.astro';
 import HomeFeatureCards from './HomeFeatureCards.astro';
 
 interface Props {
@@ -70,6 +71,8 @@ const author = {
   {essayHomeEnabled && <EssayBar limit={essayLimit} />}
 
   <HomeFeatureCards />
+
+  <AnnouncementBar />
 
   {
     recentPosts.length > 0 && (
