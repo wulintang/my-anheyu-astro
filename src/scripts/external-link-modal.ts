@@ -1,3 +1,5 @@
+const PROXY_BASE = 'https://link.dao.js.cn/responsive.php';
+
 let currentTarget = '';
 let isOpen = false;
 let prevOverflow = '';
@@ -31,11 +33,7 @@ export function closeExternalLink(): void {
   overlay.dataset.open = 'false';
   modal.dataset.open = 'false';
   modal.setAttribute('aria-hidden', 'true');
-  if (frame) {
-    frame.hidden = true;
-    frame.removeAttribute('src');
-    frame.src = 'about:blank';
-  }
+  frame?.remove();
   currentTarget = '';
   if (newTabBtn) newTabBtn.hidden = true;
   document.body.style.overflow = prevOverflow;
@@ -46,15 +44,27 @@ function loadTarget(): void {
   if (!frame || !currentTarget) return;
   clearTimer();
   if (warningEl) warningEl.hidden = true;
+  const proxyKey = (document.documentElement.dataset.extProxyKey || '').trim();
   frame.hidden = false;
-  frame.src = currentTarget;
+  frame.src = proxyKey
+    ? PROXY_BASE + '?key=' + encodeURIComponent(proxyKey) + '&url=' + encodeURIComponent(currentTarget) + '&proxy=1'
+    : currentTarget;
   if (newTabBtn) newTabBtn.hidden = false;
 }
 
 export function openExternalLink(url: string): void {
-  const { overlay, modal, frame, titleEl, warningEl, urlEl, countEl, newTabBtn } = getModalParts();
-  if (!overlay || !modal || !frame || !url) return;
+  if (!url) return;
   closeExternalLink();
+  let { overlay, modal, frame, titleEl, warningEl, urlEl, countEl, newTabBtn } = getModalParts();
+  if (!overlay || !modal) return;
+  if (!frame) {
+    frame = document.createElement('iframe');
+    frame.dataset.extLinkFrame = '';
+    frame.title = modal.getAttribute('aria-label') || '';
+    frame.allow = "autoplay 'none'";
+    frame.hidden = true;
+    modal.append(frame);
+  }
   currentTarget = url;
   if (titleEl) titleEl.textContent = url;
   if (urlEl) urlEl.textContent = url;
