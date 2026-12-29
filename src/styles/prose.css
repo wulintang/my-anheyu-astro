@@ -960,9 +960,17 @@
 }
 .dark .prose .tag-link-arrow-icon { color: var(--color-white); }
 .prose .tag-link-right { flex: 1; min-width: 0; }
-.prose .tag-link-title { display: block; font-weight: 600; }
-.prose .tag-link-sitename { display: block; color: var(--fg-muted); font-size: var(--step--1); }
-.prose .tag-link-url { display: block; overflow-wrap: anywhere; color: var(--fg-muted); font-size: var(--step--1); }
+.prose .tag-link-title,
+.prose .tag-link-sitename,
+.prose .tag-link-url {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prose .tag-link-title { font-weight: 600; }
+.prose .tag-link-sitename { color: var(--fg-muted); font-size: var(--step--1); }
+.prose .tag-link-url { color: var(--fg-muted); font-size: var(--step--1); }
 .prose .tag-link-arrow-icon { flex: none; width: 1em; height: 1em; color: var(--fg-muted); }
 .prose .anzhiyu-tag-link.tag-link-missing .tag-Link { border-style: dashed; }
 .prose .anzhiyu-tag-link.tag-link-missing .tag-link-title { color: var(--fg-muted); text-decoration: line-through; }
