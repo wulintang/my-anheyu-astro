@@ -1,9 +1,10 @@
-const PROXY_BASE = 'https://link.dao.js.cn/responsive.php';
+const PROXY_BASE = '/api/ext-proxy';
 
 let currentTarget = '';
 let isOpen = false;
 let prevOverflow = '';
 let timer = 0;
+let lastTrigger: HTMLElement | null = null;
 
 function getModalParts() {
   const overlay = document.querySelector<HTMLElement>('[data-ext-link-overlay]');
@@ -30,6 +31,13 @@ export function closeExternalLink(): void {
   if (!overlay || !modal) return;
   clearTimer();
   isOpen = false;
+  const active = document.activeElement;
+  if (lastTrigger && !modal.contains(lastTrigger)) {
+    lastTrigger.focus();
+    lastTrigger = null;
+  } else if (active instanceof HTMLElement && modal.contains(active)) {
+    active.blur();
+  }
   overlay.dataset.open = 'false';
   modal.dataset.open = 'false';
   modal.setAttribute('aria-hidden', 'true');
@@ -44,11 +52,8 @@ function loadTarget(): void {
   if (!frame || !currentTarget) return;
   clearTimer();
   if (warningEl) warningEl.hidden = true;
-  const proxyKey = (document.documentElement.dataset.extProxyKey || '').trim();
   frame.hidden = false;
-  frame.src = proxyKey
-    ? PROXY_BASE + '?key=' + encodeURIComponent(proxyKey) + '&url=' + encodeURIComponent(currentTarget) + '&proxy=1'
-    : currentTarget;
+  frame.src = PROXY_BASE + '?url=' + encodeURIComponent(currentTarget) + '&proxy=1';
   if (newTabBtn) newTabBtn.hidden = false;
 }
 
@@ -57,6 +62,8 @@ export function openExternalLink(url: string): void {
   closeExternalLink();
   let { overlay, modal, frame, titleEl, warningEl, urlEl, countEl, newTabBtn } = getModalParts();
   if (!overlay || !modal) return;
+  const active = document.activeElement;
+  lastTrigger = active instanceof HTMLElement && !modal.contains(active) ? active : null;
   if (!frame) {
     frame = document.createElement('iframe');
     frame.dataset.extLinkFrame = '';

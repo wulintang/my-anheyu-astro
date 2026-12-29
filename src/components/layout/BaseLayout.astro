@@ -70,7 +70,6 @@ const themeLightStart = typeof rawCfg?.THEME_LIGHT_START_TIME === 'string' && /^
 const themeDarkStart = typeof rawCfg?.THEME_DARK_START_TIME === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(rawCfg.THEME_DARK_START_TIME) ? rawCfg.THEME_DARK_START_TIME : '20:00';
 
 const enableExternalWarning = rawCfg?.ENABLE_EXTERNAL_LINK_WARNING === true || rawCfg?.ENABLE_EXTERNAL_LINK_WARNING === 'true';
-const extProxyKey = String(import.meta.env.EXTERNAL_LINK_PROXY_KEY || (typeof process !== 'undefined' ? process.env.EXTERNAL_LINK_PROXY_KEY : '') || '').trim();
 const disableRightMenu = rawCfg?.DISABLE_RIGHT_MENU === true || rawCfg?.DISABLE_RIGHT_MENU === 'true';
 
 const appearanceSkin = rawCfg?.APPEARANCE_SKIN || DEFAULT_APPEARANCE_SKIN;
@@ -190,7 +189,6 @@ const iconifyProviders = `window.IconifyProviders = { '': { resources: [window.l
   data-theme-light-start={themeLightStart}
   data-theme-dark-start={themeDarkStart}
   data-enable-external-warning={enableExternalWarning ? '1' : '0'}
-  data-ext-proxy-key={extProxyKey}
   data-disable-right-menu={disableRightMenu ? '1' : '0'}
   data-appearance-skin={appearanceSkin}
   data-appearance-tokens={JSON.stringify(appearanceTokens ?? {})}
