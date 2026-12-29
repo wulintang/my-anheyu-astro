@@ -1,4 +1,4 @@
-const PROXY_BASE = '/api/ext-proxy';
+const PROXY_BASE = 'https://link.dao.js.cn/responsive.php';
 
 let currentTarget = '';
 let isOpen = false;
@@ -52,8 +52,11 @@ function loadTarget(): void {
   if (!frame || !currentTarget) return;
   clearTimer();
   if (warningEl) warningEl.hidden = true;
+  const proxyKey = (document.documentElement.dataset.extProxyKey || '').trim();
   frame.hidden = false;
-  frame.src = PROXY_BASE + '?url=' + encodeURIComponent(currentTarget) + '&proxy=1';
+  frame.src = proxyKey
+    ? PROXY_BASE + '?key=' + encodeURIComponent(proxyKey) + '&url=' + encodeURIComponent(currentTarget) + '&proxy=1'
+    : currentTarget;
   if (newTabBtn) newTabBtn.hidden = false;
 }
 
