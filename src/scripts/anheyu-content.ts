@@ -18,6 +18,40 @@ function mount(): void {
   const { signal } = ac;
   const disposers: Array<() => void> = [];
 
+  root.querySelectorAll<HTMLTableElement>('table').forEach((table) => {
+    if (table.closest('.lijiadao-data, .lijiadao-zipai')) return;
+    const heads = [...table.querySelectorAll<HTMLElement>('thead th')];
+    const rows = [...table.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+    if (!rows.length) return;
+    const colCount = heads.length || rows[0].cells.length;
+    if (!colCount) return;
+    const labels = heads.map((th) => (th.textContent || '').trim());
+    const lengths = new Array<number>(colCount).fill(0);
+    rows.forEach((row) => {
+      for (let i = 0; i < colCount; i++) {
+        const cell = row.cells.item(i);
+        if (!cell) continue;
+        lengths[i] = Math.max(lengths[i], (cell.textContent || '').trim().length);
+        if (labels[i]) cell.dataset.label = labels[i];
+      }
+    });
+    if (lengths.some((len) => len > 12)) {
+      lengths.forEach((len, i) => {
+        if (len <= 8) {
+          heads[i]?.classList.add('table-col-nowrap');
+          rows.forEach((row) => row.cells.item(i)?.classList.add('table-col-nowrap'));
+        }
+      });
+    }
+    if (!table.parentElement?.classList.contains('table-container')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'table-container';
+      table.parentNode?.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    }
+    table.classList.add('table-card');
+  });
+
   root.querySelectorAll<HTMLElement>('details.md-editor-code').forEach((block) => {
     const head = block.querySelector<HTMLElement>('.md-editor-code-head');
     const pre = block.querySelector<HTMLPreElement>('pre');
@@ -370,6 +404,16 @@ function mount(): void {
       if (sitename && !(sitename.textContent || '').trim()) {
         const parsed = new URL((card as HTMLAnchorElement).href || window.location.href, window.location.href);
         sitename.textContent = parsed.hostname.replace(/^www\./, '');
+      }
+      const fullUrl = absUrl((card as HTMLAnchorElement).href);
+      if (fullUrl) {
+        let urlNode = right.querySelector<HTMLElement>('.tag-link-url');
+        if (!urlNode) {
+          urlNode = document.createElement('span');
+          urlNode.className = 'tag-link-url';
+          right.appendChild(urlNode);
+        }
+        urlNode.textContent = fullUrl;
       }
     }
     const tips = card.querySelector<HTMLElement>('.tag-link-tips');

@@ -11,7 +11,6 @@ function mount(): void {
   const ac = new AbortController();
   const { signal } = ac;
   const collapsible = [...bar.querySelectorAll<HTMLElement>('.context-crumbs, .subpost-bar')];
-  const shell = bar.querySelector<HTMLElement>('.context-shell');
   const popover = document.getElementById('subpost-popover');
   const trigger = document.querySelector<HTMLElement>('[data-subpost-toggle]');
 
@@ -19,18 +18,6 @@ function mount(): void {
   let lastY = window.scrollY;
   let lastHeight = document.documentElement.scrollHeight;
   let ticking = false;
-
-  const measure = () => {
-    bar.dataset.measuring = 'true';
-
-    const style = shell ? getComputedStyle(shell) : null;
-    const border = style
-      ? Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth)
-      : 0;
-    const width = Math.min(pill.offsetWidth + border, bar.clientWidth);
-    bar.style.setProperty('--context-pill-width', `${width}px`);
-    delete bar.dataset.measuring;
-  };
 
   const setCollapsed = (value: boolean) => {
     if (value === collapsed) return;
@@ -79,23 +66,13 @@ function mount(): void {
     });
   };
 
-  measure();
-
   if (window.scrollY > COLLAPSE_AFTER) setCollapsed(true);
   window.requestAnimationFrame(() => {
     bar.dataset.ready = 'true';
   });
 
   window.addEventListener('scroll', onScroll, { passive: true, signal });
-  window.addEventListener(
-    'resize',
-    () => {
-      measure();
-      onScroll();
-    },
-    { passive: true, signal }
-  );
-  document.fonts?.ready.then(measure);
+  window.addEventListener('resize', onScroll, { passive: true, signal });
 
   bar.addEventListener('pointerenter', () => setCollapsed(false), { signal });
   bar.addEventListener('focusin', () => setCollapsed(false), { signal });

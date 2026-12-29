@@ -428,8 +428,6 @@ html[data-toc-pin] .toc-pin-off {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   transition:
-    width 280ms cubic-bezier(0.2, 0, 0, 1),
-    border-radius 280ms cubic-bezier(0.2, 0, 0, 1),
     border-color 280ms ease,
     box-shadow 280ms ease;
 }
@@ -575,7 +573,6 @@ html[data-toc-pin] .toc-pin-off {
 }
 
 #context-bar[data-collapsed='true'] .context-shell {
-  width: var(--context-pill-width, 100%);
   border-color: var(--border-strong);
   border-radius: var(--radius);
   box-shadow: 0 2px 8px -2px var(--shadow-sm);
@@ -604,21 +601,6 @@ html[data-toc-pin] .toc-pin-off {
   padding-block: 0;
   opacity: 0;
   visibility: hidden;
-}
-
-#context-bar[data-measuring='true'] .context-shell {
-  width: 100%;
-  transition: none;
-}
-
-#context-bar[data-measuring='true'] .context-pill {
-  width: max-content;
-  max-width: none;
-}
-
-#context-bar[data-measuring='true'] .context-crumbs,
-#context-bar[data-measuring='true'] .context-pill {
-  transition: none;
 }
 
 #context-bar:not([data-ready]),

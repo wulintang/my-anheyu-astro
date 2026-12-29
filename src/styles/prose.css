@@ -271,7 +271,9 @@
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
+  overflow-wrap: break-word;
 }
+.prose :is(th, td).table-col-nowrap { white-space: nowrap; }
 
 .prose thead th {
   background: var(--muted);
@@ -960,6 +962,7 @@
 .prose .tag-link-right { flex: 1; min-width: 0; }
 .prose .tag-link-title { display: block; font-weight: 600; }
 .prose .tag-link-sitename { display: block; color: var(--fg-muted); font-size: var(--step--1); }
+.prose .tag-link-url { display: block; overflow-wrap: anywhere; color: var(--fg-muted); font-size: var(--step--1); }
 .prose .tag-link-arrow-icon { flex: none; width: 1em; height: 1em; color: var(--fg-muted); }
 .prose .anzhiyu-tag-link.tag-link-missing .tag-Link { border-style: dashed; }
 .prose .anzhiyu-tag-link.tag-link-missing .tag-link-title { color: var(--fg-muted); text-decoration: line-through; }
@@ -1029,4 +1032,53 @@
   .prose .btns-container[class*='btns-cols-'] { grid-template-columns: repeat(2, 1fr); }
   .prose .gallery-container[class*='gallery-cols-'] { grid-template-columns: repeat(2, 1fr); }
   .prose .video-gallery-container[class*='video-gallery-cols-'] { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 48rem) {
+  .prose .table-container { overflow: visible; }
+  .prose table.table-card {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .prose table.table-card thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .prose table.table-card tbody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .prose table.table-card tbody tr {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding: var(--space-s);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .prose table.table-card tbody :is(th, td) {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding: 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .prose table.table-card tbody :is(th, td)::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--fg-muted);
+    font-size: var(--step--1);
+    text-align: left;
+  }
+  .prose table.table-card tbody :is(th, td).table-col-nowrap { white-space: normal; }
 }
