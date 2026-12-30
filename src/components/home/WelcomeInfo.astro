@@ -1,12 +1,15 @@
 ---
 import '../../styles/welcome-info.css';
+import { getSiteSettings } from '../../lib/anheyu';
+
+const site = await getSiteSettings();
 ---
 
 <div class="welcome-info-wrap" data-welcome-info>
   <button type="button" class="welcome-info-trigger">访客信息</button>
   <div class="card welcome-info-popover">
     <div class="welcome-info-list">
-      <div class="welcome-info-item"><span class="welcome-info-emoji">👋🏻</span><span>欢迎访问懋和道人个人博客</span></div>
+      <div class="welcome-info-item"><span class="welcome-info-emoji">👋🏻</span><span>欢迎访问{site.title}</span></div>
       <div class="welcome-info-item"><span class="welcome-info-emoji">❓</span><span>如有问题欢迎评论区交流！</span></div>
       <div class="welcome-info-item"><span class="welcome-info-emoji">😫</span><span>页面异常？试试 <span class="welcome-info-kbd">Ctrl</span>+<span class="welcome-info-kbd">F5</span></span></div>
     </div>

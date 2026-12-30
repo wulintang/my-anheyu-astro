@@ -2,8 +2,10 @@
 import '../../styles/external-link-modal.css';
 import { defaultLocale } from '../../config/i18n';
 import { useTranslations } from '../../i18n/utils';
+import { getSiteSettings } from '../../lib/anheyu';
 
 const t = useTranslations(defaultLocale);
+const site = await getSiteSettings();
 ---
 
 <div class="ext-link-overlay" data-ext-link-overlay></div>
@@ -45,7 +47,7 @@ const t = useTranslations(defaultLocale);
       <h2 class="text-step-2 font-bold text-fg">{t('externalWarning.title')}</h2>
     </div>
     <p class="mt-[var(--space-m)] text-step--1 text-fg-muted">
-      尊敬的用户，您即将离开《<a href="https://imgurl.dao.js.cn">懋和道人</a>》站点，跳转后打开的页面与本站不存在法律裙带关系。
+      尊敬的用户，您即将离开《<a href={site.siteUrl}>{site.title}</a>》站点，跳转后打开的页面与本站不存在法律裙带关系。
     </p>
     <p class="mt-[var(--space-s)] text-step--1">
       <span data-ext-link-url class="break-all"></span>

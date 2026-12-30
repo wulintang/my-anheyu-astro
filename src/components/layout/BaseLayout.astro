@@ -198,6 +198,8 @@ const iconifyProviders = `window.IconifyProviders = { '': { resources: [window.l
   data-skin-seed-dark={JSON.stringify(skinSeedDark)}
   data-toc-pin="true"
   data-site-origin={Astro.site?.origin || ''}
+  data-site-title={site.title}
+  data-site-url={site.siteUrl}
   data-backend-origin={apiOrigin()}
   style={`--layout-content-width: ${siteConfig.contentWidth}`}
 >

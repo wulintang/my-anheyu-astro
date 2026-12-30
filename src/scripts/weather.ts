@@ -77,7 +77,7 @@ function mount(): void {
       desc.className = 'mt-[var(--space-s)] text-fg-muted';
       header.appendChild(desc);
     }
-    const siteName = '懋和道人';
+    const siteName = (document.documentElement.dataset.siteTitle || '').trim() || '本站';
     const description = `${siteName}收集整理的（${cityName}）实时天气预报、气象预警、空气质量、生活指数等服务产品`;
     desc.textContent = description;
     document.title = `${cityName}天气预报 - ${siteName}`;
@@ -90,7 +90,8 @@ function mount(): void {
   function updateWelcome(): void {
     const el = byId('welcome-message');
     if (!el) return;
-    el.innerHTML = `欢迎属地为：<span data-tip-desc="IP地址为：${visitor.ip}">「${visitor.address}」</span>的网友访问懋和道人个人博客，这里是通过<a data-tip-desc="和风天气API服务" href="https://dev.qweather.com/" target="_blank">「和风天气」</a>实现的天气预报页面。`;
+    const siteName = (document.documentElement.dataset.siteTitle || '').trim() || '本站';
+    el.innerHTML = `欢迎属地为：<span data-tip-desc="IP地址为：${visitor.ip}">「${visitor.address}」</span>的网友访问${siteName}，这里是通过<a data-tip-desc="和风天气API服务" href="https://dev.qweather.com/" target="_blank">「和风天气」</a>实现的天气预报页面。`;
   }
 
   function getVisitorInfo(): Promise<void> {

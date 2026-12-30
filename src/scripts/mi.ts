@@ -981,12 +981,13 @@ function skeletonDone(wrap: HTMLElement, articleSection: HTMLElement): void {
 }
 
 function showOverlay(wrap: HTMLElement): void {
+  const siteName = (document.documentElement.dataset.siteTitle || '').trim() || '本站';
   const overlay = document.createElement('div');
   overlay.className = 'mi-overlay';
   overlay.setAttribute('data-mi-overlay', '');
   overlay.innerHTML =
     '<div class="mi-overlay-box">' +
-    '<div class="mi-overlay-text">是否加载完整的懋和道人米表列表</div>' +
+    '<div class="mi-overlay-text">是否加载完整的' + siteName + '米表列表</div>' +
     '<div class="mi-overlay-btns"><button class="mi-btn-yes" type="button" data-mi-yes>是</button>' +
     '<button class="mi-btn-no" type="button" data-mi-no>否</button></div></div>';
   wrap.appendChild(overlay);
