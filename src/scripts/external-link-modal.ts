@@ -47,16 +47,21 @@ export function closeExternalLink(): void {
   document.body.style.overflow = prevOverflow;
 }
 
-function loadTarget(): void {
-  const { frame, warningEl, newTabBtn } = getModalParts();
+function startLoading(): void {
+  const { frame } = getModalParts();
   if (!frame || !currentTarget) return;
-  clearTimer();
-  if (warningEl) warningEl.hidden = true;
   const proxyKey = (document.documentElement.dataset.extProxyKey || '').trim();
-  frame.hidden = false;
   frame.src = proxyKey
     ? PROXY_BASE + '?key=' + encodeURIComponent(proxyKey) + '&url=' + encodeURIComponent(currentTarget) + '&proxy=1'
     : currentTarget;
+}
+
+function loadTarget(): void {
+  const { frame, warningEl, newTabBtn } = getModalParts();
+  if (!frame) return;
+  clearTimer();
+  if (warningEl) warningEl.hidden = true;
+  frame.hidden = false;
   if (newTabBtn) newTabBtn.hidden = false;
 }
 
@@ -81,6 +86,7 @@ export function openExternalLink(url: string): void {
   if (warningEl) warningEl.hidden = false;
   frame.hidden = true;
   frame.removeAttribute('src');
+  startLoading();
   if (newTabBtn) newTabBtn.hidden = true;
   prevOverflow = document.body.style.overflow;
   isOpen = true;
@@ -102,7 +108,6 @@ export function openExternalLink(url: string): void {
 document.addEventListener('click', (event) => {
   const target = event.target as Element | null;
   if (!target) return;
-  if (target.closest('[data-ext-link-continue]')) { loadTarget(); return; }
   if (target.closest('[data-ext-link-newtab]')) {
     if (currentTarget) window.open(currentTarget, '_blank', 'noopener,noreferrer');
     return;

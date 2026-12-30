@@ -755,7 +755,7 @@ document.addEventListener('astro:page-load', syncDockMenuActive);
   try { if (localStorage.getItem('anheyu-music-wantplaying') === '0') wantPlaying = false; } catch {}
   function isEmbeddedView(): boolean {
     const params = new URLSearchParams(window.location.search);
-    return params.has('__zuji_embed') || params.has('__ext_embed');
+    return params.has('__zuji_embed');
   }
   function pauseForMedia() {
     if (!playing && !wantPlaying) return;
