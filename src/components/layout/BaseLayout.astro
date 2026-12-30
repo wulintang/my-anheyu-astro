@@ -120,11 +120,6 @@ const webSiteJsonLd = {
   name: siteName,
   description: description,
   url: siteUrl || canonicalUrl,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: { '@type': 'EntryPoint', urlTemplate: `${siteUrl || canonicalUrl.replace(/\/$/, '')}/search?q={search_term_string}` },
-    'query-input': 'required name=search_term_string',
-  },
 };
 const articleJsonLd = props.article ? {
   '@context': 'https://schema.org',

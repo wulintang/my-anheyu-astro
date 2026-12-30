@@ -154,7 +154,17 @@ document.addEventListener('click', (event) => {
   if (target.closest('#search-close, #search-overlay')) closeSearch();
 });
 
-window.addEventListener('frontend-open-search', () => openSearch());
+window.addEventListener('frontend-open-search', (event) => {
+  openSearch();
+  const query = (event as CustomEvent<{ query?: string }>).detail?.query;
+  if (typeof query === 'string' && query.trim()) {
+    const input = getInput();
+    if (input) {
+      input.value = query.trim();
+      void handleInput();
+    }
+  }
+});
 
 document.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {

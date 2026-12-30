@@ -128,7 +128,9 @@ function run(id: string) {
     case 'refresh-page': window.location.reload(); break;
     case 'scroll-top': window.scrollTo({ top: 0, behavior: 'smooth' }); break;
     case 'copy-selected-text': void copy(text); break;
-    case 'search-local': void navigate(`/search?q=${encodeURIComponent(text)}`); break;
+    case 'search-local':
+      window.dispatchEvent(new CustomEvent('frontend-open-search', { detail: { query: text } }));
+      break;
     case 'search-baidu': window.open(`https://www.baidu.com/s?wd=${encodeURIComponent(text)}`, '_blank', 'noopener'); break;
     case 'open-image': if (imageCtx) window.open(imageCtx.src, '_blank', 'noopener'); break;
     case 'copy-image-url': if (imageCtx) void copy(imageCtx.src); break;

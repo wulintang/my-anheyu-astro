@@ -19,7 +19,7 @@ import Douban from '../components/content/Douban.astro';
 import Disclaimer from '../components/content/Disclaimer.astro';
 import AnheyuComments from '../components/AnheyuComments.astro';
 import { defaultLocale } from '../config/i18n';
-import { apiOrigin, getPage, getSiteSettings } from '../lib/anheyu';
+import { getPage, getSiteSettings } from '../lib/anheyu';
 import { renderMarkdown } from '../lib/markdown/render.mjs';
 
 const raw = Astro.params.path || 'about';
@@ -40,11 +40,13 @@ if (routeAliases[path]) {
 }
 
 const page = await getPage(path);
+if (!page) {
+  return Astro.rewrite('/404');
+}
 const site = await getSiteSettings();
 const locale = defaultLocale;
-const breadcrumbs = [{ label: page?.title || path, href: `/${path}`, icon: 'lucide:file' }];
-const backend = apiOrigin();
-const pageId = page?.id;
+const breadcrumbs = [{ label: page.title || path, href: `/${path}`, icon: 'lucide:file' }];
+const pageId = page.id;
 const isHuangli = pageId === 7;
 const isDaoli = pageId === 9;
 const isWhois = pageId === 24;
@@ -63,13 +65,13 @@ const isDouban = pageId === 23;
 const isDisclaimer = pageId === 13 || pageId === 14 || pageId === 15 || pageId === 16 || pageId === 17;
 const isFrontendPage = isHuangli || isDaoli || isWhois || isWeather || isDream || isHotNews || isService || isWechat || isLiJiadao || isLianxiwo || isPay || isZuji || isMi || isSteam || isDouban || isDisclaimer;
 
-const customJsJson = !isFrontendPage && page?.custom_js
+const customJsJson = !isFrontendPage && page.custom_js
   ? JSON.stringify(page.custom_js).replace(/</g, '\\u003c')
   : '';
 
 let pageHtml = '';
 let pageHeadings: { depth: number; slug: string; text: string }[] = [];
-if (page && !isFrontendPage) {
+if (!isFrontendPage) {
   const md = page.markdown_content;
   if (typeof md === 'string' && md.trim()) {
     const rendered = await renderMarkdown(md);
@@ -82,8 +84,8 @@ if (page && !isFrontendPage) {
 ---
 
 <BaseLayout
-  title={page?.title || path}
-  description={page?.description || site.description}
+  title={page.title || path}
+  description={page.description || site.description}
   locale={locale}
   headings={pageHeadings}
   toc={pageHeadings.length > 0}
@@ -91,86 +93,63 @@ if (page && !isFrontendPage) {
   lunarScript={isHuangli || isDaoli}
 >
   {
-    page ? (
-      <>
-        {
-          isZuji ? null : isWeather ? (
-            <div data-weather-page>
-              <PageHeader title={page.title} description={page.description} locale={locale} />
-            </div>
-          ) : (
-            <PageHeader title={page.title} description={page.description} locale={locale} />
-          )
-        }
-        {
-          isHuangli ? (
-            <Huangli />
-          ) : isDaoli ? (
-            <Daoli />
-          ) : isWhois ? (
-            <WhoIs />
-          ) : isWeather ? (
-            <Weather />
-          ) : isDream ? (
-            <Dream />
-          ) : isHotNews ? (
-            <HotNews />
-          ) : isService ? (
-            <Service />
-          ) : isWechat ? (
-            <Wechat />
-          ) : isLiJiadao ? (
-            <LiJiadao />
-          ) : isLianxiwo ? (
-            <Lianxiwo />
-          ) : isPay ? (
-            <Pay />
-          ) : isZuji ? (
-            <Zuji />
-          ) : isMi ? (
-            <Mi content={page.content || page.markdown_content || ''} />
-          ) : isSteam ? (
-            <Steam />
-          ) : isDouban ? (
-            <Douban />
-          ) : isDisclaimer ? (
-            <Disclaimer />
-          ) : (
-            <div class="card mb-[var(--space-xl)]">
-              <article class="prose" data-post-content set:html={pageHtml} />
-            </div>
-          )
-        }
-        {
-          page.show_comment && site.commentEnabled && (
-            <section id="comments" class="mt-[var(--space-xl)] scroll-mt-24">
-              <h2 class="mb-[var(--space-s)] text-step-2 font-semibold">评论</h2>
-              <AnheyuComments targetPath={page.path || `/${path}`} loginRequired={site.commentLoginRequired} />
-            </section>
-          )
-        }
-        {!isFrontendPage && page.custom_css && <style is:inline set:html={page.custom_css} />}
-        {customJsJson && <script type="application/json" id="custom-page-js" is:inline set:html={customJsJson} />}
-      </>
+    isZuji ? null : isWeather ? (
+      <div data-weather-page>
+        <PageHeader title={page.title} description={page.description} locale={locale} />
+      </div>
     ) : (
-      <section class="text-center">
-        <h1 class="text-step-3 font-bold">/{path}/</h1>
-        <p class="mt-[var(--space-s)] text-fg-muted">这个页面由 anheyu 后端或插件提供，当前后端未返回页面内容。</p>
-        {
-          backend && (
-            <p class="mt-[var(--space-m)] text-step--1 text-fg-muted">
-              可在
-              <a class="mx-1 underline" href={`${backend}/${path}`} target="_blank" rel="noopener noreferrer">
-                后端站点打开
-              </a>
-              查看。
-            </p>
-          )
-        }
-        <a class="mt-[var(--space-xl)] inline-block rounded-base bg-accent px-[var(--space-s)] py-[var(--space-xs)] text-step--1 text-accent-contrast" href="/">返回首页</a>
+      <PageHeader title={page.title} description={page.description} locale={locale} />
+    )
+  }
+  {
+    isHuangli ? (
+      <Huangli />
+    ) : isDaoli ? (
+      <Daoli />
+    ) : isWhois ? (
+      <WhoIs />
+    ) : isWeather ? (
+      <Weather />
+    ) : isDream ? (
+      <Dream />
+    ) : isHotNews ? (
+      <HotNews />
+    ) : isService ? (
+      <Service />
+    ) : isWechat ? (
+      <Wechat />
+    ) : isLiJiadao ? (
+      <LiJiadao />
+    ) : isLianxiwo ? (
+      <Lianxiwo />
+    ) : isPay ? (
+      <Pay />
+    ) : isZuji ? (
+      <Zuji />
+    ) : isMi ? (
+      <Mi content={page.content || page.markdown_content || ''} />
+    ) : isSteam ? (
+      <Steam />
+    ) : isDouban ? (
+      <Douban />
+    ) : isDisclaimer ? (
+      <Disclaimer />
+    ) : (
+      <div class="card mb-[var(--space-xl)]">
+        <article class="prose" data-post-content set:html={pageHtml} />
+      </div>
+    )
+  }
+  {
+    page.show_comment && site.commentEnabled && (
+      <section id="comments" class="mt-[var(--space-xl)] scroll-mt-24">
+        <h2 class="mb-[var(--space-s)] text-step-2 font-semibold">评论</h2>
+        <AnheyuComments targetPath={page.path || `/${path}`} loginRequired={site.commentLoginRequired} />
       </section>
     )
   }
+  {!isFrontendPage && page.custom_css && <style is:inline set:html={page.custom_css} />}
+  {customJsJson && <script type="application/json" id="custom-page-js" is:inline set:html={customJsJson} />}
 </BaseLayout>
 
 {customJsJson && (
