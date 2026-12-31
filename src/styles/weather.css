@@ -133,13 +133,6 @@
   transition: box-shadow 0.2s;
 }
 .weather-card:hover { box-shadow: var(--shadow-md); }
-.weather-card-title {
-  font-weight: bold;
-  margin-bottom: var(--space-s);
-  padding-left: var(--space-s);
-  border-left: 4px solid var(--accent-text);
-  color: var(--fg);
-}
 
 .weather-grid-auto {
   display: grid;

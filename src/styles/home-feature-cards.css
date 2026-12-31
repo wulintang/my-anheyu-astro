@@ -171,7 +171,7 @@
 }
 .hf-clock-date { font-size: var(--step--2); text-align: left; color: var(--fg-muted); }
 .hf-clock-weather { font-size: var(--step--2); text-align: center; }
-.hf-clock-time { font-size: var(--step-3); font-weight: 700; text-align: center; }
+.hf-clock-time { flex: 1; font-size: var(--step-3); font-weight: 700; text-align: center; }
 .hf-clock-bottom { font-size: var(--step--2); color: var(--fg-muted); }
 .hf-clock-location { flex: none; text-align: left; }
 .hf-clock-period { flex: none; }

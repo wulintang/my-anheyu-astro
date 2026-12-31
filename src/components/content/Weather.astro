@@ -39,32 +39,40 @@ import '../../styles/weather-effect.css';
       </div>
     </div>
     <div class="weather-grid-auto">
-      <div class="weather-card" data-detail="air">
-        <h3 class="weather-card-title">空气质量详情</h3>
-        <div class="weather-air-grid">
-          <div class="weather-air-box">PM2.5 <b id="detail-pm25">--</b></div>
-          <div class="weather-air-box">PM10 <b id="detail-pm10">--</b></div>
-          <div class="weather-air-box">AQI <b id="now-aqi">--</b></div>
+      <div class="flex flex-col">
+        <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">空气质量详情</h2>
+        <div class="weather-card flex-1" data-detail="air">
+          <div class="weather-air-grid">
+            <div class="weather-air-box">PM2.5 <b id="detail-pm25">--</b></div>
+            <div class="weather-air-box">PM10 <b id="detail-pm10">--</b></div>
+            <div class="weather-air-box">AQI <b id="now-aqi">--</b></div>
+          </div>
         </div>
       </div>
-      <div class="weather-card" data-detail="astro">
-        <h3 class="weather-card-title">日月运行</h3>
-        <div class="weather-astro-grid">
-          <div class="weather-air-box"><p>日出</p><b id="now-sunrise">--:--</b></div>
-          <div class="weather-air-box"><p>日落</p><b id="now-sunset">--:--</b></div>
-          <div class="weather-air-box"><p>月升</p><b id="now-moonrise">--:--</b></div>
-          <div class="weather-air-box"><p>月相</p><b id="now-moonphase">--</b></div>
+      <div class="flex flex-col">
+        <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">日月运行</h2>
+        <div class="weather-card flex-1" data-detail="astro">
+          <div class="weather-astro-grid">
+            <div class="weather-air-box"><p>日出</p><b id="now-sunrise">--:--</b></div>
+            <div class="weather-air-box"><p>日落</p><b id="now-sunset">--:--</b></div>
+            <div class="weather-air-box"><p>月升</p><b id="now-moonrise">--:--</b></div>
+            <div class="weather-air-box"><p>月相</p><b id="now-moonphase">--</b></div>
+          </div>
         </div>
       </div>
     </div>
     <div class="weather-flex-responsive">
-      <div class="weather-card weather-flex-1" data-detail="daily">
-        <h3 class="weather-card-title">7天天气预报</h3>
-        <div id="daily-forecast" class="weather-forecast-list"></div>
+      <div class="weather-flex-1 flex flex-col">
+        <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">7天天气预报</h2>
+        <div class="weather-card flex-1" data-detail="daily">
+          <div id="daily-forecast" class="weather-forecast-list"></div>
+        </div>
       </div>
-      <div class="weather-card weather-flex-2" data-detail="indices">
-        <h3 class="weather-card-title">生活指数预报</h3>
-        <div id="indices-container" class="weather-indices-container"></div>
+      <div class="weather-flex-2 flex flex-col">
+        <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">生活指数预报</h2>
+        <div class="weather-card flex-1" data-detail="indices">
+          <div id="indices-container" class="weather-indices-container"></div>
+        </div>
       </div>
     </div>
     <div class="weather-card weather-welcome-card">
