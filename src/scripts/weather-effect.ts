@@ -912,6 +912,11 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
 
   let W = 0;
   let H = 0;
+  let EX = 0;
+  let EY = 0;
+  let EW = 0;
+  let EH = 0;
+  let scale = 1;
   let DPR = 1;
   let dens = 1;
   let dropCv: HTMLCanvasElement | null = null;
@@ -929,42 +934,40 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
     return m;
   }
   function resetMeteor(m: any, initial: boolean): void {
-    const ratio = W / 520;
-    m.len = rand(70, 130) * ratio;
-    m.vx = -rand(240, 360) * ratio;
+    m.len = rand(70, 130) * scale;
+    m.vx = -rand(240, 360) * scale;
     m.vy = -m.vx * rand(0.14, 0.24);
-    m.x = W + m.len + rand(0, W * 0.6);
-    m.y = rand(0, H * 0.42);
+    m.x = EX + EW + m.len + rand(0, EW * 0.6);
+    m.y = EY + rand(0, EH * 0.92);
     m.wait = initial ? rand(0, 5) : rand(1.2, 6);
   }
 
   function resetPools(): void {
-    const ratio = W / 520;
     pool = { clouds: [], stars: [], meteors: [], rain: [], snow: [], hail: [], impacts: [], dust: [], pm: [], wind: [], bands: [] };
     const rc = seeded(101);
     for (let i = 0; i < 12; i++) {
-      const sz = (0.34 + rc() * 0.30) * W;
-      pool.clouds.push({ x: rc() * (W + sz) - sz * 0.6, y: (-0.28 + rc() * 0.52) * H, sz, rate: 0.6 + rc() * 0.9, v: (rc() * 5) | 0, a: 0.82 + rc() * 0.16 });
+      const sz = (0.34 + rc() * 0.30) * EW;
+      pool.clouds.push({ x: EX + rc() * (EW + sz) - sz * 0.6, y: EY + (-0.18 + rc() * 1.02) * EH, sz, rate: 0.6 + rc() * 0.9, v: (rc() * 5) | 0, a: 0.82 + rc() * 0.16 });
     }
     for (let i = 0; i < 110; i++) {
       const big = i < 16;
-      pool.stars.push({ x: Math.random() * W, y: Math.random() * H * 0.82, sz: (big ? 8 + Math.random() * 6 : 3 + Math.random() * 3.6) * ratio, sp: 0.6 + Math.random() * 1.8, ph: Math.random() * TAU });
+      pool.stars.push({ x: EX + Math.random() * EW, y: EY + Math.random() * EH, sz: (big ? 8 + Math.random() * 6 : 3 + Math.random() * 3.6) * scale, sp: 0.6 + Math.random() * 1.8, ph: Math.random() * TAU });
     }
     for (let i = 0; i < 4; i++) pool.meteors.push(makeMeteor());
-    for (let i = 0; i < 760; i++) pool.rain.push({ x: rand(-W * 0.3, W * 1.1), y: rand(-H, H), z: Math.random() });
+    for (let i = 0; i < 760; i++) pool.rain.push({ x: EX + rand(-EW * 0.3, EW * 1.1), y: EY + rand(-EH, EH), z: Math.random() });
     for (let i = 0; i < 520; i++) {
-      pool.snow.push({ x: rand(-20, W + 20), y: rand(-20, H), z: Math.pow(Math.random(), 1.6), r: Math.random(), ph: rand(TAU), freq: rand(0.4, 1.1), rot: rand(TAU), kind: Math.random() < 0.22 ? 2 : Math.random() < 0.5 ? 0 : 1 });
+      pool.snow.push({ x: EX + rand(-20 * scale, EW + 20 * scale), y: EY + rand(-20 * scale, EH), z: Math.pow(Math.random(), 1.6), r: Math.random(), ph: rand(TAU), freq: rand(0.4, 1.1), rot: rand(TAU), kind: Math.random() < 0.22 ? 2 : Math.random() < 0.5 ? 0 : 1 });
     }
     for (let i = 0; i < 90; i++) {
       const hz = Math.random();
-      pool.hail.push({ x: rand(-W * 0.15, W * 1.05), y: rand(-H, H), z: hz, vy: (460 + hz * 420) * ratio, vx: 0, rot: rand(TAU), vr: (Math.random() - 0.5) * 12, bounce: 0 });
+      pool.hail.push({ x: EX + rand(-EW * 0.15, EW * 1.05), y: EY + rand(-EH, EH), z: hz, vy: (460 + hz * 420) * scale, vx: 0, rot: rand(TAU), vr: (Math.random() - 0.5) * 12, bounce: 0 });
     }
-    for (let i = 0; i < 170; i++) pool.dust.push({ x: rand(0, W), y: rand(0, H), z: Math.random(), ph: rand(TAU), freq: rand(0.6, 1.8) });
-    for (let i = 0; i < 100; i++) pool.pm.push({ x: rand(0, W), y: rand(0, H), z: Math.random(), ph: rand(TAU) });
-    for (let i = 0; i < 18; i++) pool.wind.push({ x: rand(0, W), y: rand(0, H), z: Math.random(), len: 0.6 + Math.random() * 0.8, bend: (Math.random() - 0.5) * 10 });
+    for (let i = 0; i < 170; i++) pool.dust.push({ x: EX + rand(0, EW), y: EY + rand(0, EH), z: Math.random(), ph: rand(TAU), freq: rand(0.6, 1.8) });
+    for (let i = 0; i < 100; i++) pool.pm.push({ x: EX + rand(0, EW), y: EY + rand(0, EH), z: Math.random(), ph: rand(TAU) });
+    for (let i = 0; i < 18; i++) pool.wind.push({ x: EX + rand(0, EW), y: EY + rand(0, EH), z: Math.random(), len: 0.6 + Math.random() * 0.8, bend: (Math.random() - 0.5) * 10 });
     const rb = seeded(31);
     for (let i = 0; i < 10; i++) {
-      pool.bands.push({ x: rb() * W, y: (0.05 + i * 0.1 + rb() * 0.07) * H, rx: (0.4 + rb() * 0.35) * W, ry: (0.12 + rb() * 0.12) * H, rate: 0.5 + rb() * 0.9 });
+      pool.bands.push({ x: EX + rb() * EW, y: EY + (0.04 + i * 0.09 + rb() * 0.05) * EH, rx: (0.4 + rb() * 0.35) * EW, ry: (0.12 + rb() * 0.12) * EH, rate: 0.5 + rb() * 0.9 });
     }
   }
 
@@ -975,12 +978,12 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
     const x = dropCv.getContext('2d')!;
     x.setTransform(DPR, 0, 0, DPR, 0, 0);
     x.clearRect(0, 0, W, H);
-    const ratio = W / 520;
+    const ratio = scale;
     const r = seeded(99);
     for (let i = 0; i < 46; i++) {
       const rr = (0.9 + Math.pow(r(), 2.2) * 4.2) * ratio;
-      const px = clamp(r() * W, rr + 3, Math.max(1, W - rr - 3));
-      const py = clamp(r() * H, rr + 3, Math.max(1, H - rr - 3));
+      const px = EX + clamp(r() * EW, rr + 3, Math.max(1, EW - rr - 3));
+      const py = EY + clamp(r() * EH, rr + 3, Math.max(1, EH - rr - 3));
       const g = x.createRadialGradient(px - rr * 0.3, py - rr * 0.32, rr * 0.08, px, py, rr);
       g.addColorStop(0, 'rgba(255,255,255,0.6)');
       g.addColorStop(0.3, 'rgba(226,238,250,0.2)');
@@ -1002,12 +1005,14 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
     const n = d.cloudN;
     const cw = d.cloudTint;
     const dir = d.cloudDir;
-    const speedBase = (4 + d.ws * 1.5) * (W / 520);
+    const speedBase = (4 + d.ws * 1.5) * scale;
+    const left = EX - 20;
+    const right = EX + EW + 20;
     for (let i = 0; i < n; i++) {
       const c = pool.clouds[i];
       c.x += dir * c.rate * speedBase * dt;
-      if (c.x > W + 20) c.x = -c.sz + 20;
-      if (c.x < -c.sz - 20) c.x = W;
+      if (c.x > right + c.sz) c.x = left - c.sz;
+      if (c.x < left - c.sz * 2) c.x = right;
       x.globalAlpha = c.a * d.cloudAlpha;
       x.drawImage(tinted(A, c.v, cw), c.x, c.y, c.sz, c.sz * 0.5);
     }
@@ -1015,7 +1020,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   }
 
   function drawRain(x: CanvasRenderingContext2D, d: any, dt: number): void {
-    const ratio = W / 520;
+    const ratio = scale;
     const n = Math.round(d.rainN * dens);
     const ang = -Math.atan(d.rainSlant);
     const len = d.rainLen * ratio;
@@ -1025,12 +1030,12 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
       const sp = d.rainSpd * ratio * (0.68 + p.z * 0.62);
       p.y += sp * dt;
       p.x += sp * d.rainSlant * dt;
-      if (p.y > H + 24) {
-        p.y = -len - rand(0, 30);
-        p.x = rand(-W * 0.35, W * 1.05);
+      if (p.y > EY + EH + 24) {
+        p.y = EY - len - rand(0, 30);
+        p.x = EX + rand(-EW * 0.35, EW * 1.05);
       }
-      if (p.x < -W * 0.4) p.x += W * 1.45;
-      if (p.x > W * 1.05) p.x -= W * 1.45;
+      if (p.x < EX - EW * 0.4) p.x += EW * 1.45;
+      if (p.x > EX + EW * 1.05) p.x -= EW * 1.45;
       const dz = 0.55 + p.z * 0.8;
       const pl = len * dz;
       const pw = wid * (0.5 + p.z * 0.6);
@@ -1046,7 +1051,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
 
   function drawSnow(x: CanvasRenderingContext2D, d: any, dt: number, t: number): void {
     const n = Math.round(d.snowN * dens);
-    const ratio = W / 520;
+    const ratio = scale;
     const wAmt = clamp(Math.abs(d.windX), 0, 1.2);
     for (let i = 0; i < n; i++) {
       const p = pool.snow[i];
@@ -1056,12 +1061,12 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
       const sway = (9 + 16 * p.r) * ratio * (1 - Math.min(1, wAmt) * 0.72);
       p.x += (d.windX * 150 * ratio * (0.7 + p.z * 0.6) + Math.cos(t * p.freq + p.ph) * sway * p.freq * 1.4) * dt;
       p.rot += (p.r - 0.5) * (0.8 + wAmt * 1.4) * dt;
-      if (p.y > H + 14) {
-        p.y = -14 - rand(0, 20);
-        p.x = rand(-W * 0.25, W * 1.15);
+      if (p.y > EY + EH + 14) {
+        p.y = EY - 14 - rand(0, 20);
+        p.x = EX + rand(-EW * 0.25, EW * 1.15);
       }
-      if (p.x < -30) p.x += W + 60;
-      if (p.x > W + 30) p.x -= W + 60;
+      if (p.x < EX - 30) p.x += EW + 60;
+      if (p.x > EX + EW + 30) p.x -= EW + 60;
       x.save();
       x.translate(p.x, p.y);
       x.rotate(p.rot);
@@ -1073,7 +1078,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   }
 
   function drawHail(x: CanvasRenderingContext2D, d: any, dt: number): void {
-    const ratio = W / 520;
+    const ratio = scale;
     for (let k = pool.impacts.length - 1; k >= 0; k--) {
       const im = pool.impacts[k];
       im.t += dt;
@@ -1111,26 +1116,26 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
       p.x += p.vx * ratio * dt;
       p.y += p.vy * dt;
       p.rot += p.vr * dt;
-      if (p.y > H - 1) {
-        pool.impacts.push({ x: clamp(p.x, 0, W), y: H - rand(1, 5), t: 0, life: rand(0.32, 0.58), r: (4 + p.z * 7) * ratio, a0: rand(TAU) });
+      if (p.y > EY + EH - 1) {
+        pool.impacts.push({ x: clamp(p.x, EX, EX + EW), y: EY + EH - rand(1, 5), t: 0, life: rand(0.32, 0.58), r: (4 + p.z * 7) * ratio, a0: rand(TAU) });
         if (pool.impacts.length > 36) pool.impacts.shift();
         if (p.bounce < 1) {
           p.bounce++;
-          p.y = H - 1;
+          p.y = EY + EH - 1;
           p.vy = -p.vy * (0.2 + p.z * 0.1);
           p.vx = p.vx * 0.45;
           p.vr *= -0.5;
         } else {
-          p.y = -18 - rand(0, 40);
-          p.x = rand(-W * 0.15, W * 1.05);
+          p.y = EY - 18 - rand(0, 40);
+          p.x = EX + rand(-EW * 0.15, EW * 1.05);
           p.vy = (450 + p.z * 430) * ratio;
           p.vx = d.rainSlant * 130 * ratio;
           p.bounce = 0;
           p.rot = rand(TAU);
         }
       }
-      if (p.x < -W * 0.35) p.x += W * 1.4;
-      if (p.x > W * 1.05) p.x -= W * 1.4;
+      if (p.x < EX - EW * 0.35) p.x += EW * 1.4;
+      if (p.x > EX + EW * 1.05) p.x -= EW * 1.4;
       const tail = (5 + p.z * 6) * ratio;
       const speedTail = tail * clamp(p.vy / (760 * ratio), 0.3, 1.4);
       x.globalAlpha = 0.24 + p.z * 0.16;
@@ -1155,12 +1160,12 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   function drawFogBands(x: CanvasRenderingContext2D, d: any, dt: number): void {
     const n = d.fogBandsN;
     const dir = d.cloudDir;
-    const ratio = W / 520;
+    const ratio = scale;
     for (let i = 0; i < n; i++) {
       const b = pool.bands[i];
       b.x += dir * b.rate * (5 + d.ws * 2.4) * ratio * dt;
-      if (b.x > W + b.rx) b.x = -b.rx;
-      if (b.x < -b.rx) b.x = W + b.rx;
+      if (b.x > EX + EW + b.rx) b.x = EX - b.rx;
+      if (b.x < EX - b.rx) b.x = EX + EW + b.rx;
       x.save();
       x.translate(b.x, b.y);
       x.scale(1, b.ry / b.rx);
@@ -1198,7 +1203,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
       }
       m.x += m.vx * dt;
       m.y += m.vy * dt;
-      if (m.x < -m.len || m.y > H * 0.8) {
+      if (m.x < EX - m.len || m.y > EY + EH * 0.92) {
         resetMeteor(m, false);
         continue;
       }
@@ -1225,7 +1230,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
 
   function drawDust(x: CanvasRenderingContext2D, d: any, dt: number, t: number): void {
     const n = Math.round(d.dustN * dens);
-    const ratio = W / 520;
+    const ratio = scale;
     const sp0 = 14 + d.ws * 22;
     let vx = d.windX === 0 ? 8 : (d.windX > 0 ? 1 : -1) * sp0;
     if (Math.abs(d.windX) < 0.05) vx = 10;
@@ -1233,16 +1238,16 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
       const p = pool.dust[i];
       p.x += vx * (0.55 + p.z * 0.9) * ratio * dt;
       p.y += (Math.sin(t * p.freq + p.ph) * 14 + (p.z - 0.4) * 5) * ratio * dt;
-      if (p.x > W + 30) {
-        p.x = -30;
-        p.y = rand(0, H);
+      if (p.x > EX + EW + 30) {
+        p.x = EX - 30;
+        p.y = EY + rand(0, EH);
       }
-      if (p.x < -30) {
-        p.x = W + 30;
-        p.y = rand(0, H);
+      if (p.x < EX - 30) {
+        p.x = EX + EW + 30;
+        p.y = EY + rand(0, EH);
       }
-      if (p.y < -10) p.y = H + 8;
-      if (p.y > H + 10) p.y = -8;
+      if (p.y < EY - 10) p.y = EY + EH + 8;
+      if (p.y > EY + EH + 10) p.y = EY - 8;
       const len = (2 + p.z * 3.4) * (1 + d.ws * 0.5) * ratio;
       x.globalAlpha = (0.24 + p.z * 0.38) * d.dustA;
       x.fillStyle = 'rgb(' + d.dustCol + ')';
@@ -1253,17 +1258,17 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
 
   function drawPM(x: CanvasRenderingContext2D, d: any, dt: number, t: number): void {
     const n = Math.round(d.pmN * dens);
-    const ratio = W / 520;
+    const ratio = scale;
     const vx = d.windX * 18 * ratio;
     x.fillStyle = d.night ? 'rgb(208,198,178)' : 'rgb(78,68,54)';
     for (let i = 0; i < n; i++) {
       const p = pool.pm[i];
       p.x += (vx * (0.5 + p.z) + Math.sin(t * 0.6 + p.ph) * 4 * ratio) * dt;
       p.y += Math.cos(t * 0.5 + p.ph) * 3 * ratio * dt;
-      if (p.x > W + 6) p.x = -6;
-      if (p.x < -6) p.x = W + 6;
-      if (p.y > H + 6) p.y = -6;
-      if (p.y < -6) p.y = H + 6;
+      if (p.x > EX + EW + 6) p.x = EX - 6;
+      if (p.x < EX - 6) p.x = EX + EW + 6;
+      if (p.y > EY + EH + 6) p.y = EY - 6;
+      if (p.y < EY - 6) p.y = EY + EH + 6;
       x.globalAlpha = 0.10 + p.z * 0.28;
       const r = (0.7 + p.z * 1.1) * ratio;
       x.fillRect(p.x, p.y, r, r);
@@ -1274,7 +1279,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   function drawWindLines(x: CanvasRenderingContext2D, d: any, dt: number): void {
     const n = d.windN;
     if (!n) return;
-    const ratio = W / 520;
+    const ratio = scale;
     const dir = d.windX < 0 ? -1 : 1;
     const sp = (60 + d.ws * 26) * ratio;
     const baseLen = (26 + d.ws * 9) * ratio;
@@ -1283,8 +1288,8 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
     for (let i = 0; i < n; i++) {
       const p = pool.wind[i];
       p.x += dir * sp * (0.6 + p.z * 0.7) * dt;
-      if (p.x > W + baseLen) p.x = -baseLen;
-      if (p.x < -baseLen) p.x = W + baseLen;
+      if (p.x > EX + EW + baseLen) p.x = EX - baseLen;
+      if (p.x < EX - baseLen) p.x = EX + EW + baseLen;
       const L = baseLen * p.len;
       x.globalAlpha = (0.05 + p.z * 0.08) * d.windLineA;
       x.lineWidth = (0.9 + p.z * 0.9) * ratio;
@@ -1336,11 +1341,11 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   function drawBolts(x: CanvasRenderingContext2D, fr: any): void {
     for (const b of fr.bolts) {
       if (b.al < 0.015) continue;
-      const bh = H * 1.08 * b.sc;
+      const bh = EH * 1.08 * b.sc;
       const bw = bh * (360 / 420);
       x.save();
       x.globalAlpha = Math.min(1, b.al);
-      x.translate(b.bx * W, H * 0.02);
+      x.translate(EX + b.bx * EW, EY + EH * 0.02);
       x.rotate(b.rot);
       x.scale(b.flip, 1);
       x.drawImage(A.bolts[b.spr], -bw / 2, -bh * 0.02, bw, bh);
@@ -1392,16 +1397,16 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
     if (d.meteorN > 0) drawMeteors(x, d.meteorN, dt);
 
     if (d.moonA > 0.02) {
-      const ms = w * 0.4;
+      const ms = EW * 0.4;
       x.save();
       x.globalAlpha = d.moonA;
-      x.drawImage(A.moon, w * 0.76 - ms / 2, h * 0.34 - ms / 2, ms, ms);
+      x.drawImage(A.moon, EX + EW * 0.76 - ms / 2, EY + EH * 0.34 - ms / 2, ms, ms);
       x.restore();
     }
     if (d.sunA > 0.02) {
-      const size = w * d.sunS;
-      const sx = w * d.sunX;
-      const sy = h * d.sunY;
+      const size = EW * d.sunS;
+      const sx = EX + EW * d.sunX;
+      const sy = EY + EH * d.sunY;
       x.save();
       x.translate(sx, sy);
       if (d.sunRays && d.sunA > 0.25) {
@@ -1486,8 +1491,18 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
     if (cw === W && ch === H && canvas.width === Math.round(cw * DPR)) return;
     W = cw;
     H = ch;
+    const cs = getComputedStyle(host);
+    const pl = parseFloat(cs.paddingLeft) || 0;
+    const pt = parseFloat(cs.paddingTop) || 0;
+    const pr = parseFloat(cs.paddingRight) || 0;
+    const pb = parseFloat(cs.paddingBottom) || 0;
+    EX = pl;
+    EY = pt;
+    EW = Math.max(1, cw - pl - pr);
+    EH = Math.max(1, ch - pt - pb);
+    scale = clamp(Math.hypot(EW, EH) / Math.hypot(520, 216), 0.45, 2.4);
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    dens = clamp((W * H) / (520 * 216), 0.3, 1);
+    dens = clamp((EW * EH) / (520 * 216), 0.4, 2.4);
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     resetPools();

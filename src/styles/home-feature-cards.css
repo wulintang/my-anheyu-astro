@@ -155,7 +155,7 @@
 .hf-clock-inner {
   width: 100%;
   height: 100%;
-  padding: var(--space-xs) var(--space-s);
+  padding: var(--space-s);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -173,7 +173,7 @@
   gap: var(--space-3xs);
 }
 .hf-clock-date { font-size: var(--step--2); text-align: left; color: var(--fg-muted); }
-.hf-clock-weather { font-size: var(--step--1); text-align: center; }
+.hf-clock-weather { font-size: var(--step--2); text-align: center; }
 .hf-clock-time { flex: 1; font-size: var(--step-3); font-weight: 700; text-align: center; line-height: 1.3; }
 .hf-clock-bottom { font-size: var(--step--2); color: var(--fg-muted); }
 .hf-clock-location { flex: none; text-align: left; }
@@ -209,6 +209,10 @@
 }
 
 .hf-weather-icon { font-style: normal; }
+
+@media (max-width: 47.99rem) {
+  .hf-clock-meta-content { display: none; }
+}
 
 /* ── 黄历大卡 ── */
 .home-huangli-card.card {
