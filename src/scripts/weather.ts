@@ -3,24 +3,24 @@ const API_BASE = 'https://cdn.wulintang.net/api/weather_api.php';
 let cleanup: (() => void) | undefined;
 
 function getAqiColor(aqi: string): string {
-  if (!aqi) return '#999';
+  if (!aqi) return 'var(--aqi-default)';
   const val = parseInt(aqi, 10);
-  if (val <= 50) return '#22c55e';
-  if (val <= 100) return '#eab308';
-  if (val <= 150) return '#f97316';
-  if (val <= 200) return '#ef4444';
-  if (val <= 300) return '#a855f7';
-  return '#7f1d1d';
+  if (val <= 50) return 'var(--aqi-good)';
+  if (val <= 100) return 'var(--aqi-moderate)';
+  if (val <= 150) return 'var(--aqi-light)';
+  if (val <= 200) return 'var(--aqi-high)';
+  if (val <= 300) return 'var(--aqi-heavy)';
+  return 'var(--aqi-severe)';
 }
 
 function getWarningColor(level: string): string {
   const colors: Record<string, string> = {
-    White: '#abb2bf', Blue: '#3b82f6', Green: '#22c55e',
-    Yellow: '#f59e0b', Orange: '#f97316', Red: '#ef4444', Black: '#1f2937',
-    '白色': '#abb2bf', '蓝色': '#3b82f6', '绿色': '#22c55e',
-    '黄色': '#f59e0b', '橙色': '#f97316', '红色': '#ef4444'
+    White: 'var(--warn-white)', Blue: 'var(--warn-blue)', Green: 'var(--warn-green)',
+    Yellow: 'var(--warn-yellow)', Orange: 'var(--warn-orange)', Red: 'var(--warn-red)', Black: 'var(--warn-black)',
+    '白色': 'var(--warn-white)', '蓝色': 'var(--warn-blue)', '绿色': 'var(--warn-green)',
+    '黄色': 'var(--warn-yellow)', '橙色': 'var(--warn-orange)', '红色': 'var(--warn-red)'
   };
-  return colors[level] || '#6b7280';
+  return colors[level] || 'var(--warn-default)';
 }
 
 function debounce(fn: (...args: any[]) => void, delay: number): (...args: any[]) => void {
@@ -139,7 +139,7 @@ function mount(): void {
     container.classList.remove('weather-hidden');
     container.innerHTML = warnings.map((w) => {
       const color = getWarningColor(w.level);
-      return `<span class="weather-warning-pill" data-detail="warning" data-tip-desc="气象预警详情" style="background-color:${color}22;border-color:${color};color:${color};"><i class="qi-350 warning-icon-sm"></i><strong>${w.title}</strong></span>`;
+      return `<span class="weather-warning-pill" data-detail="warning" data-tip-desc="气象预警详情" style="--warn:${color};"><i class="qi-350 warning-icon-sm"></i><strong>${w.title}</strong></span>`;
     }).join('');
   }
 
@@ -207,7 +207,7 @@ function mount(): void {
       body.innerHTML = warnings.map((w) => {
         const color = getWarningColor(w.level);
         const time = w.pubTime ? w.pubTime.replace('T', ' ').substring(0, 16) : '--';
-        return `<div class="weather-detail-card-warning" style="border-left-color:${color}"><b style="color:${color}">${w.title}</b><p class="weather-warning-text">${w.text}</p><p class="weather-warning-time">发布时间：${time}</p></div>`;
+        return `<div class="weather-detail-card-warning" style="--warn:${color};"><b>${w.title}</b><p class="weather-warning-text">${w.text}</p><p class="weather-warning-time">发布时间：${time}</p></div>`;
       }).join('');
     } else if (type === 'daily') {
       title.textContent = '7天天气趋势详情';
@@ -223,7 +223,7 @@ function mount(): void {
       body.innerHTML = `<div class="weather-forecast-list">${hourly.map((h) => `<div class="weather-forecast-row"><span class="weather-forecast-date">${h.fxTime ? h.fxTime.substring(11, 16) : '--'}</span><i class="qi-${h.icon || '100'} hourly-icon-sm"></i><span class="weather-forecast-temp">${h.text || '--'} / ${h.temp || '--'}°</span></div>`).join('')}</div>`;
     } else {
       title.textContent = '暂无详情';
-      body.innerHTML = '<div style="text-align:center;color:var(--fg-muted);padding:40px 0;">暂无相关数据展示</div>';
+      body.innerHTML = '<div class="weather-detail-empty">暂无相关数据展示</div>';
     }
   }
 

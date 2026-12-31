@@ -95,6 +95,23 @@
   --alert-warning-text: color-mix(in oklch, var(--warning-seed), var(--fg) 30%);
   --alert-caution: var(--caution-seed);
   --alert-caution-text: color-mix(in oklch, var(--caution-seed), var(--fg) 30%);
+
+  --warn-white: #abb2bf;
+  --warn-blue: #3b82f6;
+  --warn-green: #22c55e;
+  --warn-yellow: #f59e0b;
+  --warn-orange: #f97316;
+  --warn-red: #ef4444;
+  --warn-black: #1f2937;
+  --warn-default: #6b7280;
+
+  --aqi-good: #22c55e;
+  --aqi-moderate: #eab308;
+  --aqi-light: #f97316;
+  --aqi-high: #ef4444;
+  --aqi-heavy: #a855f7;
+  --aqi-severe: #7f1d1d;
+  --aqi-default: #999;
 }
 
 .dark {
