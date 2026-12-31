@@ -889,10 +889,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   let time = 0;
   let lastNow = 0;
   let raf = 0;
-  let running = false;
-  let visible = true;
   let destroyed = false;
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function makeMeteor(): any {
     const m = { x: 0, y: 0, vx: 0, vy: 0, len: 0, wait: 0 };
@@ -1473,7 +1470,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   }
 
   function tick(now: number): void {
-    if (destroyed || !running) return;
+    if (destroyed) return;
     const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
     lastNow = now;
     renderFrame(dt);
@@ -1481,36 +1478,20 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   }
 
   function start(): void {
-    if (destroyed || running || reduce || !visible || document.hidden) return;
-    running = true;
+    if (destroyed || raf) return;
     lastNow = performance.now();
     raf = requestAnimationFrame(tick);
   }
 
   function stop(): void {
-    running = false;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
   }
 
   const ro = new ResizeObserver(() => {
     resize();
-    if (!running) renderFrame(0);
   });
   ro.observe(host);
-
-  const io = new IntersectionObserver((entries) => {
-    visible = entries[0]?.isIntersecting ?? true;
-    if (visible) start();
-    else stop();
-  });
-  io.observe(host);
-
-  const onVisibility = () => {
-    if (document.hidden) stop();
-    else start();
-  };
-  document.addEventListener('visibilitychange', onVisibility);
 
   resize();
   renderFrame(0);
@@ -1519,14 +1500,11 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   return {
     update(next: WeatherEffectState) {
       state = { ...next };
-      if (!running) renderFrame(0);
     },
     destroy() {
       destroyed = true;
       stop();
       ro.disconnect();
-      io.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
       canvas.remove();
       shade.remove();
       host.classList.remove('weather-fx');

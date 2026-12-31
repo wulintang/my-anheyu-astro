@@ -177,6 +177,24 @@
 .hf-clock-time { flex: 1; font-size: var(--step-3); font-weight: 700; text-align: center; line-height: 1.3; }
 .hf-clock-bottom { font-size: var(--step--1); color: var(--fg-muted); }
 .hf-clock-location, .hf-clock-period { text-align: center; }
+.hf-clock-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  font-size: var(--step--1);
+  text-align: center;
+  color: var(--fx-fg-muted, var(--fg-muted));
+}
+.hf-clock-meta-dot {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  margin-right: var(--space-2xs);
+  vertical-align: middle;
+}
 
 .hf-weather-icon { font-style: normal; }
 

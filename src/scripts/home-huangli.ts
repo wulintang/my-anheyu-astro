@@ -17,7 +17,7 @@ interface FeatureConfig {
 }
 
 let cleanup: (() => void) | undefined;
-let weatherCache: { at: number; city: string; now: any } | null = null;
+let weatherCache: { at: number; city: string; now: any; air?: any } | null = null;
 const WEATHER_TTL = 60_000;
 
 function readConfig(root: HTMLElement): FeatureConfig {
@@ -288,6 +288,9 @@ function mount(): void {
     const weatherEl = card.querySelector<HTMLElement>('[data-clock-weather]');
     const locationEl = card.querySelector<HTMLElement>('[data-clock-location]');
     const periodEl = card.querySelector<HTMLElement>('[data-clock-period]');
+    const metaEl = card.querySelector<HTMLElement>('[data-clock-meta]');
+    const aqiColor = (v: number) => v <= 50 ? 'var(--aqi-good)' : v <= 100 ? 'var(--aqi-moderate)' : v <= 150 ? 'var(--aqi-light)' : v <= 200 ? 'var(--aqi-high)' : v <= 300 ? 'var(--aqi-heavy)' : 'var(--aqi-severe)';
+    const aqiLevel = (v: number) => v <= 50 ? '优' : v <= 100 ? '良' : v <= 150 ? '轻度污染' : v <= 200 ? '中度污染' : v <= 300 ? '重度污染' : '严重污染';
     const cfg = config.weather;
 
     const API_BASE = 'https://cdn.wulintang.net/api/weather_api.php';
@@ -306,9 +309,23 @@ function mount(): void {
       return res.json();
     };
 
-    const reveal = (cityName: string, now: any): boolean => {
+    const renderMeta = (now: any, air?: any) => {
+      if (!metaEl || !now) return;
+      const parts: string[] = [];
+      const wind = `${now.windDir || ''} ${now.windScale ? `${now.windScale}级` : ''}`.trim();
+      if (wind) parts.push(`<span>${wind}</span>`);
+      const aqiVal = parseInt(air?.aqi, 10);
+      if (isFinite(aqiVal)) parts.push(`<span><i class="hf-clock-meta-dot" style="background:${aqiColor(aqiVal)}"></i>AQI ${aqiVal} ${aqiLevel(aqiVal)}</span>`);
+      const hum = parseFloat(now.humidity);
+      if (isFinite(hum)) parts.push(`<span>湿度 ${Math.round(hum)}%</span>`);
+      const vis = parseFloat(now.vis);
+      if (isFinite(vis)) parts.push(`<span>能见度 ${vis < 1 ? vis.toFixed(2) : Math.round(vis * 10) / 10}km</span>`);
+      metaEl.innerHTML = parts.join('<span>·</span>');
+    };
+
+    const reveal = (cityName: string, now: any, air?: any): boolean => {
       if (!cityName || !now) return false;
-      weatherCache = { at: Date.now(), city: cityName, now };
+      weatherCache = { at: Date.now(), city: cityName, now, air };
       if (loadingEl) loadingEl.style.display = 'none';
       if (innerEl) innerEl.hidden = false;
       if (locationEl) locationEl.textContent = cityName;
@@ -316,8 +333,9 @@ function mount(): void {
         const icon = String(now.icon || '').trim();
         weatherEl.innerHTML = `${icon ? `<i class="qi-${icon} hf-weather-icon"></i> ` : ''}${now.text || ''} <span class="hf-weather-temp">${now.temp || ''}°C</span>`;
       }
+      renderMeta(now, air);
       if (!clockEffect) clockEffect = createWeatherEffect(card);
-      clockEffect.update(weatherStateFromNow(now));
+      clockEffect.update(weatherStateFromNow(now, air?.aqi));
       return true;
     };
 
@@ -337,7 +355,14 @@ function mount(): void {
         const nowRes = await request(`action=weather_now&location=${encodeURIComponent(cityId)}`);
         if (nowRes?.code !== '200') return false;
         const cityName = first.name || (await request(`action=city_lookup&location=${encodeURIComponent(cityId)}`)).location?.[0]?.name || '';
-        return reveal(cityName, nowRes.now);
+        const ok = reveal(cityName, nowRes.now);
+        request(`action=air_now&location=${encodeURIComponent(cityId)}`).then((airRes) => {
+          if (airRes?.code !== '200' || !airRes.now) return;
+          if (weatherCache) weatherCache = { ...weatherCache, air: airRes.now };
+          renderMeta(nowRes.now, airRes.now);
+          clockEffect?.update(weatherStateFromNow(nowRes.now, airRes.now.aqi));
+        }).catch(() => {});
+        return ok;
       } catch {
         return false;
       }
@@ -374,7 +399,7 @@ function mount(): void {
 
     const initWeather = async () => {
       if (weatherCache && Date.now() - weatherCache.at < WEATHER_TTL) {
-        reveal(weatherCache.city, weatherCache.now);
+        reveal(weatherCache.city, weatherCache.now, weatherCache.air);
         return;
       }
       if (await fromWeatherPage()) return;

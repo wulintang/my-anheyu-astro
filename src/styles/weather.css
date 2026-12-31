@@ -66,8 +66,8 @@
   padding: var(--space-2xs) var(--space-s);
   border-radius: var(--radius);
   border: 1px solid var(--warn);
-  background: color-mix(in oklch, var(--warn), transparent 85%);
-  color: var(--warn);
+  background: var(--warn);
+  color: var(--fg);
   cursor: pointer;
   font-size: var(--step--1);
 }

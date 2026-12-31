@@ -53,7 +53,11 @@
 }
 .weather-fx .weather-icon-btn { color: var(--fx-fg-muted); }
 .weather-fx .weather-icon-btn:hover { color: var(--fx-fg); }
-.weather-fx .weather-warning-pill { text-shadow: none; }
+.weather-fx .weather-warning-pill {
+  color: var(--fg);
+  text-shadow: none;
+}
+.weather-fx .weather-warning-pill .warning-icon-sm { color: inherit; }
 .weather-fx .weather-search-dropdown {
   color: var(--fg);
   text-shadow: none;
@@ -62,6 +66,7 @@
 
 .weather-fx .hf-clock-date,
 .weather-fx .hf-clock-bottom,
+.weather-fx .hf-clock-meta,
 .weather-fx .hf-clock-loading { color: var(--fx-fg-muted); }
 .weather-fx .hf-clock-time { color: var(--fx-fg); }
 .weather-fx .hf-clock-weather { color: var(--fx-fg); }
