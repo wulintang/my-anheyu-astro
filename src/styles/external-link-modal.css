@@ -43,3 +43,24 @@
 .ext-link-action:hover {
   background: var(--hover);
 }
+
+.ext-link-notice {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-m);
+  z-index: 1;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  max-width: calc(100% - 2 * var(--space-m));
+  padding: var(--space-3xs) var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--canvas) 88%, transparent);
+  backdrop-filter: blur(calc(var(--glass) * 1px));
+}
+
+.ext-link-notice[hidden] {
+  display: none;
+}

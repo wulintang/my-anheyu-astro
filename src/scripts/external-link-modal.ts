@@ -17,8 +17,16 @@ function getModalParts() {
     warningEl: modal?.querySelector<HTMLElement>('[data-ext-link-warning]'),
     urlEl: modal?.querySelector<HTMLElement>('[data-ext-link-url]'),
     countEl: modal?.querySelector<HTMLElement>('[data-ext-link-countdown]'),
+    noticeEl: modal?.querySelector<HTMLElement>('[data-ext-link-notice]'),
+    hostEl: modal?.querySelector<HTMLElement>('[data-ext-link-host]'),
     newTabBtn: modal?.querySelector<HTMLButtonElement>('[data-ext-link-newtab]')
   };
+}
+
+function displayHost(url: string): string {
+  const rest = url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+  const slash = rest.indexOf('/');
+  return slash >= 0 ? rest.slice(0, slash) : rest;
 }
 
 function clearTimer(): void {
@@ -27,7 +35,7 @@ function clearTimer(): void {
 }
 
 export function closeExternalLink(): void {
-  const { overlay, modal, frame, newTabBtn } = getModalParts();
+  const { overlay, modal, frame, noticeEl, hostEl, newTabBtn } = getModalParts();
   if (!overlay || !modal) return;
   clearTimer();
   isOpen = false;
@@ -42,6 +50,8 @@ export function closeExternalLink(): void {
   modal.dataset.open = 'false';
   modal.setAttribute('aria-hidden', 'true');
   frame?.remove();
+  if (noticeEl) noticeEl.hidden = true;
+  if (hostEl) hostEl.textContent = '';
   currentTarget = '';
   if (newTabBtn) newTabBtn.hidden = true;
   document.body.style.overflow = prevOverflow;
@@ -58,18 +68,20 @@ function startLoading(): void {
 }
 
 function loadTarget(): void {
-  const { frame, warningEl, newTabBtn } = getModalParts();
+  const { frame, warningEl, noticeEl, hostEl, newTabBtn } = getModalParts();
   if (!frame) return;
   clearTimer();
   if (warningEl) warningEl.hidden = true;
   frame.hidden = false;
+  if (noticeEl) noticeEl.hidden = false;
+  if (hostEl) hostEl.textContent = '「' + displayHost(currentTarget) + '」';
   if (newTabBtn) newTabBtn.hidden = false;
 }
 
 export function openExternalLink(url: string): void {
   if (!url) return;
   closeExternalLink();
-  let { overlay, modal, frame, titleEl, warningEl, urlEl, countEl, newTabBtn } = getModalParts();
+  let { overlay, modal, frame, titleEl, warningEl, urlEl, countEl, noticeEl, hostEl, newTabBtn } = getModalParts();
   if (!overlay || !modal) return;
   const active = document.activeElement;
   lastTrigger = active instanceof HTMLElement && !modal.contains(active) ? active : null;
@@ -79,12 +91,15 @@ export function openExternalLink(url: string): void {
     frame.title = modal.getAttribute('aria-label') || '';
     frame.allow = "autoplay 'none'";
     frame.hidden = true;
-    modal.append(frame);
+    if (noticeEl) modal.insertBefore(frame, noticeEl);
+    else modal.append(frame);
   }
   currentTarget = url;
   if (titleEl) titleEl.textContent = url;
   if (urlEl) urlEl.textContent = url;
   if (warningEl) warningEl.hidden = false;
+  if (noticeEl) noticeEl.hidden = true;
+  if (hostEl) hostEl.textContent = '';
   frame.hidden = true;
   frame.removeAttribute('src');
   if (newTabBtn) newTabBtn.hidden = true;
@@ -96,7 +111,7 @@ export function openExternalLink(url: string): void {
   document.body.style.overflow = 'hidden';
   startLoading();
 
-  let left = 15;
+  let left = 5;
   const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };
   render();
   timer = window.setInterval(() => {
