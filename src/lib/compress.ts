@@ -9,7 +9,6 @@ interface ZlibLike {
 
 interface ZlibLoad {
   mod: ZlibLike | null;
-  errors: string[];
 }
 
 let zlibLoad: Promise<ZlibLoad> | null = null;
@@ -17,33 +16,25 @@ let zlibLoad: Promise<ZlibLoad> | null = null;
 function loadZlib(): Promise<ZlibLoad> {
   if (!zlibLoad) {
     zlibLoad = (async () => {
-      const errors: string[] = [];
       const g = globalThis as unknown as { process?: { getBuiltinModule?: (id: string) => unknown } };
       try {
         const mod = g.process?.getBuiltinModule?.('zlib') as ZlibLike | undefined;
-        if (mod?.brotliCompressSync) return { mod, errors };
-      } catch (e) {
-        errors.push('getBuiltinModule:' + String((e as Error)?.message || e));
-      }
+        if (mod?.brotliCompressSync) return { mod };
+      } catch {}
       try {
         const moduleNs = (await import('node:module')) as unknown as {
           createRequire?: (url: string) => (id: string) => unknown;
         };
         const req = moduleNs.createRequire?.(import.meta.url);
         const mod = req?.('node:zlib') as ZlibLike | undefined;
-        if (mod?.brotliCompressSync) return { mod, errors };
-      } catch (e) {
-        errors.push('createRequire:' + String((e as Error)?.message || e));
-      }
+        if (mod?.brotliCompressSync) return { mod };
+      } catch {}
       try {
         const ns = (await import('node:zlib')) as unknown as ZlibLike & { default?: ZlibLike };
         const mod = ns?.brotliCompressSync ? ns : ns?.default;
-        if (mod?.brotliCompressSync) return { mod: mod as ZlibLike, errors };
-        errors.push('import:no-brotli');
-      } catch (e) {
-        errors.push('import:' + String((e as Error)?.message || e));
-      }
-      return { mod: null, errors };
+        if (mod?.brotliCompressSync) return { mod: mod as ZlibLike };
+      } catch {}
+      return { mod: null };
     })();
   }
   return zlibLoad;
@@ -83,19 +74,11 @@ async function gzipByStream(input: Uint8Array): Promise<Uint8Array | null> {
 }
 
 export async function withGzip(request: Request, res: Response): Promise<Response> {
-  const debug = /[?&]__compress_debug=1(?:&|#|$)/.test(request.url);
-  const notes: string[] = [];
-  const finish = (r: Response): Response => {
-    if (!debug) return r;
-    const h = new Headers(r.headers);
-    h.set('x-compress-debug', (notes.join('; ') || 'ok').slice(0, 1500));
-    return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
-  };
-  if (request.method === 'HEAD') return finish(res);
-  if (res.status < 200 || res.status === 204 || res.status === 304) return finish(res);
-  if (res.headers.has('content-encoding')) return finish(res);
+  if (request.method === 'HEAD') return res;
+  if (res.status < 200 || res.status === 204 || res.status === 304) return res;
+  if (res.headers.has('content-encoding')) return res;
   const ct = res.headers.get('content-type') || '';
-  if (!COMPRESSIBLE.test(ct)) return finish(res);
+  if (!COMPRESSIBLE.test(ct)) return res;
   const rawAe = request.headers.get('accept-encoding') || '';
   const explicitAe = request.headers.get('x-accept-encoding') || '';
   const gatewayForcedIdentity = /^\s*identity\s*$/i.test(rawAe);
@@ -107,32 +90,25 @@ export async function withGzip(request: Request, res: Response): Promise<Respons
     if (browserFetch) {
       canBr = true;
       canGzip = true;
-      notes.push('browser-fetch');
     }
   }
-  if (!canBr && !canGzip) {
-    notes.push('no-encoding ae=' + JSON.stringify(rawAe) + ' hdrs=' + Array.from(request.headers.keys()).join(','));
-    return finish(res);
-  }
+  if (!canBr && !canGzip) return res;
   const declared = Number(res.headers.get('content-length') || '0');
-  if (declared > 0 && declared < MIN_BYTES) return finish(res);
-  if (!res.body) return finish(res);
+  if (declared > 0 && declared < MIN_BYTES) return res;
+  if (!res.body) return res;
   let buf: Uint8Array;
   try {
     buf = new Uint8Array(await res.arrayBuffer());
-  } catch (e) {
-    notes.push('read:' + String((e as Error)?.message || e));
-    return finish(res);
+  } catch {
+    return res;
   }
   const headers = new Headers(res.headers);
   appendVary(headers);
   let body: Uint8Array = buf;
   let encoding = '';
   if (buf.byteLength >= MIN_BYTES) {
-    const { mod, errors } = await loadZlib();
-    if (!mod && errors.length) notes.push('zlib:' + errors.join('|'));
+    const { mod } = await loadZlib();
     if (mod) {
-      notes.push('zlib=ok');
       if (canBr && mod.brotliCompressSync) {
         try {
           const out = new Uint8Array(
@@ -144,9 +120,7 @@ export async function withGzip(request: Request, res: Response): Promise<Respons
             body = out;
             encoding = 'br';
           }
-        } catch (e) {
-          notes.push('br:' + String((e as Error)?.message || e));
-        }
+        } catch {}
       }
       if (!encoding && canGzip && mod.gzipSync) {
         try {
@@ -155,9 +129,7 @@ export async function withGzip(request: Request, res: Response): Promise<Respons
             body = out;
             encoding = 'gzip';
           }
-        } catch (e) {
-          notes.push('zlib-gzip:' + String((e as Error)?.message || e));
-        }
+        } catch {}
       }
     }
     if (!encoding && canGzip) {
@@ -165,17 +137,12 @@ export async function withGzip(request: Request, res: Response): Promise<Respons
       if (out && out.byteLength < body.byteLength) {
         body = out;
         encoding = 'gzip';
-      } else if (!out) {
-        notes.push('cs-failed:' + typeof CompressionStream + '/' + typeof Blob);
       }
     }
   }
   headers.set('content-length', String(body.byteLength));
   if (encoding) {
     headers.set('content-encoding', encoding);
-    notes.push('enc=' + encoding);
-  } else {
-    notes.push('enc=none canBr=' + canBr + ' canGzip=' + canGzip);
   }
-  return finish(new Response(body, { status: res.status, statusText: res.statusText, headers }));
+  return new Response(body, { status: res.status, statusText: res.statusText, headers });
 }
