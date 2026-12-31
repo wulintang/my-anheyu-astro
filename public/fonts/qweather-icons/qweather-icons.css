@@ -6,6 +6,7 @@
 
 @font-face {
   font-family: "qweather-icons";
+  font-display: swap;
   src: url("./fonts/qweather-icons.woff2?3696017a726a77099c2617f87a3367ac") format("woff2"),
 url("./fonts/qweather-icons.woff?3696017a726a77099c2617f87a3367ac") format("woff"),
 url("./fonts/qweather-icons.ttf?3696017a726a77099c2617f87a3367ac") format("truetype");

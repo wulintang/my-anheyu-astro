@@ -58,6 +58,7 @@ function openSearch() {
   modal?.classList.remove('pointer-events-none', 'opacity-0', 'scale-95');
   modal?.classList.add('opacity-100', 'scale-100');
   modal?.setAttribute('aria-hidden', 'false');
+  modal?.removeAttribute('inert');
   overlay?.classList.remove('pointer-events-none', 'opacity-0');
   overlay?.classList.add('opacity-100');
   document.body.style.overflow = 'hidden';
@@ -71,6 +72,7 @@ function closeSearch() {
   modal?.classList.add('pointer-events-none', 'opacity-0', 'scale-95');
   modal?.classList.remove('opacity-100', 'scale-100');
   modal?.setAttribute('aria-hidden', 'true');
+  modal?.setAttribute('inert', '');
   overlay?.classList.add('pointer-events-none', 'opacity-0');
   overlay?.classList.remove('opacity-100');
   document.body.style.overflow = '';

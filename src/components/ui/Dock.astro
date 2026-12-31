@@ -122,7 +122,7 @@ const minimumContentWidth = Math.max(32, Math.floor(defaultContentWidth - 16));
 const maximumContentWidth = Math.ceil(defaultContentWidth + 24);
 ---
 
-<div class="dock-shell" data-dock data-placement="bottom" aria-orientation="horizontal" transition:persist="dock-shell">
+<div class="dock-shell" data-dock data-placement="bottom" role="toolbar" aria-orientation="horizontal" transition:persist="dock-shell">
   <UserMenu
     registrationEnabled={registrationEnabled}
     panel={userPanel}

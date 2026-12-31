@@ -105,12 +105,12 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
       <div class="badges" aria-label="徽章">
         {badges.map((b) => (
           <a href={b.link || '#'} target="_blank" rel="noopener noreferrer" data-tip-desc={b.message} class="badge">
-            <img src={b.shields} alt={b.message} />
+            <img src={b.shields} alt={b.message} width="100" height="20" />
           </a>
         ))}
         {runtimeEnabled && (
           <span class="runtime-img" data-runtime-img data-tip-desc={runtime.work_description || ''}>
-            <img data-runtime-img-el src={runtime.work_img || ''} alt="" />
+            <img data-runtime-img-el src={runtime.work_img || ''} alt="" width="96" height="18" />
           </span>
         )}
       </div>
@@ -185,13 +185,13 @@ const runtimeEnabled = Boolean(runtime?.enable && runtime?.launch_time);
   .site-footer .cert-badges-anchor { --foreground: var(--fg); margin-top: 20px; }
   .site-footer .badges { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 20px 0 0; padding: 0; }
   .site-footer .badge { display: inline-flex; align-items: center; }
-  .site-footer .badge img { height: 20px; max-width: 100%; vertical-align: middle; }
+  .site-footer .badge img { height: 20px; width: auto; max-width: 100%; vertical-align: middle; }
   .site-footer .footer-custom { margin-bottom: 1rem; }
   .site-footer .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; margin-top: 14px; font-size: var(--step--1); color: var(--fg-muted); }
   .site-footer .bottom-left, .site-footer .bottom-right { display: contents; }
   .site-footer .bottom-left > div, .site-footer .bottom-right > * { font-size: var(--step--1); line-height: var(--footer-item-h); min-height: var(--footer-item-h); color: var(--fg-muted); }
   .site-footer .records { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .9rem; }
-  .site-footer .records a, .site-footer .cc a { color: var(--fg-muted); text-decoration: none; }
+  .site-footer .records a, .site-footer .cc a { color: var(--fg-muted); text-decoration: underline; text-underline-offset: 2px; }
   .site-footer .police-icon { display: inline-block; height: 14px; width: 14px; vertical-align: text-bottom; }
   @media (max-width: 900px) {
     .site-footer .footer-project { grid-template-columns: repeat(3, minmax(0, 1fr)); }

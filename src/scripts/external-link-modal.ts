@@ -49,6 +49,7 @@ export function closeExternalLink(): void {
   overlay.dataset.open = 'false';
   modal.dataset.open = 'false';
   modal.setAttribute('aria-hidden', 'true');
+  modal.setAttribute('inert', '');
   frame?.remove();
   if (noticeEl) noticeEl.hidden = true;
   if (hostEl) hostEl.textContent = '';
@@ -108,6 +109,7 @@ export function openExternalLink(url: string): void {
   overlay.dataset.open = 'true';
   modal.dataset.open = 'true';
   modal.setAttribute('aria-hidden', 'false');
+  modal.removeAttribute('inert');
   document.body.style.overflow = 'hidden';
   startLoading();
 

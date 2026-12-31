@@ -220,14 +220,14 @@ const iconifyProviders = `window.IconifyProviders = { '': { resources: [window.l
     <meta name="twitter:description" content={description} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
     <link rel="icon" href={iconUrl} type="image/x-icon" sizes="any" />
-    {props.preloadImage && <link rel="preload" as="image" href={props.preloadImage} />}
+    {props.preloadImage && <link rel="preload" as="image" href={props.preloadImage} fetchpriority="high" />}
     <title>{pageTitle}</title>
     <ClientRouter />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(webSiteJsonLd)} />
     {articleJsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />}
     <script is:inline set:html={themeInit} />
     <script is:inline set:html={iconifyProviders} />
-    {props.lunarScript && <script is:inline src="https://img.blog.dao.js.cn/js/lunar.js" data-astro-preserve></script>}
+    {props.lunarScript && <script is:inline defer src="https://img.blog.dao.js.cn/js/lunar.js" data-astro-preserve></script>}
     {site.customCss && <style is:inline set:html={site.customCss} />}
     {site.customJs && <script is:inline set:html={site.customJs} />}
     {site.customHeaderHtml && <Fragment set:html={site.customHeaderHtml} />}

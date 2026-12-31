@@ -387,9 +387,27 @@ function mount(): void {
     void initWeather().catch(() => {});
   }
 
-  /* lunar.js 已在本页 head 首要加载，就绪即同步渲染；天气时钟独立启动 */
-  renderHuangli();
-  renderXiuxing();
+  const whenLunar = (run: () => void) => {
+    if (lunar.Lunar && lunar.Tao) {
+      run();
+      return;
+    }
+    let tries = 0;
+    const id = window.setInterval(() => {
+      if (lunar.Lunar && lunar.Tao) {
+        window.clearInterval(id);
+        run();
+      } else if (++tries > 100) {
+        window.clearInterval(id);
+      }
+    }, 100) as unknown as number;
+    timers.push(id);
+  };
+
+  whenLunar(() => {
+    renderHuangli();
+    renderXiuxing();
+  });
   mountClock();
 
   cleanup = () => {
