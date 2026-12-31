@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { withGzip } from '../../lib/compress';
 
 function backendOrigin(): string {
   const apiBase = import.meta.env.PUBLIC_ANHEYU_API_BASE;
@@ -163,7 +164,7 @@ export const ALL: APIRoute = async ({ request, params }) => {
     const ct = res.headers.get('content-type');
     if (ct) out.set('content-type', ct);
     out.set('cache-control', isMedia && isRead ? 'public, max-age=31536000, immutable' : 'no-store');
-    return new Response(res.body, { status: res.status, headers: out });
+    return withGzip(request, new Response(res.body, { status: res.status, headers: out }));
   } catch (e: any) {
     return jsonResponse(502, `代理失败: ${e.message}`, 502);
   }

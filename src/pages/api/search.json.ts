@@ -1,6 +1,8 @@
+import type { APIRoute } from 'astro';
 import { getAllPosts } from '../../lib/anheyu';
+import { withGzip } from '../../lib/compress';
 
-export async function GET() {
+export const GET: APIRoute = async ({ request }) => {
   const posts = await getAllPosts();
   const items = posts.map((post) => ({
     title: post.data.title,
@@ -13,7 +15,7 @@ export async function GET() {
     content: post.body.replace(/<[^>]+>/g, ' ').slice(0, 8000)
   }));
 
-  return new Response(JSON.stringify(items), {
+  return withGzip(request, new Response(JSON.stringify(items), {
     headers: { 'content-type': 'application/json; charset=utf-8' }
-  });
+  }));
 }
