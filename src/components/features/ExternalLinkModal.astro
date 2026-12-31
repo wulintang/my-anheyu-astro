@@ -58,8 +58,11 @@ const site = await getSiteSettings();
   </div>
   <iframe data-ext-link-frame title={t('externalWarning.title')} allow="autoplay 'none'" hidden></iframe>
   <div class="ext-link-notice" data-ext-link-notice hidden>
-    <iconify-icon icon="lucide:info" width="16" height="16" class="shrink-0 text-fg-muted" aria-hidden="true"></iconify-icon>
-    <span class="text-step--1 text-fg-muted">内容由<b data-ext-link-host class="font-bold text-fg"></b>提供渲染、产权、法律支撑</span>
+    <iconify-icon icon="lucide:info" width="1em" height="1em" class="shrink-0 text-fg-muted" aria-hidden="true"></iconify-icon>
+    <div class="ext-link-notice-text">
+      <p>快照生成于<b data-ext-link-host class="font-bold text-fg"></b><span class="ext-link-notice-comma">，</span></p>
+      <p>由其提供渲染、产权、法律支撑</p>
+    </div>
   </div>
 </section>
 

@@ -46,21 +46,58 @@
 
 .ext-link-notice {
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: var(--space-m);
   z-index: 1;
-  transform: translateX(-50%);
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--space-m));
+  margin-inline: auto;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3xs);
-  max-width: calc(100% - 2 * var(--space-m));
   padding: var(--space-3xs) var(--space-s);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: color-mix(in oklab, var(--canvas) 88%, transparent);
   backdrop-filter: blur(calc(var(--glass) * 1px));
+  font-size: var(--step--1);
+  color: var(--fg-muted);
 }
 
 .ext-link-notice[hidden] {
   display: none;
+}
+
+.ext-link-notice-text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-3xs);
+}
+
+.ext-link-notice-text p {
+  margin: 0;
+}
+
+.ext-link-notice b {
+  font-weight: 700;
+  color: var(--fg);
+}
+
+@media (max-width: 480px) {
+  .ext-link-notice {
+    align-items: flex-start;
+    text-align: center;
+  }
+
+  .ext-link-notice-text {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .ext-link-notice-comma {
+    display: none;
+  }
 }
