@@ -88,7 +88,7 @@ export async function withGzip(request: Request, res: Response): Promise<Respons
   const finish = (r: Response): Response => {
     if (!debug) return r;
     const h = new Headers(r.headers);
-    h.set('x-compress-debug', (notes.join('; ') || 'ok').slice(0, 600));
+    h.set('x-compress-debug', (notes.join('; ') || 'ok').slice(0, 1500));
     return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
   };
   if (request.method === 'HEAD') return finish(res);
@@ -97,18 +97,21 @@ export async function withGzip(request: Request, res: Response): Promise<Respons
   const ct = res.headers.get('content-type') || '';
   if (!COMPRESSIBLE.test(ct)) return finish(res);
   const rawAe = request.headers.get('accept-encoding') || '';
-  let canBr = accepts(rawAe, 'br');
-  let canGzip = accepts(rawAe, 'gzip');
-  if (!rawAe) {
-    const ua = request.headers.get('user-agent') || '';
-    const browserish = request.headers.has('sec-fetch-mode') || /Mozilla|Chrome|Safari|Firefox|Edg\//i.test(ua);
-    if (browserish) {
+  const explicitAe = request.headers.get('x-accept-encoding') || '';
+  const gatewayForcedIdentity = /^\s*identity\s*$/i.test(rawAe);
+  const negotiated = explicitAe || (gatewayForcedIdentity ? '' : rawAe);
+  let canBr = accepts(negotiated, 'br');
+  let canGzip = accepts(negotiated, 'gzip');
+  if (!canBr && !canGzip && !explicitAe && (!rawAe || gatewayForcedIdentity)) {
+    const browserFetch = request.headers.has('sec-fetch-mode') || request.headers.has('sec-fetch-dest');
+    if (browserFetch) {
+      canBr = true;
       canGzip = true;
-      notes.push('ae-missing-browser-gzip');
+      notes.push('browser-fetch');
     }
   }
   if (!canBr && !canGzip) {
-    notes.push('no-encoding ae=' + JSON.stringify(rawAe));
+    notes.push('no-encoding ae=' + JSON.stringify(rawAe) + ' hdrs=' + Array.from(request.headers.keys()).join(','));
     return finish(res);
   }
   const declared = Number(res.headers.get('content-length') || '0');
