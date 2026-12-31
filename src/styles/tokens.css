@@ -9,6 +9,7 @@
   --glass: 16;
   --grain: 0;
 
+  --step--2: clamp(0.6944rem, 0.6722rem + 0.1111vi, 0.75rem);
   --step--1: clamp(0.8333rem, 0.8067rem + 0.1333vi, 0.9rem);
   --step-0: clamp(1rem, 0.95rem + 0.25vi, 1.125rem);
   --step-1: clamp(1.2rem, 1.1175rem + 0.4125vi, 1.4063rem);

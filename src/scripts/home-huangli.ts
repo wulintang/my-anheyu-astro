@@ -301,7 +301,10 @@ function mount(): void {
       const now = new Date();
       if (dateEl) dateEl.textContent = `${zero(now.getFullYear(), 4)}-${zero(now.getMonth() + 1)}-${zero(now.getDate())} ${weekNames[now.getDay()]}`;
       if (timeEl) timeEl.textContent = `${zero(now.getHours())}:${zero(now.getMinutes())}:${zero(now.getSeconds())}`;
-      if (periodEl) periodEl.textContent = now.getHours() >= 12 ? '下午' : '上午';
+      if (periodEl) {
+        const h = now.getHours();
+        periodEl.textContent = h < 6 ? '凌晨' : h < 12 ? '上午' : h < 18 ? '下午' : '夜间';
+      }
     };
 
     const request = async (params: string) => {
@@ -320,7 +323,11 @@ function mount(): void {
       if (isFinite(hum)) parts.push(`<span>湿度 ${Math.round(hum)}%</span>`);
       const vis = parseFloat(now.vis);
       if (isFinite(vis)) parts.push(`<span>能见度 ${vis < 1 ? vis.toFixed(2) : Math.round(vis * 10) / 10}km</span>`);
-      metaEl.innerHTML = parts.join('<span>·</span>');
+      metaEl.querySelectorAll('.hf-clock-meta-content').forEach((el) => el.remove());
+      const content = document.createElement('span');
+      content.className = 'hf-clock-meta-content';
+      content.innerHTML = parts.join('<span class="hf-clock-meta-sep">·</span>');
+      metaEl.appendChild(content);
     };
 
     const reveal = (cityName: string, now: any, air?: any): boolean => {

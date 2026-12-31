@@ -709,11 +709,42 @@ function skyStopsOf(d: any): string[] {
   return stops;
 }
 
+let nightMemoAt = 0;
+let nightMemoValue = false;
+function resolveNight(): boolean {
+  const ms = Date.now();
+  if (ms - nightMemoAt < 1000) return nightMemoValue;
+  const root = document.documentElement;
+  let value = false;
+  if (root.classList.contains('dark')) {
+    value = true;
+  } else {
+    let mode: string | null = null;
+    try { mode = localStorage.getItem('color-mode'); } catch {   }
+    if (mode !== 'light' && mode !== 'dark') {
+      const toMin = (v: string | undefined): number | null => {
+        const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(v || '');
+        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+      };
+      const d = new Date();
+      const now = d.getHours() * 60 + d.getMinutes();
+      const light = toMin(root.dataset.themeLightStart);
+      const dark = toMin(root.dataset.themeDarkStart);
+      value = light !== null && dark !== null && light !== dark
+        ? (light < dark ? (now >= dark || now < light) : (now >= dark && now < light))
+        : (now >= 18 * 60 || now < 6 * 60);
+    }
+  }
+  nightMemoAt = ms;
+  nightMemoValue = value;
+  return value;
+}
+
 function derive(s: WeatherEffectState): any {
   const info = CODE_MAP[s.icon] || CODE_MAP[999];
   const fam = info.family;
   const lv = info.lv;
-  const night = info.night;
+  const night = info.night || resolveNight();
   const ws = clamp(s.ws, 0, 12);
   const windAmt = Math.pow(ws / 10, 1.08);
   const dirH = -Math.sin((s.wd * Math.PI) / 180);
@@ -890,6 +921,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
   let lastNow = 0;
   let raf = 0;
   let destroyed = false;
+  let appliedNight: boolean | null = null;
 
   function makeMeteor(): any {
     const m = { x: 0, y: 0, vx: 0, vy: 0, len: 0, wait: 0 };
@@ -1466,6 +1498,10 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
     if (!W || !H || !pool) return;
     time += dt;
     const d = derive(state);
+    if (appliedNight !== d.night) {
+      host.classList.toggle('weather-fx-night', !!d.night);
+      appliedNight = d.night;
+    }
     drawScene(ctx, W, H, time, dt, d);
   }
 
@@ -1507,7 +1543,7 @@ export function createWeatherEffect(host: HTMLElement): WeatherEffectController 
       ro.disconnect();
       canvas.remove();
       shade.remove();
-      host.classList.remove('weather-fx');
+      host.classList.remove('weather-fx', 'weather-fx-night');
       pool = null;
     }
   };
