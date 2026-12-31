@@ -1,0 +1,69 @@
+.weather-fx {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --fx-fg: rgba(255, 255, 255, 0.95);
+  --fx-fg-muted: rgba(255, 255, 255, 0.8);
+  --fx-line: rgba(255, 255, 255, 0.2);
+  --fx-veil: rgba(255, 255, 255, 0.16);
+  color: var(--fx-fg);
+  border-color: transparent;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55), 0 2px 12px rgba(0, 0, 0, 0.38);
+}
+.weather-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.weather-fx-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(6, 12, 24, 0.34) 0%, rgba(6, 12, 24, 0.04) 32%, rgba(6, 12, 24, 0.02) 60%, rgba(6, 12, 24, 0.44) 100%);
+  box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.weather-fx > :not(.weather-fx-canvas):not(.weather-fx-shade) {
+  position: relative;
+  z-index: 2;
+}
+
+.weather-fx .weather-city-name,
+.weather-fx .weather-now-temp,
+.weather-fx .weather-now-icon-font,
+.weather-fx .weather-info-item b {
+  color: var(--fx-fg);
+  text-shadow: inherit;
+}
+.weather-fx .weather-now-text,
+.weather-fx .weather-info-grid,
+.weather-fx .weather-header-actions .weather-text-light {
+  color: var(--fx-fg-muted);
+}
+.weather-fx .weather-info-grid { border-top-color: var(--fx-line); }
+.weather-fx .weather-summary-tag {
+  color: var(--fx-fg);
+  background: var(--fx-veil);
+}
+.weather-fx .weather-icon-btn { color: var(--fx-fg-muted); }
+.weather-fx .weather-icon-btn:hover { color: var(--fx-fg); }
+.weather-fx .weather-warning-pill { text-shadow: none; }
+.weather-fx .weather-search-dropdown {
+  color: var(--fg);
+  text-shadow: none;
+}
+.weather-fx .weather-search-dropdown .weather-search-item { color: var(--fg); }
+
+.weather-fx .hf-clock-date,
+.weather-fx .hf-clock-bottom,
+.weather-fx .hf-clock-loading { color: var(--fx-fg-muted); }
+.weather-fx .hf-clock-time { color: var(--fx-fg); }
+.weather-fx .hf-clock-weather { color: var(--fx-fg); }
+.weather-fx .hf-weather-icon { color: currentColor; }
+.weather-fx .hf-weather-temp { font-size: var(--step--1); }

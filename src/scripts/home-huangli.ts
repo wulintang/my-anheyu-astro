@@ -1,3 +1,5 @@
+import { createWeatherEffect, weatherStateFromNow, type WeatherEffectController } from './weather-effect';
+
 type LunarApi = Record<string, any>;
 
 const lunar = globalThis as unknown as LunarApi;
@@ -48,6 +50,7 @@ function mount(): void {
   const ac = new AbortController();
   const { signal } = ac;
   const timers: number[] = [];
+  let clockEffect: WeatherEffectController | undefined;
 
   const daoFix = (s: string) => String(s || '').replace(/太乙/g, '太一').replace(/歳/g, '嵗');
 
@@ -290,11 +293,6 @@ function mount(): void {
     const API_BASE = 'https://cdn.wulintang.net/api/weather_api.php';
     const zero = (n: number, d = 2) => String(n).padStart(d, '0');
     const weekNames = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-    const colorMap: Record<string, string> = {
-      '100': '#fdcc45', '101': '#fe6976', '102': '#fe7f5b', '103': '#fe7f5b', '104': '#2152d1',
-      '300': '#49b1f5', '301': '#49b1f5', '302': '#fdcc46', '303': '#fdcc46', '304': '#fdcc46',
-      '800': '#2152d1', '801': '#2152d1', '802': '#2152d1', '803': '#2152d1', '804': '#2152d1'
-    };
 
     const updateTime = () => {
       const now = new Date();
@@ -316,9 +314,10 @@ function mount(): void {
       if (locationEl) locationEl.textContent = cityName;
       if (weatherEl) {
         const icon = String(now.icon || '').trim();
-        const color = colorMap[icon] || 'var(--accent-text)';
-        weatherEl.innerHTML = `${icon ? `<i class="qi-${icon} hf-weather-icon" style="color:${color}"></i> ` : ''}${now.text || ''} <span style="font-size:var(--step--1)">${now.temp || ''}°C</span>`;
+        weatherEl.innerHTML = `${icon ? `<i class="qi-${icon} hf-weather-icon"></i> ` : ''}${now.text || ''} <span class="hf-weather-temp">${now.temp || ''}°C</span>`;
       }
+      if (!clockEffect) clockEffect = createWeatherEffect(card);
+      clockEffect.update(weatherStateFromNow(now));
       return true;
     };
 
@@ -411,6 +410,8 @@ function mount(): void {
   mountClock();
 
   cleanup = () => {
+    clockEffect?.destroy();
+    clockEffect = undefined;
     timers.forEach((id) => {
       window.clearTimeout(id);
       window.clearInterval(id);

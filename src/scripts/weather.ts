@@ -1,3 +1,5 @@
+import { createWeatherEffect, weatherStateFromNow, type WeatherEffectController } from './weather-effect';
+
 const API_BASE = 'https://cdn.wulintang.net/api/weather_api.php';
 
 let cleanup: (() => void) | undefined;
@@ -45,6 +47,15 @@ function mount(): void {
   let currentCityId = '';
   let weatherCache: Record<string, any> = {};
   let searchAbort: AbortController | undefined;
+  let mainCardEffect: WeatherEffectController | undefined;
+  const mainCard = root.querySelector<HTMLElement>('.weather-main-card');
+
+  function syncMainCardEffect(): void {
+    const now = weatherCache.now?.now;
+    if (!mainCard || !now) return;
+    if (!mainCardEffect) mainCardEffect = createWeatherEffect(mainCard);
+    mainCardEffect.update(weatherStateFromNow(now, weatherCache.air?.now?.aqi));
+  }
   const visitor = { ip: '--', address: '--', latitude: '', longitude: '' };
   const nativeFetch = window.fetch ? window.fetch.bind(window) : null;
 
@@ -126,6 +137,7 @@ function mount(): void {
     const pressure = byId('now-pressure'); if (pressure) pressure.textContent = `${d.pressure || '--'}hPa`;
     const date = byId('display-date');
     if (date) date.textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+    syncMainCardEffect();
   }
 
   function renderWarning(warnings: any[]): void {
@@ -178,6 +190,7 @@ function mount(): void {
     if (display) { display.textContent = d.category || '--'; display.style.color = color; }
     const pm25 = byId('detail-pm25'); if (pm25) pm25.textContent = d.pm2p5 || '--';
     const pm10 = byId('detail-pm10'); if (pm10) pm10.textContent = d.pm10 || '--';
+    syncMainCardEffect();
   }
 
   function showDetail(type: string): void {
@@ -342,6 +355,8 @@ function mount(): void {
     .catch(() => fetchData(currentCityId));
 
   cleanup = () => {
+    mainCardEffect?.destroy();
+    mainCardEffect = undefined;
     searchAbort?.abort();
     ac.abort();
   };
