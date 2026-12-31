@@ -401,11 +401,22 @@ function mount(): void {
   };
 }
 
-document.addEventListener('astro:page-load', () => {
+function boot(): void {
+  const root = document.querySelector<HTMLElement>('[data-home-feature]');
+  if (!root || root.dataset.hfMounted === '1') return;
+  root.dataset.hfMounted = '1';
   cleanup?.();
   cleanup = undefined;
   mount();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot, { once: true });
+} else {
+  boot();
+}
+
+document.addEventListener('astro:page-load', boot);
 document.addEventListener('astro:before-swap', () => {
   cleanup?.();
   cleanup = undefined;
