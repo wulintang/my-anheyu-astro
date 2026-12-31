@@ -48,11 +48,12 @@ export function closeExternalLink(): void {
 }
 
 function startLoading(): void {
-  const { frame } = getModalParts();
+  const { modal, frame } = getModalParts();
   if (!frame || !currentTarget) return;
   const proxyKey = (document.documentElement.dataset.extProxyKey || '').trim();
+  const width = modal && modal.clientWidth > 0 ? Math.round(modal.clientWidth) : 0;
   frame.src = proxyKey
-    ? PROXY_BASE + '?key=' + encodeURIComponent(proxyKey) + '&url=' + encodeURIComponent(currentTarget) + '&proxy=1'
+    ? PROXY_BASE + '?key=' + encodeURIComponent(proxyKey) + '&url=' + encodeURIComponent(currentTarget) + '&proxy=1' + (width > 0 ? '&w=' + width : '')
     : currentTarget;
 }
 
