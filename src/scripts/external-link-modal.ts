@@ -87,7 +87,6 @@ export function openExternalLink(url: string): void {
   if (warningEl) warningEl.hidden = false;
   frame.hidden = true;
   frame.removeAttribute('src');
-  startLoading();
   if (newTabBtn) newTabBtn.hidden = true;
   prevOverflow = document.body.style.overflow;
   isOpen = true;
@@ -95,6 +94,7 @@ export function openExternalLink(url: string): void {
   modal.dataset.open = 'true';
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  startLoading();
 
   let left = 15;
   const render = () => { if (countEl) countEl.textContent = left + ' 秒后自动跳转'; };
