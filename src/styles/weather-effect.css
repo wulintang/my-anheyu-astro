@@ -8,7 +8,6 @@
   --fx-veil: color-mix(in oklab, var(--fx-fg) 14%, transparent);
   --fx-shade: color-mix(in oklab, var(--canvas) 82%, var(--fg));
   color: var(--fx-fg);
-  border-color: transparent;
   text-shadow: 0 1px 3px color-mix(in oklab, var(--fx-shade) 55%, transparent), 0 2px 12px color-mix(in oklab, var(--fx-shade) 38%, transparent);
 }
 
