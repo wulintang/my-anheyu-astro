@@ -2,22 +2,18 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  --fx-fg: color-mix(in oklab, var(--fg) 94%, var(--canvas));
-  --fx-fg-muted: color-mix(in oklab, var(--fx-fg) 78%, var(--canvas));
+  --fx-fg: var(--paper);
+  --fx-fg-muted: color-mix(in oklab, var(--fx-fg) 82%, transparent);
   --fx-line: color-mix(in oklab, var(--fx-fg) 26%, transparent);
   --fx-veil: color-mix(in oklab, var(--fx-fg) 14%, transparent);
-  --fx-shade: color-mix(in oklab, var(--canvas) 82%, var(--fg));
+  --fx-shade: var(--ink);
   color: var(--fx-fg);
   text-shadow: 0 1px 3px color-mix(in oklab, var(--fx-shade) 55%, transparent), 0 2px 12px color-mix(in oklab, var(--fx-shade) 38%, transparent);
 }
 
-.dark .weather-fx:not(.weather-fx-night),
-:root:not(.dark) .weather-fx.weather-fx-night {
-  --fx-fg: color-mix(in oklab, var(--canvas) 94%, var(--fg));
-  --fx-fg-muted: color-mix(in oklab, var(--fx-fg) 78%, var(--canvas));
-  --fx-line: color-mix(in oklab, var(--fx-fg) 26%, transparent);
-  --fx-veil: color-mix(in oklab, var(--fx-fg) 14%, transparent);
-  --fx-shade: color-mix(in oklab, var(--fg) 78%, var(--canvas));
+.dark .weather-fx {
+  --fx-fg: var(--ink);
+  --fx-shade: var(--paper);
 }
 
 .weather-fx-canvas {
