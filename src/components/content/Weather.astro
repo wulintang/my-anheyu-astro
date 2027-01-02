@@ -29,7 +29,7 @@ import '../../styles/weather-effect.css';
         <div id="now-text" class="weather-now-text">--</div>
         <p id="weather-summary" class="weather-summary-tag">正在获取气象信息...</p>
       </div>
-      <div class="weather-info-grid">
+      <div class="weather-info-grid" data-detail="hourly">
         <div class="weather-info-item"><b id="now-wind-scale">--</b>风力</div>
         <div class="weather-info-item"><b id="now-humidity">--</b>湿度</div>
         <div class="weather-info-item"><b id="now-vis">--</b>能见度</div>
@@ -38,49 +38,67 @@ import '../../styles/weather-effect.css';
         <div class="weather-info-item"><b id="now-aqi-display">--</b>空气</div>
       </div>
     </div>
-    <div class="weather-grid-auto">
-      <div class="flex flex-col">
-        <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">空气质量详情</h2>
-        <div class="weather-card flex-1" data-detail="air">
-          <div class="weather-air-grid">
-            <div class="weather-air-box">PM2.5 <b id="detail-pm25">--</b></div>
-            <div class="weather-air-box">PM10 <b id="detail-pm10">--</b></div>
-            <div class="weather-air-box">O3 <b id="detail-o3">--</b></div>
-            <div class="weather-air-box">NO2 <b id="detail-no2">--</b></div>
-            <div class="weather-air-box">SO2 <b id="detail-so2">--</b></div>
-            <div class="weather-air-box">AQI <b id="now-aqi">--</b></div>
+
+    <div class="weather-card weather-tabs-card">
+      <div class="weather-tabs" role="tablist" aria-label="天气详情">
+        <button class="weather-tab" id="tab-d30" role="tab" aria-controls="panel-d30" aria-selected="true" data-tab="d30" type="button">30天预报</button>
+        <button class="weather-tab" id="tab-precip" role="tab" aria-controls="panel-precip" aria-selected="false" data-tab="precip" type="button">降水</button>
+        <button class="weather-tab" id="tab-air" role="tab" aria-controls="panel-air" aria-selected="false" data-tab="air" type="button">空气质量</button>
+        <button class="weather-tab" id="tab-indices" role="tab" aria-controls="panel-indices" aria-selected="false" data-tab="indices" type="button">生活指数</button>
+        <button class="weather-tab" id="tab-astro" role="tab" aria-controls="panel-astro" aria-selected="false" data-tab="astro" type="button">日月运行</button>
+        <button class="weather-tab" id="tab-history" role="tab" aria-controls="panel-history" aria-selected="false" data-tab="history" type="button">历史数据</button>
+      </div>
+
+      <section class="weather-panel" id="panel-d30" role="tabpanel" aria-labelledby="tab-d30">
+        <p class="weather-panel-note" id="d30-summary"></p>
+        <div class="weather-legend"><span><i class="weather-dot weather-dot-high"></i>最高温</span><span><i class="weather-dot weather-dot-low"></i>最低温</span></div>
+        <div class="weather-chart" id="d30-chart"></div>
+        <div class="weather-days" id="daily-list"><div class="weather-empty"><b>正在加载天气数据</b></div></div>
+      </section>
+
+      <section class="weather-panel" id="panel-precip" role="tabpanel" aria-labelledby="tab-precip" hidden>
+        <div class="weather-precip-summary" id="precip-summary"></div>
+        <h2 class="weather-subtitle">未来两小时（5 分钟间隔）</h2>
+        <div class="weather-minutely" id="minutely-list"></div>
+        <h2 class="weather-subtitle">未来 24 小时</h2>
+        <div class="weather-hourly" id="hourly-list"></div>
+      </section>
+
+      <section class="weather-panel" id="panel-air" role="tabpanel" aria-labelledby="tab-air" hidden>
+        <div class="weather-air-head">
+          <div class="weather-air-badge" id="air-badge"></div>
+          <div class="weather-air-info">
+            <p class="weather-air-desc" id="air-desc"></p>
+            <p class="weather-air-advice" id="air-advice"></p>
           </div>
-          <p class="weather-air-primary">首要污染物：<span id="detail-primary">--</span></p>
         </div>
-      </div>
-      <div class="flex flex-col">
-        <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">日月运行</h2>
-        <div class="weather-card flex-1" data-detail="astro">
-          <div class="weather-astro-grid">
-            <div class="weather-air-box"><p>日出</p><b id="now-sunrise">--:--</b></div>
-            <div class="weather-air-box"><p>日落</p><b id="now-sunset">--:--</b></div>
-            <div class="weather-air-box"><p>月升</p><b id="now-moonrise">--:--</b></div>
-            <div class="weather-air-box"><p>月落</p><b id="now-moonset">--:--</b></div>
-            <div class="weather-air-box"><p>月相</p><b id="now-moonphase">--</b></div>
-            <div class="weather-air-box"><p>月相图标</p><b id="now-moonphase-icon">--</b></div>
-          </div>
+        <div class="weather-air-grid" id="air-grid"></div>
+        <p class="weather-air-primary" id="air-primary"></p>
+        <h2 class="weather-subtitle">未来 5 天空气质量</h2>
+        <div class="weather-air-days" id="air-days"></div>
+      </section>
+
+      <section class="weather-panel" id="panel-indices" role="tabpanel" aria-labelledby="tab-indices" hidden>
+        <div class="weather-idx-grid" id="indices-list"></div>
+      </section>
+
+      <section class="weather-panel" id="panel-astro" role="tabpanel" aria-labelledby="tab-astro" hidden>
+        <div class="weather-astro-grid" id="astro-grid"></div>
+      </section>
+
+      <section class="weather-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+        <p class="weather-panel-note" id="history-note"></p>
+        <div class="weather-hist-picker">
+          <button class="weather-hist-step" id="hist-prev" type="button" aria-label="前一天">‹</button>
+          <span class="weather-hist-field"><select class="weather-hist-select" id="hist-select" aria-label="选择历史日期"></select></span>
+          <button class="weather-hist-step" id="hist-next" type="button" aria-label="后一天">›</button>
         </div>
-      </div>
+        <div class="weather-hist-summary" id="hist-summary"></div>
+        <div class="weather-legend"><span><i class="weather-dot weather-dot-high"></i>逐小时气温</span></div>
+        <div class="weather-chart" id="hist-chart"></div>
+      </section>
     </div>
-    <div class="weather-flex-responsive">
-      <div class="weather-flex-1 flex flex-col">
-        <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">7天天气预报</h2>
-        <div class="weather-card flex-1" data-detail="daily">
-          <div id="daily-forecast" class="weather-forecast-list"></div>
-        </div>
-      </div>
-      <div class="weather-flex-2 flex flex-col">
-        <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">生活指数预报</h2>
-        <div class="weather-card flex-1" data-detail="indices">
-          <div id="indices-container" class="weather-indices-container"></div>
-        </div>
-      </div>
-    </div>
+
     <div class="weather-card weather-welcome-card">
       <div class="weather-welcome-content">
         <div class="weather-welcome-text">
@@ -88,13 +106,18 @@ import '../../styles/weather-effect.css';
         </div>
       </div>
     </div>
-    <div id="detail-modal" class="weather-modal">
-      <div class="weather-modal-box">
-        <div class="weather-modal-head"><span id="modal-title" class="weather-modal-title"></span><button id="modal-close" class="weather-close-btn" type="button">&times;</button></div>
-        <div id="modal-body" class="weather-modal-body"></div>
-      </div>
-    </div>
   </div>
+
+  <div id="detail-overlay" class="pointer-events-none fixed inset-0 z-50 bg-canvas/70 opacity-0 backdrop-blur-sm transition-opacity"></div>
+  <section id="detail-modal" class="glass pointer-events-none fixed top-20 left-1/2 z-50 w-[calc(100%_-_2*var(--space-s))] max-w-[var(--content-shell-width)] -translate-x-1/2 scale-95 rounded-base border border-border opacity-0 transition" aria-hidden="true" inert role="dialog" aria-modal="true" aria-label="天气详情">
+    <div class="flex items-center justify-between gap-[var(--space-xs)] border-b border-border px-[var(--space-s)] py-[var(--space-xs)]">
+      <h2 id="modal-title" class="text-step-1 font-semibold text-accent-text"></h2>
+      <button id="modal-close" type="button" class="grid h-8 w-8 place-items-center rounded-base" aria-label="关闭">
+        <iconify-icon width="16" height="16" icon="lucide:x" class="h-4 w-4"></iconify-icon>
+      </button>
+    </div>
+    <div id="modal-body" class="max-h-[60vh] overflow-auto p-[var(--space-s)]"></div>
+  </section>
 </div>
 
 <script>

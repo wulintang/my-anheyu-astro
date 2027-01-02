@@ -1,6 +1,48 @@
 import { createWeatherEffect, weatherStateFromNow, resolveNight, type WeatherEffectController } from './weather-effect';
 
 const API_BASE = 'https://cdn.wulintang.net/api/weather_api.php';
+const BATCH_ACTIONS = 'weather_now,weather_30d,air_now,air_5d,indices_3d,weather_24h,warning_now';
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+const AQI_COLOR: Record<number, string> = {
+  1: 'var(--aqi-good)',
+  2: 'var(--aqi-moderate)',
+  3: 'var(--aqi-light)',
+  4: 'var(--aqi-high)',
+  5: 'var(--aqi-heavy)',
+  6: 'var(--aqi-severe)'
+};
+
+const AQI_DESC: Record<number, [string, string]> = {
+  1: ['空气质量令人满意，基本无空气污染。', '各类人群可正常活动。'],
+  2: ['空气质量可接受，但某些污染物可能对极少数异常敏感人群健康有较弱影响。', '极少数异常敏感人群应减少户外活动。'],
+  3: ['易感人群症状有轻度加剧，健康人群出现刺激症状。', '儿童、老年人及心脏病、呼吸系统疾病患者应减少长时间、高强度的户外锻炼。'],
+  4: ['进一步加剧易感人群症状，可能对健康人群心脏、呼吸系统有影响。', '儿童、老年人及心脏病、呼吸系统疾病患者避免长时间、高强度的户外锻炼，一般人群适量减少户外运动。'],
+  5: ['心脏病和肺病患者症状显著加剧，运动耐受力降低，健康人群普遍出现症状。', '儿童、老年人和心脏病、肺病患者应停留在室内，停止户外运动，一般人群减少户外运动。'],
+  6: ['健康人群运动耐受力降低，有明显强烈症状，提前出现某些疾病。', '儿童、老年人和病人应当留在室内，避免体力消耗，一般人群应避免户外活动。']
+};
+
+const IDX_CATS = [
+  { type: '8', name: '舒适度', desc: '舒适度指数是描述天气对人体的综合影响指标之一，表征人体在多种天气条件下感觉舒适的程度。' },
+  { type: '2', name: '洗车', desc: '洗车指数根据过去 12 小时和未来 48 小时有无雨雪、路面是否有积雪和泥水等条件，给出是否适宜洗车的建议。' },
+  { type: '3', name: '穿衣', desc: '穿衣指数根据天空状况、气温、湿度及风等气象条件，对适宜穿着的服装进行分级，指数越小穿衣越薄。' },
+  { type: '9', name: '感冒', desc: '感冒指数根据温度、湿度、风速、天气现象、温度日较差等气象因素计算感冒发生的几率。' },
+  { type: '1', name: '运动', desc: '运动指数综合考虑紫外线、风力、气压、温度、光照以及雨雪沙尘等气象因素，给出是否适宜运动的建议。' },
+  { type: '6', name: '旅游', desc: '旅游指数从天气角度给出出游建议，综合了体感、穿衣、感冒、紫外线等指数。' },
+  { type: '5', name: '紫外线', desc: '紫外线指数指一天中太阳最高点时实际的紫外线辐射强度，通常出现在太阳正午前后四小时内，数值越大危害越大。' },
+  { type: '10', name: '空气污染扩散', desc: '空气污染扩散条件指数从气象角度评价未来大气污染物稀释、扩散、聚积和清除的能力，主要考虑温度、湿度、风速和天气现象。' }
+];
+
+interface WeatherCache {
+  now?: any;
+  daily?: any;
+  air?: any;
+  air5?: any;
+  indices?: any;
+  hourly?: any;
+  warning?: any;
+  minutely?: any;
+}
 
 let cleanup: (() => void) | undefined;
 
@@ -10,6 +52,16 @@ function periodIcon(d: any): string {
 
 function periodText(d: any): string {
   return resolveNight() ? (d.textNight || d.textDay || '--') : (d.textDay || d.textNight || '--');
+}
+
+function escapeHtml(value: any): string {
+  const text = value == null || value === '' ? '--' : String(value);
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function getAqiColor(aqi: string): string {
@@ -28,9 +80,33 @@ function getWarningColor(level: string): string {
     White: 'var(--warn-white)', Blue: 'var(--warn-blue)', Green: 'var(--warn-green)',
     Yellow: 'var(--warn-yellow)', Orange: 'var(--warn-orange)', Red: 'var(--warn-red)', Black: 'var(--warn-black)',
     '白色': 'var(--warn-white)', '蓝色': 'var(--warn-blue)', '绿色': 'var(--warn-green)',
-    '黄色': 'var(--warn-yellow)', '橙色': 'var(--warn-orange)', '红色': 'var(--warn-red)'
+    '黄色': 'var(--warn-yellow)', '橙色': 'var(--warn-orange)', '红色': 'var(--warn-red)', '黑色': 'var(--warn-black)'
   };
   return colors[level] || 'var(--warn-default)';
+}
+
+function weekday(date: string): string {
+  if (!date || date.length < 10) return '--';
+  const parts = date.split('-');
+  return WEEK[new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay()];
+}
+
+function shortDate(date: string): string {
+  return date && date.length >= 10 ? date.substring(5) : (date || '--');
+}
+
+function cnDate(date: string): string {
+  if (!date) return '--';
+  const parts = date.split('-');
+  if (parts.length < 3) return date;
+  return `${Number(parts[1])}月${Number(parts[2])}日`;
+}
+
+function dayLabel(date: string, index: number): string {
+  if (index === 0) return '今天';
+  if (index === 1) return '明天';
+  if (index === 2) return '后天';
+  return weekday(date);
 }
 
 function debounce(fn: (...args: any[]) => void, delay: number): (...args: any[]) => void {
@@ -53,10 +129,19 @@ function mount(): void {
   const byId = (id: string) => root.querySelector<HTMLElement>(`#${id}`);
 
   let currentCityId = '';
-  let weatherCache: Record<string, any> = {};
+  let cityCoord = '';
+  let weatherCache: WeatherCache = {};
   let searchAbort: AbortController | undefined;
   let mainCardEffect: WeatherEffectController | undefined;
+  let minutelyState: 'idle' | 'loading' | 'done' | 'error' = 'idle';
+  let historyState: 'idle' | 'loading' | 'done' | 'error' = 'idle';
+  let historyList: any[] = [];
+  let histDate = '';
+  let loadSeq = 0;
   const mainCard = root.querySelector<HTMLElement>('.weather-main-card');
+  const tabsCard = root.querySelector<HTMLElement>('.weather-tabs-card');
+  const visitor = { ip: '--', address: '--', latitude: '', longitude: '' };
+  const nativeFetch = window.fetch ? window.fetch.bind(window) : null;
 
   function syncMainCardEffect(): void {
     const now = weatherCache.now?.now;
@@ -64,20 +149,24 @@ function mount(): void {
     if (!mainCardEffect) mainCardEffect = createWeatherEffect(mainCard);
     mainCardEffect.update(weatherStateFromNow(now, weatherCache.air?.now?.aqi));
   }
-  const visitor = { ip: '--', address: '--', latitude: '', longitude: '' };
-  const nativeFetch = window.fetch ? window.fetch.bind(window) : null;
 
   function requestApi(url: string, options?: RequestInit): Promise<any> {
     if (!nativeFetch) return Promise.reject(new Error('fetch not available'));
-    const cleanOptions: RequestInit = { ...options, signal };
+    const cleanOptions: RequestInit = { ...options };
+    if (!cleanOptions.signal) cleanOptions.signal = signal;
     delete (cleanOptions as any).timeout;
     return nativeFetch(url, cleanOptions).then((r) => r.json());
   }
 
+  function requestWeather(action: string, params?: Record<string, string>): Promise<any> {
+    const qs = new URLSearchParams({ action, ...(params || {}) });
+    return requestApi(`${API_BASE}?${qs.toString()}`).then((data) => (data && data.code === '200' ? data : null));
+  }
+
   function requestWeatherApi(action: string, location: string, type?: string): Promise<any> {
-    let params = `action=${encodeURIComponent(action)}&location=${encodeURIComponent(location)}`;
-    if (type) params += `&type=${encodeURIComponent(type)}`;
-    return requestApi(`${API_BASE}?${params}`).then((data) => (data && data.code === '200' ? data : null));
+    const params: Record<string, string> = { location };
+    if (type) params.type = type;
+    return requestWeather(action, params);
   }
 
   function updatePageMeta(cityName: string): void {
@@ -110,12 +199,12 @@ function mount(): void {
     const el = byId('welcome-message');
     if (!el) return;
     const siteName = (document.documentElement.dataset.siteTitle || '').trim() || '本站';
-    el.innerHTML = `欢迎属地为：<span data-tip-desc="IP地址为：${visitor.ip}">「${visitor.address}」</span>的网友访问${siteName}，这里是通过<a data-tip-desc="和风天气API服务" href="https://dev.qweather.com/" target="_blank">「和风天气」</a>实现的天气预报页面。`;
+    el.innerHTML = `欢迎属地为：<span data-tip-desc="IP地址为：${escapeHtml(visitor.ip)}">「${escapeHtml(visitor.address)}」</span>的网友访问${escapeHtml(siteName)}，这里是通过<a data-tip-desc="和风天气API服务" href="https://dev.qweather.com/" target="_blank">「和风天气」</a>实现的天气预报页面。`;
   }
 
   function getVisitorInfo(): Promise<void> {
-    return requestApi(`${API_BASE}?action=visitor_info`).then((data) => {
-      if (data && data.code === '200' && data.data) {
+    return requestWeather('visitor_info').then((data) => {
+      if (data && data.data) {
         visitor.ip = data.data.ip || '--';
         visitor.address = data.data.address || '--';
         visitor.latitude = data.data.latitude || '';
@@ -131,6 +220,47 @@ function mount(): void {
       const first = data?.location?.[0];
       return first ? first.id : '';
     }).catch(() => '');
+  }
+
+  function lineChart(el: HTMLElement | null, labels: string[], series: { values: number[]; cls: string }[], ariaLabel: string): string {
+    const W = Math.max(260, Math.round((el && el.clientWidth) || 640));
+    const H = 190;
+    const L = 34;
+    const R = 14;
+    const T = 16;
+    const B = 24;
+    const all: number[] = [];
+    series.forEach((s) => s.values.forEach((v) => {
+      if (typeof v === 'number' && !isNaN(v)) all.push(v);
+    }));
+    if (!all.length) return '';
+    let min = Math.min.apply(null, all);
+    let max = Math.max.apply(null, all);
+    if (min === max) { min -= 1; max += 1; }
+    const pad = (max - min) * 0.15;
+    min -= pad;
+    max += pad;
+    const n = labels.length;
+    const x = (i: number) => L + (n <= 1 ? 0 : (i / (n - 1)) * (W - L - R));
+    const y = (v: number) => T + (1 - (v - min) / (max - min)) * (H - T - B);
+    const mid = (min + max) / 2;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${escapeHtml(ariaLabel)}">`;
+    [max, mid, min].forEach((v) => {
+      svg += `<line class="weather-grid-line" x1="${L}" y1="${y(v).toFixed(1)}" x2="${W - R}" y2="${y(v).toFixed(1)}"></line>`;
+      svg += `<text x="${L - 6}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${Math.round(v)}°</text>`;
+    });
+    const step = Math.max(1, Math.ceil(n / 6));
+    for (let i = 0; i < n; i += step) {
+      if (i > 0 && n - 1 - i < step / 2) break;
+      svg += `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${escapeHtml(labels[i])}</text>`;
+    }
+    series.forEach((s) => {
+      const pts = s.values.map((v, i) => ((typeof v === 'number' && !isNaN(v)) ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : null)).filter(Boolean);
+      if (!pts.length) return;
+      svg += `<polyline class="${s.cls}" points="${pts.join(' ')}"></polyline>`;
+    });
+    svg += '</svg>';
+    return svg;
   }
 
   function renderNow(d: any): void {
@@ -158,107 +288,376 @@ function mount(): void {
     }
     container.classList.remove('weather-hidden');
     container.innerHTML = warnings.map((w) => {
-      const color = getWarningColor(w.level);
-      return `<span class="weather-warning-pill" data-detail="warning" data-tip-desc="气象预警详情" style="--warn:${color};"><i class="qi-350 warning-icon-sm"></i><strong>${w.title}</strong></span>`;
+      const color = getWarningColor(w.level || w.severityColor || '');
+      return `<span class="weather-warning-pill" data-detail="warning" data-tip-desc="气象预警详情" style="--warn:${color};"><i class="qi-350 warning-icon-sm"></i><strong>${escapeHtml(w.title || '气象预警')}</strong></span>`;
     }).join('');
   }
 
+  function renderDayRow(d: any, label: string, minAll: number, maxAll: number): string {
+    const span = Math.max(1, maxAll - minAll);
+    const tmin = Number(d.tempMin);
+    const tmax = Number(d.tempMax);
+    const left = ((tmin - minAll) / span) * 100;
+    const width = Math.max(6, ((tmax - tmin) / span) * 100);
+    return `<div class="weather-day"><div class="weather-day-main"><div class="weather-date"><b>${escapeHtml(label)}</b><span>${shortDate(d.fxDate)}</span></div><i class="qi-${escapeHtml(periodIcon(d))} weather-day-icon"></i><span class="weather-day-text">${escapeHtml(periodText(d))}</span><span class="weather-tmin">${escapeHtml(d.tempMin)}°</span><div class="weather-range"><span class="weather-range-fill" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%"></span></div><span class="weather-tmax">${escapeHtml(d.tempMax)}°</span></div><div class="weather-day-meta"><span>${escapeHtml(d.windDirDay)} ${escapeHtml(d.windScaleDay)}级</span><span>湿度 ${escapeHtml(d.humidity)}%</span><span>降水 ${escapeHtml(d.precip)}mm</span><span>紫外线 ${escapeHtml(d.uvIndex)}</span><span>气压 ${escapeHtml(d.pressure)}hPa</span><span>能见度 ${escapeHtml(d.vis)}km</span></div></div>`;
+  }
+
   function renderDaily(data: any[]): void {
-    if (!data || data.length === 0) return;
-    const summary = byId('weather-summary');
-    if (summary) summary.textContent = `今日${periodText(data[0])}，气温 ${data[0].tempMin || '--'}° ~ ${data[0].tempMax || '--'}°。`;
-    const list = byId('daily-forecast');
-    if (list) {
-      list.innerHTML = data.map((d) => `<div class="weather-forecast-row weather-forecast-day" data-detail="daily" data-tip-desc="7天天气趋势详情"><div class="weather-forecast-main"><span class="weather-forecast-date">${d.fxDate ? d.fxDate.substring(5) : '--'}</span><div class="weather-forecast-icons"><i class="qi-${periodIcon(d)}"></i></div><span class="weather-forecast-desc">${periodText(d)}</span><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div><div class="weather-forecast-meta"><span>${d.windDirDay || '--'} ${d.windScaleDay || '--'}级</span><span>湿度${d.humidity || '--'}%</span><span>降水${d.precip || '--'}mm</span><span>紫外${d.uvIndex || '--'}</span></div></div>`).join('');
-    }
-    const first = data[0];
-    const sunrise = byId('now-sunrise'); if (sunrise) sunrise.textContent = first.sunrise || '--';
-    const sunset = byId('now-sunset'); if (sunset) sunset.textContent = first.sunset || '--';
-    const moonrise = byId('now-moonrise'); if (moonrise) moonrise.textContent = first.moonrise || '--';
-    const moonset = byId('now-moonset'); if (moonset) moonset.textContent = first.moonset || '--';
-    const moonphase = byId('now-moonphase'); if (moonphase) moonphase.textContent = first.moonPhase || '--';
-    const moonIcon = byId('now-moonphase-icon');
-    if (moonIcon) moonIcon.innerHTML = first.moonPhaseIcon ? `<i class="qi-${first.moonPhaseIcon}"></i>` : '--';
-  }
-
-  function renderIndices(data: any[]): void {
-    if (!data || data.length === 0) return;
-    const container = byId('indices-container');
-    if (!container) return;
-    container.innerHTML = data.map((i) => `<div class="weather-index-item" data-detail="indices" data-tip-desc="生活指数详情"><div class="weather-index-top"><span class="weather-index-name">${i.name || '--'}</span><span class="weather-index-cat">${i.category || '--'}</span></div><p class="weather-index-text">${i.text || '--'}</p></div>`).join('');
-  }
-
-  function renderAir(d: any): void {
-    const aqi = byId('now-aqi');
-    const display = byId('now-aqi-display');
-    if (!d) {
-      if (aqi) aqi.textContent = '--';
-      if (display) display.textContent = '无数据';
+    const list = data || [];
+    if (list.length === 0) {
+      const empty = byId('daily-list');
+      if (empty) empty.innerHTML = '<div class="weather-empty"><b>暂无逐日预报</b></div>';
       return;
     }
-    const color = getAqiColor(d.aqi);
-    if (aqi) { aqi.textContent = d.aqi || '--'; aqi.style.color = color; }
-    if (display) { display.textContent = d.category || '--'; display.style.color = color; }
-    const pm25 = byId('detail-pm25'); if (pm25) pm25.textContent = d.pm2p5 || '--';
-    const pm10 = byId('detail-pm10'); if (pm10) pm10.textContent = d.pm10 || '--';
-    const o3 = byId('detail-o3'); if (o3) o3.textContent = d.o3 || '--';
-    const no2 = byId('detail-no2'); if (no2) no2.textContent = d.no2 || '--';
-    const so2 = byId('detail-so2'); if (so2) so2.textContent = d.so2 || '--';
-    const primary = byId('detail-primary'); if (primary) primary.textContent = d.primary || '--';
+    const summary = byId('weather-summary');
+    if (summary) summary.textContent = `今日${periodText(list[0])}，气温 ${list[0].tempMin || '--'}° ~ ${list[0].tempMax || '--'}°。`;
+    const mins = list.map((d) => Number(d.tempMin));
+    const maxs = list.map((d) => Number(d.tempMax));
+    const minAll = Math.min.apply(null, mins);
+    const maxAll = Math.max.apply(null, maxs);
+    const maxD = list[maxs.indexOf(maxAll)] || list[0];
+    const minD = list[mins.indexOf(minAll)] || list[0];
+    const rainDays = list.filter((d) => /雨/.test((d.textDay || '') + (d.textNight || ''))).length;
+    const snowDays = list.filter((d) => /雪/.test((d.textDay || '') + (d.textNight || ''))).length;
+    const note = byId('d30-summary');
+    if (note) note.textContent = `未来 ${list.length} 天将有 ${snowDays} 天下雪、${rainDays} 天下雨，最高温 ${maxAll}°（${cnDate(maxD.fxDate)}），最低温 ${minAll}°（${cnDate(minD.fxDate)}）。`;
+    const chartEl = byId('d30-chart');
+    if (chartEl) {
+      chartEl.innerHTML = lineChart(chartEl, list.map((d) => shortDate(d.fxDate)), [
+        { values: maxs, cls: 'weather-line-high' },
+        { values: mins, cls: 'weather-line-low' }
+      ], '30 天气温趋势图');
+    }
+    const container = byId('daily-list');
+    if (container) {
+      container.innerHTML = list.map((d, i) => renderDayRow(d, i === 0 ? '今天' : (i === 1 ? '明天' : weekday(d.fxDate)), minAll, maxAll)).join('');
+    }
+  }
+
+  function renderPrecip(): void {
+    const hours = weatherCache.hourly?.hourly || [];
+    const summary = byId('precip-summary');
+    const minutelyList = byId('minutely-list');
+    const hourlyList = byId('hourly-list');
+    const total = hours.reduce((s: number, h: any) => s + (Number(h.precip) || 0), 0);
+    const maxPop = hours.length ? Math.max.apply(null, hours.map((h: any) => Number(h.pop) || 0)) : 0;
+    if (summary) {
+      const minSummary = weatherCache.minutely?.summary || (minutelyState === 'loading' ? '正在加载分钟级降水...' : '暂无分钟级降水摘要');
+      summary.innerHTML = `<span>${escapeHtml(minSummary)}</span><span>未来 24 小时累计降水 <b>${total.toFixed(1)} mm</b></span><span>最高降水概率 <b>${maxPop}%</b></span>`;
+    }
+    if (minutelyList) {
+      if (minutelyState === 'loading') {
+        minutelyList.innerHTML = '<div class="weather-empty"><b>正在加载分钟级降水</b></div>';
+      } else if (weatherCache.minutely?.minutely?.length) {
+        const list = weatherCache.minutely.minutely;
+        const maxMin = Math.max.apply(null, [0.01].concat(list.map((m: any) => Number(m.precip) || 0)));
+        minutelyList.innerHTML = list.map((m: any) => {
+          const p = Number(m.precip) || 0;
+          const pct = Math.round((p / maxMin) * 100);
+          return `<div class="weather-minute"><div class="weather-minute-bar"><span class="weather-minute-fill" style="height:${pct}%"></span></div><span class="weather-minute-time">${escapeHtml((m.fxTime || '').substring(11, 16))}</span></div>`;
+        }).join('');
+      } else {
+        minutelyList.innerHTML = `<div class="weather-empty"><b>${minutelyState === 'error' ? '分钟级降水加载失败' : '暂无分钟降水数据'}</b></div>`;
+      }
+    }
+    if (hourlyList) {
+      if (!hours.length) {
+        hourlyList.innerHTML = '<div class="weather-empty"><b>暂无逐小时降水数据</b></div>';
+      } else {
+        const maxPrecip = Math.max.apply(null, [0.1].concat(hours.map((h: any) => Number(h.precip) || 0)));
+        hourlyList.innerHTML = hours.map((h: any) => {
+          const precip = Number(h.precip) || 0;
+          const pct = Math.round(Math.min(1, precip / maxPrecip) * 100);
+          return `<div class="weather-hour"><span class="weather-hour-time">${escapeHtml((h.fxTime || '').substring(11, 16))}</span><i class="qi-${escapeHtml(h.icon || '100')} weather-hour-icon"></i><span class="weather-hour-pop">${escapeHtml(h.pop)}%</span><div class="weather-bar"><span class="weather-bar-fill" style="height:${pct}%"></span></div><span class="weather-hour-precip">${precip.toFixed(1)}mm</span></div>`;
+        }).join('');
+      }
+    }
+  }
+
+  function renderAir(): void {
+    const a = weatherCache.air?.now;
+    const display = byId('now-aqi-display');
+    const badge = byId('air-badge');
+    const desc = byId('air-desc');
+    const advice = byId('air-advice');
+    const grid = byId('air-grid');
+    const primaryEl = byId('air-primary');
+    const days = byId('air-days');
+    if (!a) {
+      if (display) { display.textContent = '无数据'; display.style.color = ''; }
+      if (badge) { badge.style.background = 'var(--aqi-default)'; badge.innerHTML = '<b>AQI --</b>'; }
+      if (desc) desc.textContent = '';
+      if (advice) advice.textContent = '';
+      if (grid) grid.innerHTML = '';
+      if (primaryEl) primaryEl.textContent = '';
+      if (days) days.innerHTML = '<div class="weather-empty"><b>暂无空气质量数据</b></div>';
+      return;
+    }
+    const lv = Number(a.level) || 1;
+    const color = AQI_COLOR[lv] || 'var(--aqi-default)';
+    if (display) { display.textContent = a.category || '--'; display.style.color = getAqiColor(a.aqi); }
+    if (badge) {
+      badge.style.background = color;
+      badge.innerHTML = `<b>AQI ${escapeHtml(a.aqi)}</b><span>${escapeHtml(a.category)} · ${escapeHtml(a.level)}级</span>`;
+    }
+    const d = AQI_DESC[lv] || AQI_DESC[1];
+    if (desc) desc.textContent = d[0];
+    if (advice) advice.textContent = `小建议：${d[1]}`;
+    const primary = a.primary === 'NA' || !a.primary ? '' : a.primary;
+    const items: [string, any][] = [['PM2.5', a.pm2p5], ['PM10', a.pm10], ['O3', a.o3], ['NO2', a.no2], ['SO2', a.so2], ['CO', a.co]];
+    if (grid) {
+      grid.innerHTML = items.map((p) => `<div class="weather-air-box">${p[0]}${primary === p[0] ? ' *' : ''} <b>${escapeHtml(p[1])}</b></div>`).join('');
+    }
+    if (primaryEl) primaryEl.textContent = `首要污染物：${primary || '无'}　发布时间：${escapeHtml((a.pubTime || '').replace('T', ' ').substring(0, 16))}`;
+    const future = weatherCache.air5?.daily || [];
+    if (days) {
+      days.innerHTML = future.length ? future.map((x: any, i: number) => {
+        const c = AQI_COLOR[Number(x.level)] || 'var(--aqi-default)';
+        return `<div class="weather-air-day"><div class="weather-air-day-top"><span class="weather-air-day-date">${dayLabel(x.fxDate || '', i)} ${shortDate(x.fxDate)}</span><span class="weather-air-day-cat" style="color:${c}">${escapeHtml(x.category)}</span></div><span class="weather-air-day-aqi" style="color:${c}">${escapeHtml(x.aqi)}</span><span class="weather-air-day-primary">首要污染物 ${x.primary === 'NA' || !x.primary ? '无' : escapeHtml(x.primary)}</span></div>`;
+      }).join('') : '<div class="weather-empty"><b>暂无空气质量预报</b></div>';
+    }
     syncMainCardEffect();
   }
 
-  function showDetail(type: string): void {
-    const modal = byId('detail-modal');
-    const title = byId('modal-title');
-    const body = byId('modal-body');
-    if (!modal || !title || !body) return;
-    modal.style.display = 'flex';
-    body.innerHTML = '';
-
-    if (type === 'astro') {
-      title.textContent = '日月运行详情';
-      const d = weatherCache.daily?.daily?.[0] || {};
-      body.innerHTML = `<div class="weather-detail-grid"><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">日出时间</p><p class="weather-detail-val">${d.sunrise || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">日落时间</p><p class="weather-detail-val">${d.sunset || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月升时间</p><p class="weather-detail-val">${d.moonrise || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月落时间</p><p class="weather-detail-val">${d.moonset || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月相</p><p class="weather-detail-val">${d.moonPhase || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月相图标</p><p class="weather-detail-val">${d.moonPhaseIcon ? `<i class="qi-${d.moonPhaseIcon}"></i>` : '--'}</p></div></div>`;
-    } else if (type === 'air') {
-      title.textContent = '空气质量精细指标';
-      const a = weatherCache.air?.now || {};
-      const items = [
-        { n: 'AQI', v: a.aqi, c: true }, { n: 'PM2.5', v: a.pm2p5 }, { n: 'PM10', v: a.pm10 },
-        { n: 'O3', v: a.o3 }, { n: 'NO2', v: a.no2 }, { n: 'SO2', v: a.so2 },
-        { n: 'CO', v: a.co }, { n: '首要污染物', v: a.primary }
-      ];
-      body.innerHTML = `<div class="weather-detail-grid">${items.map((p) => `<div class="weather-detail-item"><p class="weather-text-sm weather-text-light">${p.n}</p><p class="weather-detail-val" style="color:${p.c ? getAqiColor(p.v) : 'inherit'}">${p.v || '--'}</p></div>`).join('')}</div>`;
-    } else if (type === 'warning') {
-      title.textContent = '气象预警详情';
-      const warnings = weatherCache.warning?.warning;
-      if (!warnings) return;
-      body.innerHTML = warnings.map((w) => {
-        const color = getWarningColor(w.level);
-        const time = w.pubTime ? w.pubTime.replace('T', ' ').substring(0, 16) : '--';
-        return `<div class="weather-detail-card-warning" style="--warn:${color};"><b>${w.title}</b><p class="weather-warning-text">${w.text}</p><p class="weather-warning-time">发布时间：${time}</p></div>`;
-      }).join('');
-    } else if (type === 'daily') {
-      title.textContent = '7天天气趋势详情';
-      const daily = weatherCache.daily?.daily || [];
-      body.innerHTML = `<div class="weather-forecast-list">${daily.map((d) => `<div class="weather-forecast-row weather-forecast-day"><div class="weather-forecast-main"><span class="weather-forecast-date">${d.fxDate || '--'}</span><div class="weather-forecast-icons"><i class="qi-${periodIcon(d)}"></i></div><span class="weather-forecast-desc">${periodText(d)}</span><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div><div class="weather-forecast-meta"><span>${d.windDirDay || '--'} ${d.windScaleDay || '--'}级</span><span>湿度${d.humidity || '--'}%</span><span>降水${d.precip || '--'}mm</span><span>气压${d.pressure || '--'}hPa</span><span>紫外${d.uvIndex || '--'}</span><span>能见度${d.vis || '--'}km</span></div></div>`).join('')}</div>`;
-    } else if (type === 'indices') {
-      title.textContent = '生活指数详情';
-      const indices = weatherCache.indices?.daily || [];
-      body.innerHTML = indices.map((i) => `<div class="weather-detail-blue-card"><b>${i.name || '--'}：${i.category || '--'}</b><p class="weather-text-sm">${i.text || '--'}</p></div>`).join('');
-    } else if (type === 'hourly') {
-      title.textContent = '24小时趋势';
-      const hourly = weatherCache.hourly?.hourly || [];
-      body.innerHTML = `<div class="weather-forecast-list">${hourly.map((h) => `<div class="weather-forecast-row weather-forecast-day"><div class="weather-forecast-main"><span class="weather-forecast-date">${h.fxTime ? h.fxTime.substring(11, 16) : '--'}</span><div class="weather-forecast-icons"><i class="qi-${h.icon || '100'}"></i></div><span class="weather-forecast-desc">${h.text || '--'}</span><span class="weather-forecast-temp">${h.temp || '--'}°</span></div><div class="weather-forecast-meta"><span>${h.windDir || '--'} ${h.windScale || '--'}级</span><span>湿度${h.humidity || '--'}%</span><span>降水概率${h.pop || '--'}%</span><span>云量${h.cloud || '--'}%</span></div></div>`).join('')}</div>`;
-    } else {
-      title.textContent = '暂无详情';
-      body.innerHTML = '<div class="weather-detail-empty">暂无相关数据展示</div>';
+  function renderIndices(): void {
+    const all = weatherCache.indices?.daily || [];
+    const container = byId('indices-list');
+    if (!container) return;
+    const dates = Array.from(new Set(all.map((x: any) => x.date))).sort() as string[];
+    if (!dates.length) {
+      container.innerHTML = '<div class="weather-empty"><b>暂无生活指数数据</b></div>';
+      return;
     }
+    container.innerHTML = IDX_CATS.map((c) => {
+      const items = dates.map((date) => all.find((x: any) => String(x.type) === c.type && x.date === date) || {});
+      const today = items[0] || {};
+      const rest = items.slice(1);
+      const restHtml = rest.length ? `<div class="weather-idx-days">${rest.map((it: any, i: number) => `<div class="weather-idx-row"><span>${dayLabel(it.date || '', i + 1)} ${shortDate(it.date || '')}</span><b>${escapeHtml(it.category)}</b></div>`).join('')}</div>` : '';
+      return `<div class="weather-idx-card"><h4 class="weather-idx-name">${c.name}指数</h4><div class="weather-idx-today"><span class="weather-idx-cat">${escapeHtml(today.category)}</span><span class="weather-idx-date">今天 ${shortDate(today.date || '')}</span></div><p class="weather-idx-text">${escapeHtml(today.text)}</p>${restHtml}<p class="weather-idx-desc">${c.desc}</p></div>`;
+    }).join('');
+  }
+
+  function renderAstro(): void {
+    const grid = byId('astro-grid');
+    if (!grid) return;
+    const f = weatherCache.daily?.daily?.[0];
+    if (!f) {
+      grid.innerHTML = '<div class="weather-empty"><b>暂无日月运行数据</b></div>';
+      return;
+    }
+    let dayLen = '--';
+    if (f.sunrise && f.sunset) {
+      const toMin = (t: string) => { const p = t.split(':'); return Number(p[0]) * 60 + Number(p[1]); };
+      const m = toMin(f.sunset) - toMin(f.sunrise);
+      dayLen = `${Math.floor(m / 60)} 小时 ${m % 60} 分`;
+    }
+    const items: [string, string][] = [
+      ['日出', `<b>${escapeHtml(f.sunrise)}</b>`],
+      ['日落', `<b>${escapeHtml(f.sunset)}</b>`],
+      ['昼长', `<b>${escapeHtml(dayLen)}</b>`],
+      ['月升', `<b>${escapeHtml(f.moonrise)}</b>`],
+      ['月落', `<b>${escapeHtml(f.moonset)}</b>`],
+      ['月相', `<b>${escapeHtml(f.moonPhase)}</b>`],
+      ['月相图标', `<i class="qi-${escapeHtml(f.moonPhaseIcon || '800')}"></i>`]
+    ];
+    grid.innerHTML = items.map((p) => `<div class="weather-astro-item"><p>${p[0]}</p>${p[1]}</div>`).join('');
+  }
+
+  function renderHistory(selectDate?: string): void {
+    const note = byId('history-note');
+    const summary = byId('hist-summary');
+    const chart = byId('hist-chart');
+    const sel = byId('hist-select') as HTMLSelectElement | null;
+    const prevBtn = byId('hist-prev') as HTMLButtonElement | null;
+    const nextBtn = byId('hist-next') as HTMLButtonElement | null;
+    if (!chart) return;
+
+    if (historyState === 'loading') {
+      if (note) note.textContent = '正在加载最近 10 天历史数据...';
+      if (summary) summary.innerHTML = '';
+      if (sel) sel.innerHTML = '';
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      chart.innerHTML = '<div class="weather-empty"><b>正在加载历史数据</b></div>';
+      return;
+    }
+    if (!historyList.length) {
+      if (note) note.textContent = '';
+      if (sel) sel.innerHTML = '';
+      if (summary) summary.innerHTML = '';
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      chart.innerHTML = `<div class="weather-empty"><b>${historyState === 'error' ? '历史数据加载失败' : '暂无历史数据'}</b></div>`;
+      return;
+    }
+    if (note) note.textContent = `历史实况接口提供最近 10 天数据；下面是 ${historyList.length} 天实况，可切换日期查看当日指标与 24 小时气温。`;
+    histDate = selectDate || histDate || historyList[historyList.length - 1].date;
+    if (!historyList.some((x) => x.date === histDate)) histDate = historyList[historyList.length - 1].date;
+    const desc = historyList.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    if (sel) {
+      sel.innerHTML = desc.map((h) => `<option value="${h.date}">${h.date} ${weekday(h.date)}</option>`).join('');
+      sel.value = histDate;
+      sel.onchange = () => renderHistory(sel.value);
+    }
+    const idx = desc.findIndex((h) => h.date === histDate);
+    if (prevBtn) {
+      prevBtn.disabled = idx >= desc.length - 1;
+      prevBtn.onclick = () => { if (desc[idx + 1]) renderHistory(desc[idx + 1].date); };
+    }
+    if (nextBtn) {
+      nextBtn.disabled = idx <= 0;
+      nextBtn.onclick = () => { if (desc[idx - 1]) renderHistory(desc[idx - 1].date); };
+    }
+    const cur = historyList.find((x) => x.date === histDate) || historyList[historyList.length - 1];
+    const hours = cur.hourly || [];
+    const temps = hours.map((h: any) => Number(h.temp));
+    const avg = temps.length ? (temps.reduce((s: number, v: number) => s + v, 0) / temps.length).toFixed(1) : '--';
+    const items: [string, string][] = [
+      ['最高温', escapeHtml(cur.tempMax) + '°'],
+      ['最低温', escapeHtml(cur.tempMin) + '°'],
+      ['平均温', escapeHtml(avg) + '°'],
+      ['降水量', escapeHtml(cur.precip) + 'mm'],
+      ['相对湿度', escapeHtml(cur.humidity) + '%'],
+      ['气压', escapeHtml(cur.pressure) + 'hPa'],
+      ['日出', escapeHtml(cur.sunrise)],
+      ['日落', escapeHtml(cur.sunset)],
+      ['天气现象', escapeHtml(cur.text)]
+    ];
+    if (summary) summary.innerHTML = items.map((p) => `<div class="weather-hist-item"><span>${p[0]}</span><b>${p[1]}</b></div>`).join('');
+    chart.innerHTML = hours.length ? lineChart(chart, hours.map((h: any) => (h.time || '').substring(11, 16)), [
+      { values: temps, cls: 'weather-line-high' }
+    ], '24 小时气温趋势图') : '<div class="weather-empty"><b>暂无逐小时数据</b></div>';
+  }
+
+  function ensureMinutely(): void {
+    if (minutelyState === 'loading' || minutelyState === 'done') return;
+    if (!cityCoord) return;
+    minutelyState = 'loading';
+    const seq = loadSeq;
+    requestWeatherApi('minutely_5m', cityCoord).then((res) => {
+      if (seq !== loadSeq) return;
+      if (res) {
+        weatherCache.minutely = res;
+        minutelyState = 'done';
+      } else {
+        minutelyState = 'error';
+      }
+      renderPrecip();
+    }).catch(() => {
+      if (seq !== loadSeq) return;
+      minutelyState = 'error';
+      renderPrecip();
+    });
+  }
+
+  function ymd(d: Date): string {
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  }
+
+  function ensureHistory(): void {
+    if (historyState === 'loading' || historyState === 'done') return;
+    if (!currentCityId) return;
+    historyState = 'loading';
+    const seq = loadSeq;
+    const locId = currentCityId;
+    const days: string[] = [];
+    const base = new Date();
+    for (let i = 1; i <= 10; i++) days.push(ymd(new Date(base.getTime() - i * 86400000)));
+    Promise.all(days.map((dt) => requestWeather('historical_weather', { location: locId, date: dt }).then((h) => {
+      if (!h || !h.weatherDaily) return null;
+      const dd = { ...h.weatherDaily };
+      const hours = h.weatherHourly || [];
+      const noon = hours.find((x: any) => (x.time || '').substring(11, 13) === '12') || hours[0] || {};
+      dd.icon = noon.icon || '';
+      dd.text = noon.text || '';
+      dd.hourly = hours.map((x: any) => ({ time: x.time || '', temp: x.temp || '' }));
+      return dd;
+    }).catch(() => null))).then((arr) => {
+      if (seq !== loadSeq) return;
+      historyList = (arr.filter(Boolean) as any[]).sort((a, b) => (a.date < b.date ? -1 : 1));
+      historyState = historyList.length ? 'done' : 'error';
+      renderHistory();
+    }).catch(() => {
+      if (seq !== loadSeq) return;
+      historyState = 'error';
+      renderHistory();
+    });
+  }
+
+  function activeTab(): string {
+    const btn = root.querySelector<HTMLElement>('.weather-tab[aria-selected="true"]');
+    return btn?.dataset.tab || 'd30';
+  }
+
+  function setTab(tab: string): void {
+    root.querySelectorAll<HTMLElement>('.weather-tab').forEach((b) => {
+      const active = b.dataset.tab === tab;
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.tabIndex = active ? 0 : -1;
+    });
+    root.querySelectorAll<HTMLElement>('.weather-panel').forEach((p) => {
+      p.hidden = p.id !== `panel-${tab}`;
+    });
+    if (tab === 'd30') renderDaily(weatherCache.daily?.daily || []);
+    if (tab === 'precip') { ensureMinutely(); renderPrecip(); }
+    if (tab === 'air') renderAir();
+    if (tab === 'indices') renderIndices();
+    if (tab === 'astro') renderAstro();
+    if (tab === 'history') { ensureHistory(); renderHistory(); }
+  }
+
+  function openModal(title: string, html: string): void {
+    const modal = byId('detail-modal');
+    const overlay = byId('detail-overlay');
+    const titleEl = byId('modal-title');
+    const body = byId('modal-body');
+    if (!modal || !overlay || !titleEl || !body) return;
+    titleEl.textContent = title;
+    body.innerHTML = html;
+    modal.classList.remove('pointer-events-none', 'opacity-0', 'scale-95');
+    modal.classList.add('opacity-100', 'scale-100');
+    modal.setAttribute('aria-hidden', 'false');
+    modal.removeAttribute('inert');
+    overlay.classList.remove('pointer-events-none', 'opacity-0');
+    overlay.classList.add('opacity-100');
   }
 
   function closeModal(): void {
     const modal = byId('detail-modal');
-    if (modal) modal.style.display = 'none';
+    const overlay = byId('detail-overlay');
+    if (!modal || !overlay) return;
+    modal.classList.add('pointer-events-none', 'opacity-0', 'scale-95');
+    modal.classList.remove('opacity-100', 'scale-100');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.setAttribute('inert', '');
+    overlay.classList.add('pointer-events-none', 'opacity-0');
+    overlay.classList.remove('opacity-100');
+  }
+
+  function showDetail(type: string): void {
+    if (type === 'hourly') {
+      const hourly = weatherCache.hourly?.hourly || [];
+      if (!hourly.length) {
+        openModal('24小时趋势', '<div class="weather-empty"><b>暂无逐小时数据</b></div>');
+        return;
+      }
+      openModal('24小时趋势', `<div class="weather-modal-list">${hourly.map((h: any) => `<div class="weather-modal-row"><div class="weather-modal-main"><span class="weather-modal-date">${escapeHtml((h.fxTime || '').substring(11, 16))}</span><i class="qi-${escapeHtml(h.icon || '100')} weather-modal-icon"></i><span class="weather-modal-text">${escapeHtml(h.text)}</span><span class="weather-modal-temp">${escapeHtml(h.temp)}°</span></div><div class="weather-modal-meta"><span>${escapeHtml(h.windDir)} ${escapeHtml(h.windScale)}级</span><span>湿度${escapeHtml(h.humidity)}%</span><span>降水概率${escapeHtml(h.pop)}%</span><span>云量${escapeHtml(h.cloud)}%</span></div></div>`).join('')}</div>`);
+      return;
+    }
+    if (type === 'warning') {
+      const warnings = weatherCache.warning?.warning || [];
+      if (!warnings.length) {
+        openModal('气象预警详情', '<div class="weather-empty"><b>暂无气象预警</b></div>');
+        return;
+      }
+      openModal('气象预警详情', warnings.map((w: any) => {
+        const color = getWarningColor(w.level || w.severityColor || '');
+        const time = w.pubTime ? w.pubTime.replace('T', ' ').substring(0, 16) : '--';
+        return `<div class="weather-warning-card" style="--warn:${color};"><b>${escapeHtml(w.title)}</b><p class="weather-warning-text">${escapeHtml(w.text)}</p><p class="weather-warning-time">发布时间：${escapeHtml(time)}</p></div>`;
+      }).join(''));
+      return;
+    }
+    openModal('暂无详情', '<div class="weather-empty"><b>暂无相关数据展示</b></div>');
   }
 
   function fetchData(locId: string): void {
@@ -267,35 +666,66 @@ function mount(): void {
       if (summary) summary.textContent = '请手动选择城市查看天气';
       return;
     }
+    currentCityId = locId;
+    const seq = ++loadSeq;
     weatherCache = {};
+    cityCoord = '';
+    minutelyState = 'idle';
+    historyState = 'idle';
+    historyList = [];
+    histDate = '';
+    renderPrecip();
+    renderHistory();
+
     requestWeatherApi('city_lookup', locId).then((geo) => {
+      if (seq !== loadSeq) return;
       const first = geo?.location?.[0];
-      if (first) {
+      if (!first) return;
+      if (first.name) {
         const name = byId('display-city');
         if (name) name.textContent = first.name;
         updatePageMeta(first.name);
       }
+      if (first.lon && first.lat) cityCoord = `${first.lon},${first.lat}`;
+      if (activeTab() === 'precip') {
+        ensureMinutely();
+        renderPrecip();
+      }
     }).catch(() => {});
 
-    Promise.all([
-      requestWeatherApi('weather_now', locId),
-      requestWeatherApi('weather_7d', locId),
-      requestWeatherApi('indices_1d', locId),
-      requestWeatherApi('air_now', locId),
-      requestWeatherApi('weather_24h', locId),
-      requestWeatherApi('warning_now', locId)
-    ]).then((results) => {
-      weatherCache = { now: results[0], daily: results[1], indices: results[2], air: results[3], hourly: results[4], warning: results[5] };
-      if (weatherCache.now) renderNow(weatherCache.now.now);
-      if (weatherCache.daily) renderDaily(weatherCache.daily.daily);
-      if (weatherCache.indices) renderIndices(weatherCache.indices.daily);
-      renderAir(weatherCache.air?.now || null);
-      renderWarning(weatherCache.warning?.warning || null);
+    requestWeather('batch', { location: locId, actions: BATCH_ACTIONS }).then((batch) => {
+      if (seq !== loadSeq) return;
+      const data = batch?.data || {};
+      weatherCache = {
+        now: data.weather_now || null,
+        daily: data.weather_30d || null,
+        air: data.air_now || null,
+        air5: data.air_5d || null,
+        indices: data.indices_3d || null,
+        hourly: data.weather_24h || null,
+        warning: data.warning_now || null
+      };
+      renderNow(weatherCache.now?.now);
+      renderDaily(weatherCache.daily?.daily || []);
+      renderAir();
+      renderIndices();
+      renderAstro();
+      renderWarning(weatherCache.warning?.warning || []);
+      const tab = activeTab();
+      if (tab === 'precip') { ensureMinutely(); renderPrecip(); }
+      if (tab === 'history') { ensureHistory(); renderHistory(); }
     }).catch(() => {
+      if (seq !== loadSeq) return;
       const summary = byId('weather-summary');
       if (summary) summary.textContent = '数据加载失败，请稍后重试';
+      const listEl = byId('daily-list');
+      if (listEl) listEl.innerHTML = '<div class="weather-empty"><b>数据加载失败，请稍后重试</b></div>';
     });
   }
+
+  root.querySelectorAll<HTMLElement>('.weather-tab').forEach((btn) => {
+    btn.addEventListener('click', () => setTab(btn.dataset.tab || 'd30'), { signal });
+  });
 
   root.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
@@ -304,16 +734,13 @@ function mount(): void {
       showDetail(detail.dataset.detail || '');
       return;
     }
-    if (target.id === 'detail-modal') closeModal();
+    if (target.id === 'detail-modal' || target.id === 'detail-overlay') closeModal();
   }, { signal });
 
   byId('modal-close')?.addEventListener('click', closeModal, { signal });
 
   document.addEventListener('astro-narrow:color-mode-change', () => {
-    if (weatherCache.daily) renderDaily(weatherCache.daily.daily);
-    const modal = byId('detail-modal');
-    const title = byId('modal-title');
-    if (modal && modal.style.display === 'flex' && title?.textContent === '7天天气趋势详情') showDetail('daily');
+    if (weatherCache.daily) renderDaily(weatherCache.daily.daily || []);
   }, { signal });
 
   const locationBtn = byId('location-btn');
@@ -341,8 +768,11 @@ function mount(): void {
       searchAbort = new AbortController();
       requestApi(`${API_BASE}?action=city_lookup&location=${encodeURIComponent(val)}`, { signal: searchAbort.signal })
         .then((res) => {
-          if (res && res.code === '200' && res.location && results) {
+          if (!results) return;
+          if (res && res.code === '200' && res.location && res.location.length) {
             results.innerHTML = res.location.map((l: any) => `<div class="weather-search-item" data-city-id="${l.id}" data-city-name="${l.name}" data-tip-desc="切换至${l.name}天气">${l.name} - ${l.adm2 || ''}, ${l.adm1}</div>`).join('');
+          } else {
+            results.innerHTML = `<div class="weather-search-item">${escapeHtml((res && res.msg) || '未找到匹配城市')}</div>`;
           }
         }).catch(() => {});
     }, 400), { signal });
@@ -366,8 +796,34 @@ function mount(): void {
   byId('refresh-btn')?.addEventListener('click', () => fetchData(currentCityId), { signal });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeModal();
+    if (event.key === 'Escape') {
+      closeModal();
+      selector?.classList.add('weather-hidden');
+    }
   }, { signal });
+
+  let resizeTimer = 0;
+  let lastWidth = tabsCard ? Math.round(tabsCard.getBoundingClientRect().width) : 0;
+  let resizeObserver: ResizeObserver | undefined;
+  function redrawCharts(): void {
+    const d30Panel = byId('panel-d30');
+    const histPanel = byId('panel-history');
+    if (d30Panel && !d30Panel.hidden) renderDaily(weatherCache.daily?.daily || []);
+    if (histPanel && !histPanel.hidden) renderHistory(histDate);
+  }
+  if (tabsCard && 'ResizeObserver' in window) {
+    resizeObserver = new ResizeObserver((entries) => {
+      const width = Math.round(entries[0].contentRect.width);
+      if (width === lastWidth) return;
+      lastWidth = width;
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(redrawCharts, 120);
+    });
+    resizeObserver.observe(tabsCard);
+  }
+
+  const dateEl = byId('display-date');
+  if (dateEl) dateEl.textContent = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
 
   getVisitorInfo()
     .then(getCityIdByLngLat)
@@ -378,6 +834,8 @@ function mount(): void {
     .catch(() => fetchData(currentCityId));
 
   cleanup = () => {
+    clearTimeout(resizeTimer);
+    resizeObserver?.disconnect();
     mainCardEffect?.destroy();
     mainCardEffect = undefined;
     searchAbort?.abort();
