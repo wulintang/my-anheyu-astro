@@ -260,8 +260,10 @@
   color: var(--fg-muted);
 }
 
+.weather-flex-2 { min-height: 0; }
 .weather-flex-2 > .weather-card[data-detail="indices"] {
-  max-height: 70dvh;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
 }
 .weather-indices-container {
