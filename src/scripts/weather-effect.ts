@@ -711,7 +711,7 @@ function skyStopsOf(d: any): string[] {
 
 let nightMemoAt = 0;
 let nightMemoValue = false;
-function resolveNight(): boolean {
+export function resolveNight(): boolean {
   const ms = Date.now();
   if (ms - nightMemoAt < 1000) return nightMemoValue;
   const root = document.documentElement;

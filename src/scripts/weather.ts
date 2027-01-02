@@ -1,8 +1,16 @@
-import { createWeatherEffect, weatherStateFromNow, type WeatherEffectController } from './weather-effect';
+import { createWeatherEffect, weatherStateFromNow, resolveNight, type WeatherEffectController } from './weather-effect';
 
 const API_BASE = 'https://cdn.wulintang.net/api/weather_api.php';
 
 let cleanup: (() => void) | undefined;
+
+function periodIcon(d: any): string {
+  return resolveNight() ? (d.iconNight || d.iconDay || '100') : (d.iconDay || d.iconNight || '100');
+}
+
+function periodText(d: any): string {
+  return resolveNight() ? (d.textNight || d.textDay || '--') : (d.textDay || d.textNight || '--');
+}
 
 function getAqiColor(aqi: string): string {
   if (!aqi) return 'var(--aqi-default)';
@@ -158,10 +166,10 @@ function mount(): void {
   function renderDaily(data: any[]): void {
     if (!data || data.length === 0) return;
     const summary = byId('weather-summary');
-    if (summary) summary.textContent = `今日${data[0].textDay || '--'}，气温 ${data[0].tempMin || '--'}° ~ ${data[0].tempMax || '--'}°。`;
+    if (summary) summary.textContent = `今日${periodText(data[0])}，气温 ${data[0].tempMin || '--'}° ~ ${data[0].tempMax || '--'}°。`;
     const list = byId('daily-forecast');
     if (list) {
-      list.innerHTML = data.map((d) => `<div class="weather-forecast-row weather-forecast-day" data-detail="daily" data-tip-desc="7天天气趋势详情"><div class="weather-forecast-main"><span class="weather-forecast-date">${d.fxDate ? d.fxDate.substring(5) : '--'}</span><div class="weather-forecast-icons"><i class="qi-${d.iconDay || '100'}"></i><i class="qi-${d.iconNight || d.iconDay || '100'}"></i></div><span class="weather-forecast-desc">${d.textDay || '--'}${d.textNight && d.textNight !== d.textDay ? '/' + d.textNight : ''}</span><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div><div class="weather-forecast-meta"><span>${d.windDirDay || '--'} ${d.windScaleDay || '--'}级</span><span>湿度${d.humidity || '--'}%</span><span>降水${d.precip || '--'}mm</span><span>紫外${d.uvIndex || '--'}</span></div></div>`).join('');
+      list.innerHTML = data.map((d) => `<div class="weather-forecast-row weather-forecast-day" data-detail="daily" data-tip-desc="7天天气趋势详情"><div class="weather-forecast-main"><span class="weather-forecast-date">${d.fxDate ? d.fxDate.substring(5) : '--'}</span><div class="weather-forecast-icons"><i class="qi-${periodIcon(d)}"></i></div><span class="weather-forecast-desc">${periodText(d)}</span><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div><div class="weather-forecast-meta"><span>${d.windDirDay || '--'} ${d.windScaleDay || '--'}级</span><span>湿度${d.humidity || '--'}%</span><span>降水${d.precip || '--'}mm</span><span>紫外${d.uvIndex || '--'}</span></div></div>`).join('');
     }
     const first = data[0];
     const sunrise = byId('now-sunrise'); if (sunrise) sunrise.textContent = first.sunrise || '--';
@@ -233,7 +241,7 @@ function mount(): void {
     } else if (type === 'daily') {
       title.textContent = '7天天气趋势详情';
       const daily = weatherCache.daily?.daily || [];
-      body.innerHTML = `<div class="weather-forecast-list">${daily.map((d) => `<div class="weather-forecast-row weather-forecast-day"><div class="weather-forecast-main"><span class="weather-forecast-date">${d.fxDate || '--'}</span><div class="weather-forecast-icons"><i class="qi-${d.iconDay || '100'}"></i><i class="qi-${d.iconNight || d.iconDay || '100'}"></i></div><span class="weather-forecast-desc">${d.textDay || '--'}${d.textNight && d.textNight !== d.textDay ? '/' + d.textNight : ''}</span><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div><div class="weather-forecast-meta"><span>${d.windDirDay || '--'} ${d.windScaleDay || '--'}级</span><span>湿度${d.humidity || '--'}%</span><span>降水${d.precip || '--'}mm</span><span>气压${d.pressure || '--'}hPa</span><span>紫外${d.uvIndex || '--'}</span><span>能见度${d.vis || '--'}km</span></div></div>`).join('')}</div>`;
+      body.innerHTML = `<div class="weather-forecast-list">${daily.map((d) => `<div class="weather-forecast-row weather-forecast-day"><div class="weather-forecast-main"><span class="weather-forecast-date">${d.fxDate || '--'}</span><div class="weather-forecast-icons"><i class="qi-${periodIcon(d)}"></i></div><span class="weather-forecast-desc">${periodText(d)}</span><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div><div class="weather-forecast-meta"><span>${d.windDirDay || '--'} ${d.windScaleDay || '--'}级</span><span>湿度${d.humidity || '--'}%</span><span>降水${d.precip || '--'}mm</span><span>气压${d.pressure || '--'}hPa</span><span>紫外${d.uvIndex || '--'}</span><span>能见度${d.vis || '--'}km</span></div></div>`).join('')}</div>`;
     } else if (type === 'indices') {
       title.textContent = '生活指数详情';
       const indices = weatherCache.indices?.daily || [];
@@ -300,6 +308,13 @@ function mount(): void {
   }, { signal });
 
   byId('modal-close')?.addEventListener('click', closeModal, { signal });
+
+  document.addEventListener('astro-narrow:color-mode-change', () => {
+    if (weatherCache.daily) renderDaily(weatherCache.daily.daily);
+    const modal = byId('detail-modal');
+    const title = byId('modal-title');
+    if (modal && modal.style.display === 'flex' && title?.textContent === '7天天气趋势详情') showDetail('daily');
+  }, { signal });
 
   const locationBtn = byId('location-btn');
   const selector = byId('location-selector');
