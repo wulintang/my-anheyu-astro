@@ -85,6 +85,101 @@ function defaultsFor(family: string, lv: number): Values {
   }
 }
 
+const WIND_DIRS: Array<[number, string]> = [
+  [0, '北'], [45, '东北'], [90, '东'], [135, '东南'],
+  [180, '南'], [225, '西南'], [270, '西'], [315, '西北']
+];
+
+function degreeToChinese(deg: number): string {
+  const d = ((deg % 360) + 360) % 360;
+  let best = WIND_DIRS[0];
+  let diff = 360;
+  for (const row of WIND_DIRS) {
+    let delta = Math.abs(d - row[0]);
+    if (delta > 180) delta = 360 - delta;
+    if (delta < diff) {
+      diff = delta;
+      best = row;
+    }
+  }
+  return best[1] + '风';
+}
+
+const MIN_COVER: Record<string, number> = {
+  clear: 0.04, partly: 0.26, overcast: 0.94, shower: 0.62, thunder: 0.88, rain: 0.86, sleet: 0.86,
+  snow: 0.86, fog: 0.55, haze: 0.45, sand: 0.3, hot: 0.03, cold: 0.06, unknown: 0.62
+};
+const SUN_BASE: Record<string, number> = {
+  clear: 1, partly: 0.85, overcast: 0.16, shower: 0.45, thunder: 0.08, rain: 0.04,
+  sleet: 0.05, snow: 0.1, fog: 0.22, haze: 0.36, sand: 0.25, hot: 1, cold: 1, unknown: 0.18
+};
+
+function bound(v: number, a: number, b: number): number {
+  return v < a ? a : v > b ? b : v;
+}
+
+interface Diag {
+  night: boolean;
+  nightSrc: string;
+  nightCode: boolean;
+  cover: number;
+  sunA: number;
+  dens: number;
+  rainN: number;
+  snowN: number;
+  hailN: number;
+  cloudN: number;
+}
+
+function diagnose(host: HTMLElement, code: number, fam: string, lv: number, s: ReturnType<typeof weatherStateFromNow>): Diag {
+  const root = document.documentElement;
+  const nightCode = (code >= 150 && code <= 153) || code === 350 || code === 351 || code === 456 || code === 457;
+  let night = nightCode;
+  let nightSrc = nightCode ? 'icon 夜间码' : '';
+  if (!nightCode) {
+    if (root.classList.contains('dark')) {
+      night = true;
+      nightSrc = '.dark class';
+    } else {
+      let mode: string | null = null;
+      try { mode = localStorage.getItem('color-mode'); } catch { mode = null; }
+      if (mode === 'dark') {
+        night = true;
+        nightSrc = 'color-mode=dark';
+      } else if (mode === 'light') {
+        night = false;
+        nightSrc = 'color-mode=light';
+      } else {
+        const dt = new Date();
+        const mins = dt.getHours() * 60 + dt.getMinutes();
+        night = mins >= 18 * 60 || mins < 6 * 60;
+        nightSrc = '本地时间 ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+      }
+    }
+  }
+  const cover = Math.max(bound(s.cloud / 100, 0, 1), MIN_COVER[fam] ?? 0.4);
+  const aqiAmt = s.aqi <= 50 ? 0 : s.aqi <= 100 ? 0.07 : s.aqi <= 150 ? 0.16 : s.aqi <= 200 ? 0.26 : s.aqi <= 300 ? 0.38 : 0.52;
+  const visMist = bound((10 - s.vis) / 10, 0, 1);
+  const fogAmt = bound(visMist * 0.92, 0, 1);
+  const hazeAmt = bound(aqiAmt * 0.85, 0, 1);
+  const sunBaseA = (SUN_BASE[fam] ?? 0.18)
+    * bound(1 - cover * 0.8, 0, 1)
+    * bound(1 - hazeAmt * 0.85, 0, 1)
+    * bound(1 - fogAmt * 0.9, 0, 1)
+    * bound(1 - aqiAmt * 0.55, 0, 1);
+  const cs = getComputedStyle(host);
+  const ew = host.clientWidth - parseFloat(cs.paddingLeft || '0') - parseFloat(cs.paddingRight || '0');
+  const eh = host.clientHeight - parseFloat(cs.paddingTop || '0') - parseFloat(cs.paddingBottom || '0');
+  const dens = bound((ew * eh) / (520 * 216), 0.4, 2.4);
+  const rainAmt = fam === 'shower' ? 0.55 + lv * 0.35 : fam === 'thunder' ? 1 + lv * 0.55 : fam === 'rain' ? lv : fam === 'sleet' ? 0.6 * lv : 0;
+  const snowAmt = fam === 'snow' ? lv : fam === 'sleet' ? 0.75 * lv : 0;
+  const pm = bound(s.precip, 0, 40);
+  const rainN = rainAmt > 0 ? Math.min(760, Math.round(110 + rainAmt * 120 + pm * 3)) : 0;
+  const snowN = snowAmt > 0 ? Math.min(460, Math.round(56 + snowAmt * 76 + bound(pm, 0, 20) * 2.2)) : 0;
+  const hailN = code === 304 ? 58 : 0;
+  return { night, nightSrc, nightCode, cover, sunA: night ? 0 : sunBaseA, dens, rainN, snowN, hailN, cloudN: Math.max(1, Math.min(12, Math.round(1 + cover * 10))) };
+}
+
 function boot(): void {
   const stage = document.querySelector<HTMLElement>('[data-wfx-check]');
   if (!stage || stage.dataset.mounted === '1') return;
@@ -147,6 +242,16 @@ function boot(): void {
     if (icon) icon.className = `qi-${code} weather-now-icon-font`;
   }
 
+  const diagFields = ['night', 'nightSrc', 'nightCode', 'cover', 'sunA', 'dens', 'rainN', 'snowN', 'hailN', 'cloudN'] as const;
+  const diagOuts: Partial<Record<typeof diagFields[number], HTMLElement>> = {};
+  for (const field of diagFields) {
+    const el = stage.querySelector<HTMLElement>(`[data-wfx-diag="${field}"]`);
+    if (el) diagOuts[field] = el;
+  }
+  const nowOut = stage.querySelector<HTMLElement>('[data-wfx-now-json]');
+  const stateOut = stage.querySelector<HTMLElement>('[data-wfx-state-json]');
+  const errOut = stage.querySelector<HTMLElement>('[data-wfx-error]');
+
   let currentCode = 100;
 
   function markCode(code: number): void {
@@ -158,22 +263,52 @@ function boot(): void {
   function apply(): void {
     const code = currentCode;
     const values = readValues();
+    const row = rowMap.get(code);
+    const fam = row?.[2] ?? 'unknown';
+    const lv = row?.[3] ?? 1;
     const now = {
+      obsTime: new Date().toISOString(),
+      temp: String(values.temp),
       icon: String(code),
-      text: rowMap.get(code)?.[1] ?? '',
-      windDirDegree: String(values.wd),
+      text: row?.[1] ?? '',
+      wind360: String(values.wd),
+      windDir: degreeToChinese(values.wd),
       windScale: String(values.ws),
+      windSpeed: String(Math.round(values.ws * 3.6 + 1)),
       humidity: String(values.hum),
-      vis: String(values.vis),
+      precip: values.precip.toFixed(1),
+      pressure: '1013',
       cloud: String(values.cloud),
-      precip: String(values.precip),
-      temp: String(values.temp)
+      vis: String(values.vis)
     };
     const state = weatherStateFromNow(now, values.aqi);
-    homeFx.update(state);
-    pageFx.update(state);
+    if (nowOut) nowOut.textContent = JSON.stringify(now, null, 2);
+    if (stateOut) stateOut.textContent = JSON.stringify(state, null, 2);
+    const dg = diagnose(page, code, fam, lv, state);
+    for (const field of diagFields) {
+      const el = diagOuts[field];
+      if (!el) continue;
+      const v = dg[field];
+      el.textContent = typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(3)) : String(v);
+    }
+    try {
+      homeFx.update(state);
+      pageFx.update(state);
+    } catch (e) {
+      reportError('update 异常：' + (e instanceof Error ? e.message : String(e)));
+    }
     setText(code, values);
   }
+
+  function reportError(msg: string): void {
+    if (!errOut) return;
+    const line = document.createElement('div');
+    line.textContent = msg;
+    errOut.appendChild(line);
+  }
+  window.addEventListener('error', (ev) => {
+    reportError('运行异常：' + ev.message + (ev.filename ? ' @ ' + ev.filename.split('/').pop() + ':' + ev.lineno : ''));
+  });
 
   for (const btn of codeBtns) {
     btn.addEventListener('click', () => {
@@ -193,8 +328,14 @@ function boot(): void {
     });
   }
 
+  const followBtn = stage.querySelector<HTMLButtonElement>('[data-wfx-follow]');
   const dayBtn = stage.querySelector<HTMLButtonElement>('[data-wfx-day]');
   const nightBtn = stage.querySelector<HTMLButtonElement>('[data-wfx-night]');
+  const markMode = (mode: 'follow' | 'day' | 'night') => {
+    followBtn?.setAttribute('aria-pressed', String(mode === 'follow'));
+    dayBtn?.setAttribute('aria-pressed', String(mode === 'day'));
+    nightBtn?.setAttribute('aria-pressed', String(mode === 'night'));
+  };
   const setMode = (night: boolean) => {
     document.documentElement.classList.toggle('dark', night);
     try {
@@ -202,12 +343,32 @@ function boot(): void {
     } catch {
       void 0;
     }
-    dayBtn?.setAttribute('aria-pressed', String(!night));
-    nightBtn?.setAttribute('aria-pressed', String(night));
+    markMode(night ? 'night' : 'day');
+    apply();
   };
+  followBtn?.addEventListener('click', () => {
+    const hadOriginal = stage.dataset.wfxModeHad === '1';
+    const original = stage.dataset.wfxModeOriginal ?? '';
+    try {
+      if (!hadOriginal) localStorage.removeItem('color-mode');
+      else localStorage.setItem('color-mode', original);
+    } catch {
+      void 0;
+    }
+    markMode('follow');
+    apply();
+  });
   dayBtn?.addEventListener('click', () => setMode(false));
   nightBtn?.addEventListener('click', () => setMode(true));
 
+  try {
+    const original = localStorage.getItem('color-mode');
+    stage.dataset.wfxModeHad = original === null ? '0' : '1';
+    stage.dataset.wfxModeOriginal = original ?? '';
+  } catch {
+    void 0;
+  }
+  markMode('follow');
   syncInputs(defaultsFor('clear', 1));
   markCode(currentCode);
   apply();

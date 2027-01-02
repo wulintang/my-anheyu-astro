@@ -112,3 +112,54 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
+
+.wfx-diag {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.wfx-diag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--space-2xs);
+}
+
+.wfx-diag-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding: var(--space-2xs) var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.wfx-diag-item span {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+
+.wfx-diag-item b {
+  font-size: var(--step-0);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.wfx-error {
+  color: var(--accent-text);
+  font-size: var(--step--1);
+}
+
+.wfx-json {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
+
+.wfx-json pre {
+  margin-top: var(--space-2xs);
+  padding: var(--space-s);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}

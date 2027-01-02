@@ -111,10 +111,36 @@ const codeJson = JSON.stringify(codes);
         </div>
         <hr class="my-4 border-border" />
         <div class="wfx-mode">
-          <button type="button" class="wfx-mode-btn" data-wfx-day aria-pressed="true">日间</button>
+          <button type="button" class="wfx-mode-btn" data-wfx-follow aria-pressed="true">跟随站点</button>
+          <button type="button" class="wfx-mode-btn" data-wfx-day aria-pressed="false">日间</button>
           <button type="button" class="wfx-mode-btn" data-wfx-night aria-pressed="false">夜间</button>
         </div>
       </div>
+    </section>
+
+    <section class="card wfx-diag">
+      <h2 class="mb-[var(--space-m)] text-step-2 font-semibold">接口输入与判定诊断</h2>
+      <div class="wfx-diag-grid">
+        <div class="wfx-diag-item"><span>夜间判定 night</span><b data-wfx-diag="night">-</b></div>
+        <div class="wfx-diag-item"><span>判定来源</span><b data-wfx-diag="nightSrc">-</b></div>
+        <div class="wfx-diag-item"><span>icon 夜间码</span><b data-wfx-diag="nightCode">-</b></div>
+        <div class="wfx-diag-item"><span>云量 cover</span><b data-wfx-diag="cover">-</b></div>
+        <div class="wfx-diag-item"><span>太阳透明度 sunA</span><b data-wfx-diag="sunA">-</b></div>
+        <div class="wfx-diag-item"><span>密度系数 dens</span><b data-wfx-diag="dens">-</b></div>
+        <div class="wfx-diag-item"><span>雨粒子 rainN</span><b data-wfx-diag="rainN">-</b></div>
+        <div class="wfx-diag-item"><span>雪粒子 snowN</span><b data-wfx-diag="snowN">-</b></div>
+        <div class="wfx-diag-item"><span>冰雹 hailN</span><b data-wfx-diag="hailN">-</b></div>
+        <div class="wfx-diag-item"><span>云朵 cloudN</span><b data-wfx-diag="cloudN">-</b></div>
+      </div>
+      <div class="wfx-error" data-wfx-error></div>
+      <details class="wfx-json">
+        <summary>传给特效的 now（真实接口结构）</summary>
+        <pre data-wfx-now-json></pre>
+      </details>
+      <details class="wfx-json">
+        <summary>weatherStateFromNow 输出</summary>
+        <pre data-wfx-state-json></pre>
+      </details>
     </section>
 
     <section class="wfx-section">
