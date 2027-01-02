@@ -130,10 +130,11 @@ function mount(): void {
 
   let currentCityId = '';
   let cityCoord = '';
+  let cityCountry = '';
   let weatherCache: WeatherCache = {};
   let searchAbort: AbortController | undefined;
   let mainCardEffect: WeatherEffectController | undefined;
-  let minutelyState: 'idle' | 'loading' | 'done' | 'error' = 'idle';
+  let minutelyState: 'idle' | 'loading' | 'done' | 'error' | 'unsupported' = 'idle';
   let historyState: 'idle' | 'loading' | 'done' | 'error' = 'idle';
   let historyList: any[] = [];
   let histDate = '';
@@ -342,7 +343,7 @@ function mount(): void {
     const total = hours.reduce((s: number, h: any) => s + (Number(h.precip) || 0), 0);
     const maxPop = hours.length ? Math.max.apply(null, hours.map((h: any) => Number(h.pop) || 0)) : 0;
     if (summary) {
-      const minSummary = weatherCache.minutely?.summary || (minutelyState === 'loading' ? '正在加载分钟级降水...' : '暂无分钟级降水摘要');
+      const minSummary = weatherCache.minutely?.summary || (minutelyState === 'loading' ? '正在加载分钟级降水...' : (minutelyState === 'unsupported' ? '分钟级降水仅支持中国地区' : '暂无分钟级降水摘要'));
       summary.innerHTML = `<span>${escapeHtml(minSummary)}</span><span>未来 24 小时累计降水 <b>${total.toFixed(1)} mm</b></span><span>最高降水概率 <b>${maxPop}%</b></span>`;
     }
     if (minutelyList) {
@@ -356,6 +357,8 @@ function mount(): void {
           const pct = Math.round((p / maxMin) * 100);
           return `<div class="weather-minute"><div class="weather-minute-bar"><span class="weather-minute-fill" style="height:${pct}%"></span></div><span class="weather-minute-time">${escapeHtml((m.fxTime || '').substring(11, 16))}</span></div>`;
         }).join('');
+      } else if (minutelyState === 'unsupported') {
+        minutelyList.innerHTML = '<div class="weather-empty"><b>该地区暂无分钟级降水</b><span>和风天气分钟级降水仅支持中国地区</span></div>';
       } else {
         minutelyList.innerHTML = `<div class="weather-empty"><b>${minutelyState === 'error' ? '分钟级降水加载失败' : '暂无分钟降水数据'}</b></div>`;
       }
@@ -383,6 +386,9 @@ function mount(): void {
     const grid = byId('air-grid');
     const primaryEl = byId('air-primary');
     const days = byId('air-days');
+    const title = byId('air-days-title');
+    const future = weatherCache.air5?.daily || [];
+    if (title) title.textContent = future.length ? `未来 ${future.length} 天空气质量` : '未来空气质量';
     if (!a) {
       if (display) { display.textContent = '无数据'; display.style.color = ''; }
       if (badge) { badge.style.background = 'var(--aqi-default)'; badge.innerHTML = '<b>AQI --</b>'; }
@@ -408,8 +414,12 @@ function mount(): void {
     if (grid) {
       grid.innerHTML = items.map((p) => `<div class="weather-air-box">${p[0]}${primary === p[0] ? ' *' : ''} <b>${escapeHtml(p[1])}</b></div>`).join('');
     }
-    if (primaryEl) primaryEl.textContent = `首要污染物：${primary || '无'}　发布时间：${escapeHtml((a.pubTime || '').replace('T', ' ').substring(0, 16))}`;
-    const future = weatherCache.air5?.daily || [];
+    if (primaryEl) {
+      const meta: string[] = [`首要污染物：${primary || '无'}`];
+      if (a.standard) meta.push(`标准：${escapeHtml(a.standard)}`);
+      if (a.pubTime) meta.push(`发布时间：${escapeHtml(String(a.pubTime).replace('T', ' ').substring(0, 16))}`);
+      primaryEl.textContent = meta.join('　');
+    }
     if (days) {
       days.innerHTML = future.length ? future.map((x: any, i: number) => {
         const c = AQI_COLOR[Number(x.level)] || 'var(--aqi-default)';
@@ -424,11 +434,12 @@ function mount(): void {
     const container = byId('indices-list');
     if (!container) return;
     const dates = Array.from(new Set(all.map((x: any) => x.date))).sort() as string[];
-    if (!dates.length) {
+    const cats = IDX_CATS.filter((c) => all.some((x: any) => String(x.type) === c.type));
+    if (!dates.length || !cats.length) {
       container.innerHTML = '<div class="weather-empty"><b>暂无生活指数数据</b></div>';
       return;
     }
-    container.innerHTML = IDX_CATS.map((c) => {
+    container.innerHTML = cats.map((c) => {
       const items = dates.map((date) => all.find((x: any) => String(x.type) === c.type && x.date === date) || {});
       const today = items[0] || {};
       const rest = items.slice(1);
@@ -530,8 +541,13 @@ function mount(): void {
   }
 
   function ensureMinutely(): void {
-    if (minutelyState === 'loading' || minutelyState === 'done') return;
+    if (minutelyState === 'loading' || minutelyState === 'done' || minutelyState === 'unsupported') return;
     if (!cityCoord) return;
+    if (cityCountry && cityCountry !== '中国' && cityCountry !== '中國') {
+      minutelyState = 'unsupported';
+      renderPrecip();
+      return;
+    }
     minutelyState = 'loading';
     const seq = loadSeq;
     requestWeatherApi('minutely_5m', cityCoord).then((res) => {
@@ -670,6 +686,7 @@ function mount(): void {
     const seq = ++loadSeq;
     weatherCache = {};
     cityCoord = '';
+    cityCountry = '';
     minutelyState = 'idle';
     historyState = 'idle';
     historyList = [];
@@ -681,6 +698,7 @@ function mount(): void {
       if (seq !== loadSeq) return;
       const first = geo?.location?.[0];
       if (!first) return;
+      cityCountry = String(first.country || '');
       if (first.name) {
         const name = byId('display-city');
         if (name) name.textContent = first.name;

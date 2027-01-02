@@ -183,6 +183,18 @@
   font-size: var(--step-1);
   margin-bottom: var(--space-xs);
 }
+.weather-minutely > .weather-empty,
+.weather-hourly > .weather-empty,
+.weather-air-grid > .weather-empty,
+.weather-air-days > .weather-empty,
+.weather-idx-grid > .weather-empty,
+.weather-astro-grid > .weather-empty {
+  grid-column: 1 / -1;
+}
+.weather-empty span {
+  font-size: var(--step--1);
+  color: var(--fg-muted);
+}
 
 .weather-legend {
   display: flex;
