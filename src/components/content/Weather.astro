@@ -51,9 +51,13 @@ import '../../styles/weather-effect.css';
 
       <section class="weather-panel" id="panel-d30" role="tabpanel" aria-labelledby="tab-d30">
         <p class="weather-panel-note" id="d30-summary"></p>
-        <div class="weather-legend"><span><i class="weather-dot weather-dot-high"></i>最高温</span><span><i class="weather-dot weather-dot-low"></i>最低温</span></div>
-        <div class="weather-chart" id="d30-chart"></div>
-        <div class="weather-days" id="daily-list"><div class="weather-empty"><b>正在加载天气数据</b></div></div>
+        <div class="weather-cal-layout">
+          <div class="weather-cal-main">
+            <div class="weather-cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+            <div class="weather-cal-grid" id="d30-cal"><div class="weather-empty"><b>正在加载天气数据</b></div></div>
+          </div>
+          <aside class="weather-cal-detail" id="d30-detail" aria-live="polite"></aside>
+        </div>
       </section>
 
       <section class="weather-panel" id="panel-precip" role="tabpanel" aria-labelledby="tab-precip" hidden>

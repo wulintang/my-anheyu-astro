@@ -46,10 +46,6 @@ interface WeatherCache {
 
 let cleanup: (() => void) | undefined;
 
-function periodIcon(d: any): string {
-  return resolveNight() ? (d.iconNight || d.iconDay || '100') : (d.iconDay || d.iconNight || '100');
-}
-
 function periodText(d: any): string {
   return resolveNight() ? (d.textNight || d.textDay || '--') : (d.textDay || d.textNight || '--');
 }
@@ -85,10 +81,14 @@ function getWarningColor(level: string): string {
   return colors[level] || 'var(--warn-default)';
 }
 
+function parseDate(date: string): Date {
+  const p = date.split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+
 function weekday(date: string): string {
   if (!date || date.length < 10) return '--';
-  const parts = date.split('-');
-  return WEEK[new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay()];
+  return WEEK[parseDate(date).getDay()];
 }
 
 function shortDate(date: string): string {
@@ -136,6 +136,7 @@ function mount(): void {
   let mainCardEffect: WeatherEffectController | undefined;
   let minutelyState: 'idle' | 'loading' | 'done' | 'error' | 'unsupported' = 'idle';
   let historyState: 'idle' | 'loading' | 'done' | 'error' = 'idle';
+  let dailyIndex = 0;
   let historyList: any[] = [];
   let histDate = '';
   let loadSeq = 0;
@@ -294,22 +295,43 @@ function mount(): void {
     }).join('');
   }
 
-  function renderDayRow(d: any, label: string, minAll: number, maxAll: number): string {
-    const span = Math.max(1, maxAll - minAll);
-    const tmin = Number(d.tempMin);
-    const tmax = Number(d.tempMax);
-    const left = ((tmin - minAll) / span) * 100;
-    const width = Math.max(6, ((tmax - tmin) / span) * 100);
-    return `<div class="weather-day"><div class="weather-day-main"><div class="weather-date"><b>${escapeHtml(label)}</b><span>${shortDate(d.fxDate)}</span></div><i class="qi-${escapeHtml(periodIcon(d))} weather-day-icon"></i><span class="weather-day-text">${escapeHtml(periodText(d))}</span><span class="weather-tmin">${escapeHtml(d.tempMin)}°</span><div class="weather-range"><span class="weather-range-fill" style="left:${left.toFixed(1)}%;width:${width.toFixed(1)}%"></span></div><span class="weather-tmax">${escapeHtml(d.tempMax)}°</span></div><div class="weather-day-meta"><span>${escapeHtml(d.windDirDay)} ${escapeHtml(d.windScaleDay)}级</span><span>湿度 ${escapeHtml(d.humidity)}%</span><span>降水 ${escapeHtml(d.precip)}mm</span><span>紫外线 ${escapeHtml(d.uvIndex)}</span><span>气压 ${escapeHtml(d.pressure)}hPa</span><span>能见度 ${escapeHtml(d.vis)}km</span></div></div>`;
+  function renderD30Detail(list: any[]): void {
+    const detail = byId('d30-detail');
+    if (!detail) return;
+    const d = list[dailyIndex];
+    if (!d) { detail.innerHTML = ''; return; }
+    const tag = dailyIndex === 0 ? '今天' : (dailyIndex === 1 ? '明天' : '');
+    detail.innerHTML = `<div class="weather-cal-detail-head"><span class="weather-cal-detail-date">${escapeHtml(d.fxDate)} ${weekday(d.fxDate)}</span>${tag ? `<span class="weather-cal-detail-tag">${tag}</span>` : ''}</div><div class="weather-cal-detail-now"><div class="weather-cal-detail-temp"><b>${escapeHtml(d.tempMin)}°~${escapeHtml(d.tempMax)}°</b><span>${escapeHtml(d.textDay)}</span></div><i class="qi-${escapeHtml(d.iconDay || '100')} weather-cal-detail-icon"></i></div><div class="weather-cal-detail-grid"><div class="weather-cal-detail-item"><b>${escapeHtml(d.windScaleDay)}级</b><span>${escapeHtml(d.windDirDay)}</span></div><div class="weather-cal-detail-item"><b>${escapeHtml(d.precip)}mm</b><span>降水量</span></div><div class="weather-cal-detail-item"><b>${escapeHtml(d.uvIndex)}</b><span>紫外线</span></div><div class="weather-cal-detail-item"><b>${escapeHtml(d.humidity)}%</b><span>相对湿度</span></div><div class="weather-cal-detail-item"><b>${escapeHtml(d.sunrise)}</b><span>日出</span></div><div class="weather-cal-detail-item"><b>${escapeHtml(d.sunset)}</b><span>日落</span></div></div>`;
+  }
+
+  function renderD30Calendar(list: any[]): void {
+    const grid = byId('d30-cal');
+    if (grid) {
+      if (!list.length) {
+        grid.innerHTML = '<div class="weather-empty"><b>暂无逐日预报</b></div>';
+      } else {
+        const first = list[0]?.fxDate || '';
+        const offset = first && first.length >= 10 ? parseDate(first).getDay() : 0;
+        let html = '';
+        for (let i = 0; i < offset; i++) html += '<span class="weather-cal-cell is-empty" aria-hidden="true"></span>';
+        html += list.map((d, i) => {
+          const sel = dailyIndex === i;
+          const day = Number((d.fxDate || '').substring(8));
+          return `<button class="weather-cal-cell${sel ? ' is-selected' : ''}${i === 0 ? ' is-today' : ''}" type="button" data-index="${i}" aria-pressed="${sel ? 'true' : 'false'}" aria-label="${escapeHtml(d.fxDate)} ${escapeHtml(d.textDay)} ${escapeHtml(d.tempMin)}到${escapeHtml(d.tempMax)}度"><span class="weather-cal-date">${Number.isFinite(day) && day > 0 ? day : '--'}</span><i class="qi-${escapeHtml(d.iconDay || '100')} weather-cal-icon"></i><span class="weather-cal-temp"><span>${escapeHtml(d.tempMax)}°</span><span class="weather-cal-sep">~</span><span>${escapeHtml(d.tempMin)}°</span></span></button>`;
+        }).join('');
+        grid.innerHTML = html;
+      }
+    }
+    renderD30Detail(list);
   }
 
   function renderDaily(data: any[]): void {
     const list = data || [];
-    if (list.length === 0) {
-      const empty = byId('daily-list');
-      if (empty) empty.innerHTML = '<div class="weather-empty"><b>暂无逐日预报</b></div>';
+    if (!list.length) {
+      renderD30Calendar(list);
       return;
     }
+    if (dailyIndex >= list.length) dailyIndex = 0;
     const summary = byId('weather-summary');
     if (summary) summary.textContent = `今日${periodText(list[0])}，气温 ${list[0].tempMin || '--'}° ~ ${list[0].tempMax || '--'}°。`;
     const mins = list.map((d) => Number(d.tempMin));
@@ -322,17 +344,7 @@ function mount(): void {
     const snowDays = list.filter((d) => /雪/.test((d.textDay || '') + (d.textNight || ''))).length;
     const note = byId('d30-summary');
     if (note) note.textContent = `未来 ${list.length} 天将有 ${snowDays} 天下雪、${rainDays} 天下雨，最高温 ${maxAll}°（${cnDate(maxD.fxDate)}），最低温 ${minAll}°（${cnDate(minD.fxDate)}）。`;
-    const chartEl = byId('d30-chart');
-    if (chartEl) {
-      chartEl.innerHTML = lineChart(chartEl, list.map((d) => shortDate(d.fxDate)), [
-        { values: maxs, cls: 'weather-line-high' },
-        { values: mins, cls: 'weather-line-low' }
-      ], '30 天气温趋势图');
-    }
-    const container = byId('daily-list');
-    if (container) {
-      container.innerHTML = list.map((d, i) => renderDayRow(d, i === 0 ? '今天' : (i === 1 ? '明天' : weekday(d.fxDate)), minAll, maxAll)).join('');
-    }
+    renderD30Calendar(list);
   }
 
   function renderPrecip(): void {
@@ -412,7 +424,7 @@ function mount(): void {
     const primary = a.primary === 'NA' || !a.primary ? '' : a.primary;
     const items: [string, any][] = [['PM2.5', a.pm2p5], ['PM10', a.pm10], ['O3', a.o3], ['NO2', a.no2], ['SO2', a.so2], ['CO', a.co]];
     if (grid) {
-      grid.innerHTML = items.map((p) => `<div class="weather-air-box">${p[0]}${primary === p[0] ? ' *' : ''} <b>${escapeHtml(p[1])}</b></div>`).join('');
+      grid.innerHTML = items.map((p) => `<div class="weather-air-box"><span>${p[0]}${primary === p[0] ? ' *' : ''}</span><b>${escapeHtml(p[1])}</b></div>`).join('');
     }
     if (primaryEl) {
       const meta: string[] = [`首要污染物：${primary || '无'}`];
@@ -691,6 +703,7 @@ function mount(): void {
     historyState = 'idle';
     historyList = [];
     histDate = '';
+    dailyIndex = 0;
     renderPrecip();
     renderHistory();
 
@@ -736,7 +749,7 @@ function mount(): void {
       if (seq !== loadSeq) return;
       const summary = byId('weather-summary');
       if (summary) summary.textContent = '数据加载失败，请稍后重试';
-      const listEl = byId('daily-list');
+      const listEl = byId('d30-cal');
       if (listEl) listEl.innerHTML = '<div class="weather-empty"><b>数据加载失败，请稍后重试</b></div>';
     });
   }
@@ -747,6 +760,19 @@ function mount(): void {
 
   root.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
+    const calCell = target.closest<HTMLElement>('.weather-cal-cell[data-index]');
+    if (calCell) {
+      dailyIndex = Number(calCell.dataset.index);
+      renderD30Calendar(weatherCache.daily?.daily || []);
+      const picked = root.querySelector<HTMLElement>('.weather-cal-cell.is-selected');
+      if (picked) picked.focus();
+      const detail = byId('d30-detail');
+      const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      if (detail && tabsCard && tabsCard.clientWidth < 44 * rootSize) {
+        detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      return;
+    }
     const detail = target.closest<HTMLElement>('[data-detail]');
     if (detail) {
       showDetail(detail.dataset.detail || '');
@@ -756,10 +782,6 @@ function mount(): void {
   }, { signal });
 
   byId('modal-close')?.addEventListener('click', closeModal, { signal });
-
-  document.addEventListener('astro-narrow:color-mode-change', () => {
-    if (weatherCache.daily) renderDaily(weatherCache.daily.daily || []);
-  }, { signal });
 
   const locationBtn = byId('location-btn');
   const selector = byId('location-selector');
@@ -833,9 +855,7 @@ function mount(): void {
   let lastWidth = tabsCard ? Math.round(tabsCard.getBoundingClientRect().width) : 0;
   let resizeObserver: ResizeObserver | undefined;
   function redrawCharts(): void {
-    const d30Panel = byId('panel-d30');
     const histPanel = byId('panel-history');
-    if (d30Panel && !d30Panel.hidden) renderDaily(weatherCache.daily?.daily || []);
     if (histPanel && !histPanel.hidden) renderHistory(histDate);
   }
   if (tabsCard && 'ResizeObserver' in window) {
