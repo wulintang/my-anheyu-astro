@@ -38,7 +38,9 @@
   position: relative;
   z-index: 2;
 }
-.weather-fx > .weather-header-actions,
+.weather-fx > .weather-header-actions {
+  z-index: 4;
+}
 .weather-fx > #warning-container {
   z-index: 3;
 }
