@@ -161,13 +161,16 @@ function mount(): void {
     if (summary) summary.textContent = `今日${data[0].textDay || '--'}，气温 ${data[0].tempMin || '--'}° ~ ${data[0].tempMax || '--'}°。`;
     const list = byId('daily-forecast');
     if (list) {
-      list.innerHTML = data.map((d) => `<div class="weather-forecast-row" data-detail="daily" data-tip-desc="7天天气趋势详情"><span class="weather-forecast-date">${d.fxDate ? d.fxDate.substring(5) : '--'}</span><div class="weather-forecast-icon-box"><i class="qi-${d.iconDay || '100'}"></i></div><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div>`).join('');
+      list.innerHTML = data.map((d) => `<div class="weather-forecast-row weather-forecast-day" data-detail="daily" data-tip-desc="7天天气趋势详情"><div class="weather-forecast-main"><span class="weather-forecast-date">${d.fxDate ? d.fxDate.substring(5) : '--'}</span><div class="weather-forecast-icons"><i class="qi-${d.iconDay || '100'}"></i><i class="qi-${d.iconNight || d.iconDay || '100'}"></i></div><span class="weather-forecast-desc">${d.textDay || '--'}${d.textNight && d.textNight !== d.textDay ? '/' + d.textNight : ''}</span><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div><div class="weather-forecast-meta"><span>${d.windDirDay || '--'} ${d.windScaleDay || '--'}级</span><span>湿度${d.humidity || '--'}%</span><span>降水${d.precip || '--'}mm</span><span>紫外${d.uvIndex || '--'}</span></div></div>`).join('');
     }
     const first = data[0];
     const sunrise = byId('now-sunrise'); if (sunrise) sunrise.textContent = first.sunrise || '--';
     const sunset = byId('now-sunset'); if (sunset) sunset.textContent = first.sunset || '--';
     const moonrise = byId('now-moonrise'); if (moonrise) moonrise.textContent = first.moonrise || '--';
+    const moonset = byId('now-moonset'); if (moonset) moonset.textContent = first.moonset || '--';
     const moonphase = byId('now-moonphase'); if (moonphase) moonphase.textContent = first.moonPhase || '--';
+    const moonIcon = byId('now-moonphase-icon');
+    if (moonIcon) moonIcon.innerHTML = first.moonPhaseIcon ? `<i class="qi-${first.moonPhaseIcon}"></i>` : '--';
   }
 
   function renderIndices(data: any[]): void {
@@ -190,6 +193,10 @@ function mount(): void {
     if (display) { display.textContent = d.category || '--'; display.style.color = color; }
     const pm25 = byId('detail-pm25'); if (pm25) pm25.textContent = d.pm2p5 || '--';
     const pm10 = byId('detail-pm10'); if (pm10) pm10.textContent = d.pm10 || '--';
+    const o3 = byId('detail-o3'); if (o3) o3.textContent = d.o3 || '--';
+    const no2 = byId('detail-no2'); if (no2) no2.textContent = d.no2 || '--';
+    const so2 = byId('detail-so2'); if (so2) so2.textContent = d.so2 || '--';
+    const primary = byId('detail-primary'); if (primary) primary.textContent = d.primary || '--';
     syncMainCardEffect();
   }
 
@@ -204,13 +211,14 @@ function mount(): void {
     if (type === 'astro') {
       title.textContent = '日月运行详情';
       const d = weatherCache.daily?.daily?.[0] || {};
-      body.innerHTML = `<div class="weather-detail-grid"><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">日出时间</p><p class="weather-detail-val">${d.sunrise || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">日落时间</p><p class="weather-detail-val">${d.sunset || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月升时间</p><p class="weather-detail-val">${d.moonrise || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月相</p><p class="weather-detail-val">${d.moonPhase || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月落时间</p><p class="weather-detail-val">${d.moonset || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月相图标</p><p class="weather-detail-val">${d.moonPhaseIcon ? `<i class="qi-${d.moonPhaseIcon}"></i>` : '--'}</p></div></div>`;
+      body.innerHTML = `<div class="weather-detail-grid"><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">日出时间</p><p class="weather-detail-val">${d.sunrise || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">日落时间</p><p class="weather-detail-val">${d.sunset || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月升时间</p><p class="weather-detail-val">${d.moonrise || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月落时间</p><p class="weather-detail-val">${d.moonset || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月相</p><p class="weather-detail-val">${d.moonPhase || '--'}</p></div><div class="weather-detail-item"><p class="weather-text-sm weather-text-light">月相图标</p><p class="weather-detail-val">${d.moonPhaseIcon ? `<i class="qi-${d.moonPhaseIcon}"></i>` : '--'}</p></div></div>`;
     } else if (type === 'air') {
       title.textContent = '空气质量精细指标';
       const a = weatherCache.air?.now || {};
       const items = [
         { n: 'AQI', v: a.aqi, c: true }, { n: 'PM2.5', v: a.pm2p5 }, { n: 'PM10', v: a.pm10 },
-        { n: 'NO2', v: a.no2 }, { n: 'SO2', v: a.so2 }, { n: 'CO', v: a.co }
+        { n: 'O3', v: a.o3 }, { n: 'NO2', v: a.no2 }, { n: 'SO2', v: a.so2 },
+        { n: 'CO', v: a.co }, { n: '首要污染物', v: a.primary }
       ];
       body.innerHTML = `<div class="weather-detail-grid">${items.map((p) => `<div class="weather-detail-item"><p class="weather-text-sm weather-text-light">${p.n}</p><p class="weather-detail-val" style="color:${p.c ? getAqiColor(p.v) : 'inherit'}">${p.v || '--'}</p></div>`).join('')}</div>`;
     } else if (type === 'warning') {
@@ -225,7 +233,7 @@ function mount(): void {
     } else if (type === 'daily') {
       title.textContent = '7天天气趋势详情';
       const daily = weatherCache.daily?.daily || [];
-      body.innerHTML = `<div class="weather-forecast-list">${daily.map((d) => `<div class="weather-forecast-row"><span class="weather-forecast-date">${d.fxDate || '--'}</span><i class="qi-${d.iconDay || '100'} forecast-icon-mid"></i><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div>`).join('')}</div>`;
+      body.innerHTML = `<div class="weather-forecast-list">${daily.map((d) => `<div class="weather-forecast-row weather-forecast-day"><div class="weather-forecast-main"><span class="weather-forecast-date">${d.fxDate || '--'}</span><div class="weather-forecast-icons"><i class="qi-${d.iconDay || '100'}"></i><i class="qi-${d.iconNight || d.iconDay || '100'}"></i></div><span class="weather-forecast-desc">${d.textDay || '--'}${d.textNight && d.textNight !== d.textDay ? '/' + d.textNight : ''}</span><span class="weather-forecast-temp">${d.tempMin || '--'}° / ${d.tempMax || '--'}°</span></div><div class="weather-forecast-meta"><span>${d.windDirDay || '--'} ${d.windScaleDay || '--'}级</span><span>湿度${d.humidity || '--'}%</span><span>降水${d.precip || '--'}mm</span><span>气压${d.pressure || '--'}hPa</span><span>紫外${d.uvIndex || '--'}</span><span>能见度${d.vis || '--'}km</span></div></div>`).join('')}</div>`;
     } else if (type === 'indices') {
       title.textContent = '生活指数详情';
       const indices = weatherCache.indices?.daily || [];
@@ -233,7 +241,7 @@ function mount(): void {
     } else if (type === 'hourly') {
       title.textContent = '24小时趋势';
       const hourly = weatherCache.hourly?.hourly || [];
-      body.innerHTML = `<div class="weather-forecast-list">${hourly.map((h) => `<div class="weather-forecast-row"><span class="weather-forecast-date">${h.fxTime ? h.fxTime.substring(11, 16) : '--'}</span><i class="qi-${h.icon || '100'} hourly-icon-sm"></i><span class="weather-forecast-temp">${h.text || '--'} / ${h.temp || '--'}°</span></div>`).join('')}</div>`;
+      body.innerHTML = `<div class="weather-forecast-list">${hourly.map((h) => `<div class="weather-forecast-row weather-forecast-day"><div class="weather-forecast-main"><span class="weather-forecast-date">${h.fxTime ? h.fxTime.substring(11, 16) : '--'}</span><div class="weather-forecast-icons"><i class="qi-${h.icon || '100'}"></i></div><span class="weather-forecast-desc">${h.text || '--'}</span><span class="weather-forecast-temp">${h.temp || '--'}°</span></div><div class="weather-forecast-meta"><span>${h.windDir || '--'} ${h.windScale || '--'}级</span><span>湿度${h.humidity || '--'}%</span><span>降水概率${h.pop || '--'}%</span><span>云量${h.cloud || '--'}%</span></div></div>`).join('')}</div>`;
     } else {
       title.textContent = '暂无详情';
       body.innerHTML = '<div class="weather-detail-empty">暂无相关数据展示</div>';

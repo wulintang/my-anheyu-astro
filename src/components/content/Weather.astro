@@ -5,7 +5,7 @@ import '../../styles/weather-effect.css';
 
 <link rel="stylesheet" href="/fonts/qweather-icons/qweather-icons.css" />
 
-<div class="weather-wrapper text-body" id="weather-generated">
+<div class="weather-wrapper" id="weather-generated">
   <div class="weather-container">
     <div class="weather-card weather-main-card">
       <div class="weather-header-actions">
@@ -45,8 +45,12 @@ import '../../styles/weather-effect.css';
           <div class="weather-air-grid">
             <div class="weather-air-box">PM2.5 <b id="detail-pm25">--</b></div>
             <div class="weather-air-box">PM10 <b id="detail-pm10">--</b></div>
+            <div class="weather-air-box">O3 <b id="detail-o3">--</b></div>
+            <div class="weather-air-box">NO2 <b id="detail-no2">--</b></div>
+            <div class="weather-air-box">SO2 <b id="detail-so2">--</b></div>
             <div class="weather-air-box">AQI <b id="now-aqi">--</b></div>
           </div>
+          <p class="weather-air-primary">首要污染物：<span id="detail-primary">--</span></p>
         </div>
       </div>
       <div class="flex flex-col">
@@ -56,7 +60,9 @@ import '../../styles/weather-effect.css';
             <div class="weather-air-box"><p>日出</p><b id="now-sunrise">--:--</b></div>
             <div class="weather-air-box"><p>日落</p><b id="now-sunset">--:--</b></div>
             <div class="weather-air-box"><p>月升</p><b id="now-moonrise">--:--</b></div>
+            <div class="weather-air-box"><p>月落</p><b id="now-moonset">--:--</b></div>
             <div class="weather-air-box"><p>月相</p><b id="now-moonphase">--</b></div>
+            <div class="weather-air-box"><p>月相图标</p><b id="now-moonphase-icon">--</b></div>
           </div>
         </div>
       </div>
