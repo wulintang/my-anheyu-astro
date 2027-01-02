@@ -770,12 +770,21 @@ function mount(): void {
         .then((res) => {
           if (!results) return;
           if (res && res.code === '200' && res.location && res.location.length) {
-            results.innerHTML = res.location.map((l: any) => `<div class="weather-search-item" data-city-id="${l.id}" data-city-name="${l.name}" data-tip-desc="切换至${l.name}天气">${l.name} - ${l.adm2 || ''}, ${l.adm1}</div>`).join('');
+            results.innerHTML = res.location.map((l: any) => `<div class="weather-search-item" data-city-id="${l.id}" data-city-name="${l.name}" data-tip-desc="切换至${l.name}天气">${escapeHtml(cityLabel(l))}</div>`).join('');
           } else {
             results.innerHTML = `<div class="weather-search-item">${escapeHtml((res && res.msg) || '未找到匹配城市')}</div>`;
           }
         }).catch(() => {});
     }, 400), { signal });
+  }
+
+  function cityLabel(l: any): string {
+    const parts = [l.name, l.adm2, l.adm1].filter(Boolean).map((v: any) => String(v).trim());
+    const out: string[] = [];
+    parts.forEach((p) => {
+      if (!out.some((x) => x === p || x.startsWith(p) || p.startsWith(x))) out.push(p);
+    });
+    return out.join(' · ');
   }
 
   byId('search-results')?.addEventListener('click', (event) => {

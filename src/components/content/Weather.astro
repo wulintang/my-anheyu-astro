@@ -29,7 +29,7 @@ import '../../styles/weather-effect.css';
         <div id="now-text" class="weather-now-text">--</div>
         <p id="weather-summary" class="weather-summary-tag">正在获取气象信息...</p>
       </div>
-      <div class="weather-info-grid" data-detail="hourly">
+      <div class="weather-info-grid">
         <div class="weather-info-item"><b id="now-wind-scale">--</b>风力</div>
         <div class="weather-info-item"><b id="now-humidity">--</b>湿度</div>
         <div class="weather-info-item"><b id="now-vis">--</b>能见度</div>
@@ -89,9 +89,9 @@ import '../../styles/weather-effect.css';
       <section class="weather-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
         <p class="weather-panel-note" id="history-note"></p>
         <div class="weather-hist-picker">
-          <button class="weather-hist-step" id="hist-prev" type="button" aria-label="前一天">‹</button>
+          <button class="weather-hist-step" id="hist-prev" type="button" aria-label="前一天"><iconify-icon class="weather-hist-icon" icon="lucide:chevron-left"></iconify-icon></button>
           <span class="weather-hist-field"><select class="weather-hist-select" id="hist-select" aria-label="选择历史日期"></select></span>
-          <button class="weather-hist-step" id="hist-next" type="button" aria-label="后一天">›</button>
+          <button class="weather-hist-step" id="hist-next" type="button" aria-label="后一天"><iconify-icon class="weather-hist-icon" icon="lucide:chevron-right"></iconify-icon></button>
         </div>
         <div class="weather-hist-summary" id="hist-summary"></div>
         <div class="weather-legend"><span><i class="weather-dot weather-dot-high"></i>逐小时气温</span></div>

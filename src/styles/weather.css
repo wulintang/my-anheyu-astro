@@ -115,7 +115,6 @@
   padding-top: var(--space-s);
   font-size: var(--step--1);
   color: var(--fg-muted);
-  cursor: pointer;
 }
 .weather-info-item b {
   display: block;
@@ -592,7 +591,7 @@
 
 .weather-hist-picker {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: var(--space-2xs);
   margin-bottom: var(--space-m);
   max-width: 100%;
@@ -601,14 +600,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
+  align-self: stretch;
+  aspect-ratio: 1;
+  padding: 0;
   border: 1px solid var(--border);
   background: var(--muted);
   color: var(--fg-muted);
   font: inherit;
   font-size: var(--step-0);
-  padding: var(--space-3xs) var(--space-2xs);
   border-radius: var(--radius-xs);
   cursor: pointer;
+}
+.weather-hist-icon {
+  width: 1em;
+  height: 1em;
 }
 .weather-hist-step:hover:not(:disabled) {
   color: var(--fg);
@@ -635,7 +641,7 @@
   background: var(--muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-xs);
-  padding: var(--space-3xs) var(--space-m) var(--space-3xs) var(--space-2xs);
+  padding: var(--space-2xs) var(--space-m) var(--space-2xs) var(--space-s);
   cursor: pointer;
 }
 .weather-hist-select:hover { background: var(--hover); }
@@ -773,7 +779,8 @@
   box-shadow: var(--shadow-lg);
   padding: var(--space-s);
   z-index: 60;
-  min-width: var(--size-s);
+  min-width: var(--size-m);
+  max-width: calc(100vw - 2 * var(--space-l));
 }
 .weather-search-input {
   padding: var(--space-2xs) var(--space-s);
@@ -796,6 +803,9 @@
   border-bottom: 1px solid var(--border);
   cursor: pointer;
   color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .weather-search-item:last-child { border-bottom: none; }
 .weather-search-item:hover { background: var(--hover); }
