@@ -203,9 +203,8 @@
 }
 .weather-forecast-main {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: var(--space-xs);
+  gap: var(--space-s);
 }
 .weather-forecast-date {
   flex: 0 0 auto;
@@ -213,7 +212,7 @@
   white-space: nowrap;
 }
 .weather-forecast-icons {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   justify-content: center;
   gap: var(--space-s);
@@ -224,7 +223,8 @@
   color: var(--accent-text);
 }
 .weather-forecast-desc {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--fg-muted);
   white-space: nowrap;
 }
@@ -245,6 +245,7 @@
 }
 .weather-forecast-temp {
   flex: 0 0 auto;
+  margin-left: auto;
   font-weight: bold;
   text-align: right;
   color: var(--fg);
@@ -462,6 +463,11 @@
 
 @media (min-width: 1024px) {
   .weather-flex-responsive { flex-direction: row; align-items: stretch; }
+}
+@media (min-width: 1440px) {
+  .weather-indices-container { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1920px) {
   .weather-indices-container { grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width: 960px) {
